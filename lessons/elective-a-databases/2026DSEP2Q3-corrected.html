@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE ICT 2026 Q3 — Corrected SQL Explainer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sql-box {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            overflow-x: auto;
+        }
+        .sql-keyword { color: #38bdf8; font-weight: bold; }
+        .sql-func { color: #f472b6; font-weight: bold; }
+        .sql-string { color: #fde047; }
+        .sql-comment { color: #94a3b8; font-style: italic; }
+        .explanation-card, .preview-card {
+            display: none;
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+        }
+        .explanation-card {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+        }
+        .preview-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-4 md:p-8 font-sans">
+
+    <div class="max-w-5xl mx-auto space-y-8">
+
+        <header class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-slate-900">Restaurant Booking Database Explainer</h1>
+                    <p class="text-slate-600 mt-1">2026 DSE ICT Paper 2A Question 3 — corrected SQL, 4-step breakdown and result previews</p>
+                </div>
+                <button onclick="toggleDataPreview()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition">
+                    Toggle Sample Data Preview
+                </button>
+            </div>
+
+            <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                <p class="font-semibold">Corrections applied</p>
+                <ul class="mt-1 list-disc pl-5 space-y-1">
+                    <li>(a)(i) and (a)(iv) now use <span class="font-mono">DISTINCT</span>, so one member / one restaurant is not listed twice.</li>
+                    <li>(a)(iv) GOLD average follows the question wording: all review scores by GOLD members, not only shown-up bookings.</li>
+                    <li>(b1) = <span class="font-mono">a1.RID</span>, (b2) = <span class="font-mono">RIGHT</span>. <span class="font-mono">COUNT(*)</span> would wrongly show 1 for a restaurant with no bookings.</li>
+                    <li>Field name is <span class="font-mono">RNAME</span>, as printed in the question. Leftover citation marks removed.</li>
+                </ul>
+            </div>
+
+            <div id="sample-data-preview" class="hidden mt-6 pt-6 border-t border-slate-200">
+                <h3 class="font-bold text-slate-800 text-lg mb-1">Teaching sample (small set)</h3>
+                <p class="text-sm text-slate-500 mb-4">Used by the (a)(i), (a)(ii) and (a)(iv) previews. Part (a)(iii) and part (b) previews use the exam-style figures and are labelled separately.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 overflow-x-auto">
+                        <span class="font-bold text-indigo-700 block text-sm mb-2">RES</span>
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b bg-slate-200"><th class="p-1">RID</th><th class="p-1">RNAME</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b"><td class="p-1">685991</td><td class="p-1">Joy coffee</td></tr>
+                                <tr class="border-b"><td class="p-1">685992</td><td class="p-1">Bistro 92</td></tr>
+                                <tr><td class="p-1">685993</td><td class="p-1">Tasty House</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 overflow-x-auto">
+                        <span class="font-bold text-indigo-700 block text-sm mb-2">MEM</span>
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b bg-slate-200"><th class="p-1">MID</th><th class="p-1">MNAME</th><th class="p-1">PHONE</th><th class="p-1">MS</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b"><td class="p-1">C122</td><td class="p-1">Mary</td><td class="p-1">98765432</td><td class="p-1">GOLD</td></tr>
+                                <tr class="border-b"><td class="p-1">C105</td><td class="p-1">John</td><td class="p-1">91234567</td><td class="p-1">GOLD</td></tr>
+                                <tr><td class="p-1">C301</td><td class="p-1">Alex</td><td class="p-1">90001111</td><td class="p-1">BRONZE</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 overflow-x-auto">
+                        <span class="font-bold text-indigo-700 block text-sm mb-2">BK</span>
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b bg-slate-200"><th class="p-1">MID</th><th class="p-1">RID</th><th class="p-1">BDATE</th><th class="p-1">SU</th><th class="p-1">REV</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b"><td class="p-1">C122</td><td class="p-1">685991</td><td class="p-1">14-2-2026</td><td class="p-1">True</td><td class="p-1">5</td></tr>
+                                <tr class="border-b"><td class="p-1">C122</td><td class="p-1">685991</td><td class="p-1">14-2-2026</td><td class="p-1">True</td><td class="p-1">5</td></tr>
+                                <tr class="border-b"><td class="p-1">C105</td><td class="p-1">685991</td><td class="p-1">14-2-2026</td><td class="p-1">True</td><td class="p-1">4</td></tr>
+                                <tr class="border-b"><td class="p-1">C301</td><td class="p-1">685993</td><td class="p-1">10-2-2026</td><td class="p-1">False</td><td class="p-1">2</td></tr>
+                                <tr><td class="p-1">C122</td><td class="p-1">685993</td><td class="p-1">01-2-2026</td><td class="p-1">False</td><td class="p-1">3</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="mt-2 text-slate-500">Mary has two shown-up rows at 685991 on the same date, so (a)(i) and (a)(iv) need DISTINCT. 685992 has no booking.</p>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <!-- (a)(i) -->
+        <section class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <div class="flex justify-between items-start mb-2">
+                <h2 class="text-xl font-bold text-slate-900">Part (a)(i)</h2>
+                <span class="bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">2 marks</span>
+            </div>
+            <p class="text-slate-800 font-medium mb-3">
+                List the <span class="text-red-600 font-bold">names</span> and <span class="text-red-600 font-bold">phone numbers</span> of members who had bookings on <span class="text-red-600 font-bold">14-2-2026</span>.
+            </p>
+
+            <div class="sql-box">
+                <span class="sql-keyword">SELECT DISTINCT</span> MNAME, PHONE<br>
+                <span class="sql-keyword">FROM</span> MEM <span class="sql-keyword">JOIN</span> BK <span class="sql-keyword">ON</span> MEM.MID = BK.MID<br>
+                <span class="sql-keyword">WHERE</span> BDATE = <span class="sql-string">'14-2-2026'</span>;
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="toggleBox('exp-ai')" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Show Explanation</button>
+                <button onclick="toggleBox('prev-ai')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition">Preview Output Table</button>
+            </div>
+
+            <div id="exp-ai" class="explanation-card">
+                <h4 class="font-bold text-slate-900 mb-3 border-b pb-1">4-step breakdown</h4>
+                <div class="space-y-2 font-mono text-sm">
+                    <p><span class="font-bold">1.</span> <span class="text-red-600 font-bold">SELECT DISTINCT MNAME, PHONE</span> <span class="text-blue-600 font-bold">(field selection)</span></p>
+                    <p><span class="font-bold">2.</span> <span class="text-red-600 font-bold">FROM MEM JOIN BK ON MEM.MID = BK.MID</span> <span class="text-blue-600 font-bold">(tables)</span></p>
+                    <p><span class="font-bold">3.</span> <span class="text-red-600 font-bold">WHERE BDATE = '14-2-2026'</span> <span class="text-blue-600 font-bold">(condition)</span></p>
+                    <p><span class="font-bold">4.</span> <span class="text-slate-500 italic">None</span> <span class="text-blue-600 font-bold">(arrangement / grouping)</span></p>
+                </div>
+                <p class="mt-3 text-sm text-slate-600">Names and phone numbers are in MEM; the date is in BK, so the tables must be joined on MID. DISTINCT stops the same member appearing once per booking on that date. A version without DISTINCT is often still accepted, but DISTINCT matches the wording “members who had bookings”.</p>
+            </div>
+
+            <div id="prev-ai" class="preview-card">
+                <h4 class="font-bold text-slate-900 mb-2">Result from the teaching sample</h4>
+                <p class="text-sm text-slate-500 mb-2">Mary has two bookings on 14-2-2026. DISTINCT keeps her on one row. Alex’s booking is on another date.</p>
+                <table class="w-full text-left border-collapse text-sm bg-white rounded border">
+                    <thead><tr class="bg-slate-200 border-b"><th class="p-2">MNAME</th><th class="p-2">PHONE</th></tr></thead>
+                    <tbody>
+                        <tr class="border-b"><td class="p-2">Mary</td><td class="p-2">98765432</td></tr>
+                        <tr><td class="p-2">John</td><td class="p-2">91234567</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- (a)(ii) -->
+        <section class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <div class="flex justify-between items-start mb-2">
+                <h2 class="text-xl font-bold text-slate-900">Part (a)(ii)</h2>
+                <span class="bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">2 marks</span>
+            </div>
+            <p class="text-slate-800 font-medium mb-3">
+                List the <span class="text-red-600 font-bold">identity codes of restaurants</span> that have <span class="text-red-600 font-bold">never been booked</span>.
+            </p>
+
+            <div class="sql-box">
+                <span class="sql-keyword">SELECT</span> RID<br>
+                <span class="sql-keyword">FROM</span> RES<br>
+                <span class="sql-keyword">WHERE</span> RID <span class="sql-keyword">NOT IN</span> (<span class="sql-keyword">SELECT</span> RID <span class="sql-keyword">FROM</span> BK);
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="toggleBox('exp-aii')" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Show Explanation</button>
+                <button onclick="toggleBox('prev-aii')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition">Preview Output Table</button>
+            </div>
+
+            <div id="exp-aii" class="explanation-card">
+                <h4 class="font-bold text-slate-900 mb-3 border-b pb-1">4-step breakdown</h4>
+                <div class="space-y-2 font-mono text-sm">
+                    <p><span class="font-bold">1.</span> <span class="text-red-600 font-bold">SELECT RID</span> <span class="text-blue-600 font-bold">(field selection)</span></p>
+                    <p><span class="font-bold">2.</span> <span class="text-red-600 font-bold">FROM RES</span> <span class="text-blue-600 font-bold">(tables)</span></p>
+                    <p><span class="font-bold">3.</span> <span class="text-red-600 font-bold">WHERE RID NOT IN (SELECT RID FROM BK)</span> <span class="text-blue-600 font-bold">(condition)</span></p>
+                    <p><span class="font-bold">4.</span> <span class="text-slate-500 italic">None</span> <span class="text-blue-600 font-bold">(arrangement / grouping)</span></p>
+                </div>
+                <p class="mt-3 text-sm text-slate-600">Start from RES, then exclude every RID that already appears in BK. DISTINCT inside the subquery is optional. Also accepted: <span class="font-mono">NOT EXISTS</span>, or <span class="font-mono">LEFT JOIN BK ... WHERE BK.RID IS NULL</span>.</p>
+            </div>
+
+            <div id="prev-aii" class="preview-card">
+                <h4 class="font-bold text-slate-900 mb-2">Result from the teaching sample</h4>
+                <table class="w-full text-left border-collapse text-sm bg-white rounded border">
+                    <thead><tr class="bg-slate-200 border-b"><th class="p-2">RID</th></tr></thead>
+                    <tbody>
+                        <tr><td class="p-2">685992</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- (a)(iii) -->
+        <section class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <div class="flex justify-between items-start mb-2">
+                <h2 class="text-xl font-bold text-slate-900">Part (a)(iii)</h2>
+                <span class="bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">3 marks</span>
+            </div>
+            <p class="text-slate-800 font-medium mb-3">
+                Create a view <span class="text-red-600 font-bold">VIP</span> to list the <span class="text-red-600 font-bold">identity codes of members</span> who have <span class="text-red-600 font-bold">shown up</span> for <span class="text-red-600 font-bold">more than 10 bookings</span>.
+            </p>
+
+            <div class="sql-box">
+                <span class="sql-keyword">CREATE VIEW</span> VIP <span class="sql-keyword">AS</span><br>
+                <span class="sql-keyword">SELECT</span> MID<br>
+                <span class="sql-keyword">FROM</span> BK<br>
+                <span class="sql-keyword">WHERE</span> SU = True<br>
+                <span class="sql-keyword">GROUP BY</span> MID<br>
+                <span class="sql-keyword">HAVING</span> <span class="sql-func">COUNT</span>(*) > 10;
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="toggleBox('exp-aiii')" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Show Explanation</button>
+                <button onclick="toggleBox('prev-aiii')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition">Preview Output View</button>
+            </div>
+
+            <div id="exp-aiii" class="explanation-card">
+                <h4 class="font-bold text-slate-900 mb-3 border-b pb-1">4-step breakdown</h4>
+                <div class="space-y-2 font-mono text-sm">
+                    <p><span class="font-bold">1.</span> <span class="text-red-600 font-bold">CREATE VIEW VIP AS SELECT MID</span> <span class="text-blue-600 font-bold">(field selection)</span></p>
+                    <p><span class="font-bold">2.</span> <span class="text-red-600 font-bold">FROM BK</span> <span class="text-blue-600 font-bold">(tables)</span></p>
+                    <p><span class="font-bold">3.</span> <span class="text-red-600 font-bold">WHERE SU = True</span> <span class="text-blue-600 font-bold">(condition)</span></p>
+                    <p><span class="font-bold">4.</span> <span class="text-red-600 font-bold">GROUP BY MID HAVING COUNT(*) > 10</span> <span class="text-blue-600 font-bold">(arrangement / grouping)</span></p>
+                </div>
+                <p class="mt-3 text-sm text-slate-600">Filter shown-up rows before grouping. “More than 10” is <span class="font-mono">> 10</span>, not <span class="font-mono">>= 10</span>. The view stores the query, not a copy of the rows.</p>
+            </div>
+
+            <div id="prev-aiii" class="preview-card">
+                <h4 class="font-bold text-slate-900 mb-2">Illustrative view contents</h4>
+                <p class="text-sm text-slate-500 mb-2">Not from the small teaching sample. That sample has no member with more than 10 shown-up bookings, so VIP would be empty there. This table only shows the shape of the view.</p>
+                <table class="w-full text-left border-collapse text-sm bg-white rounded border">
+                    <thead><tr class="bg-slate-200 border-b"><th class="p-2">MID</th></tr></thead>
+                    <tbody>
+                        <tr class="border-b"><td class="p-2">C122</td></tr>
+                        <tr><td class="p-2">C105</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- (a)(iv) -->
+        <section class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <div class="flex justify-between items-start mb-2">
+                <h2 class="text-xl font-bold text-slate-900">Part (a)(iv)</h2>
+                <span class="bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">5 marks</span>
+            </div>
+            <p class="text-slate-800 font-medium mb-3">
+                Mary’s identity code is <span class="text-red-600 font-bold">C122</span>. List the <span class="text-red-600 font-bold">identity codes and names of restaurants</span> that she has <span class="text-red-600 font-bold">shown up for before</span>, and whose <span class="text-red-600 font-bold">average review score given by GOLD members is greater than 4</span>.
+            </p>
+
+            <div class="sql-box">
+                <span class="sql-keyword">SELECT DISTINCT</span> RES.RID, RNAME<br>
+                <span class="sql-keyword">FROM</span> RES <span class="sql-keyword">JOIN</span> BK <span class="sql-keyword">ON</span> RES.RID = BK.RID<br>
+                <span class="sql-keyword">WHERE</span> BK.MID = <span class="sql-string">'C122'</span> <span class="sql-keyword">AND</span> BK.SU = True<br>
+                <span class="sql-keyword">AND</span> RES.RID <span class="sql-keyword">IN</span> (<br>
+                &nbsp;&nbsp;<span class="sql-keyword">SELECT</span> BK.RID<br>
+                &nbsp;&nbsp;<span class="sql-keyword">FROM</span> BK <span class="sql-keyword">JOIN</span> MEM <span class="sql-keyword">ON</span> BK.MID = MEM.MID<br>
+                &nbsp;&nbsp;<span class="sql-keyword">WHERE</span> MEM.MS = <span class="sql-string">'GOLD'</span><br>
+                &nbsp;&nbsp;<span class="sql-keyword">GROUP BY</span> BK.RID<br>
+                &nbsp;&nbsp;<span class="sql-keyword">HAVING</span> <span class="sql-func">AVG</span>(BK.REV) > 4<br>
+                );
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="toggleBox('exp-aiv')" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Show Explanation</button>
+                <button onclick="toggleBox('prev-aiv')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition">Preview Output Table</button>
+            </div>
+
+            <div id="exp-aiv" class="explanation-card">
+                <h4 class="font-bold text-slate-900 mb-3 border-b pb-1">4-step breakdown</h4>
+                <div class="space-y-2 font-mono text-sm">
+                    <p><span class="font-bold">1.</span> <span class="text-red-600 font-bold">SELECT DISTINCT RES.RID, RNAME</span> <span class="text-blue-600 font-bold">(field selection)</span></p>
+                    <p><span class="font-bold">2.</span> <span class="text-red-600 font-bold">FROM RES JOIN BK ON RES.RID = BK.RID</span> <span class="text-blue-600 font-bold">(tables)</span></p>
+                    <p><span class="font-bold">3.</span> <span class="text-red-600 font-bold">WHERE BK.MID = 'C122' AND BK.SU = True AND RES.RID IN (...)</span> <span class="text-blue-600 font-bold">(condition)</span></p>
+                    <p><span class="font-bold">4.</span> <span class="text-red-600 font-bold">GROUP BY BK.RID HAVING AVG(BK.REV) > 4</span> <span class="text-slate-600">(inside the subquery)</span> <span class="text-blue-600 font-bold">(arrangement / grouping)</span></p>
+                </div>
+                <p class="mt-3 text-sm text-slate-600">Outer query: restaurants Mary has shown up for. Subquery: restaurants whose GOLD-member review average is above 4. The question does not say those GOLD reviews must be shown-up bookings, so the subquery does not filter SU. DISTINCT is needed because Mary can have more than one shown-up booking at the same restaurant. 685993 fails because Mary did not show up there.</p>
+            </div>
+
+            <div id="prev-aiv" class="preview-card">
+                <h4 class="font-bold text-slate-900 mb-2">Result from the teaching sample</h4>
+                <p class="text-sm text-slate-500 mb-2">Joy coffee: Mary shown up, GOLD average (5+5+4) / 3 = 4.67. Bistro 92: never booked by Mary. Tasty House: Mary’s booking has SU = False.</p>
+                <table class="w-full text-left border-collapse text-sm bg-white rounded border">
+                    <thead><tr class="bg-slate-200 border-b"><th class="p-2">RID</th><th class="p-2">RNAME</th></tr></thead>
+                    <tbody>
+                        <tr><td class="p-2">685991</td><td class="p-2">Joy coffee</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- (b) -->
+        <section class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+            <div class="flex justify-between items-start mb-2">
+                <h2 class="text-xl font-bold text-slate-900">Part (b)</h2>
+                <span class="bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">2 marks</span>
+            </div>
+            <p class="text-slate-800 font-medium mb-3">
+                Complete the statement so that it lists the <span class="text-red-600 font-bold">identity code</span> and <span class="text-red-600 font-bold">number of bookings</span> of every restaurant, <span class="text-red-600 font-bold">including restaurants with 0 bookings</span>.
+            </p>
+
+            <div class="sql-box">
+                <span class="sql-keyword">SELECT</span> a2.RID, <span class="sql-func">COUNT</span>( <span class="bg-sky-900 text-sky-200 px-2 py-0.5 rounded font-bold">a1.RID</span> ) <span class="sql-keyword">AS</span> <span class="sql-string">"Number of bookings"</span><br>
+                <span class="sql-keyword">FROM</span> BK <span class="sql-keyword">AS</span> a1 <span class="bg-sky-900 text-sky-200 px-2 py-0.5 rounded font-bold">RIGHT</span> <span class="sql-keyword">JOIN</span> RES <span class="sql-keyword">AS</span> a2 <span class="sql-keyword">ON</span> a1.RID = a2.RID<br>
+                <span class="sql-keyword">GROUP BY</span> a2.RID;
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="toggleBox('exp-b')" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Show Explanation</button>
+                <button onclick="toggleBox('prev-b')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition">Preview Output Table</button>
+            </div>
+
+            <div id="exp-b" class="explanation-card">
+                <h4 class="font-bold text-slate-900 mb-3 border-b pb-1">4-step breakdown</h4>
+                <div class="space-y-2 font-mono text-sm">
+                    <p><span class="font-bold">1.</span> <span class="text-red-600 font-bold">SELECT a2.RID, COUNT(a1.RID) AS "Number of bookings"</span> <span class="text-blue-600 font-bold">(field selection)</span></p>
+                    <p><span class="font-bold">2.</span> <span class="text-red-600 font-bold">FROM BK AS a1 RIGHT JOIN RES AS a2 ON a1.RID = a2.RID</span> <span class="text-blue-600 font-bold">(tables)</span></p>
+                    <p><span class="font-bold">3.</span> <span class="text-slate-500 italic">None</span> <span class="text-blue-600 font-bold">(condition)</span></p>
+                    <p><span class="font-bold">4.</span> <span class="text-red-600 font-bold">GROUP BY a2.RID</span> <span class="text-blue-600 font-bold">(arrangement / grouping)</span></p>
+                </div>
+                <p class="mt-3 text-sm text-slate-600">(b1) must be a BK column, such as <span class="font-mono">a1.RID</span> or <span class="font-mono">a1.MID</span>. (b2) is <span class="font-mono">RIGHT</span>, because BK is written first and the sample still shows restaurants with 0 bookings. COUNT ignores NULL, so an unmatched restaurant counts as 0. COUNT(*) would count that padded row and show 1.</p>
+            </div>
+
+            <div id="prev-b" class="preview-card">
+                <h4 class="font-bold text-slate-900 mb-2">Exam sample output</h4>
+                <p class="text-sm text-slate-500 mb-2">These figures are the sample printed in the question, not a count of the small teaching table above.</p>
+                <table class="w-full text-left border-collapse text-sm bg-white rounded border font-mono">
+                    <thead><tr class="bg-slate-200 border-b"><th class="p-2">RID</th><th class="p-2">Number of bookings</th></tr></thead>
+                    <tbody>
+                        <tr class="border-b"><td class="p-2">685991</td><td class="p-2">18</td></tr>
+                        <tr class="border-b"><td class="p-2">685992</td><td class="p-2">0</td></tr>
+                        <tr><td class="p-2">685993</td><td class="p-2">5</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function toggleBox(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === "block") ? "none" : "block";
+        }
+
+        function toggleDataPreview() {
+            document.getElementById("sample-data-preview").classList.toggle("hidden");
+        }
+    </script>
+</body>
+</html>

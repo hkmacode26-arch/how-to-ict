@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Birthday Guessing Game</title>
+    <style>
+        #result {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Birthday Guessing Game</h1>
+    <p>Guess your birthday! Select the answers below and click "Guess".</p>
+
+    <label for="month">Select the month:</label>
+    <select id="month" onchange="updateDays()">
+        <option value="">--</option>
+        <option value="January">January</option>
+        <option value="February">February</option>
+        <option value="March">March</option>
+        <!-- Add more months here -->
+    </select>
+    <br>
+
+    <label for="day">Select the day:</label>
+    <select id="day">
+        <option value="">--</option>
+    </select>
+    <br>
+
+    <button onclick="guessBirthday()">Guess</button>
+    <div id="result"></div>
+
+    <script>
+        function updateDays() {
+            var monthSelect = document.getElementById("month");
+            var daySelect = document.getElementById("day");
+            var selectedMonth = monthSelect.value;
+
+            // Clear existing options
+            daySelect.innerHTML = "<option value=''>--</option>";
+
+            if (selectedMonth !== "") {
+                var daysInMonth = new Date(2024, monthSelect.selectedIndex, 0).getDate();
+
+                for (var i = 1; i <= daysInMonth; i++) {
+                    var option = document.createElement("option");
+                    option.value = i;
+                    option.text = i;
+                    daySelect.appendChild(option);
+                }
+            }
+        }
+
+        function guessBirthday() {
+            var month = document.getElementById("month").value;
+            var day = document.getElementById("day").value;
+
+            if (month === "" || day === "") {
+                alert("Please select both the month and day.");
+                return;
+            }
+
+            var result = "Your guessed birthday is: " + month + " " + day + ".";
+            document.getElementById("result").textContent = result;
+        }
+    </script>
+</body>
+</html>

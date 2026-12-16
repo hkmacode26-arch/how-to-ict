@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Mission: The Phantom Revenue Hunt</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: #333; padding: 20px; max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 30px; }
+        
+        /* --- SECTION 1: DATA SIMULATOR --- */
+        .simulator-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 40px; }
+        
+        .data-container { display: flex; justify-content: center; gap: 30px; margin-bottom: 25px; flex-wrap: wrap; }
+        .table-wrapper { flex: 1; min-width: 250px; }
+        .table-wrapper h3 { text-align: center; color: #555; margin-bottom: 10px; font-size: 1.1em; }
+
+        table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+        th, td { border: 1px solid #e1e4e8; padding: 10px; text-align: left; }
+        
+        /* Left/Right Table Styling */
+        .left-table th { background-color: #d4e6f1; border-bottom: 2px solid #2980b9; color: #154360; }
+        .right-table th { background-color: #d5f5e3; border-bottom: 2px solid #27ae60; color: #145a32; }
+        
+        /* Controls */
+        .controls { text-align: center; margin: 20px 0; padding: 15px; background: #fafafa; border-radius: 8px; border: 1px dashed #ccc; }
+        .btn { padding: 12px 25px; font-size: 16px; cursor: pointer; border: none; border-radius: 6px; margin: 0 10px; font-weight: 600; transition: all 0.2s; }
+        .btn-inner { background-color: #95a5a6; color: white; }
+        .btn-inner:hover { background-color: #7f8c8d; transform: translateY(-2px); }
+        .btn-left { background-color: #e74c3c; color: white; box-shadow: 0 4px 0 #c0392b; }
+        .btn-left:hover { background-color: #c0392b; transform: translateY(-2px); }
+        
+        /* Results */
+        #result-area { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .sql-code { background: #2c3e50; color: #2ecc71; padding: 15px; font-family: 'Consolas', monospace; border-radius: 6px; margin-bottom: 15px; }
+        .null-value { color: #e74c3c; font-weight: bold; font-style: italic; background-color: #fadbd8; padding: 2px 5px; border-radius: 3px; }
+        
+        .analysis-box { margin-top: 20px; padding: 15px; background-color: #fff3cd; border-left: 5px solid #f1c40f; border-radius: 4px; }
+        .lost-revenue { font-size: 1.2em; font-weight: bold; color: #d35400; }
+
+        /* --- SECTION 2: QUIZ / WORKSHEET --- */
+        .quiz-section { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #3498db; }
+        .quiz-header { display: flex; align-items: center; margin-bottom: 20px; }
+        .quiz-icon { background: #3498db; color: white; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 15px; font-weight: bold; font-size: 1.2em; }
+        
+        .question-card { border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 20px; }
+        .question-card:last-child { border-bottom: none; }
+        .q-title { font-weight: bold; color: #2c3e50; margin-bottom: 10px; display: block; }
+        
+        .reveal-btn { background-color: #ecf0f1; color: #2c3e50; border: 1px solid #bdc3c7; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9em; }
+        .reveal-btn:hover { background-color: #bdc3c7; }
+        
+        .answer-box { margin-top: 10px; padding: 15px; background-color: #e8f8f5; border-left: 4px solid #1abc9c; color: #0e6251; display: none; border-radius: 0 4px 4px 0; }
+        
+    </style>
+</head>
+<body>
+
+    <h1>Mission: The Phantom Revenue Hunt</h1>
+    <p class="subtitle">Interactive SQL Simulator & Analyst Mission</p>
+
+    <div class="simulator-box">
+        <div class="data-container">
+            <div class="table-wrapper">
+                <h3>Table A: Stadium_Map (Left)</h3>
+                <table class="left-table">
+                    <thead><tr><th>Seat_ID</th><th>Section</th><th>Price</th></tr></thead>
+                    <tbody>
+                        <tr><td>A1</td><td>VIP</td><td>$5,000</td></tr>
+                        <tr><td>A2</td><td>VIP</td><td>$5,000</td></tr>
+                        <tr><td>A3</td><td>VIP</td><td>$5,000</td></tr>
+                        <tr><td>B1</td><td>Upper</td><td>$200</td></tr>
+                        <tr><td>B2</td><td>Upper</td><td>$200</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-wrapper">
+                <h3>Table B: Sales (Right)</h3>
+                <table class="right-table">
+                    <thead><tr><th>Trans_ID</th><th>Seat_ID</th><th>Customer</th></tr></thead>
+                    <tbody>
+                        <tr><td>T-101</td><td>A1</td><td>Taylor Swift</td></tr>
+                        <tr><td>T-102</td><td>B1</td><td>Ed Sheeran</td></tr>
+                        <tr><td>T-103</td><td>A3</td><td>Elon Musk</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="controls">
+            <p style="margin-top:0; color:#666; font-size:0.9em;">Click to Run Query:</p>
+            <button class="btn btn-inner" onclick="runJoin('INNER')">1. Run INNER JOIN</button>
+            <button class="btn btn-left" onclick="runJoin('LEFT')">2. Run LEFT JOIN (Solution)</button>
+        </div>
+
+        <div id="result-area">
+            <h3>Query Result:</h3>
+            <div class="sql-code" id="sql-display"></div>
+            
+            <table id="result-table">
+                <thead>
+                    <tr>
+                        <th style="background-color: #d4e6f1;">Seat_ID</th>
+                        <th style="background-color: #d4e6f1;">Section</th>
+                        <th style="background-color: #d4e6f1;">Price</th>
+                        <th style="background-color: #d5f5e3;">Customer</th>
+                        <th style="background-color: #d5f5e3;">Paid?</th>
+                    </tr>
+                </thead>
+                <tbody id="result-body"></tbody>
+            </table>
+
+            <div id="analysis" class="analysis-box" style="display:none;">
+                <strong>Analyst Report:</strong> 
+                <span id="analysis-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-section">
+        <div class="quiz-header">
+            <div class="quiz-icon">?</div>
+            <h2 style="margin:0;">Analyst Mission Quiz</h2>
+        </div>
+        <p>Answer the questions below based on your findings in the simulator.</p>
+
+        <div class="question-card">
+            <span class="q-title">Q1. The "Inner" Trap</span>
+            <p>Click the <strong>Grey Button (Inner Join)</strong>. How many rows appear in the results? Why does this number NOT match the total number of seats (5) in the stadium?</p>
+            <button class="reveal-btn" onclick="toggleAnswer('a1')">Reveal Answer</button>
+            <div id="a1" class="answer-box">
+                <strong>Answer:</strong> 3 rows appear.<br/>
+                <strong>Reason:</strong> An INNER JOIN only keeps rows where there is a match in <em>both</em> tables. Seats A2 and B2 were never sold (they are not in the Sales table), so the Inner Join deletes them from the report.
+            </div>
+        </div>
+
+        <div class="question-card">
+            <span class="q-title">Q2. The Investigation</span>
+            <p>Click the <strong>Red Button (Left Join)</strong>. Which specific Seat IDs reappeared that were missing before? What value do you see in the "Customer" column for them?</p>
+            <button class="reveal-btn" onclick="toggleAnswer('a2')">Reveal Answer</button>
+            <div id="a2" class="answer-box">
+                <strong>Reappeared Seats:</strong> A2 and B2.<br/>
+                <strong>Value:</strong> <span style="background:#fadbd8; color:#e74c3c; padding:0 4px; font-weight:bold;">NULL</span>. This represents missing data (no customer exists for this seat).
+            </div>
+        </div>
+
+        <div class="question-card">
+            <span class="q-title">Q3. The Business Impact</span>
+            <p>According to the "Analyst Report" box (yellow box), how much potential revenue was hidden by the Inner Join? Why is the Left Join safer for business?</p>
+            <button class="reveal-btn" onclick="toggleAnswer('a3')">Reveal Answer</button>
+            <div id="a3" class="answer-box">
+                <strong>Lost Revenue:</strong> $5,200.<br/>
+                <strong>Why:</strong> The Inner Join hides failures (unsold seats). The Left Join reveals the "whole picture"—both the successes (sales) and the failures (inventory that needs to be sold).
+            </div>
+        </div>
+
+        <div class="question-card">
+            <span class="q-title">Q4. The Code (Filtering)</span>
+            <p>If you wanted to write a SQL command to show <strong>ONLY</strong> the rows with the red NULL values, what logic would you add to the end of the query?</p>
+            <button class="reveal-btn" onclick="toggleAnswer('a4')">Reveal Answer</button>
+            <div id="a4" class="answer-box">
+                <code>WHERE Customer IS NULL</code><br/><br/>
+                <em>Note: In SQL, we never say "Customer = NULL". We must use "IS NULL".</em>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- LOGIC FOR SIMULATOR ---
+        const seats = [
+            {id: 'A1', section: 'VIP', price: 5000},
+            {id: 'A2', section: 'VIP', price: 5000},
+            {id: 'A3', section: 'VIP', price: 5000},
+            {id: 'B1', section: 'Upper', price: 200},
+            {id: 'B2', section: 'Upper', price: 200}
+        ];
+
+        const sales = [
+            {trans: 'T-101', seat_id: 'A1', customer: 'Taylor Swift', paid: 'YES'},
+            {trans: 'T-102', seat_id: 'B1', customer: 'Ed Sheeran', paid: 'YES'},
+            {trans: 'T-103', seat_id: 'A3', customer: 'Elon Musk', paid: 'YES'}
+        ];
+
+        function runJoin(type) {
+            const resultBody = document.getElementById('result-body');
+            const sqlDisplay = document.getElementById('sql-display');
+            const resultArea = document.getElementById('result-area');
+            const analysisBox = document.getElementById('analysis');
+            const analysisText = document.getElementById('analysis-text');
+            
+            resultArea.style.display = 'block';
+            resultBody.innerHTML = '';
+            
+            let lostRevenue = 0;
+
+            if (type === 'INNER') {
+                sqlDisplay.innerText = "SELECT * FROM Stadium_Map INNER JOIN Sales ON Map.Seat_ID = Sales.Seat_ID;";
+                analysisBox.style.display = 'none';
+
+                // Logic: Only show matches
+                seats.forEach(seat => {
+                    const sale = sales.find(s => s.seat_id === seat.id);
+                    if (sale) {
+                        addRow(seat, sale);
+                    }
+                });
+
+            } else if (type === 'LEFT') {
+                sqlDisplay.innerText = "SELECT * FROM Stadium_Map LEFT JOIN Sales ON Map.Seat_ID = Sales.Seat_ID;";
+                analysisBox.style.display = 'block';
+
+                // Logic: Show all seats, fill missing with NULL
+                seats.forEach(seat => {
+                    const sale = sales.find(s => s.seat_id === seat.id);
+                    if (sale) {
+                        addRow(seat, sale);
+                    } else {
+                        addRow(seat, null);
+                        lostRevenue += seat.price;
+                    }
+                });
+
+                analysisText.innerHTML = `Because we used a LEFT JOIN, we found the unsold seats. <br/><span class="lost-revenue">Potential Revenue Lost: $${lostRevenue.toLocaleString()}</span>`;
+            }
+        }
+
+        function addRow(seat, sale) {
+            const tr = document.createElement('tr');
+            
+            const customerCell = sale ? sale.customer : '<span class="null-value">NULL</span>';
+            const paidCell = sale ? sale.paid : '<span class="null-value">NULL</span>';
+
+            tr.innerHTML = `
+                <td>${seat.id}</td>
+                <td>${seat.section}</td>
+                <td>$${seat.price.toLocaleString()}</td>
+                <td>${customerCell}</td>
+                <td>${paidCell}</td>
+            `;
+            document.getElementById('result-body').appendChild(tr);
+        }
+
+        // --- LOGIC FOR QUIZ ---
+        function toggleAnswer(id) {
+            var x = document.getElementById(id);
+            if (x.style.display === "block") {
+                x.style.display = "none";
+            } else {
+                x.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>

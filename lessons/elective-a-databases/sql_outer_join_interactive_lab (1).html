@@ -1,0 +1,3259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Outer Join Interactive Lab: Why INNER JOIN Isn't Enough & How LEFT JOIN Solves It</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-mono-sql {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated Row States */
+    .row-scanning-left {
+      background-color: #dbeafe !important;
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+      transform: scale(1.01);
+      transition: all 0.25s ease;
+    }
+    .row-scanning-right {
+      background-color: #fef3c7 !important;
+      outline: 2px dashed #d97706;
+      outline-offset: -2px;
+      transition: all 0.2s ease;
+    }
+    .row-matched-left {
+      background-color: #eff6ff !important;
+      border-left: 4px solid #2563eb;
+    }
+    .row-matched-right {
+      background-color: #ecfdf5 !important;
+      border-right: 4px solid #059669;
+    }
+    .row-dropped {
+      background-color: #fee2e2 !important;
+      color: #991b1b;
+      opacity: 0.72;
+      animation: shakeRow 0.45s ease-in-out;
+    }
+    .row-preserved {
+      background-color: #fffbeb !important;
+      outline: 2px solid #f59e0b;
+      outline-offset: -2px;
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+      animation: pulseGold 1.4s ease-in-out infinite;
+    }
+    .row-preserved-right {
+      background-color: #ecfdf5 !important;
+      outline: 2px solid #059669;
+      outline-offset: -2px;
+      box-shadow: 0 0 14px rgba(5, 150, 105, 0.25);
+    }
+
+    @keyframes shakeRow {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+
+    @keyframes slideInRow {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-row-enter {
+      animation: slideInRow 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popNull {
+      0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+      70% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .null-badge {
+      display: inline-block;
+      background-color: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 0.78rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 0.375rem;
+      animation: popNull 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    /* SVG Beam Animations */
+    @keyframes beamFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .svg-beam-match {
+      stroke-dasharray: 6 4;
+      animation: beamFlow 0.8s linear infinite;
+    }
+    .svg-beam-scan {
+      stroke-dasharray: 4 4;
+      animation: beamFlow 0.5s linear infinite;
+    }
+
+    /* Tooltip Styling */
+    .sql-token {
+      position: relative;
+      cursor: help;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.6);
+      transition: background-color 0.15s;
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+    .sql-token:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .sql-token .tooltip-box {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: 130%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 230px;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      z-index: 50;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      font-weight: 400;
+      font-style: normal;
+    }
+    .sql-token:hover .tooltip-box {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Filter sweep in Stage 3 */
+    .filter-collapsed {
+      opacity: 0.25;
+      text-decoration: line-through;
+      background-color: #f8fafc !important;
+      transition: all 0.4s ease;
+    }
+    .filter-winner {
+      background-color: #dcfce7 !important;
+      outline: 2px solid #16a34a;
+      outline-offset: -2px;
+      transition: all 0.4s ease;
+    }
+
+    /* Handout Tab 3 Styles & Classroom Spotlight Animations */
+    .handout-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .handout-table th,
+    .handout-table td {
+      border: 1.5px solid #1e293b;
+      padding: 6px 10px;
+    }
+    .handout-null {
+      color: #dc2626;
+      font-weight: 800;
+      font-style: italic;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes pulseBlueSpotlight {
+      0%, 100% { background-color: #dbeafe; box-shadow: inset 0 0 0 2px #2563eb; }
+      50% { background-color: #bfdbfe; box-shadow: inset 0 0 0 3px #1d4ed8; }
+    }
+    @keyframes pulsePurpleSpotlight {
+      0%, 100% { background-color: #f3e8ff; box-shadow: inset 0 0 0 2px #9333ea; }
+      50% { background-color: #e9d5ff; box-shadow: inset 0 0 0 3px #7e22ce; }
+    }
+    @keyframes pulseRedNullCell {
+      0%, 100% { background-color: #fee2e2; transform: scale(1); }
+      50% { background-color: #fecaca; transform: scale(1.03); }
+    }
+    .spotlight-common-row {
+      background-color: #dcfce7 !important;
+      transition: background-color 0.25s ease;
+    }
+    .spotlight-left-row {
+      animation: pulseBlueSpotlight 1.3s ease-in-out infinite;
+      font-weight: 700;
+    }
+    .spotlight-right-row {
+      animation: pulsePurpleSpotlight 1.3s ease-in-out infinite;
+      font-weight: 700;
+    }
+    .spotlight-null-cell {
+      animation: pulseRedNullCell 1.1s ease-in-out infinite;
+      outline: 2px solid #dc2626;
+      outline-offset: -2px;
+    }
+    .trace-active-source {
+      background-color: #fef08a !important;
+      outline: 2.5px solid #ca8a04;
+      outline-offset: -2px;
+    }
+    .trace-highlight-result {
+      background-color: #fef9c3 !important;
+      outline: 2.5px solid #eab308;
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+    .trace-dimmed-result {
+      opacity: 0.35;
+      transition: opacity 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP ACADEMIC HEADER -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center font-mono-sql font-bold text-lg shadow-inner shrink-0">
+          SQL
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">M3B(09) Relational Databases</span>
+            <span class="text-xs text-slate-400 hidden sm:inline">Secondary ICT Interactive Lab</span>
+          </div>
+          <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight text-white leading-snug">
+            SQL Outer Join Interactive Lab: <span class="text-amber-300">Why INNER JOIN Isn't Enough &amp; How LEFT JOIN Solves It</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Schema Toggle Button -->
+      <div class="flex items-center gap-2 self-start lg:self-auto">
+        <button id="btn-toggle-schema" onclick="toggleSchemaDrawer()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 3.6 3 8 3s8-1 8-3V7M4 7c0 2 3.6 3 8 3s8-1 8-3M4 7c0-2 3.6-3 8-3s8 1 8 3m0 5c0 2-3.6 3-8 3s-8-1-8-3"/>
+          </svg>
+          <span id="schema-btn-label">View Table Schema &amp; Common Field</span>
+          <svg id="schema-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE SCHEMA & COMMON FIELD BAR -->
+    <div id="schema-drawer" class="hidden bg-slate-800/95 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex flex-col md:flex-row items-stretch justify-between gap-4">
+          <!-- Left Table Schema: teacher -->
+          <div class="flex-1 bg-slate-900/90 border border-blue-500/40 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-blue-600 text-white">Left Table: teacher</span>
+              <span class="text-xs text-blue-300 font-mono-sql">3 Records (001, 002, 004)</span>
+            </div>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-1.5 px-2">Field Name</th>
+                  <th class="py-1.5 px-2">Type</th>
+                  <th class="py-1.5 px-2">Description</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-mono-sql">
+                <tr class="bg-amber-500/10 text-amber-300 font-semibold">
+                  <td class="py-1.5 px-2">TID 🔑</td>
+                  <td class="py-1.5 px-2">Character</td>
+                  <td class="py-1.5 px-2 font-sans">Teacher ID (Common Field)</td>
+                </tr>
+                <tr class="text-slate-200">
+                  <td class="py-1.5 px-2">name</td>
+                  <td class="py-1.5 px-2">Character</td>
+                  <td class="py-1.5 px-2 font-sans">Teacher Name</td>
+                </tr>
+                <tr class="text-slate-200">
+                  <td class="py-1.5 px-2">phone</td>
+                  <td class="py-1.5 px-2">Character</td>
+                  <td class="py-1.5 px-2 font-sans">Teacher Phone No</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Common Field Connector Bridge -->
+          <div class="flex flex-col items-center justify-center px-3 py-2 bg-amber-500/10 border border-amber-400/30 rounded-xl text-center shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Common Field</span>
+            <div class="my-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-900 font-mono-sql font-extrabold text-xs shadow">
+              teacher.TID = subject.TID
+            </div>
+            <p class="text-[11px] text-slate-300 max-w-[180px]">Links each class subject to the teacher assigned to teach it.</p>
+          </div>
+
+          <!-- Right Table Schema: subject -->
+          <div class="flex-1 bg-slate-900/90 border border-emerald-500/40 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-600 text-white">Right Table: subject</span>
+              <span class="text-xs text-emerald-300 font-mono-sql">4 Records (1A/1B classes)</span>
+            </div>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-1.5 px-2">Field Name</th>
+                  <th class="py-1.5 px-2">Type</th>
+                  <th class="py-1.5 px-2">Description</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-mono-sql">
+                <tr class="text-slate-200">
+                  <td class="py-1.5 px-2">name</td>
+                  <td class="py-1.5 px-2">Character</td>
+                  <td class="py-1.5 px-2 font-sans">Subject Name</td>
+                </tr>
+                <tr class="text-slate-200">
+                  <td class="py-1.5 px-2">class</td>
+                  <td class="py-1.5 px-2">Character</td>
+                  <td class="py-1.5 px-2 font-sans">Class</td>
+                </tr>
+                <tr class="bg-amber-500/10 text-amber-300 font-semibold">
+                  <td class="py-1.5 px-2">TID 🔗</td>
+                  <td class="py-1.5 px-2">Character</td>
+                  <td class="py-1.5 px-2 font-sans">Teacher ID (Common Field)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-STAGE STEPPER NAVIGATION -->
+    <nav class="bg-white text-slate-800 border-t border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 py-2" id="stepper-nav">
+          <button onclick="goToStage(1)" id="nav-stage-1" class="stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition">
+            <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">1</span>
+            <div class="overflow-hidden">
+              <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">The Problem</div>
+              <div class="text-xs font-bold truncate">INNER JOIN Problem</div>
+            </div>
+          </button>
+
+          <button onclick="goToStage(2)" id="nav-stage-2" class="stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition">
+            <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">2</span>
+            <div class="overflow-hidden">
+              <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">The Solution</div>
+              <div class="text-xs font-bold truncate">LEFT JOIN Solution</div>
+            </div>
+          </button>
+
+          <button onclick="goToStage(3)" id="nav-stage-3" class="stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition">
+            <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">3</span>
+            <div class="overflow-hidden">
+              <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Handout Sheet</div>
+              <div class="text-xs font-bold truncate">📊 Compare All Joins (a–d)</div>
+            </div>
+          </button>
+
+          <button onclick="goToStage(4)" id="nav-stage-4" class="stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition">
+            <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">4</span>
+            <div class="overflow-hidden">
+              <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">IS NULL &amp; NOT IN</div>
+              <div class="text-xs font-bold truncate">Find Unmatched</div>
+            </div>
+          </button>
+
+          <button onclick="goToStage(5)" id="nav-stage-5" class="stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition">
+            <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">5</span>
+            <div class="overflow-hidden">
+              <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Live Data</div>
+              <div class="text-xs font-bold truncate">Live "What-If" Sandbox</div>
+            </div>
+          </button>
+
+          <button onclick="goToStage(6)" id="nav-stage-6" class="stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition">
+            <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">6</span>
+            <div class="overflow-hidden">
+              <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Q4 &amp; Q5</div>
+              <div class="text-xs font-bold truncate">Exam Mastery</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- STAGE 1: THE PROBLEM — WHY INNER JOIN FAILS THE MISSION             -->
+    <!-- =================================================================== -->
+    <section id="stage-1" class="stage-section space-y-6">
+      <!-- Scenario Mission Banner -->
+      <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-blue-700/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold uppercase tracking-wider">
+            <span>🎯 Stage 1 Mission</span>
+            <span>•</span>
+            <span>Testing INNER JOIN</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">
+            School Principal's Task:
+          </h2>
+          <p class="text-sm sm:text-base text-blue-100 leading-relaxed max-w-3xl">
+            "Generate a complete list of <strong class="text-amber-300 underline decoration-amber-400">ALL teachers</strong> in our school and the classes they teach — <strong class="text-white">including teachers currently with NO classes assigned</strong>."
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15 shrink-0 text-xs space-y-1 max-w-xs">
+          <div class="font-bold text-amber-300">First Attempt: Standard INNER JOIN</div>
+          <p class="text-slate-200">Let's run <code class="font-mono-sql bg-slate-900/70 px-1.5 py-0.5 rounded">JOIN</code> (Inner Join) and watch row-by-row what happens to our 3 teachers!</p>
+        </div>
+      </div>
+
+      <!-- SQL Console & Playback Controls -->
+      <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-800 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1">a) Inner Join SQL Statement</div>
+            <div class="font-mono-sql text-sm sm:text-base text-slate-100 bg-slate-950/90 px-4 py-2.5 rounded-xl border border-slate-800 overflow-x-auto">
+              <span class="text-pink-400 font-bold">SELECT</span> * <span class="text-pink-400 font-bold">FROM</span> <span class="text-blue-300 font-semibold">teacher t</span> <span class="text-amber-300 font-bold">JOIN</span> <span class="text-emerald-300 font-semibold">subject s</span> <span class="text-pink-400 font-bold">ON</span> t.TID = s.TID
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="playVisualizer('s1')" id="s1-btn-play" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 hover:bg-blue-500 text-white shadow transition">
+              ▶ Play Animation
+            </button>
+            <button onclick="stepVisualizer('s1')" id="s1-btn-step" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 text-white transition">
+              ⏭ Step-by-Step
+            </button>
+            <button onclick="instantVisualizer('s1')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              ⚡ Show Instant Result
+            </button>
+            <button onclick="resetVisualizer('s1')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              ↺ Reset
+            </button>
+
+            <!-- Speed Selector -->
+            <div class="flex items-center bg-slate-950 rounded-xl p-1 border border-slate-800 ml-auto sm:ml-1">
+              <span class="text-[11px] text-slate-400 px-2">Speed</span>
+              <button onclick="setSpeed(0.75)" class="speed-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white" data-speed="0.75">0.75x</button>
+              <button onclick="setSpeed(1)" class="speed-btn px-2 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white" data-speed="1">1x</button>
+              <button onclick="setSpeed(1.5)" class="speed-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white" data-speed="1.5">1.5x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Narration Status Bar -->
+        <div id="s1-status-bar" class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-200">
+          <div class="flex items-center gap-2.5">
+            <span id="s1-status-dot" class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse shrink-0"></span>
+            <span id="s1-status-text">Ready! Click <strong>▶ Play Animation</strong> or <strong>⏭ Step-by-Step</strong> to watch how <code class="font-mono-sql text-amber-300">INNER JOIN</code> scans every teacher.</span>
+          </div>
+          <span id="s1-step-counter" class="font-mono-sql text-xs text-slate-400 shrink-0">Step 0 / 3</span>
+        </div>
+      </div>
+
+      <!-- VISUALIZER WORKSPACE: LEFT TABLE + SVG BEAMS + RIGHT TABLE -->
+      <div id="s1-arena" class="relative bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200">
+        <!-- Dynamic SVG Overlay -->
+        <svg id="s1-svg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
+
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 lg:gap-4 items-start relative z-20">
+          <!-- LEFT TABLE: teacher -->
+          <div class="lg:col-span-5 bg-blue-50/50 border-2 border-blue-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="bg-blue-600 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-sql font-bold text-sm">teacher t</span>
+                <span class="text-[11px] bg-blue-800/70 px-2 py-0.5 rounded-full font-semibold">Left Table</span>
+              </div>
+              <span class="text-xs text-blue-100">3 rows</span>
+            </div>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-blue-100/90 text-blue-950 border-b border-blue-200 font-mono-sql text-xs">
+                  <th class="py-2.5 px-3 font-bold">TID 🔑</th>
+                  <th class="py-2.5 px-3">name</th>
+                  <th class="py-2.5 px-3">phone</th>
+                  <th class="py-2.5 px-2 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="s1-left-tbody" class="divide-y divide-blue-100 bg-white">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- CENTER JOIN BADGE -->
+          <div class="lg:col-span-1 flex lg:flex-col items-center justify-center py-1 lg:py-12 gap-2">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-mono-sql font-bold text-xs shadow border border-slate-700 text-center">
+              INNER<br class="hidden lg:inline"> JOIN
+            </div>
+            <div class="text-[11px] font-mono-sql text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+              t.TID = s.TID
+            </div>
+          </div>
+
+          <!-- RIGHT TABLE: subject -->
+          <div class="lg:col-span-5 bg-emerald-50/50 border-2 border-emerald-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="bg-emerald-600 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-sql font-bold text-sm">subject s</span>
+                <span class="text-[11px] bg-emerald-800/70 px-2 py-0.5 rounded-full font-semibold">Right Table</span>
+              </div>
+              <span class="text-xs text-emerald-100">4 rows</span>
+            </div>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-100/90 text-emerald-950 border-b border-emerald-200 font-mono-sql text-xs">
+                  <th class="py-2.5 px-3 font-bold">TID 🔗</th>
+                  <th class="py-2.5 px-3">name</th>
+                  <th class="py-2.5 px-3">class</th>
+                </tr>
+              </thead>
+              <tbody id="s1-right-tbody" class="divide-y divide-emerald-100 bg-white">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SQL RESULT TABLE FOR STAGE 1 -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+              <span>📋 SQL Result Table (`INNER JOIN`)</span>
+              <span id="s1-result-count" class="text-xs font-mono-sql px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">0 rows returned</span>
+            </h3>
+            <span class="text-xs text-slate-500">Only rows with matching <code class="font-mono-sql">TID</code> in BOTH tables survive!</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="font-mono-sql text-xs border-b border-slate-200">
+                  <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r border-blue-200">teacher.TID</th>
+                  <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r border-blue-200">teacher.name</th>
+                  <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r-2 border-slate-300">teacher.phone</th>
+                  <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950 border-r border-emerald-200">subject.name</th>
+                  <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950 border-r border-emerald-200">subject.class</th>
+                  <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950">subject.TID</th>
+                </tr>
+              </thead>
+              <tbody id="s1-result-tbody" class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td colspan="6" class="py-6 text-center text-slate-400 italic">Run or step through the query above to populate the SQL Result Table...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIAGNOSTIC ALERT CARD ("WHAT WENT WRONG?") -->
+      <div id="s1-diagnostic-card" class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-5 sm:p-6 shadow-sm transition-all duration-300">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase tracking-wider">
+              🚨 Diagnostic Report: What Went Wrong with INNER JOIN?
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-rose-950">
+              INNER JOIN failed the Principal's mission! Look at what disappeared:
+            </h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-rose-900">
+              <li class="flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-rose-200 text-rose-900 font-mono-sql font-bold text-xs shrink-0 mt-0.5">1. Missing Teacher</span>
+                <span>
+                  <strong>May Chan (<code class="font-mono-sql">TID = 002</code>) completely vanished!</strong> Because she currently teaches 0 classes, <code class="font-mono-sql">t.TID = s.TID</code> had no match, so <code class="font-mono-sql">INNER JOIN</code> silently dropped her. The Principal now falsely thinks the school only employs 2 teachers!
+                </span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-mono-sql font-bold text-xs shrink-0 mt-0.5">2. Side Observation</span>
+                <span>
+                  Notice <code class="font-mono-sql">English | 1B | TID = 003</code> in the <code class="font-mono-sql">subject</code> table also disappeared because no teacher in <code class="font-mono-sql">teacher</code> has <code class="font-mono-sql">TID = 003</code>! (We will compare all 4 joins in Tab 3 &amp; Tab 5.)
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="shrink-0">
+            <button onclick="goToStage(2)" class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition transform hover:-translate-y-0.5">
+              <span>🛡️ Fix This Missing Teacher Problem with LEFT JOIN</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 2: THE SOLUTION — LEFT [OUTER] JOIN RESCUES UNMATCHED ROWS    -->
+    <!-- =================================================================== -->
+    <section id="stage-2" class="stage-section hidden space-y-6">
+      <!-- Concept Definition Banner -->
+      <div class="bg-gradient-to-r from-indigo-950 via-blue-900 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-indigo-700/40 space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
+          🛡️ Stage 2 Solution • Left Outer Join
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">
+          How <code class="font-mono-sql text-amber-300">LEFT [OUTER] JOIN</code> Rescues Unmatched Left Rows
+        </h2>
+        <p class="text-sm sm:text-base text-blue-100 leading-relaxed max-w-4xl">
+          A <strong class="text-white">Left Outer Join</strong> (<code class="font-mono-sql text-amber-300">LEFT JOIN</code> or <code class="font-mono-sql text-amber-300">LEFT OUTER JOIN</code>), in addition to the inner join matches, <strong class="text-amber-300 underline decoration-amber-400">preserves every row in the left table</strong> (<code class="font-mono-sql">teacher</code>) and supplies <span class="px-1.5 py-0.5 rounded bg-rose-500/30 border border-rose-400/50 text-rose-200 font-mono-sql font-bold italic text-xs">NULL</span> values for columns from the right table (<code class="font-mono-sql">subject</code>) when there is no match.
+        </p>
+      </div>
+
+      <!-- SQL Console with Interactive Hover Tooltips + Playback Controls -->
+      <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-800 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">b) Left Outer Join SQL Statement</span>
+              <span class="text-[11px] text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">💡 Hover highlighted SQL terms!</span>
+            </div>
+            <div class="font-mono-sql text-sm sm:text-base text-slate-100 bg-slate-950/90 px-4 py-3 rounded-xl border border-slate-800 overflow-x-visible flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <span class="text-pink-400 font-bold">SELECT</span> * <span class="text-pink-400 font-bold">FROM</span>
+              <span class="sql-token text-blue-300 font-bold bg-blue-500/15">
+                teacher t
+                <span class="tooltip-box"><strong class="text-blue-300">Left Table (Protected 🛡️):</strong> Written to the LEFT of <code>LEFT JOIN</code>. Every single record in <code>teacher</code> is guaranteed to appear in the result!</span>
+              </span>
+              <span class="sql-token text-amber-300 font-extrabold bg-amber-500/15">
+                LEFT JOIN
+                <span class="tooltip-box"><strong class="text-amber-300">LEFT [OUTER] JOIN:</strong> Keeps all matched rows PLUS preserves any unmatched rows from the Left Table (<code>OUTER</code> keyword is optional).</span>
+              </span>
+              <span class="sql-token text-emerald-300 font-bold bg-emerald-500/15">
+                subject s
+                <span class="tooltip-box"><strong class="text-emerald-300">Right Table:</strong> Supplies matching class details. If no match exists for a teacher, all <code>subject</code> fields become <code>NULL</code>.</span>
+              </span>
+              <span class="sql-token text-pink-300 font-bold">
+                ON t.TID = s.TID
+                <span class="tooltip-box"><strong class="text-pink-300">Join Condition:</strong> Matches Teacher ID in <code>teacher</code> with Teacher ID in <code>subject</code>.</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="playVisualizer('s2')" id="s2-btn-play" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition">
+              ▶ Play Animation
+            </button>
+            <button onclick="stepVisualizer('s2')" id="s2-btn-step" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 text-white transition">
+              ⏭ Step-by-Step
+            </button>
+            <button onclick="instantVisualizer('s2')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              ⚡ Show Instant Result
+            </button>
+            <button onclick="resetVisualizer('s2')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Narration Status Bar -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-200">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <span id="s2-status-text">Ready! Watch Phase A (Inner Matches) followed by Phase B (Left Table Preservation Rescue for <code class="font-mono-sql text-amber-300">TID = 002</code>).</span>
+          </div>
+          <span id="s2-step-counter" class="font-mono-sql text-xs text-slate-400 shrink-0">Step 0 / 3</span>
+        </div>
+      </div>
+
+      <!-- VISUALIZER WORKSPACE FOR STAGE 2 -->
+      <div id="s2-arena" class="relative bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200">
+        <svg id="s2-svg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
+
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 lg:gap-4 items-start relative z-20">
+          <!-- LEFT TABLE: teacher (Protected) -->
+          <div class="lg:col-span-5 bg-blue-50/50 border-2 border-amber-400 rounded-xl overflow-hidden shadow-sm">
+            <div class="bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-sql font-bold text-sm">teacher t</span>
+                <span class="text-[11px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-extrabold">🛡️ Left Table (Preserved)</span>
+              </div>
+            </div>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-blue-100/90 text-blue-950 border-b border-blue-200 font-mono-sql text-xs">
+                  <th class="py-2.5 px-3 font-bold">TID 🔑</th>
+                  <th class="py-2.5 px-3">name</th>
+                  <th class="py-2.5 px-3">phone</th>
+                  <th class="py-2.5 px-2 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="s2-left-tbody" class="divide-y divide-blue-100 bg-white"></tbody>
+            </table>
+          </div>
+
+          <!-- CENTER JOIN BADGE -->
+          <div class="lg:col-span-1 flex lg:flex-col items-center justify-center py-1 lg:py-12 gap-2">
+            <div class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-mono-sql font-extrabold text-xs shadow border border-amber-500 text-center">
+              LEFT<br class="hidden lg:inline"> JOIN
+            </div>
+            <div class="text-[11px] font-mono-sql text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+              t.TID = s.TID
+            </div>
+          </div>
+
+          <!-- RIGHT TABLE: subject -->
+          <div class="lg:col-span-5 bg-emerald-50/50 border-2 border-emerald-200 rounded-xl overflow-hidden shadow-sm">
+            <div class="bg-emerald-600 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-sql font-bold text-sm">subject s</span>
+                <span class="text-[11px] bg-emerald-800/70 px-2 py-0.5 rounded-full font-semibold">Right Table (Supplies NULL if unmatched)</span>
+              </div>
+            </div>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-100/90 text-emerald-950 border-b border-emerald-200 font-mono-sql text-xs">
+                  <th class="py-2.5 px-3 font-bold">TID 🔗</th>
+                  <th class="py-2.5 px-3">name</th>
+                  <th class="py-2.5 px-3">class</th>
+                </tr>
+              </thead>
+              <tbody id="s2-right-tbody" class="divide-y divide-emerald-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SQL RESULT TABLE FOR STAGE 2 -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">📋 SQL Result Table (`LEFT JOIN`)</h3>
+              <span id="s2-result-count" class="text-xs font-mono-sql px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">0 rows returned</span>
+              <span id="s2-phase-badge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">First 3 rows are identical to INNER JOIN!</span>
+            </div>
+
+            <!-- Toggle Compare INNER vs LEFT -->
+            <button onclick="toggleCompareSplit()" id="btn-compare-toggle" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+              ⚖️ Compare INNER vs LEFT JOIN Side-by-Side
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="font-mono-sql text-xs border-b border-slate-200">
+                  <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r border-blue-200">teacher.TID</th>
+                  <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r border-blue-200">teacher.name</th>
+                  <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r-2 border-slate-300">teacher.phone</th>
+                  <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950 border-r border-emerald-200">subject.name</th>
+                  <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950 border-r border-emerald-200">subject.class</th>
+                  <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950">subject.TID</th>
+                </tr>
+              </thead>
+              <tbody id="s2-result-tbody" class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td colspan="6" class="py-6 text-center text-slate-400 italic">Click ▶ Play Animation or ⚡ Show Instant Result to see how LEFT JOIN rescues May Chan!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEY STUDY NOTES & SIDE-BY-SIDE COMPARISON PANEL -->
+      <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider">
+            📌 Official M3B(09) Key Study Notes
+          </div>
+          <span class="text-xs font-semibold text-amber-900">Must-Know Points for ICT Exams</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <strong>Note 1:</strong> The <strong>first three rows</strong> (<code class="font-mono-sql text-blue-700">001</code> Chinese 1A, <code class="font-mono-sql text-blue-700">001</code> Chinese 1B, and <code class="font-mono-sql text-blue-700">004</code> English 1A) are <strong>the same as that in the inner join</strong>.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <strong>Note 2:</strong> The record of <code class="font-mono-sql font-bold text-amber-700">TID = 002</code> in the left table <code class="font-mono-sql">“teacher”</code> is <strong>preserved</strong>, and the values in the fields of the right table (<code class="font-mono-sql">subject</code>) are all <span class="null-badge">NULL</span>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Collapsible Side-by-Side Split View -->
+        <div id="compare-split-box" class="hidden pt-3 border-t border-amber-200">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- INNER JOIN 3 ROWS -->
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">a) INNER JOIN Result (3 Rows)</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">❌ Missing TID = 002</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse font-mono-sql">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b">
+                      <th class="p-1.5">t.TID</th><th class="p-1.5">t.name</th><th class="p-1.5">s.name</th><th class="p-1.5">s.class</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y">
+                    <tr><td class="p-1.5">001</td><td class="p-1.5">Peter Wong</td><td class="p-1.5">Chinese</td><td class="p-1.5">1A</td></tr>
+                    <tr><td class="p-1.5">001</td><td class="p-1.5">Peter Wong</td><td class="p-1.5">Chinese</td><td class="p-1.5">1B</td></tr>
+                    <tr><td class="p-1.5">004</td><td class="p-1.5">Jacky Leung</td><td class="p-1.5">English</td><td class="p-1.5">1A</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- LEFT JOIN 4 ROWS -->
+            <div class="bg-white rounded-xl p-3.5 border-2 border-amber-400">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-900">b) LEFT OUTER JOIN Result (4 Rows)</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">🛡️ Preserves TID = 002 + NULLs</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse font-mono-sql">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b">
+                      <th class="p-1.5">t.TID</th><th class="p-1.5">t.name</th><th class="p-1.5">s.name</th><th class="p-1.5">s.class</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y">
+                    <tr><td class="p-1.5">001</td><td class="p-1.5">Peter Wong</td><td class="p-1.5">Chinese</td><td class="p-1.5">1A</td></tr>
+                    <tr><td class="p-1.5">001</td><td class="p-1.5">Peter Wong</td><td class="p-1.5">Chinese</td><td class="p-1.5">1B</td></tr>
+                    <tr><td class="p-1.5">004</td><td class="p-1.5">Jacky Leung</td><td class="p-1.5">English</td><td class="p-1.5">1A</td></tr>
+                    <tr class="bg-amber-50 font-bold"><td class="p-1.5">002</td><td class="p-1.5">May Chan</td><td class="p-1.5"><span class="null-badge">NULL</span></td><td class="p-1.5"><span class="null-badge">NULL</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 3 (NEW): COMPARE ALL JOINS (a-d HANDOUT VIEW + TEACHER TOOLS) -->
+    <!-- =================================================================== -->
+    <section id="stage-3" class="stage-section hidden space-y-6">
+      <!-- Top Classroom Orientation Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-extrabold uppercase tracking-wider">
+            📄 Official Handout Comparison Sheet (a – d)
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Compare All Four Joins Side-by-Side: <span class="text-blue-700">Inner</span>, <span class="text-indigo-700">Left Outer</span>, <span class="text-purple-700">Right Outer</span> &amp; <span class="text-emerald-700">Full Outer</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Click or hover any row in <code class="font-mono-sql font-bold text-slate-800">teacher</code> or <code class="font-mono-sql font-bold text-slate-800">subject</code> below, or use the <strong>Classroom Spotlight Toolbar</strong> to show students exact row differences!
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="goToStage(1)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow transition">
+            <span>← Start Lesson from Step 1</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION A1: PRINTED HANDOUT SCHEMA DIAGRAM WITH CURVED RED "COMMON FIELD" SVG ARROW -->
+      <div id="handout-schema-arena" class="relative bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-300">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+          3. Suppose a database contains the following two tables:
+        </div>
+
+        <!-- Dynamic SVG Red Curved Double-Headed Arrow Overlay -->
+        <svg id="handout-common-svg" class="pointer-events-none absolute inset-0 w-full h-full z-20"></svg>
+
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 lg:gap-2 items-start relative z-10">
+          <!-- Left Schema Table: teacher -->
+          <div class="lg:col-span-5">
+            <table class="handout-table text-xs sm:text-sm bg-white">
+              <thead>
+                <tr>
+                  <th colspan="3" class="text-left font-bold bg-slate-100 text-slate-900 text-sm">teacher</th>
+                </tr>
+                <tr class="bg-slate-50 italic font-semibold text-center text-slate-800">
+                  <th>Field Name</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr id="handout-schema-left-tid" class="font-bold bg-red-50/50 text-slate-950">
+                  <td>TID</td>
+                  <td>Character</td>
+                  <td>Teacher ID</td>
+                </tr>
+                <tr>
+                  <td>name</td>
+                  <td>Character</td>
+                  <td>Teacher Name</td>
+                </tr>
+                <tr>
+                  <td>phone</td>
+                  <td>Character</td>
+                  <td>Teacher Phone No</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Center Spacer for Red "Common Field" Curved Arrow -->
+          <div class="lg:col-span-1 flex flex-col items-center justify-center py-2 lg:py-8">
+            <span class="text-xs font-bold text-red-600 tracking-tight bg-white/90 px-1.5 py-0.5 rounded lg:hidden border border-red-200">
+              ↕ Common Field: TID
+            </span>
+          </div>
+
+          <!-- Right Schema Table: subject -->
+          <div class="lg:col-span-5">
+            <table class="handout-table text-xs sm:text-sm bg-white">
+              <thead>
+                <tr>
+                  <th colspan="3" class="text-left font-bold bg-slate-100 text-slate-900 text-sm">subject</th>
+                </tr>
+                <tr class="bg-slate-50 italic font-semibold text-center text-slate-800">
+                  <th>Field Name</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr>
+                  <td>name</td>
+                  <td>Character</td>
+                  <td>Subject Name</td>
+                </tr>
+                <tr>
+                  <td>class</td>
+                  <td>Character</td>
+                  <td>Class</td>
+                </tr>
+                <tr id="handout-schema-right-tid" class="font-bold bg-red-50/50 text-slate-950">
+                  <td>TID</td>
+                  <td>Character</td>
+                  <td>Teacher ID</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION A2: SOURCE DATA TABLES (PINNABLE + INTERACTIVE HOVER/CLICK TRACING) -->
+      <div id="handout-source-wrapper" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border-2 border-slate-300 transition-all">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="font-semibold text-sm sm:text-base text-slate-900">Suppose the tables contain the following data:</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">
+              👆 Click or hover any row to trace it across a, b, c, d!
+            </span>
+            <button id="btn-clear-trace" onclick="clearHandoutTrace()" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-white font-bold hover:bg-slate-700">
+              ✕ Clear Locked Row Trace
+            </button>
+          </div>
+
+          <button id="btn-pin-source" onclick="togglePinSourceTables()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+            📌 Pin Source Tables While Scrolling
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <!-- Source teacher Data Table -->
+          <div>
+            <table class="handout-table text-xs sm:text-sm bg-white">
+              <thead>
+                <tr>
+                  <th colspan="3" class="text-left font-bold bg-blue-50 text-slate-900">
+                    teacher <span class="text-xs font-normal text-blue-700 ml-1">(Left Table — 3 records)</span>
+                  </th>
+                </tr>
+                <tr class="bg-slate-50 italic font-semibold text-center">
+                  <th>TID</th>
+                  <th>name</th>
+                  <th>phone</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr id="h-src-t-001"
+                    onmouseenter="hoverHandoutTrace('T', '001')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('T', '001')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td class="font-mono-sql font-semibold">001</td>
+                  <td>Peter Wong</td>
+                  <td class="font-mono-sql">89127563</td>
+                </tr>
+                <tr id="h-src-t-002"
+                    onmouseenter="hoverHandoutTrace('T', '002')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('T', '002')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td class="font-mono-sql font-semibold">002</td>
+                  <td>May Chan</td>
+                  <td class="font-mono-sql">77337789</td>
+                </tr>
+                <tr id="h-src-t-004"
+                    onmouseenter="hoverHandoutTrace('T', '004')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('T', '004')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td class="font-mono-sql font-semibold">004</td>
+                  <td>Jacky Leung</td>
+                  <td class="font-mono-sql">23436113</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Source subject Data Table -->
+          <div>
+            <table class="handout-table text-xs sm:text-sm bg-white">
+              <thead>
+                <tr>
+                  <th colspan="3" class="text-left font-bold bg-emerald-50 text-slate-900">
+                    subject <span class="text-xs font-normal text-emerald-700 ml-1">(Right Table — 4 records)</span>
+                  </th>
+                </tr>
+                <tr class="bg-slate-50 italic font-semibold text-center">
+                  <th>name</th>
+                  <th>class</th>
+                  <th>TID</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr id="h-src-s-0"
+                    onmouseenter="hoverHandoutTrace('S', '0')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('S', '0')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td>Chinese</td>
+                  <td class="font-mono-sql">1A</td>
+                  <td class="font-mono-sql font-semibold">001</td>
+                </tr>
+                <tr id="h-src-s-1"
+                    onmouseenter="hoverHandoutTrace('S', '1')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('S', '1')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td>English</td>
+                  <td class="font-mono-sql">1A</td>
+                  <td class="font-mono-sql font-semibold">004</td>
+                </tr>
+                <tr id="h-src-s-2"
+                    onmouseenter="hoverHandoutTrace('S', '2')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('S', '2')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td>Chinese</td>
+                  <td class="font-mono-sql">1B</td>
+                  <td class="font-mono-sql font-semibold">001</td>
+                </tr>
+                <tr id="h-src-s-3"
+                    onmouseenter="hoverHandoutTrace('S', '3')"
+                    onmouseleave="unhoverHandoutTrace()"
+                    onclick="lockHandoutTrace('S', '3')"
+                    class="cursor-pointer hover:bg-yellow-50 transition">
+                  <td>English</td>
+                  <td class="font-mono-sql">1B</td>
+                  <td class="font-mono-sql font-semibold">003</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B: INTERACTIVE TEACHER COMPARISON TOOLBAR -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-lg border border-slate-800 space-y-3">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+              🔦 Classroom Spotlight Controls (Click to Highlight Differences Across a, b, c, d)
+            </div>
+            <div class="flex flex-wrap gap-2" id="spotlight-btn-group">
+              <button onclick="setHandoutSpotlight('normal')" data-spot="normal" class="spot-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 shadow transition">
+                🔄 Normal Handout View
+              </button>
+              <button onclick="setHandoutSpotlight('common')" data-spot="common" class="spot-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">
+                🟢 Highlight Common 3 Matched Rows
+              </button>
+              <button onclick="setHandoutSpotlight('left002')" data-spot="left002" class="spot-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 transition">
+                🔵 Spotlight Left Unmatched (002 May Chan)
+              </button>
+              <button onclick="setHandoutSpotlight('right003')" data-spot="right003" class="spot-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 transition">
+                🟣 Spotlight Right Unmatched (003 English 1B)
+              </button>
+              <button onclick="setHandoutSpotlight('nulls')" data-spot="nulls" class="spot-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">
+                🔴 Pulse All NULL Cells (Left vs Right Position)
+              </button>
+            </div>
+          </div>
+
+          <!-- Layout & Classroom Quiz Hide/Reveal Controls -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-800">
+            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+              <button id="btn-layout-stacked" onclick="setHandoutLayout('stacked')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
+                📄 Stacked (a→b→c→d)
+              </button>
+              <button id="btn-layout-grid" onclick="setHandoutLayout('grid')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                ⊞ 2×2 Matrix
+              </button>
+            </div>
+
+            <button id="btn-quiz-toggle-all" onclick="toggleAllHandoutResults()" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition">
+              👁️ Hide All Results (Quiz Class)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Spotlight Teaching Banner -->
+        <div id="spotlight-caption-bar" class="bg-slate-800/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-200">
+          📖 <strong>Normal Handout View:</strong> Exact SQL queries and result tables matching the printed worksheet (<span class="text-red-400 font-mono-sql font-bold">RED</span> = SQL keywords &amp; <em>NULL</em>; <span class="text-blue-300 font-mono-sql font-bold">BLUE</span> = tables &amp; join condition).
+        </div>
+      </div>
+
+      <!-- SECTION C: THE FOUR JOIN RESULT CARDS (a, b, c, d) -->
+      <div id="handout-cards-grid" class="grid grid-cols-1 gap-6">
+        <!-- Populated dynamically by renderHandoutJoinCards() -->
+      </div>
+
+      <!-- SECTION D: AT-A-GLANCE 4-JOIN SUMMARY MATRIX TABLE -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-300 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">📊 Quick Exam Revision Summary</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">At-a-Glance Comparison Matrix (`a` vs `b` vs `c` vs `d`)</h3>
+          </div>
+          <span class="text-xs text-slate-500">Compare row counts, preserved records, NULL positions &amp; MS Access support</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-300">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-3 px-3.5 border-r border-slate-700">Join Feature</th>
+                <th class="py-3 px-3.5 border-r border-slate-700">a) <code class="font-mono-sql text-amber-300">JOIN</code> (Inner)</th>
+                <th class="py-3 px-3.5 border-r border-slate-700">b) <code class="font-mono-sql text-blue-300">LEFT JOIN</code></th>
+                <th class="py-3 px-3.5 border-r border-slate-700">c) <code class="font-mono-sql text-purple-300">RIGHT JOIN</code></th>
+                <th class="py-3 px-3.5">d) <code class="font-mono-sql text-emerald-300">FULL JOIN</code></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-slate-50/80 font-semibold">
+                <td class="py-2.5 px-3.5 border-r border-slate-200">Total Rows Returned</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-mono-sql">3 rows</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-mono-sql text-blue-800">4 rows</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-mono-sql text-purple-800">4 rows</td>
+                <td class="py-2.5 px-3.5 font-mono-sql text-emerald-800">5 rows</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-semibold">Matched Records (<code class="font-mono-sql">001</code>, <code class="font-mono-sql">004</code>)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-emerald-700 font-semibold">✅ Included (3 rows)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-emerald-700 font-semibold">✅ Included (3 rows)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-emerald-700 font-semibold">✅ Included (3 rows)</td>
+                <td class="py-2.5 px-3.5 text-emerald-700 font-semibold">✅ Included (3 rows)</td>
+              </tr>
+              <tr class="bg-blue-50/35">
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-semibold">Unmatched Left (<code class="font-mono-sql">002 May Chan</code>)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-rose-600 font-bold">❌ Dropped</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-blue-800 font-bold">🛡️ Preserved (+ NULLs)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-rose-600 font-bold">❌ Dropped</td>
+                <td class="py-2.5 px-3.5 text-blue-800 font-bold">🛡️ Preserved (+ NULLs)</td>
+              </tr>
+              <tr class="bg-purple-50/35">
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-semibold">Unmatched Right (<code class="font-mono-sql">003 English 1B</code>)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-rose-600 font-bold">❌ Dropped</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-rose-600 font-bold">❌ Dropped</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-purple-800 font-bold">🛡️ Preserved (+ NULLs)</td>
+                <td class="py-2.5 px-3.5 text-purple-800 font-bold">🛡️ Preserved (+ NULLs)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-semibold">Where <span class="handout-null">NULL</span> Values Appear</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-slate-500">None</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-medium">Right columns (<code class="font-mono-sql text-emerald-800">subject.*</code>)</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-medium">Left columns (<code class="font-mono-sql text-blue-800">teacher.*</code>)</td>
+                <td class="py-2.5 px-3.5 font-medium">Both sides (<code class="font-mono-sql">subject.*</code> &amp; <code class="font-mono-sql">teacher.*</code>)</td>
+              </tr>
+              <tr class="bg-slate-50/80">
+                <td class="py-2.5 px-3.5 border-r border-slate-200 font-semibold">MS Access Support</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-emerald-700 font-bold">✅ Yes</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-emerald-700 font-bold">✅ Yes</td>
+                <td class="py-2.5 px-3.5 border-r border-slate-200 text-emerald-700 font-bold">✅ Yes</td>
+                <td class="py-2.5 px-3.5 text-amber-800 font-bold">⚠️ No — use <code class="font-mono-sql">UNION</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 4: FINDING UNMATCHED RECORDS (IS NULL, = NULL TRAP, NOT IN)   -->
+    <!-- =================================================================== -->
+    <section id="stage-4" class="stage-section hidden space-y-6">
+      <!-- Mission Upgrade Banner -->
+      <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-emerald-700/40 space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold uppercase tracking-wider">
+          🔍 Stage 4 Mission Upgrade • Finding Unmatched Records
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">
+          "List ONLY the names of teachers who are NOT teaching any classes."
+        </h2>
+        <p class="text-sm text-emerald-100 max-w-3xl">
+          The combination of <strong class="text-amber-300">Outer Join</strong> and <code class="font-mono-sql bg-slate-900/70 px-1.5 py-0.5 rounded text-amber-300">WHERE ... IS NULL</code> is a classic SQL superpower that isolates unmatched records!
+        </p>
+      </div>
+
+      <!-- INTERACTIVE 2-STEP FILTER PIPELINE & EXAM TRAP SIMULATOR -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">e) Interactive 2-Step Pipeline &amp; Exam Trap Simulator</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Test the Filter &amp; Avoid the <code class="font-mono-sql text-rose-600">= NULL</code> Exam Trap!</h3>
+          </div>
+
+          <!-- Pipeline Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="runStage3Pipeline('step1')" id="s3-btn-step1" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">
+              1️⃣ Step 1: Run LEFT JOIN (4 Rows)
+            </button>
+            <button onclick="runStage3Pipeline('isnull')" id="s3-btn-isnull" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+              2️⃣ Test WHERE s.TID IS NULL (✅ Correct)
+            </button>
+            <button onclick="runStage3Pipeline('eqnull')" id="s3-btn-eqnull" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition">
+              ⚠️ Test WHERE s.TID = NULL (Exam Trap!)
+            </button>
+          </div>
+        </div>
+
+        <!-- SQL Code Display -->
+        <div class="bg-slate-900 rounded-xl p-4 font-mono-sql text-xs sm:text-sm text-slate-100 border border-slate-800 overflow-x-auto">
+          <div><span class="text-pink-400 font-bold">SELECT</span> <span id="s3-sql-select" class="text-amber-300 font-bold">t.name</span> <span class="text-pink-400 font-bold">FROM</span> <span class="text-blue-300">teacher t</span> <span class="text-amber-300 font-bold">LEFT JOIN</span> <span class="text-emerald-300">subject s</span></div>
+          <div class="pl-4"><span class="text-pink-400 font-bold">ON</span> t.TID = s.TID</div>
+          <div id="s3-sql-where" class="pl-4 text-emerald-300 font-bold"><span class="text-pink-400">WHERE</span> s.TID IS NULL;</div>
+        </div>
+
+        <!-- EXAM TRAP WARNING BANNER (Hidden until = NULL clicked) -->
+        <div id="s3-trap-banner" class="hidden bg-rose-50 border-2 border-rose-500 rounded-xl p-4 animate-row-enter">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">🚨</span>
+            <div class="space-y-1">
+              <div class="font-extrabold text-rose-900 text-sm sm:text-base">
+                ⚠️ EXAM TRAP! Do NOT write <code class="font-mono-sql bg-rose-200 px-1.5 py-0.5 rounded">= NULL</code> !!!
+              </div>
+              <p class="text-xs sm:text-sm text-rose-800 leading-relaxed">
+                In SQL, <code class="font-mono-sql font-bold">NULL</code> represents an <strong>unknown / missing value</strong>. Comparing anything using <code class="font-mono-sql font-bold">= NULL</code> evaluates to <code class="font-mono-sql">UNKNOWN</code> (never <code class="font-mono-sql">TRUE</code>!), so the database returns <strong>0 rows (an empty table)</strong>! Always write <code class="font-mono-sql bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold">IS NULL</code> to check if a field has a NULL value.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pipeline Visualizer Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- Intermediate Joined Table (4 Rows) -->
+          <div class="lg:col-span-8 border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Intermediate Table after <code class="font-mono-sql">LEFT JOIN</code></span>
+              <span id="s3-filter-badge" class="text-xs font-semibold text-emerald-700">Filter: WHERE s.TID IS NULL</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="font-mono-sql text-xs bg-slate-50 border-b border-slate-200">
+                    <th class="py-2 px-3 text-blue-900">t.TID</th>
+                    <th class="py-2 px-3 text-blue-900">t.name</th>
+                    <th class="py-2 px-3 text-emerald-900">s.name</th>
+                    <th class="py-2 px-3 text-emerald-900">s.TID (Checked!)</th>
+                    <th class="py-2 px-3">WHERE Check</th>
+                  </tr>
+                </thead>
+                <tbody id="s3-pipeline-tbody" class="divide-y divide-slate-200">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Final Projected Output -->
+          <div class="lg:col-span-4 bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Final Query Output</span>
+              <span id="s3-output-badge" class="text-xs font-mono-sql px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">1 row</span>
+            </div>
+            <div class="overflow-hidden rounded-lg border border-slate-300 bg-white">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white font-mono-sql text-xs">
+                    <th class="py-2 px-3">name</th>
+                  </tr>
+                </thead>
+                <tbody id="s3-final-tbody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+            <p id="s3-output-caption" class="text-xs text-slate-600 leading-relaxed">
+              Only <strong>May Chan</strong> has <code class="font-mono-sql">s.TID IS NULL</code>, so only her <code class="font-mono-sql">t.name</code> is projected!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- "SAME RESULTS!" EQUIVALENCE EXPLORER (LEFT JOIN ... IS NULL vs NOT IN SUBQUERY) -->
+      <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border-2 border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-extrabold text-xs uppercase tracking-wider">🔄 Same Results!</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-indigo-950">
+              Two Ways to Find Unmatched Records: <code class="font-mono-sql">LEFT JOIN ... IS NULL</code> vs Subquery <code class="font-mono-sql">NOT IN</code>
+            </h3>
+          </div>
+          <button onclick="traceSubquery()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
+            ▶ Trace Subquery Step-by-Step
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <!-- Method 1: LEFT JOIN + IS NULL -->
+          <div class="bg-white rounded-xl p-4 border border-indigo-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded">Approach 1: Outer Join + IS NULL</span>
+                <span class="text-xs font-mono-sql text-slate-500">Result: May Chan</span>
+              </div>
+              <pre class="bg-slate-900 text-slate-100 font-mono-sql text-xs sm:text-sm p-3.5 rounded-xl overflow-x-auto leading-relaxed"><span class="text-pink-400 font-bold">SELECT</span> t.name
+<span class="text-pink-400 font-bold">FROM</span> teacher t
+<span class="text-amber-300 font-bold">LEFT JOIN</span> subject s <span class="text-pink-400 font-bold">ON</span> t.TID = s.TID
+<span class="text-pink-400 font-bold">WHERE</span> s.TID <span class="text-emerald-400 font-bold">IS NULL</span>;</pre>
+            </div>
+            <p class="text-xs text-slate-600">
+              <strong>How it works:</strong> Joins all teachers with subjects, fills unmatched teachers with <code class="font-mono-sql">NULL</code>, and filters for <code class="font-mono-sql">s.TID IS NULL</code>.
+            </p>
+          </div>
+
+          <!-- Method 2: Subquery NOT IN -->
+          <div class="bg-white rounded-xl p-4 border border-indigo-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded">Approach 2: Subquery NOT IN</span>
+                <span class="text-xs font-mono-sql text-slate-500">Result: May Chan</span>
+              </div>
+              <pre class="bg-slate-900 text-slate-100 font-mono-sql text-xs sm:text-sm p-3.5 rounded-xl overflow-x-auto leading-relaxed"><span class="text-pink-400 font-bold">SELECT</span> name
+<span class="text-pink-400 font-bold">FROM</span> teacher
+<span class="text-pink-400 font-bold">WHERE</span> TID <span class="text-amber-300 font-bold">NOT IN</span> (<span class="text-cyan-300">SELECT TID FROM subject</span>);</pre>
+            </div>
+
+            <!-- Interactive Subquery Trace Box -->
+            <div id="subquery-trace-box" class="bg-indigo-50/80 border border-indigo-200 rounded-lg p-3 text-xs space-y-1.5">
+              <div class="font-bold text-indigo-950">Interactive Subquery Execution Trace:</div>
+              <div id="sq-step-1" class="text-slate-700">1. Inner query <code class="font-mono-sql text-indigo-700">(SELECT TID FROM subject)</code> returns list: <code class="font-mono-sql font-bold">('001', '004', '001', '003')</code>.</div>
+              <div id="sq-step-2" class="text-slate-700">2. Outer query checks <code class="font-mono-sql">teacher</code> TIDs (<code class="font-mono-sql">001</code>, <code class="font-mono-sql">002</code>, <code class="font-mono-sql">004</code>): only <code class="font-mono-sql font-bold text-emerald-700">'002'</code> is <strong>NOT IN</strong> that list → outputs <strong>May Chan</strong>!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 5: INTERACTIVE JOIN SANDBOX (INNER, LEFT, RIGHT, FULL)        -->
+    <!-- =================================================================== -->
+    <section id="stage-5" class="stage-section hidden space-y-6">
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-slate-700 space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-bold uppercase tracking-wider">
+          🧪 Stage 5 Interactive "What-If" Join Sandbox • Mutate Data Live!
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold">
+          Test Live "What-If" Data Changes Across All 4 Joins (`INNER`, `LEFT`, `RIGHT`, `FULL`)!
+        </h2>
+        <p class="text-sm text-slate-300 max-w-4xl">
+          Earlier we noticed <code class="font-mono-sql text-emerald-300">English | 1B | TID = 003</code> in the <code class="font-mono-sql">subject</code> table has <strong>no matching teacher</strong>! Switch join modes below to see how <code class="font-mono-sql text-emerald-300">RIGHT JOIN</code> preserves unmatched right rows and <code class="font-mono-sql text-purple-300">FULL JOIN</code> preserves BOTH sides.
+        </p>
+      </div>
+
+      <!-- SANDBOX CONTROLS: 4 JOIN MODES + WHAT-IF DATA PILLS -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <!-- Join Mode Selector Tabs -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Choose SQL Join Type</div>
+            <div class="flex flex-wrap gap-2" id="sandbox-join-btns">
+              <button onclick="setSandboxJoin('INNER')" data-join="INNER" class="sb-join-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">
+                INNER JOIN
+              </button>
+              <button onclick="setSandboxJoin('LEFT')" data-join="LEFT" class="sb-join-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">
+                LEFT [OUTER] JOIN
+              </button>
+              <button onclick="setSandboxJoin('RIGHT')" data-join="RIGHT" class="sb-join-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">
+                RIGHT [OUTER] JOIN
+              </button>
+              <button onclick="setSandboxJoin('FULL')" data-join="FULL" class="sb-join-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition">
+                FULL [OUTER] JOIN
+              </button>
+            </div>
+          </div>
+
+          <!-- Live "What-If" Data Sandbox Pills -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Live "What-If" Data Experiments</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleSandboxMathForMay()" id="pill-may-math" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
+                + Assign Mathematics 2A to May Chan (002)
+              </button>
+              <button onclick="toggleSandboxMrHo()" id="pill-mr-ho" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition">
+                + Add Unassigned Teacher 005 (Mr. Ho)
+              </button>
+              <button onclick="resetSandboxData()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                ↺ Reset to Original Notes Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQL Query & Note Banner for Selected Join -->
+        <div class="bg-slate-900 rounded-xl p-4 text-slate-100 space-y-2 border border-slate-800">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span id="sb-sql-title" class="text-xs font-bold uppercase tracking-wider text-amber-300">c) Right Outer Join SQL</span>
+            <span id="sb-dbms-note" class="hidden text-xs px-2.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">
+              ⚠️ Note: FULL OUTER JOIN is not directly supported in MS Access (can be obtained using UNION).
+            </span>
+          </div>
+          <div id="sb-sql-code" class="font-mono-sql text-sm sm:text-base text-emerald-300 overflow-x-auto">
+            SELECT * FROM teacher t RIGHT JOIN subject s ON t.TID = s.TID
+          </div>
+          <p id="sb-explanation" class="text-xs sm:text-sm text-slate-300 pt-1"></p>
+        </div>
+
+        <!-- Sandbox Visual Tables + SVG Connector -->
+        <div id="sb-arena" class="relative pt-2">
+          <svg id="sb-svg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
+
+          <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 lg:gap-4 items-start relative z-20">
+            <!-- Sandbox Left Table -->
+            <div id="sb-left-card" class="lg:col-span-5 bg-blue-50/40 border-2 border-blue-200 rounded-xl overflow-hidden">
+              <div class="bg-blue-600 text-white px-4 py-2 flex items-center justify-between">
+                <span class="font-mono-sql font-bold text-xs sm:text-sm">teacher t (Left)</span>
+                <span id="sb-left-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-800">Standard</span>
+              </div>
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-blue-100 text-blue-950 font-mono-sql text-xs border-b border-blue-200">
+                    <th class="py-2 px-3">TID</th><th class="py-2 px-3">name</th><th class="py-2 px-3">phone</th>
+                  </tr>
+                </thead>
+                <tbody id="sb-left-tbody" class="divide-y divide-blue-100 bg-white"></tbody>
+              </table>
+            </div>
+
+            <!-- Join Mode Indicator -->
+            <div class="lg:col-span-1 flex lg:flex-col items-center justify-center py-1 lg:py-10">
+              <div id="sb-center-pill" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-mono-sql font-extrabold text-xs text-center shadow">
+                RIGHT<br class="hidden lg:inline"> JOIN
+              </div>
+            </div>
+
+            <!-- Sandbox Right Table -->
+            <div id="sb-right-card" class="lg:col-span-5 bg-emerald-50/40 border-2 border-emerald-200 rounded-xl overflow-hidden">
+              <div class="bg-emerald-600 text-white px-4 py-2 flex items-center justify-between">
+                <span class="font-mono-sql font-bold text-xs sm:text-sm">subject s (Right)</span>
+                <span id="sb-right-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-800">Standard</span>
+              </div>
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-emerald-100 text-emerald-950 font-mono-sql text-xs border-b border-emerald-200">
+                    <th class="py-2 px-3">TID</th><th class="py-2 px-3">name</th><th class="py-2 px-3">class</th>
+                  </tr>
+                </thead>
+                <tbody id="sb-right-tbody" class="divide-y divide-emerald-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sandbox Result Table -->
+          <div class="mt-6 pt-5 border-t border-slate-200">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>📋 Live Sandbox SQL Result</span>
+                <span id="sb-result-count" class="text-xs font-mono-sql px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold">4 rows</span>
+              </h3>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="font-mono-sql text-xs border-b border-slate-200">
+                    <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r border-blue-200">teacher.TID</th>
+                    <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r border-blue-200">teacher.name</th>
+                    <th class="py-2.5 px-3 bg-blue-100 text-blue-950 border-r-2 border-slate-300">teacher.phone</th>
+                    <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950 border-r border-emerald-200">subject.name</th>
+                    <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950 border-r border-emerald-200">subject.class</th>
+                    <th class="py-2.5 px-3 bg-emerald-100 text-emerald-950">subject.TID</th>
+                  </tr>
+                </thead>
+                <tbody id="sb-result-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 6: STUDENT MASTERY CHECK & EXAM PRACTICE ARENA                -->
+    <!-- =================================================================== -->
+    <section id="stage-6" class="stage-section hidden space-y-6">
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider">
+            🏆 Stage 6 Exam Practice Arena • M3B(09) Class Practice
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold">Student Mastery Check &amp; Past-Paper SQL Builders</h2>
+          <p class="text-sm text-amber-50">Complete the 3 interactive challenges below (MCQs, Table Tracing Q4, and HKALE 3-Table SQL Builder Q5) with instant feedback!</p>
+        </div>
+        <div class="bg-slate-950/35 backdrop-blur px-4 py-3 rounded-xl border border-white/20 text-center shrink-0">
+          <div class="text-xs uppercase tracking-wider text-amber-100 font-bold">Mastery Score</div>
+          <div id="mastery-score-display" class="text-2xl font-extrabold font-mono-sql">0 / 6</div>
+        </div>
+      </div>
+
+      <!-- CHALLENGE 1: 3 QUICK CONCEPT MCQs -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Part 1 • Concept Check</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Quick Concept Quiz (3 MCQs)</h3>
+          </div>
+        </div>
+
+        <div id="mcq-container" class="space-y-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- CHALLENGE 2: TABLE TRACING CHALLENGE (NOTES Q4 — TABLES A & B) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Part 2 • M3B(09) Class Practice Q4</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Table Tracing Challenge: Tables <code class="font-mono-sql">A</code> and <code class="font-mono-sql">B</code></h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchQ4Mode('LEFT')" id="q4-tab-left" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white">
+              Q4(d) A LEFT JOIN B
+            </button>
+            <button onclick="switchQ4Mode('RIGHT')" id="q4-tab-right" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Q4(e) A RIGHT JOIN B
+            </button>
+          </div>
+        </div>
+
+        <!-- Source Tables A and B -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+          <div class="border-2 border-blue-200 rounded-xl overflow-hidden">
+            <div class="bg-blue-600 text-white px-3 py-1.5 font-mono-sql font-bold text-xs">Table A (Left)</div>
+            <table class="w-full text-xs font-mono-sql text-center border-collapse">
+              <thead><tr class="bg-blue-50 border-b"><th class="p-1.5 bg-amber-100/70">X 🔑</th><th class="p-1.5">Y</th><th class="p-1.5">Z</th></tr></thead>
+              <tbody class="divide-y">
+                <tr><td class="p-1.5 font-bold">1</td><td class="p-1.5">2</td><td class="p-1.5">1</td></tr>
+                <tr><td class="p-1.5 font-bold">4</td><td class="p-1.5">2</td><td class="p-1.5">5</td></tr>
+                <tr><td class="p-1.5 font-bold">6</td><td class="p-1.5">3</td><td class="p-1.5">7</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="border-2 border-emerald-200 rounded-xl overflow-hidden">
+            <div class="bg-emerald-600 text-white px-3 py-1.5 font-mono-sql font-bold text-xs">Table B (Right)</div>
+            <table class="w-full text-xs font-mono-sql text-center border-collapse">
+              <thead><tr class="bg-emerald-50 border-b"><th class="p-1.5 bg-amber-100/70">X 🔗</th><th class="p-1.5">Y</th><th class="p-1.5">Z</th></tr></thead>
+              <tbody class="divide-y">
+                <tr><td class="p-1.5 font-bold">1</td><td class="p-1.5">3</td><td class="p-1.5">4</td></tr>
+                <tr><td class="p-1.5 font-bold">2</td><td class="p-1.5">2</td><td class="p-1.5">3</td></tr>
+                <tr><td class="p-1.5 font-bold">4</td><td class="p-1.5">1</td><td class="p-1.5">0</td></tr>
+                <tr><td class="p-1.5 font-bold">5</td><td class="p-1.5">2</td><td class="p-1.5">6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Q4 Interactive Predictor -->
+        <div id="q4-left-panel" class="space-y-3">
+          <div class="bg-slate-900 text-amber-300 font-mono-sql text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+            d) SELECT * FROM A LEFT JOIN B ON A.X = B.X
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700">
+            Look at <code class="font-mono-sql font-bold">A.X = 6</code> (Row 3 of Table A). Does <code class="font-mono-sql">6</code> exist in <code class="font-mono-sql">B.X</code>? Choose the correct values for Row 3 below and click <strong>Verify Table Trace</strong>:
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm font-mono-sql text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b">
+                  <th class="p-2 bg-blue-100">A.X</th><th class="p-2 bg-blue-100">A.Y</th><th class="p-2 bg-blue-100 border-r-2 border-slate-300">A.Z</th>
+                  <th class="p-2 bg-emerald-100">B.X</th><th class="p-2 bg-emerald-100">B.Y</th><th class="p-2 bg-emerald-100">B.Z</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr><td class="p-2">1</td><td class="p-2">2</td><td class="p-2 border-r-2 border-slate-200">1</td><td class="p-2">1</td><td class="p-2">3</td><td class="p-2">4</td></tr>
+                <tr><td class="p-2">4</td><td class="p-2">2</td><td class="p-2 border-r-2 border-slate-200">5</td><td class="p-2">4</td><td class="p-2">1</td><td class="p-2">0</td></tr>
+                <tr class="bg-amber-50">
+                  <td class="p-2 font-bold">6</td><td class="p-2 font-bold">3</td><td class="p-2 font-bold border-r-2 border-slate-200">7</td>
+                  <td class="p-2">
+                    <select id="q4-bx" class="border border-slate-300 rounded px-2 py-1 bg-white text-xs font-bold">
+                      <option value="">?</option><option value="NULL">NULL</option><option value="6">6</option><option value="0">0</option><option value="5">5</option>
+                    </select>
+                  </td>
+                  <td class="p-2">
+                    <select id="q4-by" class="border border-slate-300 rounded px-2 py-1 bg-white text-xs font-bold">
+                      <option value="">?</option><option value="NULL">NULL</option><option value="3">3</option><option value="2">2</option><option value="0">0</option>
+                    </select>
+                  </td>
+                  <td class="p-2">
+                    <select id="q4-bz" class="border border-slate-300 rounded px-2 py-1 bg-white text-xs font-bold">
+                      <option value="">?</option><option value="NULL">NULL</option><option value="7">7</option><option value="6">6</option><option value="0">0</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button onclick="checkQ4Trace()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition">
+              ✓ Verify Table Trace
+            </button>
+            <div id="q4-feedback" class="text-xs sm:text-sm font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Q4(e) RIGHT JOIN Reference Viewer -->
+        <div id="q4-right-panel" class="hidden space-y-3">
+          <div class="bg-slate-900 text-emerald-300 font-mono-sql text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+            e) SELECT * FROM A RIGHT JOIN B ON A.X = B.X
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700">
+            In <code class="font-mono-sql">A RIGHT JOIN B</code>, all 4 rows of Right Table <code class="font-mono-sql">B</code> (<code class="font-mono-sql">X = 1, 2, 4, 5</code>) are preserved! Since <code class="font-mono-sql">X = 2</code> and <code class="font-mono-sql">X = 5</code> do not exist in <code class="font-mono-sql">A.X</code>, their <code class="font-mono-sql">A.*</code> columns become <span class="null-badge">NULL</span>:
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm font-mono-sql text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b">
+                  <th class="p-2 bg-blue-100">A.X</th><th class="p-2 bg-blue-100">A.Y</th><th class="p-2 bg-blue-100 border-r-2 border-slate-300">A.Z</th>
+                  <th class="p-2 bg-emerald-100">B.X</th><th class="p-2 bg-emerald-100">B.Y</th><th class="p-2 bg-emerald-100">B.Z</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr><td class="p-2">1</td><td class="p-2">2</td><td class="p-2 border-r-2 border-slate-200">1</td><td class="p-2">1</td><td class="p-2">3</td><td class="p-2">4</td></tr>
+                <tr class="bg-emerald-50/70"><td class="p-2"><span class="null-badge">NULL</span></td><td class="p-2"><span class="null-badge">NULL</span></td><td class="p-2 border-r-2 border-slate-200"><span class="null-badge">NULL</span></td><td class="p-2 font-bold">2</td><td class="p-2 font-bold">2</td><td class="p-2 font-bold">3</td></tr>
+                <tr><td class="p-2">4</td><td class="p-2">2</td><td class="p-2 border-r-2 border-slate-200">5</td><td class="p-2">4</td><td class="p-2">1</td><td class="p-2">0</td></tr>
+                <tr class="bg-emerald-50/70"><td class="p-2"><span class="null-badge">NULL</span></td><td class="p-2"><span class="null-badge">NULL</span></td><td class="p-2 border-r-2 border-slate-200"><span class="null-badge">NULL</span></td><td class="p-2 font-bold">5</td><td class="p-2 font-bold">2</td><td class="p-2 font-bold">6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHALLENGE 3: EXAM SQL BUILDER (NOTES Q5 — HKALE 2003: STUDENT, REGISTRATION, COURSE) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="border-b border-slate-200 pb-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-purple-600">Part 3 • M3B(09) Class Practice Q5 (Modified from HKALE)</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Exam SQL Builder: 3-Table School Database</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">A school uses three database tables to manage students and subjects:</p>
+        </div>
+
+        <!-- 3-Table Schema Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+            <div class="font-mono-sql font-bold text-xs text-blue-900 mb-1">STUDENT</div>
+            <div class="text-xs font-mono-sql text-slate-700 space-y-0.5">
+              <div><strong class="text-amber-700">SID</strong> (Student ID, e.g. "10882")</div>
+              <div><strong>NAME</strong> (Student Name)</div>
+              <div><strong>ADDR</strong> (Home Address)</div>
+            </div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+            <div class="font-mono-sql font-bold text-xs text-amber-900 mb-1">REGISTRATION (Bridge Table)</div>
+            <div class="text-xs font-mono-sql text-slate-700 space-y-0.5">
+              <div><strong class="text-amber-700">SID</strong> (Student ID, e.g. "10882")</div>
+              <div><strong class="text-emerald-700">CCODE</strong> (Course Code, e.g. "17")</div>
+            </div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+            <div class="font-mono-sql font-bold text-xs text-emerald-900 mb-1">COURSE</div>
+            <div class="text-xs font-mono-sql text-slate-700 space-y-0.5">
+              <div><strong class="text-emerald-700">CCODE</strong> (Course Code, e.g. "17")</div>
+              <div><strong>TITLE</strong> (Course Title, e.g. "Economics")</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5(a) Builder -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="font-bold text-sm text-slate-900">
+            Q5(a) Task: List the names of the students that are <span class="text-rose-600 underline">not taking any subject</span>.
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-3.5 rounded-xl font-mono-sql text-xs sm:text-sm flex flex-wrap items-center gap-2">
+            <span class="text-pink-400 font-bold">SELECT</span>
+            <span>S.NAME</span>
+            <span class="text-pink-400 font-bold">FROM</span>
+            <span>student S</span>
+            <select id="q5a-join" class="bg-slate-800 text-amber-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- JOIN? --</option>
+              <option value="INNER JOIN">INNER JOIN</option>
+              <option value="LEFT JOIN">LEFT JOIN</option>
+              <option value="RIGHT JOIN">RIGHT JOIN</option>
+            </select>
+            <span>registration R</span>
+            <span class="text-pink-400 font-bold">ON</span>
+            <select id="q5a-on" class="bg-slate-800 text-cyan-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- CONDITION? --</option>
+              <option value="S.SID = R.SID">S.SID = R.SID</option>
+              <option value="S.SID = R.CCODE">S.SID = R.CCODE</option>
+            </select>
+            <span class="text-pink-400 font-bold">WHERE</span>
+            <select id="q5a-where" class="bg-slate-800 text-emerald-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- FILTER? --</option>
+              <option value="R.SID IS NULL">R.SID IS NULL</option>
+              <option value="R.SID = NULL">R.SID = NULL</option>
+              <option value="S.SID IS NULL">S.SID IS NULL</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button onclick="checkQ5a()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow transition">
+              ✓ Check Q5(a) SQL
+            </button>
+            <div id="q5a-feedback" class="text-xs sm:text-sm font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Q5(b) Builder (Accepts BOTH Official Notes RIGHT JOIN and Equivalent LEFT JOIN!) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="font-bold text-sm text-slate-900">
+            Q5(b) Task: List the names (<code class="font-mono-sql">TITLE</code>) of the subjects that <span class="text-rose-600 underline">no one is taking</span>.
+          </div>
+          <p class="text-xs text-slate-600">
+            💡 Tip: You can build EITHER the <code class="font-mono-sql">registration R RIGHT JOIN course C</code> version (from the notes' answer key) OR the equivalent <code class="font-mono-sql">course C LEFT JOIN registration R</code> version!
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-3.5 rounded-xl font-mono-sql text-xs sm:text-sm flex flex-wrap items-center gap-2">
+            <span class="text-pink-400 font-bold">SELECT</span>
+            <span>C.TITLE</span>
+            <span class="text-pink-400 font-bold">FROM</span>
+            <select id="q5b-t1" class="bg-slate-800 text-blue-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- Table 1 --</option>
+              <option value="registration R">registration R</option>
+              <option value="course C">course C</option>
+            </select>
+            <select id="q5b-join" class="bg-slate-800 text-amber-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- JOIN? --</option>
+              <option value="RIGHT JOIN">RIGHT JOIN</option>
+              <option value="LEFT JOIN">LEFT JOIN</option>
+              <option value="INNER JOIN">INNER JOIN</option>
+            </select>
+            <select id="q5b-t2" class="bg-slate-800 text-emerald-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- Table 2 --</option>
+              <option value="course C">course C</option>
+              <option value="registration R">registration R</option>
+            </select>
+            <span class="text-pink-400 font-bold">ON</span>
+            <span>R.CCODE = C.CCODE</span>
+            <span class="text-pink-400 font-bold">WHERE</span>
+            <select id="q5b-where" class="bg-slate-800 text-emerald-300 border border-slate-600 rounded px-2 py-1 font-bold">
+              <option value="">-- FILTER? --</option>
+              <option value="R.CCODE IS NULL">R.CCODE IS NULL</option>
+              <option value="R.CCODE = NULL">R.CCODE = NULL</option>
+              <option value="C.CCODE IS NULL">C.CCODE IS NULL</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button onclick="checkQ5b()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow transition">
+              ✓ Check Q5(b) SQL
+            </button>
+            <div id="q5b-feedback" class="text-xs sm:text-sm font-semibold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM GUIDED NAVIGATION BAR (PREV / NEXT STAGE) -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+      <button id="btn-prev-stage" onclick="prevStage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40 disabled:pointer-events-none">
+        ← Previous Stage
+      </button>
+      <div id="footer-stage-indicator" class="text-xs sm:text-sm font-bold text-slate-500">
+        Stage 3 of 6
+      </div>
+      <button id="btn-next-stage" onclick="nextStage()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 hover:bg-blue-500 text-white shadow transition disabled:opacity-40 disabled:pointer-events-none">
+        Next Stage →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    // =========================================================================
+    // 1. CORE DATASET (EXACT M3B(09) TEACHER & SUBJECT TABLES)
+    // =========================================================================
+    const BASE_TEACHERS = [
+      { tid: '001', name: 'Peter Wong', phone: '89127563' },
+      { tid: '002', name: 'May Chan', phone: '77337789' },
+      { tid: '004', name: 'Jacky Leung', phone: '23436113' }
+    ];
+
+    const BASE_SUBJECTS = [
+      { name: 'Chinese', className: '1A', tid: '001' },
+      { name: 'English', className: '1A', tid: '004' },
+      { name: 'Chinese', className: '1B', tid: '001' },
+      { name: 'English', className: '1B', tid: '003' }
+    ];
+
+    let currentStage = 3;
+    const TOTAL_STAGES = 6;
+    let animSpeed = 1; // 0.75, 1, 1.5
+
+    // Timers for clean cancellation
+    let activeTimers = [];
+    function clearAllTimers() {
+      activeTimers.forEach(t => clearTimeout(t));
+      activeTimers = [];
+    }
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms / animSpeed);
+      activeTimers.push(id);
+      return id;
+    }
+
+    // =========================================================================
+    // 2. NAVIGATION & SCHEMA DRAWER
+    // =========================================================================
+    function toggleSchemaDrawer() {
+      const drawer = document.getElementById('schema-drawer');
+      const chevron = document.getElementById('schema-chevron');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        drawer.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+      setTimeout(redrawActiveStageSVG, 60);
+    }
+
+    function goToStage(stageNum) {
+      clearAllTimers();
+      currentStage = stageNum;
+
+      for (let i = 1; i <= TOTAL_STAGES; i++) {
+        const sec = document.getElementById(`stage-${i}`);
+        const tab = document.getElementById(`nav-stage-${i}`);
+        const numBadge = tab.querySelector('.step-num');
+
+        if (i === stageNum) {
+          sec.classList.remove('hidden');
+          tab.className = 'stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition bg-blue-600 text-white shadow-sm';
+          numBadge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-white text-blue-700';
+        } else {
+          sec.classList.add('hidden');
+          tab.className = 'stage-tab group flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition hover:bg-slate-100 text-slate-600';
+          numBadge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-slate-200 text-slate-700';
+        }
+      }
+
+      document.getElementById('btn-prev-stage').disabled = (stageNum === 1);
+      document.getElementById('btn-next-stage').disabled = (stageNum === TOTAL_STAGES);
+      document.getElementById('footer-stage-indicator').textContent = `Stage ${stageNum} of ${TOTAL_STAGES}`;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(redrawActiveStageSVG, 80);
+    }
+
+    function prevStage() {
+      if (currentStage > 1) goToStage(currentStage - 1);
+    }
+    function nextStage() {
+      if (currentStage < TOTAL_STAGES) goToStage(currentStage + 1);
+    }
+      }
+
+      document.getElementById('btn-prev-stage').disabled = (stageNum === 1);
+      document.getElementById('btn-next-stage').disabled = (stageNum === 5);
+      document.getElementById('footer-stage-indicator').textContent = `Stage ${stageNum} of 5`;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(redrawActiveStageSVG, 80);
+    }
+
+    function prevStage() {
+      if (currentStage > 1) goToStage(currentStage - 1);
+    }
+    function nextStage() {
+      if (currentStage < 5) goToStage(currentStage + 1);
+    }
+
+    function setSpeed(spd) {
+      animSpeed = spd;
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        if (parseFloat(btn.dataset.speed) === spd) {
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white';
+        } else {
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. SVG DYNAMIC CONNECTOR ENGINE (getBoundingClientRect)
+    // =========================================================================
+    // Stores active beam definitions per prefix ('s1', 's2', 'sb')
+    const activeBeams = {
+      s1: [],
+      s2: [],
+      sb: []
+    };
+
+    function drawBeamsForArena(prefix) {
+      const arena = document.getElementById(`${prefix}-arena`);
+      const svg = document.getElementById(`${prefix}-svg`);
+      if (!arena || !svg || arena.offsetParent === null) return;
+
+      const arenaRect = arena.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${arenaRect.width} ${arenaRect.height}`);
+      svg.innerHTML = '';
+
+      const beams = activeBeams[prefix] || [];
+      beams.forEach(b => {
+        const leftRow = document.getElementById(`${prefix}-left-row-${b.leftIdx}`);
+        const rightRow = document.getElementById(`${prefix}-right-row-${b.rightIdx}`);
+        if (!leftRow || !rightRow) return;
+
+        const lRect = leftRow.getBoundingClientRect();
+        const rRect = rightRow.getBoundingClientRect();
+
+        // Check if stacked vertically (mobile/tablet) or side-by-side (desktop lg)
+        const isSideBySide = rRect.left > lRect.right - 20;
+
+        let x1, y1, x2, y2, pathD;
+        if (isSideBySide) {
+          x1 = lRect.right - arenaRect.left;
+          y1 = lRect.top + lRect.height / 2 - arenaRect.top;
+          x2 = rRect.left - arenaRect.left;
+          y2 = rRect.top + rRect.height / 2 - arenaRect.top;
+          const cx1 = x1 + (x2 - x1) * 0.45;
+          const cx2 = x1 + (x2 - x1) * 0.55;
+          pathD = `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`;
+        } else {
+          // Subtle right-side arc on mobile so beams remain neat
+          x1 = lRect.right - arenaRect.left - 8;
+          y1 = lRect.top + lRect.height / 2 - arenaRect.top;
+          x2 = rRect.right - arenaRect.left - 8;
+          y2 = rRect.top + rRect.height / 2 - arenaRect.top;
+          const ctrlX = Math.max(x1, x2) + 22;
+          pathD = `M ${x1} ${y1} Q ${ctrlX} ${(y1 + y2) / 2}, ${x2} ${y2}`;
+        }
+
+        const strokeColor = b.type === 'match' ? '#10b981' : (b.type === 'fail' ? '#ef4444' : '#f59e0b');
+        const strokeWidth = b.type === 'match' ? '3' : '2';
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', strokeWidth);
+        path.setAttribute('stroke-opacity', b.type === 'fail' ? '0.45' : '0.85');
+        if (b.animated) {
+          path.setAttribute('class', b.type === 'match' ? 'svg-beam-match' : 'svg-beam-scan');
+        }
+        svg.appendChild(path);
+
+        // Endpoint dots
+        [ [x1, y1], [x2, y2] ].forEach(([cx, cy]) => {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', '4.5');
+          circle.setAttribute('fill', strokeColor);
+          svg.appendChild(circle);
+        });
+      });
+    }
+
+    function redrawActiveStageSVG() {
+      if (currentStage === 1) drawBeamsForArena('s1');
+      if (currentStage === 2) drawBeamsForArena('s2');
+      if (currentStage === 3) drawHandoutCommonFieldArrow();
+      if (currentStage === 5) drawBeamsForArena('sb');
+    }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(redrawActiveStageSVG);
+    });
+
+    // =========================================================================
+    // 3B. TAB 3 ("COMPARE ALL JOINS a-d") HANDOUT & CLASSROOM TOOLS ENGINE
+    // =========================================================================
+    const HANDOUT_JOINS = [
+      {
+        id: 'a',
+        letter: 'a)',
+        title: 'Inner join:',
+        joinKeyword: 'JOIN',
+        vennType: 'inner',
+        badgeColor: 'bg-slate-800 text-white',
+        rows: [
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1A', sTid: '001', sIdx: '0' },
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1B', sTid: '001', sIdx: '2' },
+          { kind: 'common', tTid: '004', tName: 'Jacky Leung', tPhone: '23436113', sName: 'English', sClass: '1A', sTid: '004', sIdx: '1' }
+        ],
+        notes: [
+          'Only records with matching <code>TID</code> values in <strong>both</strong> tables (<code>001</code> and <code>004</code>) appear.',
+          'Unmatched left record (<code>TID=002 May Chan</code>) and unmatched right record (<code>TID=003 English 1B</code>) are both excluded.'
+        ],
+        missingLeft002: true,
+        missingRight003: true,
+        nullSideNote: 'No NULL cells (unmatched rows are dropped)'
+      },
+      {
+        id: 'b',
+        letter: 'b)',
+        title: 'Left outer join:',
+        joinKeyword: 'LEFT JOIN',
+        vennType: 'left',
+        badgeColor: 'bg-blue-700 text-white',
+        rows: [
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1A', sTid: '001', sIdx: '0' },
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1B', sTid: '001', sIdx: '2' },
+          { kind: 'common', tTid: '004', tName: 'Jacky Leung', tPhone: '23436113', sName: 'English', sClass: '1A', sTid: '004', sIdx: '1' },
+          { kind: 'left002', tTid: '002', tName: 'May Chan', tPhone: '77337789', sName: null, sClass: null, sTid: null, sIdx: null }
+        ],
+        notes: [
+          'The first three rows are the same as that in the inner join.',
+          'The record of <code>TID=002</code> in the left table <code>"teacher"</code> is preserved, and the values in the fields of the right table are all <span class="handout-null">NULL</span>.'
+        ],
+        missingLeft002: false,
+        missingRight003: true,
+        nullSideNote: '👉 NULLs appear on the RIGHT (subject.* columns)'
+      },
+      {
+        id: 'c',
+        letter: 'c)',
+        title: 'Right outer join:',
+        joinKeyword: 'RIGHT JOIN',
+        vennType: 'right',
+        badgeColor: 'bg-purple-700 text-white',
+        rows: [
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1A', sTid: '001', sIdx: '0' },
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1B', sTid: '001', sIdx: '2' },
+          { kind: 'common', tTid: '004', tName: 'Jacky Leung', tPhone: '23436113', sName: 'English', sClass: '1A', sTid: '004', sIdx: '1' },
+          { kind: 'right003', tTid: null, tName: null, tPhone: null, sName: 'English', sClass: '1B', sTid: '003', sIdx: '3' }
+        ],
+        notes: [
+          'The first three rows are the same as that in the inner join.',
+          'The record of <code>TID=003</code> in the right table <code>"subject"</code> is preserved, and the values in the fields of the left table are all <span class="handout-null">NULL</span>.'
+        ],
+        missingLeft002: true,
+        missingRight003: false,
+        nullSideNote: '👈 NULLs appear on the LEFT (teacher.* columns)'
+      },
+      {
+        id: 'd',
+        letter: 'd)',
+        title: 'Full outer join:',
+        subtitleNote: '(Note: not supported in some DBMS, e.g. MS Access, the same result can be obtained by using “Union”, which will be discussed later)',
+        joinKeyword: 'FULL JOIN',
+        vennType: 'full',
+        badgeColor: 'bg-emerald-700 text-white',
+        rows: [
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1A', sTid: '001', sIdx: '0' },
+          { kind: 'common', tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1B', sTid: '001', sIdx: '2' },
+          { kind: 'common', tTid: '004', tName: 'Jacky Leung', tPhone: '23436113', sName: 'English', sClass: '1A', sTid: '004', sIdx: '1' },
+          { kind: 'left002', tTid: '002', tName: 'May Chan', tPhone: '77337789', sName: null, sClass: null, sTid: null, sIdx: null },
+          { kind: 'right003', tTid: null, tName: null, tPhone: null, sName: 'English', sClass: '1B', sTid: '003', sIdx: '3' }
+        ],
+        notes: [
+          'Combines the results of both <code>LEFT JOIN</code> and <code>RIGHT JOIN</code> (5 rows total).',
+          'Both unmatched left record (<code>TID=002 May Chan</code>) AND unmatched right record (<code>TID=003 English 1B</code>) are preserved with <span class="handout-null">NULL</span> values on the opposite side.'
+        ],
+        missingLeft002: false,
+        missingRight003: false,
+        nullSideNote: '↔️ NULLs appear on BOTH sides (Row 4 Right & Row 5 Left)',
+        hasUnionHelper: true
+      }
+    ];
+
+    let handoutSpotlight = 'normal'; // 'normal', 'common', 'left002', 'right003', 'nulls'
+    let handoutLayout = 'stacked';   // 'stacked' | 'grid'
+    let handoutHiddenCards = { a: false, b: false, c: false, d: false };
+    let handoutPinned = false;
+    let lockedTrace = null; // { side: 'T'|'S', key: '001'|'002'|'004'|'0'|'1'|'2'|'3' }
+    let activeTrace = null;
+
+    function getVennSVG(type) {
+      const leftFill = (type === 'left' || type === 'full') ? '#3b82f6' : '#e2e8f0';
+      const rightFill = (type === 'right' || type === 'full') ? '#a855f7' : '#e2e8f0';
+      const midFill = '#10b981';
+      return `
+        <svg width="46" height="28" viewBox="0 0 46 28" class="shrink-0" aria-hidden="true">
+          <defs>
+            <clipPath id="venn-clip-${type}">
+              <circle cx="17" cy="14" r="10"/>
+            </clipPath>
+          </defs>
+          <circle cx="17" cy="14" r="10" fill="${leftFill}" fill-opacity="0.75" stroke="#334155" stroke-width="1.3"/>
+          <circle cx="29" cy="14" r="10" fill="${rightFill}" fill-opacity="0.75" stroke="#334155" stroke-width="1.3"/>
+          <circle cx="29" cy="14" r="10" fill="${midFill}" fill-opacity="0.95" clip-path="url(#venn-clip-${type})"/>
+          <circle cx="17" cy="14" r="10" fill="none" stroke="#1e293b" stroke-width="1.3"/>
+        </svg>
+      `;
+    }
+
+    function drawHandoutCommonFieldArrow() {
+      const arena = document.getElementById('handout-schema-arena');
+      const svg = document.getElementById('handout-common-svg');
+      const leftTid = document.getElementById('handout-schema-left-tid');
+      const rightTid = document.getElementById('handout-schema-right-tid');
+      if (!arena || !svg || !leftTid || !rightTid || arena.offsetParent === null) return;
+
+      const aRect = arena.getBoundingClientRect();
+      const lRect = leftTid.getBoundingClientRect();
+      const rRect = rightTid.getBoundingClientRect();
+
+      svg.setAttribute('viewBox', `0 0 ${aRect.width} ${aRect.height}`);
+      svg.innerHTML = '';
+
+      // Only render desktop S-curve when tables are side-by-side
+      if (rRect.left <= lRect.right + 10) return;
+
+      const x1 = lRect.right - aRect.left + 3;
+      const y1 = lRect.top + lRect.height / 2 - aRect.top;
+      const x2 = rRect.left - aRect.left - 3;
+      const y2 = rRect.top + rRect.height / 2 - aRect.top;
+
+      const midX = (x1 + x2) / 2;
+      // S-curve matching the printed handout diagram
+      const pathD = `M ${x1 + 5} ${y1} C ${midX + 14} ${y1 - 8}, ${midX - 14} ${y2 + 8}, ${x2 - 5} ${y2}`;
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="red-arrow-end" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#dc2626"/>
+          </marker>
+          <marker id="red-arrow-start" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto">
+            <path d="M7,1 L0,4 L7,7 Z" fill="#dc2626"/>
+          </marker>
+        </defs>
+        <text x="${midX}" y="${Math.min(y1, y2) - 22}" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">Common</text>
+        <text x="${midX}" y="${Math.min(y1, y2) - 9}" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">Field</text>
+        <path d="${pathD}" fill="none" stroke="#dc2626" stroke-width="2.2" marker-start="url(#red-arrow-start)" marker-end="url(#red-arrow-end)"/>
+      `;
+    }
+
+    function renderHandoutJoinCards() {
+      const container = document.getElementById('handout-cards-grid');
+      if (!container) return;
+
+      container.className = handoutLayout === 'grid'
+        ? 'grid grid-cols-1 xl:grid-cols-2 gap-6 items-start'
+        : 'grid grid-cols-1 gap-6';
+
+      container.innerHTML = HANDOUT_JOINS.map(card => {
+        const isHidden = handoutHiddenCards[card.id];
+
+        // Compute dynamic trace badge if a source row is hovered/locked
+        let traceBadgeHTML = '';
+        if (activeTrace) {
+          const matchingRows = card.rows.filter(r => doesRowMatchTrace(r, activeTrace));
+          if (matchingRows.length > 0) {
+            const hasNulls = matchingRows.some(r => r.tTid === null || r.sTid === null);
+            traceBadgeHTML = hasNulls
+              ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400 text-xs font-extrabold">🛡️ Preserved with NULLs</span>`
+              : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-400 text-xs font-extrabold">✅ Included (${matchingRows.length} row${matchingRows.length > 1 ? 's' : ''})</span>`;
+          } else {
+            traceBadgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold animate-pulse">❌ Excluded / Missing!</span>`;
+          }
+        }
+
+        // Spotlight Missing Callout Banners
+        let missingCalloutHTML = '';
+        if (handoutSpotlight === 'left002' && card.missingLeft002) {
+          missingCalloutHTML = `
+            <div class="mt-2.5 bg-rose-50 border-2 border-rose-400 text-rose-900 rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-2">
+              <span>❌ Missing Left Record:</span>
+              <span class="font-normal"><code>002 | May Chan</code> has no matching subject, so <strong>${card.joinKeyword}</strong> drops her completely!</span>
+            </div>
+          `;
+        } else if (handoutSpotlight === 'right003' && card.missingRight003) {
+          missingCalloutHTML = `
+            <div class="mt-2.5 bg-rose-50 border-2 border-rose-400 text-rose-900 rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-2">
+              <span>❌ Missing Right Record:</span>
+              <span class="font-normal"><code>English | 1B | 003</code> has no matching teacher, so <strong>${card.joinKeyword}</strong> drops it completely!</span>
+            </div>
+          `;
+        } else if (handoutSpotlight === 'nulls') {
+          missingCalloutHTML = `
+            <div class="mt-2.5 bg-rose-50/80 border border-rose-300 text-rose-900 rounded-xl px-3.5 py-1.5 text-xs font-bold">
+              ${card.nullSideNote}
+            </div>
+          `;
+        }
+
+        // Render rows
+        const rowsHTML = card.rows.map(r => {
+          let rowClasses = [];
+          if (handoutSpotlight === 'common' && r.kind === 'common') rowClasses.push('spotlight-common-row');
+          if (handoutSpotlight === 'left002' && r.kind === 'left002') rowClasses.push('spotlight-left-row');
+          if (handoutSpotlight === 'right003' && r.kind === 'right003') rowClasses.push('spotlight-right-row');
+
+          if (activeTrace) {
+            if (doesRowMatchTrace(r, activeTrace)) {
+              rowClasses.push('trace-highlight-result');
+            } else {
+              rowClasses.push('trace-dimmed-result');
+            }
+          }
+
+          const nullPulse = handoutSpotlight === 'nulls' ? 'spotlight-null-cell' : '';
+
+          const renderCell = (val, isMono = false) => {
+            if (val === null) {
+              return `<td class="${nullPulse}"><span class="handout-null">NULL</span></td>`;
+            }
+            return `<td class="${isMono ? 'font-mono-sql' : ''}">${val}</td>`;
+          };
+
+          return `
+            <tr class="${rowClasses.join(' ')}">
+              ${renderCell(r.tTid, true)}
+              ${renderCell(r.tName, false)}
+              ${renderCell(r.tPhone, true)}
+              ${renderCell(r.sName, false)}
+              ${renderCell(r.sClass, true)}
+              ${renderCell(r.sTid, true)}
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border-2 border-slate-200 space-y-3 transition-all">
+            <!-- Card Top Header -->
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-extrabold text-base sm:text-lg text-slate-900">${card.letter} ${card.title}</span>
+                  <span class="text-xs font-mono-sql font-bold px-2.5 py-0.5 rounded-full ${card.badgeColor}">${card.rows.length} rows</span>
+                  ${traceBadgeHTML}
+                </div>
+                ${card.subtitleNote ? `<p class="text-xs sm:text-sm italic text-slate-700">${card.subtitleNote}</p>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                ${getVennSVG(card.vennType)}
+                <button onclick="toggleSingleHandoutCard('${card.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+                  ${isHidden ? '👁️ Reveal Result' : '🙈 Hide'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Printed Handout Color-Coded SQL Query (Red Keywords, Blue Identifiers) -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 font-mono-sql text-xs sm:text-base overflow-x-auto">
+              <span class="text-red-600 font-bold">SELECT * FROM</span>
+              <span class="text-blue-700 font-semibold">teacher t</span>
+              <span class="text-red-600 font-extrabold underline decoration-2 underline-offset-4">${card.joinKeyword}</span>
+              <span class="text-blue-700 font-semibold">subject s</span>
+              <span class="text-red-600 font-bold">ON</span>
+              <span class="text-blue-700 font-semibold">t.TID = s.TID</span>
+            </div>
+
+            <!-- Quiz Hidden Placeholder OR SQL Result Table -->
+            ${isHidden ? `
+              <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/50 rounded-xl p-6 text-center space-y-2">
+                <div class="text-sm font-extrabold text-indigo-950">🤔 Class Prediction Mode: How many rows will <code>${card.joinKeyword}</code> return?</div>
+                <p class="text-xs text-indigo-700">Ask students which unmatched records (<code>002 May Chan</code> or <code>003 English 1B</code>) survive and where <code>NULL</code> appears!</p>
+                <button onclick="toggleSingleHandoutCard('${card.id}')" class="mt-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
+                  👁️ Reveal ${card.letter} SQL Result
+                </button>
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="handout-table text-xs sm:text-sm text-center bg-white">
+                  <thead>
+                    <tr>
+                      <th colspan="6" class="text-left font-bold bg-slate-100 text-slate-950 text-sm">SQL result</th>
+                    </tr>
+                    <tr class="bg-slate-50 italic font-semibold text-slate-900">
+                      <th class="bg-blue-50/60">teacher.TID</th>
+                      <th class="bg-blue-50/60">teacher.name</th>
+                      <th class="bg-blue-50/60">teacher.phone</th>
+                      <th class="bg-emerald-50/60">subject.name</th>
+                      <th class="bg-emerald-50/60">subject.class</th>
+                      <th class="bg-emerald-50/60">subject.TID</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHTML}
+                  </tbody>
+                </table>
+              </div>
+              ${missingCalloutHTML}
+            `}
+
+            <!-- Handout Notes List -->
+            <div class="pt-1 text-xs sm:text-sm text-slate-700 space-y-1">
+              <div class="font-bold text-slate-900">Note:</div>
+              <ul class="list-disc pl-5 space-y-1">
+                ${card.notes.map(n => `<li>${n}</li>`).join('')}
+              </ul>
+            </div>
+
+            ${card.hasUnionHelper ? `
+              <div class="pt-2 border-t border-slate-200">
+                <button onclick="toggleUnionExplainer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition">
+                  💡 How to write this in MS Access using UNION?
+                </button>
+                <div id="ms-access-union-box" class="hidden mt-3 bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2.5 text-xs sm:text-sm">
+                  <div class="font-bold text-amber-300">MS Access Workaround for FULL OUTER JOIN using UNION:</div>
+                  <pre class="font-mono-sql text-xs sm:text-sm bg-slate-950 p-3 rounded-lg overflow-x-auto text-emerald-300 leading-relaxed"><span class="text-red-400 font-bold">SELECT</span> * <span class="text-red-400 font-bold">FROM</span> teacher t <span class="text-amber-300 font-bold">LEFT JOIN</span> subject s <span class="text-red-400 font-bold">ON</span> t.TID = s.TID
+<span class="text-cyan-300 font-extrabold">UNION</span>
+<span class="text-red-400 font-bold">SELECT</span> * <span class="text-red-400 font-bold">FROM</span> teacher t <span class="text-purple-300 font-bold">RIGHT JOIN</span> subject s <span class="text-red-400 font-bold">ON</span> t.TID = s.TID;</pre>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    <strong>Why does it produce 5 rows instead of 8?</strong> <code class="font-mono-sql text-amber-300">LEFT JOIN</code> produces <strong>4 rows</strong> and <code class="font-mono-sql text-purple-300">RIGHT JOIN</code> produces <strong>4 rows</strong>, sharing the exact same 3 inner-matched rows. The <code class="font-mono-sql text-cyan-300 font-bold">UNION</code> operator automatically removes duplicate rows (<code class="font-mono-sql">4 + 4 − 3 duplicates = 5 rows</code>)!
+                  </p>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleUnionExplainer() {
+      const box = document.getElementById('ms-access-union-box');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function doesRowMatchTrace(row, trace) {
+      if (!trace) return false;
+      if (trace.side === 'T') {
+        return row.tTid === trace.key;
+      } else {
+        return row.sIdx === trace.key;
+      }
+    }
+
+    function updateSourceRowTraceStyles() {
+      ['001', '002', '004'].forEach(tid => {
+        const el = document.getElementById(`h-src-t-${tid}`);
+        if (el) el.classList.toggle('trace-active-source', !!(activeTrace && activeTrace.side === 'T' && activeTrace.key === tid));
+      });
+      ['0', '1', '2', '3'].forEach(idx => {
+        const el = document.getElementById(`h-src-s-${idx}`);
+        if (el) el.classList.toggle('trace-active-source', !!(activeTrace && activeTrace.side === 'S' && activeTrace.key === idx));
+      });
+      const clearBtn = document.getElementById('btn-clear-trace');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !lockedTrace);
+    }
+
+    function hoverHandoutTrace(side, key) {
+      if (lockedTrace) return;
+      activeTrace = { side, key };
+      updateSourceRowTraceStyles();
+      renderHandoutJoinCards();
+    }
+
+    function unhoverHandoutTrace() {
+      if (lockedTrace) return;
+      activeTrace = null;
+      updateSourceRowTraceStyles();
+      renderHandoutJoinCards();
+    }
+
+    function lockHandoutTrace(side, key) {
+      if (lockedTrace && lockedTrace.side === side && lockedTrace.key === key) {
+        lockedTrace = null;
+        activeTrace = null;
+      } else {
+        lockedTrace = { side, key };
+        activeTrace = { side, key };
+      }
+      updateSourceRowTraceStyles();
+      renderHandoutJoinCards();
+    }
+
+    function clearHandoutTrace() {
+      lockedTrace = null;
+      activeTrace = null;
+      updateSourceRowTraceStyles();
+      renderHandoutJoinCards();
+    }
+
+    function setHandoutSpotlight(mode) {
+      handoutSpotlight = mode;
+      document.querySelectorAll('.spot-btn').forEach(btn => {
+        const isAct = btn.dataset.spot === mode;
+        if (isAct) {
+          btn.className = 'spot-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow transition';
+        } else {
+          btn.className = 'spot-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+        }
+      });
+
+      // Also highlight corresponding source table row for left002 / right003
+      const t002 = document.getElementById('h-src-t-002');
+      const s003 = document.getElementById('h-src-s-3');
+      if (t002) t002.classList.toggle('spotlight-left-row', mode === 'left002');
+      if (s003) s003.classList.toggle('spotlight-right-row', mode === 'right003');
+
+      const cap = document.getElementById('spotlight-caption-bar');
+      if (mode === 'normal') {
+        cap.innerHTML = `📖 <strong>Normal Handout View:</strong> Exact SQL queries and result tables matching the printed worksheet (<span class="text-red-400 font-mono-sql font-bold">RED</span> = SQL keywords &amp; <em>NULL</em>; <span class="text-blue-300 font-mono-sql font-bold">BLUE</span> = tables &amp; join condition).`;
+      } else if (mode === 'common') {
+        cap.innerHTML = `🟢 <strong>Common 3 Matched Rows:</strong> Notice the first 3 rows (<code class="font-mono-sql text-emerald-300">001 Chinese 1A</code>, <code class="font-mono-sql text-emerald-300">001 Chinese 1B</code>, <code class="font-mono-sql text-emerald-300">004 English 1A</code>) are <strong>100% identical across ALL FOUR joins (a, b, c, d)</strong>!`;
+      } else if (mode === 'left002') {
+        cap.innerHTML = `🔵 <strong>Left Unmatched Spotlight (TID = 002 May Chan):</strong> Dropped in <strong>a) Inner</strong> &amp; <strong>c) Right</strong>, but <strong>PRESERVED</strong> in <strong>b) Left</strong> &amp; <strong>d) Full</strong> with <code class="font-mono-sql text-rose-300 font-bold italic">NULL</code> on the right!`;
+      } else if (mode === 'right003') {
+        cap.innerHTML = `🟣 <strong>Right Unmatched Spotlight (TID = 003 English 1B):</strong> Dropped in <strong>a) Inner</strong> &amp; <strong>b) Left</strong>, but <strong>PRESERVED</strong> in <strong>c) Right</strong> &amp; <strong>d) Full</strong> with <code class="font-mono-sql text-rose-300 font-bold italic">NULL</code> on the left!`;
+      } else if (mode === 'nulls') {
+        cap.innerHTML = `🔴 <strong>NULL Position Check:</strong> <strong>LEFT JOIN</strong> puts <code class="font-mono-sql text-rose-300 font-bold">NULL</code> in the <strong>Right columns (subject.*)</strong>; <strong>RIGHT JOIN</strong> puts <code class="font-mono-sql text-rose-300 font-bold">NULL</code> in the <strong>Left columns (teacher.*)</strong>; <strong>FULL JOIN</strong> has both!`;
+      }
+
+      renderHandoutJoinCards();
+    }
+
+    function setHandoutLayout(layout) {
+      handoutLayout = layout;
+      document.getElementById('btn-layout-stacked').className = layout === 'stacked'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('btn-layout-grid').className = layout === 'grid'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      renderHandoutJoinCards();
+    }
+
+    function toggleSingleHandoutCard(id) {
+      handoutHiddenCards[id] = !handoutHiddenCards[id];
+      syncQuizToggleBtnLabel();
+      renderHandoutJoinCards();
+    }
+
+    function toggleAllHandoutResults() {
+      const anyVisible = Object.values(handoutHiddenCards).some(v => !v);
+      const targetHide = anyVisible;
+      ['a', 'b', 'c', 'd'].forEach(k => { handoutHiddenCards[k] = targetHide; });
+      syncQuizToggleBtnLabel();
+      renderHandoutJoinCards();
+    }
+
+    function syncQuizToggleBtnLabel() {
+      const btn = document.getElementById('btn-quiz-toggle-all');
+      const allHidden = Object.values(handoutHiddenCards).every(Boolean);
+      btn.textContent = allHidden ? '👁️ Show All Results' : '👁️ Hide All Results (Quiz Class)';
+    }
+
+    function togglePinSourceTables() {
+      handoutPinned = !handoutPinned;
+      const wrap = document.getElementById('handout-source-wrapper');
+      const btn = document.getElementById('btn-pin-source');
+      if (handoutPinned) {
+        wrap.classList.add('sticky', 'top-28', 'z-30', 'shadow-xl', 'border-blue-500');
+        btn.textContent = '📌 Unpin Source Tables';
+        btn.className = 'self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-700 shadow transition';
+      } else {
+        wrap.classList.remove('sticky', 'top-28', 'z-30', 'shadow-xl', 'border-blue-500');
+        btn.textContent = '📌 Pin Source Tables While Scrolling';
+        btn.className = 'self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition';
+      }
+    }
+
+    function appendResultRows(prefix, newRows) {
+      const state = visState[prefix];
+      const tbody = document.getElementById(`${prefix}-result-tbody`);
+      if (state.resultRows.length === 0) tbody.innerHTML = '';
+      newRows.forEach(r => {
+        state.resultRows.push(r);
+        tbody.insertAdjacentHTML('beforeend', renderResultRowHTML(r));
+      });
+      const cnt = state.resultRows.length;
+      document.getElementById(`${prefix}-result-count`).textContent = `${cnt} row${cnt === 1 ? '' : 's'} returned`;
+    }
+
+    // Execute a specific step (1, 2, or 3) for Stage 1 or Stage 2
+    function executeStep(prefix, stepNum, withSubScanAnimation, onDone) {
+      const statusEl = document.getElementById(`${prefix}-status-text`);
+      document.getElementById(`${prefix}-step-counter`).textContent = `Step ${stepNum} / 3`;
+
+      // Clear temporary scanning highlights
+      BASE_TEACHERS.forEach((_, idx) => {
+        document.getElementById(`${prefix}-left-row-${idx}`).classList.remove('row-scanning-left');
+      });
+      BASE_SUBJECTS.forEach((_, idx) => {
+        document.getElementById(`${prefix}-right-row-${idx}`).classList.remove('row-scanning-right');
+      });
+
+      if (prefix === 's1') {
+        // ---------------- STAGE 1: INNER JOIN ----------------
+        if (stepNum === 1) {
+          // Scan 001 Peter Wong -> Matches idx 0 (Chinese 1A) and idx 2 (Chinese 1B)
+          const lRow = document.getElementById('s1-left-row-0');
+          lRow.classList.add('row-scanning-left');
+          statusEl.innerHTML = `<strong>Step 1:</strong> Scanning <code class="font-mono-sql text-blue-300">001 | Peter Wong</code>... Found <strong>2 matches</strong> in <code class="font-mono-sql">subject</code> (<code class="font-mono-sql">Chinese 1A</code> &amp; <code class="font-mono-sql">Chinese 1B</code>)!`;
+
+          const finalizeStep1 = () => {
+            lRow.classList.remove('row-scanning-left');
+            lRow.classList.add('row-matched-left');
+            document.getElementById('s1-right-row-0').classList.add('row-matched-right');
+            document.getElementById('s1-right-row-2').classList.add('row-matched-right');
+            document.getElementById('s1-left-status-0').innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">✓ 2 Matches</span>`;
+
+            activeBeams.s1.push(
+              { leftIdx: 0, rightIdx: 0, type: 'match', animated: true },
+              { leftIdx: 0, rightIdx: 2, type: 'match', animated: true }
+            );
+            drawBeamsForArena('s1');
+
+            appendResultRows('s1', [
+              { tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1A', sTid: '001' },
+              { tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1B', sTid: '001' }
+            ]);
+            if (onDone) onDone();
+          };
+
+          if (withSubScanAnimation) {
+            schedule(finalizeStep1, 650);
+          } else {
+            finalizeStep1();
+          }
+        }
+        else if (stepNum === 2) {
+          // Scan 002 May Chan -> Checks all 4 rows of subject -> NO MATCH -> DROPPED!
+          const lRow = document.getElementById('s1-left-row-1');
+          lRow.classList.add('row-scanning-left');
+          statusEl.innerHTML = `<strong>Step 2:</strong> Scanning <code class="font-mono-sql text-amber-300">002 | May Chan</code> across all 4 rows in <code class="font-mono-sql">subject</code> (<code class="font-mono-sql">001, 004, 001, 003</code>)...`;
+
+          const finalizeDrop = () => {
+            BASE_SUBJECTS.forEach((_, i) => document.getElementById(`s1-right-row-${i}`).classList.remove('row-scanning-right'));
+            // Remove temporary scan beams
+            activeBeams.s1 = activeBeams.s1.filter(b => b.type === 'match');
+            drawBeamsForArena('s1');
+
+            lRow.classList.remove('row-scanning-left');
+            lRow.classList.add('row-dropped');
+            lRow.querySelectorAll('td').forEach((td, i) => { if (i < 3) td.classList.add('line-through'); });
+            document.getElementById('s1-left-status-1').innerHTML = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white shadow">❌ NO MATCH — DROPPED!</span>`;
+            statusEl.innerHTML = `<strong class="text-rose-400">Step 2 Alert:</strong> <code class="font-mono-sql">002 | May Chan</code> has <strong>NO MATCH</strong> in <code class="font-mono-sql">subject</code> — <strong>DROPPED BY INNER JOIN!</strong>`;
+            if (onDone) onDone();
+          };
+
+          if (withSubScanAnimation) {
+            [0, 1, 2, 3].forEach((rIdx, idx) => {
+              schedule(() => {
+                BASE_SUBJECTS.forEach((_, i) => document.getElementById(`s1-right-row-${i}`).classList.remove('row-scanning-right'));
+                document.getElementById(`s1-right-row-${rIdx}`).classList.add('row-scanning-right');
+                activeBeams.s1 = activeBeams.s1.filter(b => b.type === 'match');
+                activeBeams.s1.push({ leftIdx: 1, rightIdx: rIdx, type: 'fail', animated: true });
+                drawBeamsForArena('s1');
+              }, idx * 260);
+            });
+            schedule(finalizeDrop, 4 * 260 + 200);
+          } else {
+            finalizeDrop();
+          }
+        }
+        else if (stepNum === 3) {
+          // Scan 004 Jacky Leung -> Matches idx 1 (English 1A)
+          const lRow = document.getElementById('s1-left-row-2');
+          lRow.classList.add('row-scanning-left');
+          statusEl.innerHTML = `<strong>Step 3:</strong> Scanning <code class="font-mono-sql text-blue-300">004 | Jacky Leung</code>... Matched <code class="font-mono-sql text-emerald-300">English | 1A | 004</code>!`;
+
+          const finalizeStep3 = () => {
+            lRow.classList.remove('row-scanning-left');
+            lRow.classList.add('row-matched-left');
+            document.getElementById('s1-right-row-1').classList.add('row-matched-right');
+            document.getElementById('s1-left-status-2').innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">✓ 1 Match</span>`;
+
+            // Also mark orphan subject English 1B (idx 3) subtly
+            const orphanSub = document.getElementById('s1-right-row-3');
+            orphanSub.classList.add('opacity-50');
+
+            activeBeams.s1.push({ leftIdx: 2, rightIdx: 1, type: 'match', animated: true });
+            drawBeamsForArena('s1');
+
+            appendResultRows('s1', [
+              { tTid: '004', tName: 'Jacky Leung', tPhone: '23436113', sName: 'English', sClass: '1A', sTid: '004' }
+            ]);
+            statusEl.innerHTML = `<strong>INNER JOIN Complete (3 rows):</strong> Notice <strong class="text-rose-400">May Chan (002) is missing</strong> from the result! Check the Diagnostic Card below.`;
+            if (onDone) onDone();
+          };
+
+          if (withSubScanAnimation) {
+            schedule(finalizeStep3, 600);
+          } else {
+            finalizeStep3();
+          }
+        }
+      }
+      else if (prefix === 's2') {
+        // ---------------- STAGE 2: LEFT OUTER JOIN (EXACT NOTES ROW ORDER) ----------------
+        // Notes Row Order:
+        // Row 1: 001 Peter Wong - Chinese 1A 001
+        // Row 2: 001 Peter Wong - Chinese 1B 001
+        // Row 3: 004 Jacky Leung - English 1A 004
+        // Row 4: 002 May Chan - NULL NULL NULL
+        if (stepNum === 1) {
+          const lRow = document.getElementById('s2-left-row-0');
+          lRow.classList.add('row-scanning-left');
+          statusEl.innerHTML = `<strong>Phase A (Inner Matches — Teacher 001):</strong> <code class="font-mono-sql">001 | Peter Wong</code> matches <code class="font-mono-sql">Chinese 1A</code> and <code class="font-mono-sql">Chinese 1B</code> (Rows 1–2).`;
+
+          const done1 = () => {
+            lRow.classList.remove('row-scanning-left');
+            lRow.classList.add('row-matched-left');
+            document.getElementById('s2-right-row-0').classList.add('row-matched-right');
+            document.getElementById('s2-right-row-2').classList.add('row-matched-right');
+            document.getElementById('s2-left-status-0').innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">✓ Matched</span>`;
+
+            activeBeams.s2.push(
+              { leftIdx: 0, rightIdx: 0, type: 'match', animated: true },
+              { leftIdx: 0, rightIdx: 2, type: 'match', animated: true }
+            );
+            drawBeamsForArena('s2');
+
+            appendResultRows('s2', [
+              { tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1A', sTid: '001' },
+              { tTid: '001', tName: 'Peter Wong', tPhone: '89127563', sName: 'Chinese', sClass: '1B', sTid: '001' }
+            ]);
+            if (onDone) onDone();
+          };
+          withSubScanAnimation ? schedule(done1, 650) : done1();
+        }
+        else if (stepNum === 2) {
+          const lRow = document.getElementById('s2-left-row-2');
+          lRow.classList.add('row-scanning-left');
+          statusEl.innerHTML = `<strong>Phase A (Inner Matches — Teacher 004):</strong> <code class="font-mono-sql">004 | Jacky Leung</code> matches <code class="font-mono-sql">English 1A</code> (Row 3 — first 3 rows identical to INNER JOIN!).`;
+
+          const done2 = () => {
+            lRow.classList.remove('row-scanning-left');
+            lRow.classList.add('row-matched-left');
+            document.getElementById('s2-right-row-1').classList.add('row-matched-right');
+            document.getElementById('s2-left-status-2').innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">✓ Matched</span>`;
+            document.getElementById('s2-phase-badge').classList.remove('hidden');
+
+            activeBeams.s2.push({ leftIdx: 2, rightIdx: 1, type: 'match', animated: true });
+            drawBeamsForArena('s2');
+
+            appendResultRows('s2', [
+              { tTid: '004', tName: 'Jacky Leung', tPhone: '23436113', sName: 'English', sClass: '1A', sTid: '004' }
+            ]);
+            if (onDone) onDone();
+          };
+          withSubScanAnimation ? schedule(done2, 650) : done2();
+        }
+        else if (stepNum === 3) {
+          // Phase B: Left Table Preservation Rescue for 002 May Chan!
+          const lRow = document.getElementById('s2-left-row-1');
+          lRow.classList.add('row-scanning-left');
+          statusEl.innerHTML = `<strong class="text-amber-300">Phase B (LEFT JOIN Rescue!):</strong> Checking unmatched <code class="font-mono-sql">002 | May Chan</code>... Shield activated!`;
+
+          const done3 = () => {
+            lRow.classList.remove('row-scanning-left');
+            lRow.classList.add('row-preserved');
+            document.getElementById('s2-left-status-1').innerHTML = `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold shadow">🛡️ PRESERVED (LEFT)</span>`;
+
+            appendResultRows('s2', [
+              {
+                tTid: '002', tName: 'May Chan', tPhone: '77337789',
+                sName: null, sClass: null, sTid: null,
+                highlight: 'preserved-left'
+              }
+            ]);
+            statusEl.innerHTML = `<strong class="text-amber-300">LEFT JOIN Complete (4 rows)!</strong> <code class="font-mono-sql">002 | May Chan</code> is <strong>PRESERVED</strong> and right-table columns are filled with <code class="font-mono-sql text-rose-300 font-bold italic">NULL</code>!`;
+            if (onDone) onDone();
+          };
+          withSubScanAnimation ? schedule(done3, 750) : done3();
+        }
+      }
+    }
+
+    function stepVisualizer(prefix) {
+      clearAllTimers();
+      visState[prefix].isPlaying = false;
+      if (visState[prefix].step >= 3) {
+        resetVisualizer(prefix);
+      }
+      visState[prefix].step += 1;
+      executeStep(prefix, visState[prefix].step, true, null);
+    }
+
+    function playVisualizer(prefix) {
+      clearAllTimers();
+      if (visState[prefix].step >= 3) {
+        resetVisualizer(prefix);
+      }
+      visState[prefix].isPlaying = true;
+
+      const runNext = () => {
+        if (!visState[prefix].isPlaying) return;
+        if (visState[prefix].step >= 3) {
+          visState[prefix].isPlaying = false;
+          return;
+        }
+        visState[prefix].step += 1;
+        executeStep(prefix, visState[prefix].step, true, () => {
+          if (visState[prefix].step < 3) {
+            schedule(runNext, 750);
+          } else {
+            visState[prefix].isPlaying = false;
+          }
+        });
+      };
+      runNext();
+    }
+
+    function instantVisualizer(prefix) {
+      resetVisualizer(prefix);
+      visState[prefix].step = 3;
+      executeStep(prefix, 1, false);
+      executeStep(prefix, 2, false);
+      executeStep(prefix, 3, false);
+    }
+
+    function toggleCompareSplit() {
+      const box = document.getElementById('compare-split-box');
+      box.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 5. STAGE 3: PIPELINE FILTER & EXAM TRAP SIMULATOR (= NULL vs IS NULL)
+    // =========================================================================
+    const STAGE3_ROWS = [
+      { tTid: '001', tName: 'Peter Wong', sName: 'Chinese (1A)', sTid: '001' },
+      { tTid: '001', tName: 'Peter Wong', sName: 'Chinese (1B)', sTid: '001' },
+      { tTid: '004', tName: 'Jacky Leung', sName: 'English (1A)', sTid: '004' },
+      { tTid: '002', tName: 'May Chan', sName: null, sTid: null }
+    ];
+
+    function runStage3Pipeline(mode) {
+      const tbody = document.getElementById('s3-pipeline-tbody');
+      const finalTbody = document.getElementById('s3-final-tbody');
+      const trapBanner = document.getElementById('s3-trap-banner');
+      const sqlWhere = document.getElementById('s3-sql-where');
+      const sqlSelect = document.getElementById('s3-sql-select');
+      const filterBadge = document.getElementById('s3-filter-badge');
+      const outputBadge = document.getElementById('s3-output-badge');
+      const outputCaption = document.getElementById('s3-output-caption');
+
+      if (mode === 'step1') {
+        trapBanner.classList.add('hidden');
+        sqlSelect.textContent = '*';
+        sqlWhere.innerHTML = `<span class="text-slate-500">-- Step 1: Before WHERE filter (4 LEFT JOIN rows)</span>`;
+        filterBadge.textContent = 'Step 1: All 4 LEFT JOIN Rows';
+        filterBadge.className = 'text-xs font-semibold text-blue-700';
+
+        tbody.innerHTML = STAGE3_ROWS.map(r => `
+          <tr class="bg-white">
+            <td class="py-2.5 px-3 font-mono-sql font-bold text-blue-900">${r.tTid}</td>
+            <td class="py-2.5 px-3 font-medium">${r.tName}</td>
+            <td class="py-2.5 px-3">${r.sName ? r.sName : '<span class="null-badge">NULL</span>'}</td>
+            <td class="py-2.5 px-3 font-mono-sql">${r.sTid ? r.sTid : '<span class="null-badge">NULL</span>'}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">Not filtered yet</td>
+          </tr>
+        `).join('');
+
+        finalTbody.innerHTML = STAGE3_ROWS.map(r => `
+          <tr class="border-b border-slate-100"><td class="py-2 px-3 font-medium text-slate-700">${r.tName}</td></tr>
+        `).join('');
+        outputBadge.textContent = '4 rows';
+        outputBadge.className = 'text-xs font-mono-sql px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold';
+        outputCaption.innerHTML = `Without <code class="font-mono-sql">WHERE s.TID IS NULL</code>, all 4 joined rows are returned. Now click <strong>2️⃣ Test WHERE s.TID IS NULL</strong>!`;
+      }
+      else if (mode === 'isnull') {
+        trapBanner.classList.add('hidden');
+        sqlSelect.textContent = 't.name';
+        sqlWhere.innerHTML = `<span class="text-pink-400">WHERE</span> s.TID <span class="text-emerald-400 underline">IS NULL</span>;`;
+        filterBadge.textContent = '✅ Filter: WHERE s.TID IS NULL';
+        filterBadge.className = 'text-xs font-bold text-emerald-700';
+
+        tbody.innerHTML = STAGE3_ROWS.map(r => {
+          const isMatch = r.sTid === null;
+          return `
+            <tr class="${isMatch ? 'filter-winner font-semibold' : 'filter-collapsed'}">
+              <td class="py-2.5 px-3 font-mono-sql font-bold text-blue-900">${r.tTid}</td>
+              <td class="py-2.5 px-3">${r.tName}</td>
+              <td class="py-2.5 px-3">${r.sName ? r.sName : '<span class="null-badge">NULL</span>'}</td>
+              <td class="py-2.5 px-3 font-mono-sql">${r.sTid ? r.sTid : '<span class="null-badge">NULL</span>'}</td>
+              <td class="py-2.5 px-3 text-xs font-bold">${isMatch ? '<span class="text-emerald-700">✅ TRUE (Kept!)</span>' : '<span class="text-slate-500">❌ FALSE (Filtered out)</span>'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        finalTbody.innerHTML = `
+          <tr class="bg-emerald-50 animate-row-enter">
+            <td class="py-2.5 px-3 font-bold text-emerald-900 flex items-center justify-between">
+              <span>May Chan</span>
+              <span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded">✓ Unmatched Teacher</span>
+            </td>
+          </tr>
+        `;
+        outputBadge.textContent = '1 row';
+        outputBadge.className = 'text-xs font-mono-sql px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold';
+        outputCaption.innerHTML = `✅ <strong>Success!</strong> <code class="font-mono-sql">s.TID IS NULL</code> accurately finds the preserved unmatched row and outputs <strong>May Chan</strong>!`;
+      }
+      else if (mode === 'eqnull') {
+        trapBanner.classList.remove('hidden');
+        sqlSelect.textContent = 't.name';
+        sqlWhere.innerHTML = `<span class="text-pink-400">WHERE</span> s.TID <span class="bg-rose-600 text-white px-1.5 rounded">= NULL</span>; <span class="text-rose-400 text-xs">-- ❌ WRONG SYNTAX!</span>`;
+        filterBadge.textContent = '⚠️ Trap: WHERE s.TID = NULL';
+        filterBadge.className = 'text-xs font-bold text-rose-700';
+
+        tbody.innerHTML = STAGE3_ROWS.map(r => `
+          <tr class="filter-collapsed">
+            <td class="py-2.5 px-3 font-mono-sql">${r.tTid}</td>
+            <td class="py-2.5 px-3">${r.tName}</td>
+            <td class="py-2.5 px-3">${r.sName ? r.sName : '<span class="null-badge">NULL</span>'}</td>
+            <td class="py-2.5 px-3 font-mono-sql">${r.sTid ? r.sTid : '<span class="null-badge">NULL</span>'}</td>
+            <td class="py-2.5 px-3 text-xs font-bold text-rose-700">⚠️ UNKNOWN (Dropped!)</td>
+          </tr>
+        `).join('');
+
+        finalTbody.innerHTML = `
+          <tr>
+            <td class="py-4 px-3 text-center text-rose-600 font-mono-sql text-xs font-bold bg-rose-50">
+              (0 rows — Empty Result!)
+            </td>
+          </tr>
+        `;
+        outputBadge.textContent = '0 rows!';
+        outputBadge.className = 'text-xs font-mono-sql px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold';
+        outputCaption.innerHTML = `⚠️ Because <code class="font-mono-sql">= NULL</code> is never TRUE—even when <code class="font-mono-sql">s.TID</code> is NULL—<strong>every single row was discarded!</strong>`;
+      }
+    }
+
+    function traceSubquery() {
+      const s1 = document.getElementById('sq-step-1');
+      const s2 = document.getElementById('sq-step-2');
+      s1.className = 'p-2 rounded bg-cyan-100 text-cyan-950 font-semibold transition';
+      s2.className = 'text-slate-400 transition';
+      setTimeout(() => {
+        s1.className = 'text-slate-700 transition';
+        s2.className = 'p-2 rounded bg-emerald-100 text-emerald-950 font-semibold transition';
+      }, 900);
+    }
+
+    // =========================================================================
+    // 6. STAGE 4: INTERACTIVE JOIN SANDBOX (INNER, LEFT, RIGHT, FULL + WHAT-IF)
+    // =========================================================================
+    let sandboxJoinMode = 'RIGHT';
+    let sbHasMayMath = false;
+    let sbHasMrHo = false;
+
+    function getSandboxData() {
+      const teachers = BASE_TEACHERS.map(t => ({ ...t }));
+      const subjects = BASE_SUBJECTS.map(s => ({ ...s }));
+
+      if (sbHasMrHo) {
+        teachers.push({ tid: '005', name: 'Mr. Ho', phone: '91827364', isCustom: true });
+      }
+      if (sbHasMayMath) {
+        subjects.push({ name: 'Mathematics', className: '2A', tid: '002', isCustom: true });
+      }
+      return { teachers, subjects };
+    }
+
+    function setSandboxJoin(mode) {
+      sandboxJoinMode = mode;
+      renderSandbox();
+    }
+
+    function toggleSandboxMathForMay() {
+      sbHasMayMath = !sbHasMayMath;
+      const pill = document.getElementById('pill-may-math');
+      if (sbHasMayMath) {
+        pill.textContent = '✓ Assigned Mathematics 2A to May Chan (Click to Undo)';
+        pill.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-700 shadow transition';
+      } else {
+        pill.textContent = '+ Assign Mathematics 2A to May Chan (002)';
+        pill.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition';
+      }
+      renderSandbox();
+    }
+
+    function toggleSandboxMrHo() {
+      sbHasMrHo = !sbHasMrHo;
+      const pill = document.getElementById('pill-mr-ho');
+      if (sbHasMrHo) {
+        pill.textContent = '✓ Added Teacher 005 Mr. Ho (Click to Undo)';
+        pill.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-700 shadow transition';
+      } else {
+        pill.textContent = '+ Add Unassigned Teacher 005 (Mr. Ho)';
+        pill.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition';
+      }
+      renderSandbox();
+    }
+
+    function resetSandboxData() {
+      sbHasMayMath = false;
+      sbHasMrHo = false;
+      document.getElementById('pill-may-math').textContent = '+ Assign Mathematics 2A to May Chan (002)';
+      document.getElementById('pill-may-math').className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition';
+      document.getElementById('pill-mr-ho').textContent = '+ Add Unassigned Teacher 005 (Mr. Ho)';
+      document.getElementById('pill-mr-ho').className = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition';
+      renderSandbox();
+    }
+
+    function renderSandbox() {
+      const { teachers, subjects } = getSandboxData();
+
+      // Update Join Mode Buttons
+      document.querySelectorAll('.sb-join-btn').forEach(btn => {
+        if (btn.dataset.join === sandboxJoinMode) {
+          btn.className = 'sb-join-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-amber-300 border-slate-900 shadow transition';
+        } else {
+          btn.className = 'sb-join-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 transition';
+        }
+      });
+
+      // Compute Matches and Unmatched
+      const beams = [];
+      const matchedRows = [];
+      const matchedTeacherIndices = new Set();
+      const matchedSubjectIndices = new Set();
+
+      teachers.forEach((t, tIdx) => {
+        subjects.forEach((s, sIdx) => {
+          if (t.tid === s.tid) {
+            matchedTeacherIndices.add(tIdx);
+            matchedSubjectIndices.add(sIdx);
+            beams.push({ leftIdx: tIdx, rightIdx: sIdx, type: 'match', animated: true });
+            matchedRows.push({
+              tTid: t.tid, tName: t.name, tPhone: t.phone,
+              sName: s.name, sClass: s.className, sTid: s.tid,
+              highlight: null
+            });
+          }
+        });
+      });
+
+      const unmatchedLeftRows = [];
+      teachers.forEach((t, tIdx) => {
+        if (!matchedTeacherIndices.has(tIdx)) {
+          unmatchedLeftRows.push({
+            tTid: t.tid, tName: t.name, tPhone: t.phone,
+            sName: null, sClass: null, sTid: null,
+            highlight: 'preserved-left',
+            idx: tIdx
+          });
+        }
+      });
+
+      const unmatchedRightRows = [];
+      subjects.forEach((s, sIdx) => {
+        if (!matchedSubjectIndices.has(sIdx)) {
+          unmatchedRightRows.push({
+            tTid: null, tName: null, tPhone: null,
+            sName: s.name, sClass: s.className, sTid: s.tid,
+            highlight: 'preserved-right',
+            idx: sIdx
+          });
+        }
+      });
+
+      // Combine according to Join Mode
+      let finalRows = [...matchedRows];
+      const preserveLeft = (sandboxJoinMode === 'LEFT' || sandboxJoinMode === 'FULL');
+      const preserveRight = (sandboxJoinMode === 'RIGHT' || sandboxJoinMode === 'FULL');
+
+      if (preserveLeft) finalRows = finalRows.concat(unmatchedLeftRows);
+      if (preserveRight) finalRows = finalRows.concat(unmatchedRightRows);
+
+      // Update SQL & Explanation Banner
+      const sqlTitle = document.getElementById('sb-sql-title');
+      const sqlCode = document.getElementById('sb-sql-code');
+      const dbmsNote = document.getElementById('sb-dbms-note');
+      const expEl = document.getElementById('sb-explanation');
+      const centerPill = document.getElementById('sb-center-pill');
+      const leftBadge = document.getElementById('sb-left-badge');
+      const rightBadge = document.getElementById('sb-right-badge');
+
+      dbmsNote.classList.toggle('hidden', sandboxJoinMode !== 'FULL');
+      centerPill.innerHTML = `${sandboxJoinMode}<br class="hidden lg:inline"> JOIN`;
+
+      leftBadge.textContent = preserveLeft ? '🛡️ Preserved' : 'Matches Only';
+      leftBadge.className = preserveLeft ? 'text-[11px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold' : 'text-[11px] px-2 py-0.5 rounded-full bg-blue-800 text-blue-100';
+
+      rightBadge.textContent = preserveRight ? '🛡️ Preserved' : 'Matches Only';
+      rightBadge.className = preserveRight ? 'text-[11px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold' : 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-100';
+
+      if (sandboxJoinMode === 'INNER') {
+        sqlTitle.textContent = 'a) Inner Join SQL';
+        sqlCode.textContent = 'SELECT * FROM teacher t JOIN subject s ON t.TID = s.TID';
+        expEl.innerHTML = `Only records with matching <code class="font-mono-sql">TID</code> in <strong>both</strong> tables appear. Unmatched teachers and orphan subject <code class="font-mono-sql">English 1B (003)</code> are excluded.`;
+      } else if (sandboxJoinMode === 'LEFT') {
+        sqlTitle.textContent = 'b) Left Outer Join SQL';
+        sqlCode.textContent = 'SELECT * FROM teacher t LEFT JOIN subject s ON t.TID = s.TID';
+        expEl.innerHTML = `Preserves <strong>every teacher</strong> in the Left Table (<code class="font-mono-sql">teacher</code>), supplying <code class="font-mono-sql text-rose-300 font-bold">NULL</code> on the right when a teacher has no classes.`;
+      } else if (sandboxJoinMode === 'RIGHT') {
+        sqlTitle.textContent = 'c) Right Outer Join SQL';
+        sqlCode.textContent = 'SELECT * FROM teacher t RIGHT JOIN subject s ON t.TID = s.TID';
+        expEl.innerHTML = `Preserves <strong>every subject</strong> in the Right Table (<code class="font-mono-sql">subject</code>)! Look at the bottom row: <code class="font-mono-sql text-emerald-300">English | 1B | 003</code> is preserved, and the <code class="font-mono-sql">teacher</code> fields are all <code class="font-mono-sql text-rose-300 font-bold">NULL</code>!`;
+      } else if (sandboxJoinMode === 'FULL') {
+        sqlTitle.textContent = 'd) Full Outer Join SQL';
+        sqlCode.textContent = 'SELECT * FROM teacher t FULL JOIN subject s ON t.TID = s.TID';
+        expEl.innerHTML = `Preserves unmatched rows from <strong>BOTH</strong> tables! Both unassigned teachers (NULLs on right) AND orphan subject <code class="font-mono-sql text-emerald-300">English 1B (003)</code> (NULLs on left) appear.`;
+      }
+
+      // Render Sandbox Source Tables
+      document.getElementById('sb-left-tbody').innerHTML = teachers.map((t, idx) => {
+        const isMatched = matchedTeacherIndices.has(idx);
+        const rowCls = isMatched ? 'row-matched-left' : (preserveLeft ? 'row-preserved' : 'opacity-50 bg-slate-50');
+        return `
+          <tr id="sb-left-row-${idx}" class="${rowCls}">
+            <td class="py-2.5 px-3 font-mono-sql font-bold text-blue-900">${t.tid}</td>
+            <td class="py-2.5 px-3 font-medium">${t.name} ${t.isCustom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold">NEW</span>' : ''}</td>
+            <td class="py-2.5 px-3 font-mono-sql text-slate-600">${t.phone}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('sb-right-tbody').innerHTML = subjects.map((s, idx) => {
+        const isMatched = matchedSubjectIndices.has(idx);
+        const rowCls = isMatched ? 'row-matched-right' : (preserveRight ? 'row-preserved-right' : 'opacity-50 bg-slate-50');
+        return `
+          <tr id="sb-right-row-${idx}" class="${rowCls}">
+            <td class="py-2.5 px-3 font-mono-sql font-bold text-emerald-900">${s.tid}</td>
+            <td class="py-2.5 px-3 font-medium">${s.name} ${s.isCustom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">NEW</span>' : ''}</td>
+            <td class="py-2.5 px-3 font-mono-sql">${s.className}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Result Table
+      document.getElementById('sb-result-tbody').innerHTML = finalRows.map(r => renderResultRowHTML(r)).join('');
+      document.getElementById('sb-result-count').textContent = `${finalRows.length} rows returned`;
+
+      activeBeams.sb = beams;
+      setTimeout(() => drawBeamsForArena('sb'), 30);
+    }
+
+    // =========================================================================
+    // 7. STAGE 5: MASTERY CHECK & EXAM PRACTICE ARENA
+    // =========================================================================
+    const masterySolved = {
+      mcq0: false,
+      mcq1: false,
+      mcq2: false,
+      q4: false,
+      q5a: false,
+      q5b: false
+    };
+
+    function updateMasteryScore() {
+      const score = Object.values(masterySolved).filter(Boolean).length;
+      document.getElementById('mastery-score-display').textContent = `${score} / 6`;
+    }
+
+    const MCQS = [
+      {
+        q: 'Q1. Why does May Chan (TID = 002) disappear in SELECT * FROM teacher t JOIN subject s ON t.TID = s.TID?',
+        options: [
+          'Because TID = 002 has a NULL phone number in the teacher table.',
+          'Because JOIN defaults to INNER JOIN, which drops any row that has no matching TID in the subject table.',
+          'Because SQL automatically deletes records with ID 002.',
+          'Because teacher is written on the left side of JOIN.'
+        ],
+        correct: 1,
+        rationale: 'Correct! Standard JOIN (INNER JOIN) only outputs rows that satisfy t.TID = s.TID in BOTH tables. Since 002 does not appear in subject.TID, May Chan is dropped.'
+      },
+      {
+        q: 'Q2. In SELECT * FROM teacher t LEFT JOIN subject s ON t.TID = s.TID, what fills subject.name, subject.class, and subject.TID for May Chan (TID = 002)?',
+        options: [
+          'Empty spaces ("") or zeros (0)',
+          'Values copied from the previous teacher row',
+          'NULL in all three columns from the right table (subject)',
+          'An SQL runtime error occurs'
+        ],
+        correct: 2,
+        rationale: 'Correct! A LEFT OUTER JOIN preserves unmatched rows from the left table (teacher) and supplies NULL values for all columns coming from the right table (subject).'
+      },
+      {
+        q: 'Q3. Which SQL query accurately lists the names of teachers who teach NO classes?',
+        options: [
+          'SELECT t.name FROM teacher t LEFT JOIN subject s ON t.TID = s.TID WHERE s.TID = NULL',
+          'SELECT t.name FROM teacher t LEFT JOIN subject s ON t.TID = s.TID WHERE t.TID IS NULL',
+          'SELECT t.name FROM teacher t LEFT JOIN subject s ON t.TID = s.TID WHERE s.TID IS NULL',
+          'SELECT t.name FROM teacher t INNER JOIN subject s ON t.TID = s.TID WHERE s.TID IS NULL'
+        ],
+        correct: 2,
+        rationale: 'Spot on! You must use LEFT JOIN to keep unmatched teachers, check the right table column (s.TID), and use IS NULL (never "= NULL"!).'
+      }
+    ];
+
+    function renderMCQs() {
+      const container = document.getElementById('mcq-container');
+      container.innerHTML = MCQS.map((item, qIdx) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="font-bold text-xs sm:text-sm text-slate-900">${item.q}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="mcq-opts-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="answerMCQ(${qIdx}, ${oIdx})" id="mcq-btn-${qIdx}-${oIdx}" class="text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-blue-50 border border-slate-200 transition">
+                <span class="font-bold mr-1.5 text-slate-400">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="mcq-fb-${qIdx}" class="hidden text-xs sm:text-sm p-3 rounded-xl"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerMCQ(qIdx, oIdx) {
+      const item = MCQS[qIdx];
+      const fb = document.getElementById(`mcq-fb-${qIdx}`);
+      fb.classList.remove('hidden');
+
+      item.options.forEach((_, i) => {
+        const btn = document.getElementById(`mcq-btn-${qIdx}-${i}`);
+        if (i === item.correct) {
+          btn.className = 'text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 border-2 border-emerald-500 text-emerald-900';
+        } else if (i === oIdx) {
+          btn.className = 'text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 border-2 border-rose-400 text-rose-900';
+        } else {
+          btn.className = 'text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 opacity-60';
+        }
+      });
+
+      if (oIdx === item.correct) {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-xl bg-emerald-100 text-emerald-900 font-semibold';
+        fb.innerHTML = `✅ ${item.rationale}`;
+        masterySolved[`mcq${qIdx}`] = true;
+        updateMasteryScore();
+      } else {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-xl bg-rose-100 text-rose-900 font-semibold';
+        fb.innerHTML = `❌ Not quite! Hint: ${item.rationale}`;
+      }
+    }
+
+    function switchQ4Mode(mode) {
+      const lPanel = document.getElementById('q4-left-panel');
+      const rPanel = document.getElementById('q4-right-panel');
+      const lTab = document.getElementById('q4-tab-left');
+      const rTab = document.getElementById('q4-tab-right');
+
+      if (mode === 'LEFT') {
+        lPanel.classList.remove('hidden');
+        rPanel.classList.add('hidden');
+        lTab.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white';
+        rTab.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      } else {
+        lPanel.classList.add('hidden');
+        rPanel.classList.remove('hidden');
+        rTab.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white';
+        lTab.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      }
+    }
+
+    function checkQ4Trace() {
+      const bx = document.getElementById('q4-bx').value;
+      const by = document.getElementById('q4-by').value;
+      const bz = document.getElementById('q4-bz').value;
+      const fb = document.getElementById('q4-feedback');
+
+      if (bx === 'NULL' && by === 'NULL' && bz === 'NULL') {
+        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        fb.innerHTML = '✅ Correct! Because A.X = 6 has no match in B.X (1, 2, 4, 5), A LEFT JOIN B preserves (6, 3, 7) and fills B.X, B.Y, and B.Z with NULL!';
+        masterySolved.q4 = true;
+        updateMasteryScore();
+      } else {
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.innerHTML = '❌ Check again: Does X = 6 appear anywhere in Table B\'s X column (1, 2, 4, 5)? What fills unmatched right-table columns in a LEFT JOIN?';
+      }
+    }
+
+    function checkQ5a() {
+      const j = document.getElementById('q5a-join').value;
+      const on = document.getElementById('q5a-on').value;
+      const w = document.getElementById('q5a-where').value;
+      const fb = document.getElementById('q5a-feedback');
+
+      if (j === 'LEFT JOIN' && on === 'S.SID = R.SID' && w === 'R.SID IS NULL') {
+        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        fb.innerHTML = '✅ Perfect Official Answer! LEFT JOIN preserves all students, ON S.SID = R.SID links registrations, and WHERE R.SID IS NULL filters students taking 0 subjects!';
+        masterySolved.q5a = true;
+        updateMasteryScore();
+      } else if (w === 'R.SID = NULL') {
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.innerHTML = '⚠️ Exam Trap Caught! Remember: never write "= NULL" — always use "IS NULL"!';
+      } else {
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.innerHTML = '❌ Not quite! Make sure you preserve all rows in student S (Left Table), join on SID, and check where registration R.SID IS NULL.';
+      }
+    }
+
+    function checkQ5b() {
+      const t1 = document.getElementById('q5b-t1').value;
+      const j = document.getElementById('q5b-join').value;
+      const t2 = document.getElementById('q5b-t2').value;
+      const w = document.getElementById('q5b-where').value;
+      const fb = document.getElementById('q5b-feedback');
+
+      const isOfficialRightJoin = (t1 === 'registration R' && j === 'RIGHT JOIN' && t2 === 'course C' && w === 'R.CCODE IS NULL');
+      const isEquivalentLeftJoin = (t1 === 'course C' && j === 'LEFT JOIN' && t2 === 'registration R' && w === 'R.CCODE IS NULL');
+
+      if (isOfficialRightJoin) {
+        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        fb.innerHTML = '✅ Exact Match with M3B(09) Answer Key! (registration R RIGHT JOIN course C ... WHERE R.CCODE IS NULL). Note: Writing course C LEFT JOIN registration R works identically too!';
+        masterySolved.q5b = true;
+        updateMasteryScore();
+      } else if (isEquivalentLeftJoin) {
+        fb.className = 'text-xs sm:text-sm font-bold text-emerald-700';
+        fb.innerHTML = '✅ 100% Valid Equivalent SQL! Putting course C on the LEFT with LEFT JOIN registration R ... WHERE R.CCODE IS NULL gives the exact same result as the notes\' registration R RIGHT JOIN course C!';
+        masterySolved.q5b = true;
+        updateMasteryScore();
+      } else if (w === 'R.CCODE = NULL') {
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.innerHTML = '⚠️ Exam Trap Caught! Never use "= NULL" — use "R.CCODE IS NULL"!';
+      } else if (t1 && t1 === t2) {
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.innerHTML = '❌ You selected the same table twice! Join registration R and course C.';
+      } else {
+        fb.className = 'text-xs sm:text-sm font-bold text-rose-600';
+        fb.innerHTML = '❌ Check which table must be preserved (course C!) and check R.CCODE IS NULL to find courses with no registrations.';
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resetVisualizer('s1');
+      resetVisualizer('s2');
+      renderHandoutJoinCards();
+      runStage3Pipeline('isnull');
+      renderSandbox();
+      renderMCQs();
+      // Open directly on Tab 3 ("Compare All Joins a-d") so the teacher sees the handout comparison page immediately
+      goToStage(3);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Cookie Interactive Simulation</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; display: flex; gap: 20px; }
+        .panel { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); flex: 1; }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; color: #333; }
+        .terminal { background: #2d2d2d; color: #7cfc00; padding: 15px; border-radius: 5px; font-family: monospace; height: 150px; overflow-y: auto; margin-bottom: 10px; }
+        .cookie-storage { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; border-radius: 5px; margin-top: 10px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; margin-right: 5px; }
+        button:hover { background: #0056b3; }
+        .danger { background: #dc3545; }
+        .warning { color: #856404; font-size: 0.9em; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h2>🌐 Client Browser</h2>
+        <p><strong>Address Bar:</strong> <code>https://mysite.net/gpaHistory.php</code></p>
+        
+        <div id="browser-display" style="border: 1px solid #ccc; padding: 10px; min-height: 100px;">
+            <em>Page not loaded yet.</em>
+        </div>
+
+        <h3>LocalStorage (Cookie Mock)</h3>
+        <div class="cookie-storage" id="cookie-jar">
+            Empty
+        </div>
+        
+        <div style="margin-top:20px;">
+            <button onclick="sendRequest()">1. Send HTTP Request</button>
+            <button class="danger" onclick="clearCookies()">Delete Cookies</button>
+        </div>
+        <p class="warning"><em>Note: Deleting or altering cookies causes unpredictable behavior[cite: 114, 116].</em></p>
+    </div>
+
+    <div class="panel">
+        <h2>🖥️ Web Server</h2>
+        <div class="terminal" id="server-log">
+            Waiting for request...
+        </div>
+        
+        <div id="server-logic">
+            <h3>Server Logic (PHP)</h3>
+            <code>echo $_COOKIE["university"];</code> [cite: 79]
+        </div>
+
+        <div style="margin-top:20px; background: #e2e3e5; padding: 10px; border-radius: 5px;">
+            <strong>Security Warning:</strong>
+            <ul style="font-size: 0.85em;">
+                <li>Never save User IDs (Hackers can pretend to be others).</li>
+                <li>Never save credit cards (Leakage risk).</li>
+                <li>Never save game balances (Users can cheat).</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let cookies = {};
+
+        function log(msg) {
+            const logDiv = document.getElementById('server-log');
+            logDiv.innerHTML += `> ${msg}<br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function updateCookieUI() {
+            const jar = document.getElementById('cookie-jar');
+            if (Object.keys(cookies).length === 0) {
+                jar.innerHTML = "Empty";
+            } else {
+                jar.innerHTML = "";
+                for (let key in cookies) {
+                    jar.innerHTML += `<strong>${key}:</strong> <input type="text" value="${cookies[key]}" onchange="editCookie('${key}', this.value)"> (Editable)`;
+                }
+            }
+        }
+
+        function sendRequest() {
+            log("Received HTTP GET Request [cite: 12]");
+            
+            // Check if cookies are attached to the request
+            if (cookies.university) {
+                log(`Found Cookie: university=${cookies.university} [cite: 77]`);
+                document.getElementById('browser-display').innerHTML = `
+                    <h1>GPA History</h1>
+                    <p>Name: Thomas Tse [cite: 38]</p>
+                    <p>University: <strong>${cookies.university}</strong> [cite: 39]</p>
+                    <p>CGPA: 3.84 [cite: 40]</p>
+                `;
+            } else {
+                log("No cookies found. Instructing client to Set-Cookie... [cite: 33, 34]");
+                // "Server" sends Set-Cookie header
+                cookies.university = "HKU"; 
+                document.getElementById('browser-display').innerHTML = `
+                    <h1>GPA History</h1>
+                    <p>Cookie created! Refresh to see personalization.</p>
+                `;
+            }
+            updateCookieUI();
+        }
+
+        function editCookie(key, val) {
+            cookies[key] = val;
+            alert("Cookie manually altered by user! [cite: 115]");
+            updateCookieUI();
+        }
+
+        function clearCookies() {
+            cookies = {};
+            document.getElementById('browser-display').innerHTML = "<em>Page not loaded yet.</em>";
+            log("Client deleted cookies. Data lost. ");
+            updateCookieUI();
+        }
+    </script>
+</body>
+</html>

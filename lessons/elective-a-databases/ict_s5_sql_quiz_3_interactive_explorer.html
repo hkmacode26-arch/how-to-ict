@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICT S5 — SQL: Quiz 3 Interactive Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: fadeSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2 transition-all">
+    <span id="toast-icon" class="text-emerald-400">✓</span>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
+      <!-- Row 1: Title & Main Section Switcher -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">
+            SQL
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                ICT S5 — SQL: Quiz 3 Interactive Explorer
+              </h1>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                2-Click Teacher &amp; Student Demo
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">
+              Click 1: Reveal Answer &amp; Live SQL Result Table &bull; Click 2: Reveal Reason, Execution Trace &amp; Exam Traps
+            </p>
+          </div>
+        </div>
+
+        <!-- Question 1 / Question 2 Tabs -->
+        <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button
+            id="btn-q1"
+            onclick="switchMainQuestion('Q1')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2"
+          >
+            <span class="w-5 h-5 rounded-md bg-indigo-600 text-white text-xs flex items-center justify-center">1</span>
+            <span>Fashion Company (<code class="font-mono-code text-xs">STOCK</code> &amp; <code class="font-mono-code text-xs">DESIGNER</code>)</span>
+          </button>
+          <button
+            id="btn-q2"
+            onclick="switchMainQuestion('Q2')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2"
+          >
+            <span class="w-5 h-5 rounded-md bg-slate-400 text-white text-xs flex items-center justify-center">2</span>
+            <span>School Inventory (<code class="font-mono-code text-xs">SOFTWARE</code>, <code class="font-mono-code text-xs">COMPUTER</code>, <code class="font-mono-code text-xs">INSTALL</code>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Dataset Switcher, View Mode & Reset Controls -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Sample Dataset Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+            Sample Data:
+          </span>
+          <select
+            id="dataset-select"
+            onchange="switchPresetDataset(this.value)"
+            class="text-xs sm:text-sm font-semibold bg-indigo-50/70 hover:bg-indigo-50 text-indigo-950 border border-indigo-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+          ></select>
+
+          <button
+            onclick="openDataEditorModal()"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm flex items-center gap-1.5 transition"
+          >
+            <span class="text-indigo-600 font-bold text-sm leading-none">+</span>
+            <span>Add / Edit Sample Rows</span>
+          </button>
+
+          <button
+            onclick="resetCurrentDataset()"
+            title="Restore active preset sample dataset to default rows"
+            class="text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+          >
+            Reset Data
+          </button>
+        </div>
+
+        <!-- View Mode & Answer Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- View Mode Toggle -->
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+            <button
+              id="mode-step-btn"
+              onclick="setViewMode('step')"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold transition"
+            >
+              Step-by-Step
+            </button>
+            <button
+              id="mode-all-btn"
+              onclick="setViewMode('all')"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold transition"
+            >
+              All Sub-Questions
+            </button>
+          </div>
+
+          <button
+            onclick="resetCurrentStep()"
+            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 hover:border-amber-300 transition"
+          >
+            Reset Step
+          </button>
+          <button
+            onclick="resetAllAnswers()"
+            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 transition"
+          >
+            Reset All Answers
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Context Banner -->
+  <div class="bg-indigo-950 text-indigo-100 border-b border-indigo-900">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div id="question-context-banner" class="leading-relaxed"></div>
+      <div class="hidden xl:flex items-center gap-2 shrink-0 text-[11px] text-indigo-300 font-medium">
+        <span class="px-1.5 py-0.5 rounded bg-indigo-900 border border-indigo-700 font-mono-code">← / →</span>
+        <span>Prev / Next</span>
+        <span class="px-1.5 py-0.5 rounded bg-indigo-900 border border-indigo-700 font-mono-code">Space</span>
+        <span>Reveal Next Click</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Two-Column Split Workspace -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Sticky Database Inspector (5 cols on desktop) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-[124px] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto space-y-4 pr-0.5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Inspector Header -->
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h2 class="text-sm font-bold text-slate-900">Live Sample Database Tables</h2>
+              <span id="dataset-badge-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800"></span>
+            </div>
+            <button
+              onclick="toggleSchemaView()"
+              id="schema-toggle-btn"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            >
+              Hide Schema
+            </button>
+          </div>
+
+          <!-- Highlight Legend (shown whenever active question is revealed) -->
+          <div id="highlight-legend-bar" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded bg-amber-300 border border-amber-500 shrink-0"></span>
+              <span id="highlight-legend-text" class="font-medium">Highlighted rows contribute to the active SQL result.</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Tables Container -->
+          <div id="db-inspector-tables" class="p-4 space-y-5"></div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Interactive Sub-Question Explorer (7 cols on desktop) -->
+      <section class="lg:col-span-7 space-y-4">
+        <!-- Step Navigation Card -->
+        <div id="step-navigation-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="progress-label" class="text-xs font-bold uppercase tracking-wider text-indigo-700"></span>
+              <span id="revealed-count-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="prev-step-btn"
+                onclick="navigateStep(-1)"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                ← Prev
+              </button>
+              <button
+                id="next-step-btn"
+                onclick="navigateStep(1)"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+            <div id="step-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <!-- Sub-Question Pills -->
+          <div id="subquestion-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Question Cards Container -->
+        <div id="questions-container" class="space-y-5"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL: Add / Edit Sample Data Rows -->
+  <div id="data-editor-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-reveal">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Customize Sample Table Data</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Add or delete rows to test how every SQL query result updates dynamically in real time.</p>
+        </div>
+        <button onclick="closeDataEditorModal()" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Table Tabs inside Modal -->
+      <div id="modal-table-tabs" class="px-5 pt-3 bg-white border-b border-slate-200 flex gap-2"></div>
+
+      <!-- Modal Body -->
+      <div id="modal-body-content" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button
+          onclick="resetCurrentDataset(); renderModalContent();"
+          class="text-xs font-semibold px-3 py-2 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 transition"
+        >
+          Restore Default Preset Rows
+        </button>
+        <button
+          onclick="closeDataEditorModal()"
+          class="text-xs font-bold px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+        >
+          Done &amp; Recompute SQL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. DATABASE SCHEMAS & 3 SWITCHABLE PRESET SAMPLE DATASETS PER QUESTION
+    // ============================================================================
+    const SCHEMAS = {
+      Q1: {
+        title: "Question 1: Fashion Company Stock System",
+        contextHTML: `A fashion company keeps stock information in <strong class="text-white">STOCK</strong> and <strong class="text-white">DESIGNER</strong>. <code class="font-mono-code bg-indigo-900/90 px-1.5 py-0.5 rounded text-amber-300">PID</code> represents a design (e.g. <code class="font-mono-code text-amber-200">'0083'</code>). Sizes: <code class="font-mono-code text-amber-200">'L'</code>, <code class="font-mono-code text-amber-200">'M'</code>, <code class="font-mono-code text-amber-200">'S'</code>. Color codes: <code class="font-mono-code text-amber-200">'R'</code> (red), <code class="font-mono-code text-amber-200">'Br'</code> (brown), <code class="font-mono-code text-amber-200">'Pk'</code> (pink).`,
+        tables: [
+          {
+            name: "STOCK",
+            subtitle: "Product stock by size & color",
+            fields: [
+              { name: "PID", type: "Char (4)", desc: "Product ID", jsType: "string", maxLen: 4, placeholder: "0301" },
+              { name: "DID", type: "Char (4)", desc: "Designer ID", jsType: "string", maxLen: 4, placeholder: "V608" },
+              { name: "SIZE", type: "Char (1)", desc: "Size of the product ('S','M','L')", jsType: "string", maxLen: 1, placeholder: "M" },
+              { name: "COLOR", type: "Char (2)", desc: "Color code ('R','Br','Pk',...)", jsType: "string", maxLen: 2, placeholder: "Pk" },
+              { name: "QTY", type: "Integer", desc: "Quantity of product", jsType: "number", placeholder: "12" }
+            ]
+          },
+          {
+            name: "DESIGNER",
+            subtitle: "Designer directory",
+            fields: [
+              { name: "DID", type: "Char (4)", desc: "Designer ID", jsType: "string", maxLen: 4, placeholder: "D901" },
+              { name: "NAME", type: "Char (20)", desc: "Name of designer", jsType: "string", maxLen: 20, placeholder: "Vivian Li" },
+              { name: "TEL", type: "Char (8)", desc: "Telephone of designer", jsType: "string", maxLen: 8, placeholder: "23881122" }
+            ]
+          }
+        ]
+      },
+      Q2: {
+        title: "Question 2: School Software Inventory System",
+        contextHTML: `A school uses a DBMS to keep inventory records of software across <strong class="text-white">SOFTWARE</strong>, <strong class="text-white">COMPUTER</strong>, and <strong class="text-white">INSTALL</strong>. <span class="text-indigo-300">(Modified from 2003 S7 Mock Exam)</span> &bull; <code class="font-mono-code bg-indigo-900/90 px-1.5 py-0.5 rounded text-amber-300">LTYPE</code>: <code class="font-mono-code text-amber-200">0</code> = single license, <code class="font-mono-code text-amber-200">1</code> = site license.`,
+        tables: [
+          {
+            name: "SOFTWARE",
+            subtitle: "Software inventory & license type",
+            fields: [
+              { name: "SID", type: "Char (4)", desc: "Software ID (e.g. D012)", jsType: "string", maxLen: 4, placeholder: "D099" },
+              { name: "LTYPE", type: "Integer", desc: "License Type (0 – single; 1 – site)", jsType: "number", placeholder: "0" },
+              { name: "NAME", type: "Char (20)", desc: "Software name", jsType: "string", maxLen: 20, placeholder: "CodeStudio" },
+              { name: "AMOUNT", type: "Integer", desc: "Amount (for single license only)", jsType: "number", placeholder: "20" }
+            ]
+          },
+          {
+            name: "COMPUTER",
+            subtitle: "Hardware & room locations",
+            fields: [
+              { name: "COMPID", type: "Char (4)", desc: "Computer ID (e.g. W103)", jsType: "string", maxLen: 4, placeholder: "W405" },
+              { name: "BRAND", type: "Char (15)", desc: "Brand (e.g. XComp)", jsType: "string", maxLen: 15, placeholder: "XComp" },
+              { name: "MODEL", type: "Char (8)", desc: "Model (e.g. XC1000-7)", jsType: "string", maxLen: 8, placeholder: "XC1000-7" },
+              { name: "RNUM", type: "Char (4)", desc: "Room Number (e.g. 303)", jsType: "string", maxLen: 4, placeholder: "401" }
+            ]
+          },
+          {
+            name: "INSTALL",
+            subtitle: "Software installations on computers",
+            fields: [
+              { name: "SID", type: "Char (4)", desc: "Software ID", jsType: "string", maxLen: 4, placeholder: "D015" },
+              { name: "COMPID", type: "Char (4)", desc: "Computer ID", jsType: "string", maxLen: 4, placeholder: "W103" }
+            ]
+          }
+        ]
+      }
+    };
+
+    const PRESET_DATASETS = {
+      Q1: [
+        {
+          id: "q1_d1",
+          label: "Dataset 1: Quiz Original + Full Set",
+          data: {
+            STOCK: [
+              { PID: "0083", DID: "V608", SIZE: "M", COLOR: "Br", QTY: 12 },
+              { PID: "0083", DID: "V608", SIZE: "S", COLOR: "Br", QTY: 30 },
+              { PID: "0083", DID: "V608", SIZE: "L", COLOR: "Pk", QTY: 8 },
+              { PID: "0091", DID: "C377", SIZE: "L", COLOR: "R",  QTY: 8 },
+              { PID: "0091", DID: "C377", SIZE: "S", COLOR: "R",  QTY: 34 },
+              { PID: "0121", DID: "C377", SIZE: "L", COLOR: "Pk", QTY: 7 },
+              { PID: "0083", DID: "V608", SIZE: "M", COLOR: "Pk", QTY: 6 },
+              { PID: "0091", DID: "C377", SIZE: "M", COLOR: "Pk", QTY: 15 },
+              { PID: "0091", DID: "C377", SIZE: "S", COLOR: "Pk", QTY: 9 },
+              { PID: "0121", DID: "C377", SIZE: "M", COLOR: "R",  QTY: 25 },
+              { PID: "0205", DID: "V608", SIZE: "L", COLOR: "Br", QTY: 18 }
+            ],
+            DESIGNER: [
+              { DID: "V608", NAME: "Vivian Li",   TEL: "23881122" },
+              { DID: "C377", NAME: "Calvin Chan", TEL: "27703344" },
+              { DID: "A102", NAME: "Amy Wong",    TEL: "25559988" }
+            ]
+          }
+        },
+        {
+          id: "q1_d2",
+          label: "Dataset 2: Tie-Breaker Size 'M' & Restock",
+          data: {
+            STOCK: [
+              { PID: "0083", DID: "V608", SIZE: "M", COLOR: "Br", QTY: 28 },
+              { PID: "0083", DID: "V608", SIZE: "S", COLOR: "Br", QTY: 14 },
+              { PID: "0083", DID: "V608", SIZE: "M", COLOR: "Pk", QTY: 5 },
+              { PID: "0091", DID: "C377", SIZE: "L", COLOR: "R",  QTY: 40 },
+              { PID: "0091", DID: "C377", SIZE: "M", COLOR: "Pk", QTY: 28 },
+              { PID: "0091", DID: "C377", SIZE: "S", COLOR: "Pk", QTY: 12 },
+              { PID: "0121", DID: "C377", SIZE: "L", COLOR: "Pk", QTY: 4 },
+              { PID: "0205", DID: "V608", SIZE: "S", COLOR: "R",  QTY: 9 },
+              { PID: "0310", DID: "V608", SIZE: "M", COLOR: "R",  QTY: 19 },
+              { PID: "0402", DID: "A102", SIZE: "L", COLOR: "Br", QTY: 22 }
+            ],
+            DESIGNER: [
+              { DID: "V608", NAME: "Vivian Li",   TEL: "23881122" },
+              { DID: "C377", NAME: "Calvin Chan", TEL: "27703344" },
+              { DID: "A102", NAME: "Amy Wong",    TEL: "25559988" }
+            ]
+          }
+        },
+        {
+          id: "q1_d3",
+          label: "Dataset 3: Seasonal Clearance Scenario",
+          data: {
+            STOCK: [
+              { PID: "0083", DID: "V608", SIZE: "M", COLOR: "Br", QTY: 3 },
+              { PID: "0083", DID: "V608", SIZE: "L", COLOR: "Pk", QTY: 2 },
+              { PID: "0091", DID: "C377", SIZE: "M", COLOR: "Pk", QTY: 6 },
+              { PID: "0091", DID: "C377", SIZE: "L", COLOR: "Pk", QTY: 5 },
+              { PID: "0091", DID: "C377", SIZE: "S", COLOR: "R",  QTY: 11 },
+              { PID: "0150", DID: "A102", SIZE: "M", COLOR: "Pk", QTY: 19 },
+              { PID: "0150", DID: "A102", SIZE: "S", COLOR: "Br", QTY: 7 },
+              { PID: "0288", DID: "V608", SIZE: "M", COLOR: "R",  QTY: 14 },
+              { PID: "0399", DID: "V608", SIZE: "S", COLOR: "Pk", QTY: 8 }
+            ],
+            DESIGNER: [
+              { DID: "V608", NAME: "Vivian Li",   TEL: "23881122" },
+              { DID: "C377", NAME: "Calvin Chan", TEL: "27703344" },
+              { DID: "A102", NAME: "Amy Wong",    TEL: "25559988" },
+              { DID: "K801", NAME: "Ken Lam",     TEL: "29014455" }
+            ]
+          }
+        }
+      ],
+      Q2: [
+        {
+          id: "q2_d1",
+          label: "Dataset 1: Quiz Example + School Lab Set",
+          data: {
+            SOFTWARE: [
+              { SID: "D012", LTYPE: 0, NAME: "DesignX",      AMOUNT: 25 },
+              { SID: "D015", LTYPE: 1, NAME: "DesignMaster", AMOUNT: 0 },
+              { SID: "S004", LTYPE: 1, NAME: "OfficeSuite",  AMOUNT: 0 },
+              { SID: "P008", LTYPE: 0, NAME: "PhotoPro",     AMOUNT: 15 },
+              { SID: "V021", LTYPE: 0, NAME: "VideoEdit",    AMOUNT: 10 },
+              { SID: "M003", LTYPE: 1, NAME: "MathLab",      AMOUNT: 0 }
+            ],
+            COMPUTER: [
+              { COMPID: "W103", BRAND: "XComp",  MODEL: "XC1000-7", RNUM: "303" },
+              { COMPID: "W104", BRAND: "XComp",  MODEL: "XC1000-7", RNUM: "303" },
+              { COMPID: "W201", BRAND: "XComp",  MODEL: "XC2000-9", RNUM: "401" },
+              { COMPID: "W202", BRAND: "TechPC", MODEL: "TP-500",   RNUM: "401" },
+              { COMPID: "W203", BRAND: "TechPC", MODEL: "TP-500",   RNUM: "401" },
+              { COMPID: "W301", BRAND: "NovaIT", MODEL: "NV-Pro",   RNUM: "305" }
+            ],
+            INSTALL: [
+              { SID: "D012", COMPID: "W103" },
+              { SID: "D015", COMPID: "W103" },
+              { SID: "D015", COMPID: "W201" },
+              { SID: "D015", COMPID: "W202" },
+              { SID: "S004", COMPID: "W201" },
+              { SID: "S004", COMPID: "W203" },
+              { SID: "S004", COMPID: "W301" },
+              { SID: "P008", COMPID: "W203" }
+            ]
+          }
+        },
+        {
+          id: "q2_d2",
+          label: "Dataset 2: Expanded STEM Campus Network",
+          data: {
+            SOFTWARE: [
+              { SID: "D012", LTYPE: 0, NAME: "DesignX",      AMOUNT: 30 },
+              { SID: "D015", LTYPE: 1, NAME: "DesignMaster", AMOUNT: 0 },
+              { SID: "S004", LTYPE: 1, NAME: "OfficeSuite",  AMOUNT: 0 },
+              { SID: "C019", LTYPE: 1, NAME: "PyCoder",      AMOUNT: 0 },
+              { SID: "A007", LTYPE: 0, NAME: "AudioMix",     AMOUNT: 12 },
+              { SID: "R033", LTYPE: 0, NAME: "RoboSim",      AMOUNT: 8 },
+              { SID: "G050", LTYPE: 1, NAME: "GeoMap3D",     AMOUNT: 0 }
+            ],
+            COMPUTER: [
+              { COMPID: "W103", BRAND: "XComp",  MODEL: "XC1000-7", RNUM: "303" },
+              { COMPID: "W201", BRAND: "XComp",  MODEL: "XC2000-9", RNUM: "401" },
+              { COMPID: "W202", BRAND: "XComp",  MODEL: "XC2000-9", RNUM: "401" },
+              { COMPID: "W401", BRAND: "XComp",  MODEL: "XC3000-X", RNUM: "502" },
+              { COMPID: "W402", BRAND: "ApexPC", MODEL: "AP-90",    RNUM: "502" },
+              { COMPID: "W403", BRAND: "ApexPC", MODEL: "AP-90",    RNUM: "401" },
+              { COMPID: "W501", BRAND: "NovaIT", MODEL: "NV-Pro",   RNUM: "402" }
+            ],
+            INSTALL: [
+              { SID: "D015", COMPID: "W201" },
+              { SID: "D015", COMPID: "W202" },
+              { SID: "D015", COMPID: "W401" },
+              { SID: "D015", COMPID: "W501" },
+              { SID: "C019", COMPID: "W201" },
+              { SID: "C019", COMPID: "W403" },
+              { SID: "D012", COMPID: "W403" },
+              { SID: "S004", COMPID: "W103" }
+            ]
+          }
+        },
+        {
+          id: "q2_d3",
+          label: "Dataset 3: Annual IT License Audit",
+          data: {
+            SOFTWARE: [
+              { SID: "D012", LTYPE: 0, NAME: "DesignX",      AMOUNT: 10 },
+              { SID: "D015", LTYPE: 0, NAME: "DesignMaster", AMOUNT: 5 },
+              { SID: "S004", LTYPE: 1, NAME: "OfficeSuite",  AMOUNT: 0 },
+              { SID: "S099", LTYPE: 1, NAME: "SecuShield",   AMOUNT: 0 },
+              { SID: "B011", LTYPE: 0, NAME: "BookKeep",     AMOUNT: 4 }
+            ],
+            COMPUTER: [
+              { COMPID: "C101", BRAND: "XComp",  MODEL: "XC-Mini", RNUM: "204" },
+              { COMPID: "C102", BRAND: "TechPC", MODEL: "TP-500",  RNUM: "401" },
+              { COMPID: "C103", BRAND: "TechPC", MODEL: "TP-700",  RNUM: "401" },
+              { COMPID: "C104", BRAND: "XComp",  MODEL: "XC-Mini", RNUM: "401" }
+            ],
+            INSTALL: [
+              { SID: "D015", COMPID: "C101" },
+              { SID: "S099", COMPID: "C102" },
+              { SID: "S099", COMPID: "C104" },
+              { SID: "S004", COMPID: "C103" }
+            ]
+          }
+        }
+      ]
+    };
+
+    // ============================================================================
+    // 2. SUB-QUESTION DEFINITIONS + REAL RELATIONAL JS QUERY EVALUATORS
+    // ============================================================================
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const QUESTIONS = {
+      Q1: [
+        {
+          id: "1a",
+          pill: "a",
+          label: "Question 1(a)",
+          type: "theory",
+          prompt: "State the key fields/key expression for the above tables.",
+          evaluate: (db) => {
+            // Check uniqueness across STOCK rows for demo table
+            const pidCounts = {};
+            const pidSizeCounts = {};
+            const fullCounts = {};
+            db.STOCK.forEach(r => {
+              pidCounts[r.PID] = (pidCounts[r.PID] || 0) + 1;
+              const ps = `${r.PID}+${r.SIZE}`;
+              pidSizeCounts[ps] = (pidSizeCounts[ps] || 0) + 1;
+              const psc = `${r.PID}+${r.SIZE}+${r.COLOR}`;
+              fullCounts[psc] = (fullCounts[psc] || 0) + 1;
+            });
+
+            const demoRows = db.STOCK.slice(0, 7).map(r => {
+              const ps = `${r.PID}+${r.SIZE}`;
+              const psc = `${r.PID}${r.SIZE}${r.COLOR}`;
+              return {
+                "PID alone": `${r.PID} (${pidCounts[r.PID] > 1 ? "Duplicate ✗" : "Unique"})`,
+                "PID + SIZE": `${r.PID}${r.SIZE} (${pidSizeCounts[ps] > 1 ? "Duplicate ✗" : "Unique"})`,
+                "PID + SIZE + COLOR": `${psc} (${fullCounts[`${r.PID}+${r.SIZE}+${r.COLOR}`] === 1 ? "Unique ✓" : "Duplicate ✗"})`
+              };
+            });
+
+            return {
+              answerCards: [
+                {
+                  table: "STOCK",
+                  badge: "Composite Primary Key",
+                  answer: "Key fields: PID, SIZE, COLOR  |  Key expression: PID + SIZE + COLOR"
+                },
+                {
+                  table: "DESIGNER",
+                  badge: "Simple Primary Key",
+                  answer: "Key field: DID"
+                }
+              ],
+              demoTitle: "Live Uniqueness Verification on Active STOCK Table",
+              columns: ["PID alone", "PID + SIZE", "PID + SIZE + COLOR"],
+              rows: demoRows,
+              highlights: {
+                STOCK: db.STOCK.map((_, idx) => idx).filter(i => {
+                  const r = db.STOCK[i];
+                  return db.STOCK.filter(x => x.PID === r.PID && x.SIZE === r.SIZE).length > 1;
+                }),
+                DESIGNER: db.DESIGNER.map((_, idx) => idx)
+              },
+              highlightNote: "Highlighted STOCK rows share the same PID + SIZE with different COLOR, proving COLOR must be part of STOCK's composite key!",
+              reason: "In STOCK, a single product design (PID) is manufactured in multiple sizes (SIZE) and multiple colors (COLOR). Neither PID alone nor PID + SIZE is unique—only the combination of all three fields (PID, SIZE, COLOR) uniquely identifies every stock record. Because all three fields are Char types, they can be concatenated directly into the key expression PID + SIZE + COLOR. In DESIGNER, each designer has a distinct Designer ID (DID).",
+              trace: [
+                `Inspect STOCK (${db.STOCK.length} rows): PID repeats across different sizes and colors.`,
+                `Test candidate key (PID + SIZE): Check if a design of the same size appears in more than one color (e.g., Brown and Pink). Because it can, PID + SIZE fails uniqueness.`,
+                `Test composite key (PID + SIZE + COLOR): Every stock variant row has a unique 7-character key expression.`,
+                `Inspect DESIGNER (${db.DESIGNER.length} rows): DID uniquely identifies each designer record (and acts as a Foreign Key inside STOCK).`
+              ],
+              examTrap: "Do NOT include DID or QTY in STOCK's primary key! DID is determined by PID (functional dependency PID → DID), and QTY changes constantly as items are sold."
+            };
+          }
+        },
+        {
+          id: "1b",
+          pill: "b",
+          label: "Question 1(b)",
+          type: "theory",
+          prompt: "Explain why the product ID is stored as characters.",
+          evaluate: (db) => {
+            const uniquePIDs = [...new Set(db.STOCK.map(r => r.PID))];
+            const demoRows = uniquePIDs.map(pid => ({
+              "Stored as Char(4)": `"${pid}"`,
+              "If Stored as Integer": String(parseInt(pid, 10)),
+              "Effect on Data": pid.startsWith("0") ? "Leading zero(s) LOST! ✗" : "Unchanged"
+            }));
+
+            return {
+              answerCards: [
+                {
+                  table: "Reason 1 (Formatting / Leading Zeros)",
+                  badge: "1 Mark",
+                  answer: "To preserve leading zeros (e.g., '0083', '0091', '0121' would become 83, 91, 121 if stored as integers)."
+                },
+                {
+                  table: "Reason 2 (Usage / Operations)",
+                  badge: "1 Mark",
+                  answer: "Product ID is only used for identification—no arithmetic calculations are performed on it (and letters could be included in future codes)."
+                }
+              ],
+              demoTitle: "Live Comparison: Char(4) vs Integer on Active PIDs",
+              columns: ["Stored as Char(4)", "If Stored as Integer", "Effect on Data"],
+              rows: demoRows,
+              highlights: {
+                STOCK: db.STOCK.map((r, idx) => r.PID.startsWith("0") ? idx : -1).filter(i => i !== -1),
+                DESIGNER: []
+              },
+              highlightNote: "Highlighted STOCK rows begin with '0', which would lose leading zeros if stored as Integer.",
+              reason: "Identifier codes like Product ID ('0083'), Telephone numbers, and Room numbers are nominal identifiers rather than mathematical quantities. Storing PID as Char(4) guarantees fixed 4-character formatting with leading zeros intact and allows alphanumeric expansion later.",
+              trace: [
+                `Examine active PIDs in STOCK: ${uniquePIDs.map(p => `'${p}'`).join(", ")}.`,
+                `Converting '${uniquePIDs[0] || "0083"}' to Integer strips leading zeros to ${parseInt(uniquePIDs[0] || "0083", 10)}, breaking fixed 4-digit barcode/catalog format.`,
+                `Confirm no mathematical operations (likePID + 1 or AVG(PID)) make sense on Product IDs.`
+              ],
+              examTrap: "Avoid vague answers like 'because it has 4 digits' or 'to save memory' (a 2-byte SmallInt actually uses fewer bytes than Char(4)!). Always mention leading zeros and no arithmetic calculations."
+            };
+          }
+        },
+        {
+          id: "1c",
+          pill: "c",
+          label: "Question 1(c)",
+          type: "theory",
+          prompt: "Explain why the information about designers is stored separately.",
+          evaluate: (db) => {
+            const designerMap = {};
+            db.DESIGNER.forEach(d => { designerMap[d.DID] = d; });
+            const demoRows = db.STOCK.slice(0, 5).map(s => {
+              const d = designerMap[s.DID] || { NAME: "(Unknown)", TEL: "-" };
+              return {
+                "PID": s.PID,
+                "SIZE/COLOR": `${s.SIZE} / ${s.COLOR}`,
+                "DID": s.DID,
+                "Repeated NAME (if merged)": d.NAME,
+                "Repeated TEL (if merged)": d.TEL
+              };
+            });
+            const v608Count = db.STOCK.filter(s => s.DID === "V608").length;
+            const unlinkedDesigners = db.DESIGNER.filter(d => !db.STOCK.some(s => s.DID === d.DID));
+
+            return {
+              answerCards: [
+                {
+                  table: "1. Reduce Data Redundancy",
+                  badge: "Storage Efficiency",
+                  answer: "Avoids repeating the same designer's NAME and TEL across every size and color stock record, saving storage space."
+                },
+                {
+                  table: "2. Prevent Data Inconsistency & Anomalies",
+                  badge: "Data Integrity",
+                  answer: "Prevents Update, Insertion, and Deletion anomalies (e.g. updating a designer's phone number only needs 1 change in DESIGNER)."
+                }
+              ],
+              demoTitle: "What Would Happen If Merged Into One Unnormalized Table?",
+              columns: ["PID", "SIZE/COLOR", "DID", "Repeated NAME (if merged)", "Repeated TEL (if merged)"],
+              rows: demoRows,
+              highlights: {
+                STOCK: db.STOCK.map((r, i) => r.DID === "V608" ? i : -1).filter(i => i !== -1),
+                DESIGNER: db.DESIGNER.map((_, i) => i)
+              },
+              highlightNote: `Vivian Li (V608) appears in ${v608Count} STOCK rows—storing DESIGNER separately avoids repeating her name & phone ${v608Count} times!`,
+              reason: "This is core relational database normalization. Separating entity types (Stock items vs Designers) linked via Foreign Key DID eliminates redundant duplication and protects database integrity.",
+              trace: [
+                `Update Anomaly check: Vivian Li (V608) has ${v608Count} rows in STOCK. Changing her TEL in DESIGNER updates 1 row instead of ${v608Count} rows (preventing inconsistent phone numbers).`,
+                `Insertion Anomaly check: ${unlinkedDesigners.length > 0 ? `Designer ${unlinkedDesigners.map(d => d.NAME + " (" + d.DID + ")").join(", ")} currently has 0 products in STOCK, yet can still be recorded in DESIGNER!` : "A newly hired designer with 0 products in STOCK can still be stored in DESIGNER."}`,
+                `Deletion Anomaly check: If all stock rows of a designer sell out and are deleted from STOCK, the designer's contact details remain safely in DESIGNER.`
+              ],
+              examTrap: "State BOTH 'reduce data redundancy / save storage' AND 'prevent data inconsistency / update, insertion, deletion anomalies' for full marks."
+            };
+          }
+        },
+        {
+          id: "1di",
+          pill: "d(i)",
+          label: "Question 1(d)(i)",
+          type: "sql",
+          prompt: "List the products of which the quantity is lower than 10.",
+          sql: `SELECT *\nFROM STOCK\nWHERE QTY < 10;`,
+          altSql: `SELECT PID, DID, SIZE, COLOR, QTY\nFROM STOCK\nWHERE QTY < 10;`,
+          evaluate: (db) => {
+            const matchedIndices = [];
+            const rows = [];
+            db.STOCK.forEach((r, idx) => {
+              if (Number(r.QTY) < 10) {
+                matchedIndices.push(idx);
+                rows.push({ PID: r.PID, DID: r.DID, SIZE: r.SIZE, COLOR: r.COLOR, QTY: r.QTY });
+              }
+            });
+            return {
+              columns: ["PID", "DID", "SIZE", "COLOR", "QTY"],
+              rows,
+              highlights: { STOCK: matchedIndices, DESIGNER: [] },
+              highlightNote: `${matchedIndices.length} row(s) in STOCK satisfy QTY < 10.`,
+              reason: "Each row in STOCK represents a specific product variant (design, size, color) and its stock quantity. Filtering with WHERE QTY < 10 selects only rows whose integer quantity is strictly less than 10.",
+              trace: [
+                `FROM STOCK: Scan all ${db.STOCK.length} rows in the STOCK table.`,
+                `WHERE QTY < 10: Test numeric inequality on each row (${matchedIndices.length} row(s) have QTY ≤ 9; rows with QTY ≥ 10 are filtered out).`,
+                `SELECT *: Output all columns for the ${rows.length} matching product stock row(s).`
+              ],
+              examTrap: "'Lower than 10' means strictly less than (< 10), NOT <= 10! Also, QTY is an Integer field, so do NOT put quotes around 10."
+            };
+          }
+        },
+        {
+          id: "1dii",
+          pill: "d(ii)",
+          label: "Question 1(d)(ii)",
+          type: "sql",
+          prompt: "Produce a list of the products with the their total quantity of different sizes and colors.",
+          sql: `SELECT PID, SUM(QTY) AS TOTAL_QTY\nFROM STOCK\nGROUP BY PID;`,
+          altSql: `SELECT PID, SUM(QTY)\nFROM STOCK\nGROUP BY PID;`,
+          evaluate: (db) => {
+            const groups = new Map();
+            db.STOCK.forEach(r => {
+              groups.set(r.PID, (groups.get(r.PID) || 0) + Number(r.QTY));
+            });
+            const rows = Array.from(groups.entries()).map(([PID, TOTAL_QTY]) => ({
+              PID,
+              TOTAL_QTY
+            }));
+            return {
+              columns: ["PID", "TOTAL_QTY"],
+              rows,
+              highlights: { STOCK: db.STOCK.map((_, i) => i), DESIGNER: [] },
+              highlightNote: `All ${db.STOCK.length} STOCK rows are grouped into ${rows.length} distinct PID group(s) and summed.`,
+              reason: "Because a single PID is split across multiple rows of different SIZE and COLOR values, GROUP BY PID gathers all rows sharing the same Product ID into one group, and SUM(QTY) adds up their quantities.",
+              trace: [
+                `FROM STOCK: Read all ${db.STOCK.length} variant records.`,
+                `GROUP BY PID: Form ${rows.length} group(s): ${rows.map(r => `'${r.PID}'`).join(", ")}.`,
+                `SELECT PID, SUM(QTY): Add QTY values inside each PID group (e.g. ${rows[0] ? `PID '${rows[0].PID}' totals ${rows[0].TOTAL_QTY}` : "each group summed"}).`
+              ],
+              examTrap: "Do NOT confuse SUM(QTY) with COUNT(QTY) or COUNT(*)! COUNT(*) only counts how many size/color rows exist for that PID, whereas SUM(QTY) calculates total stock pieces."
+            };
+          }
+        },
+        {
+          id: "1diii",
+          pill: "d(iii)",
+          label: "Question 1(d)(iii)",
+          type: "sql",
+          prompt: "Produce a list of all the products designed by each designer. The list should be arranged in ascending order of designer ID, without duplicating rows.",
+          sql: `SELECT DISTINCT DID, PID\nFROM STOCK\nORDER BY DID ASC;`,
+          altSql: `SELECT DID, PID\nFROM STOCK\nGROUP BY DID, PID\nORDER BY DID;`,
+          evaluate: (db) => {
+            const seen = new Set();
+            const pairs = [];
+            db.STOCK.forEach(r => {
+              const key = `${r.DID}||${r.PID}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                pairs.push({ DID: r.DID, PID: r.PID });
+              }
+            });
+            pairs.sort((a, b) => a.DID.localeCompare(b.DID) || a.PID.localeCompare(b.PID));
+            return {
+              columns: ["DID", "PID"],
+              rows: pairs,
+              highlights: { STOCK: db.STOCK.map((_, i) => i), DESIGNER: [] },
+              highlightNote: `${db.STOCK.length} STOCK rows deduplicated via DISTINCT into ${pairs.length} unique (DID, PID) pair(s), sorted by DID ASC.`,
+              reason: "STOCK already contains both DID and PID, so no table join is required! However, each (DID, PID) pair repeats across multiple sizes and colors, so DISTINCT is needed to remove duplicate rows, and ORDER BY DID ASC sorts by Designer ID in ascending order.",
+              trace: [
+                `FROM STOCK: Project DID and PID from all ${db.STOCK.length} rows.`,
+                `SELECT DISTINCT DID, PID: Remove duplicate pairs caused by multiple sizes/colors, leaving ${pairs.length} unique pair(s).`,
+                `ORDER BY DID ASC: Sort results alphabetically/lexicographically by DID (${pairs.map(p => p.DID).filter((v, i, a) => a.indexOf(v) === i).join(" → ")}).`
+              ],
+              examTrap: "Forgetting DISTINCT is the #1 mistake here—without DISTINCT, every size and color variant repeats the same (DID, PID) row!"
+            };
+          }
+        },
+        {
+          id: "1div",
+          pill: "d(iv)",
+          label: "Question 1(d)(iv)",
+          type: "sql",
+          prompt: "Find the total quantity of product of color pink or red.",
+          sql: `SELECT SUM(QTY) AS TOTAL_QTY\nFROM STOCK\nWHERE COLOR = 'Pk' OR COLOR = 'R';`,
+          altSql: `SELECT SUM(QTY) AS TOTAL_QTY\nFROM STOCK\nWHERE COLOR IN ('Pk', 'R');`,
+          evaluate: (db) => {
+            const matchedIndices = [];
+            let sum = 0;
+            let hasMatch = false;
+            db.STOCK.forEach((r, idx) => {
+              if (r.COLOR === "Pk" || r.COLOR === "R") {
+                matchedIndices.push(idx);
+                sum += Number(r.QTY);
+                hasMatch = true;
+              }
+            });
+            return {
+              columns: ["TOTAL_QTY"],
+              rows: [{ TOTAL_QTY: hasMatch ? sum : "NULL" }],
+              highlights: { STOCK: matchedIndices, DESIGNER: [] },
+              highlightNote: `${matchedIndices.length} row(s) have COLOR = 'Pk' or COLOR = 'R', summing to ${hasMatch ? sum : 0}.`,
+              reason: "According to the problem description, pink is stored as code 'Pk' and red is stored as code 'R'. Using OR (or IN ('Pk', 'R')) selects every row matching either color code, and SUM(QTY) computes the single grand total.",
+              trace: [
+                `FROM STOCK: Scan all ${db.STOCK.length} rows.`,
+                `WHERE COLOR = 'Pk' OR COLOR = 'R': Keep ${matchedIndices.length} matching row(s).`,
+                `SELECT SUM(QTY): Sum their quantities → ${hasMatch ? sum : "NULL"}.`
+              ],
+              examTrap: "Two classic traps: (1) Writing 'Pink' / 'Red' instead of the exact database codes 'Pk' and 'R'; (2) Writing AND instead of OR (a single item's COLOR field cannot equal 'Pk' AND 'R' simultaneously, which would yield 0/NULL!)."
+            };
+          }
+        },
+        {
+          id: "1dv",
+          pill: "d(v)",
+          label: "Question 1(d)(v)",
+          type: "sql",
+          prompt: "Find out which design and color of size “M” has the largest quantity in stock.",
+          sql: `SELECT PID, COLOR\nFROM STOCK\nWHERE SIZE = 'M'\n  AND QTY = (SELECT MAX(QTY) FROM STOCK WHERE SIZE = 'M');`,
+          altSql: `SELECT PID, COLOR\nFROM STOCK\nWHERE SIZE = 'M'\n  AND QTY >= ALL (SELECT QTY FROM STOCK WHERE SIZE = 'M');`,
+          evaluate: (db) => {
+            const mRows = db.STOCK.filter(r => r.SIZE === "M");
+            const overallMax = db.STOCK.reduce((acc, r) => Math.max(acc, Number(r.QTY)), -Infinity);
+            const maxM = mRows.length > 0 ? mRows.reduce((acc, r) => Math.max(acc, Number(r.QTY)), -Infinity) : null;
+            const matchedIndices = [];
+            const rows = [];
+            db.STOCK.forEach((r, idx) => {
+              if (r.SIZE === "M" && maxM !== null && Number(r.QTY) === maxM) {
+                matchedIndices.push(idx);
+                rows.push({ PID: r.PID, COLOR: r.COLOR });
+              }
+            });
+            return {
+              columns: ["PID", "COLOR"],
+              rows,
+              highlights: { STOCK: matchedIndices, DESIGNER: [] },
+              highlightNote: maxM !== null
+                ? `Max QTY among SIZE = 'M' is ${maxM} (overall table max is ${overallMax}). ${rows.length} winning design/color row(s) highlighted.`
+                : `No rows with SIZE = 'M' exist in current sample data.`,
+              reason: "We cannot write WHERE QTY = MAX(QTY) directly because aggregate functions are forbidden in a WHERE clause. Instead, an inner subquery finds the maximum QTY specifically among SIZE = 'M' records, and the outer query selects PID and COLOR for SIZE = 'M' items matching that maximum.",
+              trace: [
+                `Inner Subquery: (SELECT MAX(QTY) FROM STOCK WHERE SIZE = 'M') evaluates ${mRows.length} size 'M' row(s) and returns ${maxM !== null ? maxM : "NULL"}.`,
+                `Outer WHERE: Filters STOCK for SIZE = 'M' AND QTY = ${maxM !== null ? maxM : "NULL"}.`,
+                `SELECT PID, COLOR: Returns ${rows.length} row(s) (automatically handles ties if two size 'M' designs share the top quantity—try Dataset 2 to see a tie!).`
+              ],
+              examTrap: "You MUST write SIZE = 'M' in BOTH the inner subquery AND the outer query! Omitting it in the subquery finds the overall max (${overallMax}) from other sizes (returning 0 rows!), while omitting it in the outer query could return a size 'S' or 'L' item that happens to have the same quantity."
+            };
+          }
+        },
+        {
+          id: "1dvi",
+          pill: "d(vi)",
+          label: "Question 1(d)(vi)",
+          type: "sql",
+          prompt: "Produce a list of product IDs designed by “Vivian Li”, without duplicating rows.",
+          sql: `SELECT DISTINCT S.PID\nFROM STOCK S, DESIGNER D\nWHERE S.DID = D.DID\n  AND D.NAME = 'Vivian Li';`,
+          altSql: `SELECT DISTINCT S.PID\nFROM STOCK S\nINNER JOIN DESIGNER D ON S.DID = D.DID\nWHERE D.NAME = 'Vivian Li';`,
+          evaluate: (db) => {
+            const vivianIndicesD = [];
+            const vivianDIDs = new Set();
+            db.DESIGNER.forEach((d, idx) => {
+              if (d.NAME.trim() === "Vivian Li") {
+                vivianIndicesD.push(idx);
+                vivianDIDs.add(d.DID);
+              }
+            });
+
+            const matchedStockIndices = [];
+            const pidSet = new Set();
+            const rows = [];
+            db.STOCK.forEach((s, idx) => {
+              if (vivianDIDs.has(s.DID)) {
+                matchedStockIndices.push(idx);
+                if (!pidSet.has(s.PID)) {
+                  pidSet.add(s.PID);
+                  rows.push({ PID: s.PID });
+                }
+              }
+            });
+
+            return {
+              columns: ["PID"],
+              rows,
+              highlights: { STOCK: matchedStockIndices, DESIGNER: vivianIndicesD },
+              highlightNote: `Joined DESIGNER ('Vivian Li' → ${Array.from(vivianDIDs).join(", ") || "none"}) with ${matchedStockIndices.length} STOCK row(s) → ${rows.length} distinct PID(s).`,
+              reason: "Designer names live in DESIGNER while Product IDs live in STOCK. Joining STOCK and DESIGNER on their common field DID links each stock record to its designer's name, filtering for D.NAME = 'Vivian Li', and DISTINCT eliminates duplicate PIDs across sizes and colors.",
+              trace: [
+                `Match DESIGNER where NAME = 'Vivian Li' → finds DID = ${Array.from(vivianDIDs).map(x => `'${x}'`).join(", ") || "(none)"}.`,
+                `Join with STOCK on S.DID = D.DID → matches ${matchedStockIndices.length} stock variant row(s).`,
+                `SELECT DISTINCT S.PID → deduplicates into ${rows.length} unique Product ID(s): ${rows.map(r => `'${r.PID}'`).join(", ") || "(empty)"}.`
+              ],
+              examTrap: "Never hardcode WHERE DID = 'V608' in your SQL answer! Even if you can see 'V608' in the sample table, the question only gives 'Vivian Li', so your query MUST look up 'Vivian Li' from the DESIGNER table via a JOIN or subquery."
+            };
+          }
+        },
+        {
+          id: "1dvii",
+          pill: "d(vii)",
+          label: "Question 1(d)(vii)",
+          type: "sql",
+          prompt: "Find the total quantity of product “0091” of Pink color.",
+          sql: `SELECT SUM(QTY) AS TOTAL_QTY\nFROM STOCK\nWHERE PID = '0091'\n  AND COLOR = 'Pk';`,
+          altSql: null,
+          evaluate: (db) => {
+            const matchedIndices = [];
+            let sum = 0;
+            let hasMatch = false;
+            db.STOCK.forEach((r, idx) => {
+              if (r.PID === "0091" && r.COLOR === "Pk") {
+                matchedIndices.push(idx);
+                sum += Number(r.QTY);
+                hasMatch = true;
+              }
+            });
+            return {
+              columns: ["TOTAL_QTY"],
+              rows: [{ TOTAL_QTY: hasMatch ? sum : "NULL" }],
+              highlights: { STOCK: matchedIndices, DESIGNER: [] },
+              highlightNote: `${matchedIndices.length} row(s) match PID = '0091' AND COLOR = 'Pk', giving total quantity = ${hasMatch ? sum : "NULL"}.`,
+              reason: "Even when both PID ('0091') and COLOR ('Pk') are fixed, the product can still exist in multiple SIZEs ('S', 'M', 'L'). Therefore, WHERE PID = '0091' AND COLOR = 'Pk' filters for those size rows and SUM(QTY) totals their quantities.",
+              trace: [
+                `FROM STOCK: Inspect all ${db.STOCK.length} rows.`,
+                `WHERE PID = '0091' AND COLOR = 'Pk': Both conditions must hold simultaneously (${matchedIndices.length} size row(s) match).`,
+                `SELECT SUM(QTY): Sum quantities across matching sizes → ${hasMatch ? sum : "NULL"}.`
+              ],
+              examTrap: "PID is Char(4), so '0091' MUST be enclosed in single quotes (PID = '0091', NOT PID = 0091). Also remember Pink is stored as code 'Pk', and use SUM(QTY) rather than SELECT QTY because multiple sizes exist!"
+            };
+          }
+        }
+      ],
+
+      Q2: [
+        {
+          id: "2a",
+          pill: "a",
+          label: "Question 2(a)",
+          type: "sql",
+          prompt: "Find the total number of software in the school.",
+          sql: `SELECT COUNT(*) AS TOTAL_SOFTWARE\nFROM SOFTWARE;`,
+          altSql: `SELECT COUNT(SID) AS TOTAL_SOFTWARE\nFROM SOFTWARE;`,
+          evaluate: (db) => {
+            return {
+              columns: ["TOTAL_SOFTWARE"],
+              rows: [{ TOTAL_SOFTWARE: db.SOFTWARE.length }],
+              highlights: { SOFTWARE: db.SOFTWARE.map((_, i) => i), COMPUTER: [], INSTALL: [] },
+              highlightNote: `Counts all ${db.SOFTWARE.length} software record(s) in SOFTWARE.`,
+              reason: "Each row in the SOFTWARE table represents one distinct software title owned by the school. COUNT(*) counts the total number of rows (software titles) in SOFTWARE.",
+              trace: [
+                `FROM SOFTWARE: Access all ${db.SOFTWARE.length} software inventory rows.`,
+                `SELECT COUNT(*): Count total rows → ${db.SOFTWARE.length}.`
+              ],
+              examTrap: "Do NOT use SUM(AMOUNT)! Look closely at the schema description: AMOUNT is 'for single license only' (site-licensed software has AMOUNT = 0 or unused). Counting software titles in the school requires COUNT(*)!"
+            };
+          }
+        },
+        {
+          id: "2b",
+          pill: "b",
+          label: "Question 2(b)",
+          type: "sql",
+          prompt: "List the names of software having site license.",
+          sql: `SELECT NAME\nFROM SOFTWARE\nWHERE LTYPE = 1;`,
+          altSql: null,
+          evaluate: (db) => {
+            const matchedIndices = [];
+            const rows = [];
+            db.SOFTWARE.forEach((s, idx) => {
+              if (Number(s.LTYPE) === 1) {
+                matchedIndices.push(idx);
+                rows.push({ NAME: s.NAME });
+              }
+            });
+            return {
+              columns: ["NAME"],
+              rows,
+              highlights: { SOFTWARE: matchedIndices, COMPUTER: [], INSTALL: [] },
+              highlightNote: `${matchedIndices.length} software row(s) have LTYPE = 1 (site license).`,
+              reason: "The SOFTWARE table schema specifies LTYPE (Integer): 0 = single license, 1 = site license. Filtering with WHERE LTYPE = 1 and selecting NAME outputs only site-licensed software names.",
+              trace: [
+                `FROM SOFTWARE: Scan ${db.SOFTWARE.length} rows.`,
+                `WHERE LTYPE = 1: Select rows with integer value 1 (${matchedIndices.length} row(s) match).`,
+                `SELECT NAME: Project only the NAME column.`
+              ],
+              examTrap: "LTYPE is defined as an Integer type—write LTYPE = 1 WITHOUT single quotes (do NOT write LTYPE = '1' or LTYPE = 'site'). Also output only NAME as requested, not SELECT *."
+            };
+          }
+        },
+        {
+          id: "2c",
+          pill: "c",
+          label: "Question 2(c)",
+          type: "sql",
+          prompt: "Produce a list of brands and models of computers.",
+          sql: `SELECT DISTINCT BRAND, MODEL\nFROM COMPUTER;`,
+          altSql: `SELECT BRAND, MODEL\nFROM COMPUTER\nGROUP BY BRAND, MODEL;`,
+          evaluate: (db) => {
+            const seen = new Set();
+            const rows = [];
+            db.COMPUTER.forEach(c => {
+              const key = `${c.BRAND}||${c.MODEL}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                rows.push({ BRAND: c.BRAND, MODEL: c.MODEL });
+              }
+            });
+            return {
+              columns: ["BRAND", "MODEL"],
+              rows,
+              highlights: { SOFTWARE: [], COMPUTER: db.COMPUTER.map((_, i) => i), INSTALL: [] },
+              highlightNote: `${db.COMPUTER.length} COMPUTER rows deduplicated into ${rows.length} unique (BRAND, MODEL) combination(s).`,
+              reason: "A school typically buys many identical computers of the same brand and model. SELECT DISTINCT BRAND, MODEL ensures each unique (BRAND, MODEL) combination appears only once in the summary list.",
+              trace: [
+                `FROM COMPUTER: Read BRAND and MODEL across all ${db.COMPUTER.length} computers.`,
+                `SELECT DISTINCT BRAND, MODEL: Eliminate duplicate pairs → ${rows.length} unique combination(s).`
+              ],
+              examTrap: "DISTINCT applies to the entire selected row (BRAND, MODEL) together—so 'XComp XC1000-7' and 'XComp XC2000-9' are both kept, while duplicate 'XComp XC1000-7' rows are merged."
+            };
+          }
+        },
+        {
+          id: "2d",
+          pill: "d",
+          label: "Question 2(d)",
+          type: "sql",
+          prompt: "Produce a list of quantities of different brands and models of computers.",
+          sql: `SELECT BRAND, MODEL, COUNT(*) AS QUANTITY\nFROM COMPUTER\nGROUP BY BRAND, MODEL;`,
+          altSql: `SELECT BRAND, MODEL, COUNT(COMPID) AS QUANTITY\nFROM COMPUTER\nGROUP BY BRAND, MODEL;`,
+          evaluate: (db) => {
+            const map = new Map();
+            db.COMPUTER.forEach(c => {
+              const key = `${c.BRAND}||${c.MODEL}`;
+              if (!map.has(key)) {
+                map.set(key, { BRAND: c.BRAND, MODEL: c.MODEL, QUANTITY: 0 });
+              }
+              map.get(key).QUANTITY += 1;
+            });
+            const rows = Array.from(map.values());
+            return {
+              columns: ["BRAND", "MODEL", "QUANTITY"],
+              rows,
+              highlights: { SOFTWARE: [], COMPUTER: db.COMPUTER.map((_, i) => i), INSTALL: [] },
+              highlightNote: `Grouped ${db.COMPUTER.length} computers by (BRAND, MODEL) into ${rows.length} counted group(s).`,
+              reason: "Because one brand can have multiple different models, we must group by BOTH columns: GROUP BY BRAND, MODEL. Then COUNT(*) counts how many physical computer records belong to each brand-and-model group.",
+              trace: [
+                `FROM COMPUTER: Read all ${db.COMPUTER.length} computer rows.`,
+                `GROUP BY BRAND, MODEL: Partition rows into ${rows.length} distinct (BRAND, MODEL) bucket(s).`,
+                `SELECT BRAND, MODEL, COUNT(*): Count machines in each bucket.`
+              ],
+              examTrap: "In standard SQL, every non-aggregated column in SELECT (both BRAND and MODEL) MUST appear in the GROUP BY clause. Grouping only by BRAND would cause a SQL error or merge different models together!"
+            };
+          }
+        },
+        {
+          id: "2e",
+          pill: "e",
+          label: "Question 2(e)",
+          type: "sql",
+          prompt: "List the rooms at where computers of brand “XComp” are located.",
+          sql: `SELECT DISTINCT RNUM\nFROM COMPUTER\nWHERE BRAND = 'XComp';`,
+          altSql: null,
+          evaluate: (db) => {
+            const matchedIndices = [];
+            const seen = new Set();
+            const rows = [];
+            db.COMPUTER.forEach((c, idx) => {
+              if (c.BRAND === "XComp") {
+                matchedIndices.push(idx);
+                if (!seen.has(c.RNUM)) {
+                  seen.add(c.RNUM);
+                  rows.push({ RNUM: c.RNUM });
+                }
+              }
+            });
+            return {
+              columns: ["RNUM"],
+              rows,
+              highlights: { SOFTWARE: [], COMPUTER: matchedIndices, INSTALL: [] },
+              highlightNote: `${matchedIndices.length} 'XComp' computer(s) found across ${rows.length} distinct room(s).`,
+              reason: "COMPUTER stores both BRAND and RNUM (Room Number). We filter for BRAND = 'XComp' and apply DISTINCT to RNUM so a computer lab with multiple XComp machines is listed only once.",
+              trace: [
+                `FROM COMPUTER: Check all ${db.COMPUTER.length} rows.`,
+                `WHERE BRAND = 'XComp': Keep ${matchedIndices.length} matching computer(s).`,
+                `SELECT DISTINCT RNUM: Deduplicate room numbers → ${rows.map(r => `'${r.RNUM}'`).join(", ") || "(none)"}.`
+              ],
+              examTrap: "Without DISTINCT, any room containing two or more XComp computers (such as Room '303' in Dataset 1) would be printed multiple times!"
+            };
+          }
+        },
+        {
+          id: "2f",
+          pill: "f",
+          label: "Question 2(f)",
+          type: "sql",
+          prompt: "Find the number of computers with software “DesignMaster” installed.",
+          sql: `SELECT COUNT(I.COMPID) AS NUM_COMPUTERS\nFROM SOFTWARE S, INSTALL I\nWHERE S.SID = I.SID\n  AND S.NAME = 'DesignMaster';`,
+          altSql: `SELECT COUNT(I.COMPID) AS NUM_COMPUTERS\nFROM SOFTWARE S\nINNER JOIN INSTALL I ON S.SID = I.SID\nWHERE S.NAME = 'DesignMaster';`,
+          evaluate: (db) => {
+            const swIndices = [];
+            const targetSIDs = new Set();
+            db.SOFTWARE.forEach((s, idx) => {
+              if (s.NAME === "DesignMaster") {
+                swIndices.push(idx);
+                targetSIDs.add(s.SID);
+              }
+            });
+
+            const instIndices = [];
+            const compSet = new Set();
+            db.INSTALL.forEach((ins, idx) => {
+              if (targetSIDs.has(ins.SID)) {
+                instIndices.push(idx);
+                compSet.add(ins.COMPID);
+              }
+            });
+
+            const compIndices = [];
+            db.COMPUTER.forEach((c, idx) => {
+              if (compSet.has(c.COMPID)) compIndices.push(idx);
+            });
+
+            return {
+              columns: ["NUM_COMPUTERS"],
+              rows: [{ NUM_COMPUTERS: instIndices.length }],
+              highlights: { SOFTWARE: swIndices, COMPUTER: compIndices, INSTALL: instIndices },
+              highlightNote: `'DesignMaster' (${Array.from(targetSIDs).join(", ") || "none"}) has ${instIndices.length} installation record(s) in INSTALL.`,
+              reason: "The software name 'DesignMaster' is stored in SOFTWARE, while installation links per computer (COMPID) are stored in INSTALL. Joining SOFTWARE and INSTALL on SID and filtering for NAME = 'DesignMaster' lets us count how many computers have it installed.",
+              trace: [
+                `Lookup SOFTWARE where NAME = 'DesignMaster' → SID = ${Array.from(targetSIDs).map(s => `'${s}'`).join(", ") || "(none)"}.`,
+                `Join INSTALL on S.SID = I.SID → matches ${instIndices.length} installation row(s).`,
+                `SELECT COUNT(I.COMPID): Returns ${instIndices.length}. (Note: Joining COMPUTER is optional since (SID, COMPID) in INSTALL already identifies each installed computer!).`
+              ],
+              examTrap: "Do NOT read AMOUNT from SOFTWARE! AMOUNT is license inventory count (and is 0 for site licenses like DesignMaster), NOT the number of computers where it is currently installed."
+            };
+          }
+        },
+        {
+          id: "2g",
+          pill: "g",
+          label: "Question 2(g)",
+          type: "sql",
+          prompt: "Produce a list of the number of computers in each room.",
+          sql: `SELECT RNUM, COUNT(*) AS NUM_COMPUTERS\nFROM COMPUTER\nGROUP BY RNUM;`,
+          altSql: `SELECT RNUM, COUNT(COMPID) AS NUM_COMPUTERS\nFROM COMPUTER\nGROUP BY RNUM;`,
+          evaluate: (db) => {
+            const roomCounts = new Map();
+            db.COMPUTER.forEach(c => {
+              roomCounts.set(c.RNUM, (roomCounts.get(c.RNUM) || 0) + 1);
+            });
+            const rows = Array.from(roomCounts.entries()).map(([RNUM, NUM_COMPUTERS]) => ({
+              RNUM,
+              NUM_COMPUTERS
+            }));
+            return {
+              columns: ["RNUM", "NUM_COMPUTERS"],
+              rows,
+              highlights: { SOFTWARE: [], COMPUTER: db.COMPUTER.map((_, i) => i), INSTALL: [] },
+              highlightNote: `${db.COMPUTER.length} computers grouped across ${rows.length} room(s).`,
+              reason: "Each row in COMPUTER records one computer and its room number (RNUM). Grouping by RNUM and applying COUNT(*) counts the computers located in each room.",
+              trace: [
+                `FROM COMPUTER: Scan all ${db.COMPUTER.length} rows.`,
+                `GROUP BY RNUM: Form ${rows.length} room group(s) (${rows.map(r => `'${r.RNUM}'`).join(", ")}).`,
+                `SELECT RNUM, COUNT(*): Output room number and machine count for each group.`
+              ],
+              examTrap: "Remember to include RNUM in SELECT as well as GROUP BY RNUM so the reader knows which count belongs to which room!"
+            };
+          }
+        },
+        {
+          id: "2h",
+          pill: "h",
+          label: "Question 2(h)",
+          type: "sql",
+          prompt: "List the names of software available at Room 401.",
+          sql: `SELECT DISTINCT S.NAME\nFROM SOFTWARE S, INSTALL I, COMPUTER C\nWHERE S.SID = I.SID\n  AND I.COMPID = C.COMPID\n  AND C.RNUM = '401';`,
+          altSql: `SELECT DISTINCT S.NAME\nFROM COMPUTER C\nINNER JOIN INSTALL I ON C.COMPID = I.COMPID\nINNER JOIN SOFTWARE S ON I.SID = S.SID\nWHERE C.RNUM = '401';`,
+          evaluate: (db) => {
+            const compIndices = [];
+            const roomComps = new Set();
+            db.COMPUTER.forEach((c, idx) => {
+              if (c.RNUM === "401") {
+                compIndices.push(idx);
+                roomComps.add(c.COMPID);
+              }
+            });
+
+            const instIndices = [];
+            const sidsInRoom = new Set();
+            db.INSTALL.forEach((ins, idx) => {
+              if (roomComps.has(ins.COMPID)) {
+                instIndices.push(idx);
+                sidsInRoom.add(ins.SID);
+              }
+            });
+
+            const swIndices = [];
+            const seenNames = new Set();
+            const rows = [];
+            db.SOFTWARE.forEach((s, idx) => {
+              if (sidsInRoom.has(s.SID)) {
+                swIndices.push(idx);
+                if (!seenNames.has(s.NAME)) {
+                  seenNames.add(s.NAME);
+                  rows.push({ NAME: s.NAME });
+                }
+              }
+            });
+
+            return {
+              columns: ["NAME"],
+              rows,
+              highlights: { SOFTWARE: swIndices, COMPUTER: compIndices, INSTALL: instIndices },
+              highlightNote: `Room '401' has ${compIndices.length} computer(s) → ${instIndices.length} install record(s) → ${rows.length} distinct software title(s).`,
+              reason: "Room numbers are in COMPUTER, software names are in SOFTWARE, and INSTALL bridges the two tables. We perform a 3-table join (SOFTWARE ↔ INSTALL ↔ COMPUTER), filter for C.RNUM = '401', and use DISTINCT so software installed on multiple computers in Room 401 appears only once.",
+              trace: [
+                `Filter COMPUTER for C.RNUM = '401' → COMPIDs: ${Array.from(roomComps).map(x => `'${x}'`).join(", ") || "(none)"}.`,
+                `Join INSTALL on I.COMPID = C.COMPID → ${instIndices.length} installation(s) in Room 401.`,
+                `Join SOFTWARE on S.SID = I.SID & apply DISTINCT S.NAME → ${rows.length} unique software name(s).`
+              ],
+              examTrap: "Two major exam traps: (1) Check the schema—RNUM is Char(4), NOT Integer! You MUST write C.RNUM = '401' with single quotes! (2) Always include DISTINCT because several computers in Room 401 have the same software installed."
+            };
+          }
+        },
+        {
+          id: "2i",
+          pill: "i",
+          label: "Question 2(i)",
+          type: "sql",
+          prompt: "List the rooms at where computers installed with software “DesignMaster” are located.",
+          sql: `SELECT DISTINCT C.RNUM\nFROM SOFTWARE S, INSTALL I, COMPUTER C\nWHERE S.SID = I.SID\n  AND I.COMPID = C.COMPID\n  AND S.NAME = 'DesignMaster';`,
+          altSql: `SELECT DISTINCT C.RNUM\nFROM SOFTWARE S\nINNER JOIN INSTALL I ON S.SID = I.SID\nINNER JOIN COMPUTER C ON I.COMPID = C.COMPID\nWHERE S.NAME = 'DesignMaster';`,
+          evaluate: (db) => {
+            const swIndices = [];
+            const targetSIDs = new Set();
+            db.SOFTWARE.forEach((s, idx) => {
+              if (s.NAME === "DesignMaster") {
+                swIndices.push(idx);
+                targetSIDs.add(s.SID);
+              }
+            });
+
+            const instIndices = [];
+            const targetComps = new Set();
+            db.INSTALL.forEach((ins, idx) => {
+              if (targetSIDs.has(ins.SID)) {
+                instIndices.push(idx);
+                targetComps.add(ins.COMPID);
+              }
+            });
+
+            const compIndices = [];
+            const seenRooms = new Set();
+            const rows = [];
+            db.COMPUTER.forEach((c, idx) => {
+              if (targetComps.has(c.COMPID)) {
+                compIndices.push(idx);
+                if (!seenRooms.has(c.RNUM)) {
+                  seenRooms.add(c.RNUM);
+                  rows.push({ RNUM: c.RNUM });
+                }
+              }
+            });
+
+            return {
+              columns: ["RNUM"],
+              rows,
+              highlights: { SOFTWARE: swIndices, COMPUTER: compIndices, INSTALL: instIndices },
+              highlightNote: `'DesignMaster' is installed on ${compIndices.length} computer(s) located across ${rows.length} distinct room(s).`,
+              reason: "Starting from S.NAME = 'DesignMaster' in SOFTWARE, we join INSTALL (on SID) to find which computers have it installed, and join COMPUTER (on COMPID) to find their room numbers (C.RNUM). DISTINCT prevents duplicate room numbers when multiple machines in the same room have DesignMaster.",
+              trace: [
+                `Find 'DesignMaster' in SOFTWARE → SID: ${Array.from(targetSIDs).map(x => `'${x}'`).join(", ") || "(none)"}.`,
+                `Match INSTALL on S.SID = I.SID → COMPIDs: ${Array.from(targetComps).map(x => `'${x}'`).join(", ") || "(none)"}.`,
+                `Match COMPUTER on I.COMPID = C.COMPID & apply DISTINCT C.RNUM → ${rows.map(r => `'${r.RNUM}'`).join(", ") || "(none)"}.`
+              ],
+              examTrap: "With 3 tables in FROM, you MUST have 2 join conditions (S.SID = I.SID AND I.COMPID = C.COMPID). Missing one join condition creates a Cartesian product!"
+            };
+          }
+        },
+        {
+          id: "2j",
+          pill: "j",
+          label: "Question 2(j)",
+          type: "sql",
+          prompt: "List the software that are in inventory but not installed in any computers.",
+          sql: `SELECT SID, NAME\nFROM SOFTWARE\nWHERE SID NOT IN (SELECT SID FROM INSTALL);`,
+          altSql: `SELECT S.SID, S.NAME\nFROM SOFTWARE S\nLEFT JOIN INSTALL I ON S.SID = I.SID\nWHERE I.SID IS NULL;`,
+          evaluate: (db) => {
+            const installedSIDs = new Set(db.INSTALL.map(i => i.SID));
+            const swIndices = [];
+            const rows = [];
+            db.SOFTWARE.forEach((s, idx) => {
+              if (!installedSIDs.has(s.SID)) {
+                swIndices.push(idx);
+                rows.push({ SID: s.SID, NAME: s.NAME });
+              }
+            });
+
+            return {
+              columns: ["SID", "NAME"],
+              rows,
+              highlights: { SOFTWARE: swIndices, COMPUTER: [], INSTALL: [] },
+              highlightNote: `${swIndices.length} software item(s) in SOFTWARE never appear in INSTALL.`,
+              reason: "To find items present in SOFTWARE that have zero matching records in INSTALL, we either use a subquery with NOT IN (SELECT SID FROM INSTALL) or a LEFT JOIN filtered by WHERE I.SID IS NULL.",
+              trace: [
+                `Subquery (SELECT SID FROM INSTALL) collects installed SIDs: ${Array.from(installedSIDs).map(x => `'${x}'`).join(", ") || "(empty)"}.`,
+                `Outer query scans ${db.SOFTWARE.length} rows in SOFTWARE and keeps those whose SID is NOT IN that list.`,
+                `Outputs ${rows.length} uninstalled software title(s): ${rows.map(r => `${r.SID} (${r.NAME})`).join(", ") || "(none)"}.`
+              ],
+              examTrap: "NEVER write FROM SOFTWARE S, INSTALL I WHERE S.SID <> I.SID! That compares every software against every OTHER software's install row, returning almost the entire SOFTWARE table instead of uninstalled software!"
+            };
+          }
+        }
+      ]
+    };
+
+    // ============================================================================
+    // 3. APPLICATION STATE
+    // ============================================================================
+    const state = {
+      activeQuestion: "Q1",          // 'Q1' | 'Q2'
+      activeStepIndex: { Q1: 0, Q2: 0 },
+      viewMode: "step",              // 'step' | 'all'
+      showSchema: true,
+      selectedPresetIndex: { Q1: 0, Q2: 0 },
+      // Working live copies of datasets (editable!)
+      liveData: {
+        Q1: cloneData(PRESET_DATASETS.Q1[0].data),
+        Q2: cloneData(PRESET_DATASETS.Q2[0].data)
+      },
+      isCustomEdited: { Q1: false, Q2: false },
+      // Reveal stages per sub-question id: 0 = Question only, 1 = Answer + SQL Result, 2 = Reason & Explanation
+      revealStage: {},
+      // Whether showing alternative SQL per sub-question id
+      showAltSql: {},
+      // Modal active table tab
+      modalTableTab: "STOCK"
+    };
+
+    // Initialize all sub-question reveal stages to 0
+    ["Q1", "Q2"].forEach(qKey => {
+      QUESTIONS[qKey].forEach(sq => {
+        state.revealStage[sq.id] = 0;
+        state.showAltSql[sq.id] = false;
+      });
+    });
+
+    // ============================================================================
+    // 4. SQL SYNTAX HIGHLIGHTER & ESCAPING HELPERS
+    // ============================================================================
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightSQL(sql) {
+      // Tokenize strings, keywords, functions, numbers safely in a single regex pass
+      const escaped = escapeHTML(sql);
+      const tokenRegex = /('[^']*')|\b(SELECT|DISTINCT|FROM|WHERE|GROUP\s+BY|ORDER\s+BY|ASC|DESC|AND|OR|NOT|IN|IS|NULL|AS|INNER\s+JOIN|LEFT\s+JOIN|ON|ALL)\b|\b(SUM|COUNT|MAX|MIN|AVG)\b|\b(\d+)\b/gi;
+      return escaped.replace(tokenRegex, (match, strLit, kw, fn, num) => {
+        if (strLit) return `<span class="text-emerald-300">${strLit}</span>`;
+        if (kw) return `<span class="text-sky-300 font-bold">${kw.toUpperCase()}</span>`;
+        if (fn) return `<span class="text-amber-300 font-semibold">${fn.toUpperCase()}</span>`;
+        if (num) return `<span class="text-purple-300">${num}</span>`;
+        return match;
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-msg");
+      msgEl.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2200);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("SQL copied to clipboard!");
+      } catch (e) {
+        showToast("Copy unavailable in this frame");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ============================================================================
+    // 5. UI ACTIONS & CONTROLLERS
+    // ============================================================================
+    function switchMainQuestion(qKey) {
+      state.activeQuestion = qKey;
+      state.modalTableTab = SCHEMAS[qKey].tables[0].name;
+      renderAll();
+    }
+
+    function switchPresetDataset(presetIdxStr) {
+      const idx = Number(presetIdxStr);
+      const qKey = state.activeQuestion;
+      state.selectedPresetIndex[qKey] = idx;
+      state.liveData[qKey] = cloneData(PRESET_DATASETS[qKey][idx].data);
+      state.isCustomEdited[qKey] = false;
+      renderAll();
+      showToast(`Switched to ${PRESET_DATASETS[qKey][idx].label}`);
+    }
+
+    function resetCurrentDataset() {
+      const qKey = state.activeQuestion;
+      const idx = state.selectedPresetIndex[qKey];
+      state.liveData[qKey] = cloneData(PRESET_DATASETS[qKey][idx].data);
+      state.isCustomEdited[qKey] = false;
+      renderAll();
+      showToast("Sample table data restored to preset defaults");
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      renderAll();
+    }
+
+    function toggleSchemaView() {
+      state.showSchema = !state.showSchema;
+      renderDatabaseInspector();
+    }
+
+    function goToStep(index) {
+      const qKey = state.activeQuestion;
+      const list = QUESTIONS[qKey];
+      if (index >= 0 && index < list.length) {
+        state.activeStepIndex[qKey] = index;
+        renderAll();
+      }
+    }
+
+    function navigateStep(delta) {
+      const qKey = state.activeQuestion;
+      goToStep(state.activeStepIndex[qKey] + delta);
+    }
+
+    function setRevealStage(sqId, targetStage) {
+      state.revealStage[sqId] = targetStage;
+      // Also focus this sub-question for left-hand table highlighting
+      const qKey = state.activeQuestion;
+      const idx = QUESTIONS[qKey].findIndex(q => q.id === sqId);
+      if (idx !== -1) {
+        state.activeStepIndex[qKey] = idx;
+      }
+      renderAll();
+    }
+
+    function toggleAltSql(sqId) {
+      state.showAltSql[sqId] = !state.showAltSql[sqId];
+      renderQuestionsArea();
+    }
+
+    function resetCurrentStep() {
+      const qKey = state.activeQuestion;
+      const sq = QUESTIONS[qKey][state.activeStepIndex[qKey]];
+      state.revealStage[sq.id] = 0;
+      renderAll();
+    }
+
+    function resetAllAnswers() {
+      const qKey = state.activeQuestion;
+      QUESTIONS[qKey].forEach(sq => {
+        state.revealStage[sq.id] = 0;
+      });
+      renderAll();
+      showToast(`Reset all answers for ${qKey === "Q1" ? "Question 1" : "Question 2"}`);
+    }
+
+    // ============================================================================
+    // 6. RENDERING: HEADER, INSPECTOR & QUESTION CARDS
+    // ============================================================================
+    function renderHeaderControls() {
+      const qKey = state.activeQuestion;
+
+      // Q1 / Q2 buttons
+      const btnQ1 = document.getElementById("btn-q1");
+      const btnQ2 = document.getElementById("btn-q2");
+      if (qKey === "Q1") {
+        btnQ1.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-white text-indigo-950 shadow-sm border border-slate-200/80";
+        btnQ1.querySelector("span").className = "w-5 h-5 rounded-md bg-indigo-600 text-white text-xs flex items-center justify-center";
+        btnQ2.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900";
+        btnQ2.querySelector("span").className = "w-5 h-5 rounded-md bg-slate-400 text-white text-xs flex items-center justify-center";
+      } else {
+        btnQ2.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-white text-indigo-950 shadow-sm border border-slate-200/80";
+        btnQ2.querySelector("span").className = "w-5 h-5 rounded-md bg-indigo-600 text-white text-xs flex items-center justify-center";
+        btnQ1.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900";
+        btnQ1.querySelector("span").className = "w-5 h-5 rounded-md bg-slate-400 text-white text-xs flex items-center justify-center";
+      }
+
+      // Dataset Select Options
+      const select = document.getElementById("dataset-select");
+      const presets = PRESET_DATASETS[qKey];
+      select.innerHTML = presets.map((p, idx) => {
+        const customTag = (idx === state.selectedPresetIndex[qKey] && state.isCustomEdited[qKey]) ? " (Edited)" : "";
+        return `<option value="${idx}" ${idx === state.selectedPresetIndex[qKey] ? "selected" : ""}>${escapeHTML(p.label + customTag)}</option>`;
+      }).join("");
+
+      // View mode toggle buttons
+      const stepBtn = document.getElementById("mode-step-btn");
+      const allBtn = document.getElementById("mode-all-btn");
+      if (state.viewMode === "step") {
+        stepBtn.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm";
+        allBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900";
+      } else {
+        allBtn.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm";
+        stepBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900";
+      }
+
+      // Context Banner
+      document.getElementById("question-context-banner").innerHTML = SCHEMAS[qKey].contextHTML;
+    }
+
+    function renderDatabaseInspector() {
+      const qKey = state.activeQuestion;
+      const schemaObj = SCHEMAS[qKey];
+      const db = state.liveData[qKey];
+      const activeSq = QUESTIONS[qKey][state.activeStepIndex[qKey]];
+      const activeStage = state.revealStage[activeSq.id] || 0;
+      const evalResult = activeStage >= 1 ? activeSq.evaluate(db) : null;
+
+      // Badge pill
+      const presetName = PRESET_DATASETS[qKey][state.selectedPresetIndex[qKey]].label.split(":")[0];
+      document.getElementById("dataset-badge-pill").textContent =
+        presetName + (state.isCustomEdited[qKey] ? " • Custom" : "");
+
+      // Schema toggle button text
+      document.getElementById("schema-toggle-btn").textContent =
+        state.showSchema ? "Hide Schema" : "Show Schema";
+
+      // Legend bar
+      const legendBar = document.getElementById("highlight-legend-bar");
+      const legendText = document.getElementById("highlight-legend-text");
+      if (evalResult && evalResult.highlightNote) {
+        legendBar.classList.remove("hidden");
+        legendText.textContent = `${activeSq.label}: ${evalResult.highlightNote}`;
+      } else {
+        legendBar.classList.add("hidden");
+      }
+
+      // Build tables HTML
+      const container = document.getElementById("db-inspector-tables");
+      container.innerHTML = schemaObj.tables.map(tbl => {
+        const rows = db[tbl.name] || [];
+        const highlightedSet = new Set(
+          (evalResult && evalResult.highlights && evalResult.highlights[tbl.name]) || []
+        );
+
+        const schemaHTML = state.showSchema ? `
+          <div class="mb-2.5 rounded-xl border border-slate-200 bg-slate-50/80 overflow-hidden">
+            <div class="px-3 py-1.5 bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Structure — TABLE: ${escapeHTML(tbl.name)}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-1.5 px-3 font-semibold">Field Name</th>
+                    <th class="py-1.5 px-3 font-semibold">Type</th>
+                    <th class="py-1.5 px-3 font-semibold">Description</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200/70">
+                  ${tbl.fields.map(f => `
+                    <tr>
+                      <td class="py-1 px-3 font-mono-code font-semibold text-indigo-900">${escapeHTML(f.name)}</td>
+                      <td class="py-1 px-3 font-mono-code text-[11px] text-amber-800">${escapeHTML(f.type)}</td>
+                      <td class="py-1 px-3 text-slate-600">${escapeHTML(f.desc)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : "";
+
+        const dataRowsHTML = rows.length === 0 ? `
+          <tr>
+            <td colspan="${tbl.fields.length}" class="py-4 text-center text-xs text-slate-400 italic">
+              (Empty table — click "+ Add / Edit Sample Rows" to add data)
+            </td>
+          </tr>
+        ` : rows.map((row, rIdx) => {
+          const isHl = highlightedSet.has(rIdx);
+          const trClass = isHl
+            ? "bg-amber-100/90 text-slate-950 font-semibold"
+            : "hover:bg-slate-50 text-slate-700";
+          return `
+            <tr class="transition-colors ${trClass}">
+              ${tbl.fields.map((f, fIdx) => {
+                const val = row[f.name];
+                const formatted = f.jsType === "string"
+                  ? `<span class="font-mono-code">${escapeHTML(val)}</span>`
+                  : `<span class="font-mono-code text-indigo-700">${escapeHTML(val)}</span>`;
+                return `
+                  <td class="py-1.5 px-3 border-b border-slate-100 ${fIdx === 0 && isHl ? "border-l-4 border-l-amber-500" : ""}">
+                    ${formatted}
+                  </td>
+                `;
+              }).join("")}
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
+            <div class="px-3.5 py-2 bg-slate-900 text-white flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-code text-xs font-bold tracking-wide text-amber-300">TABLE: ${escapeHTML(tbl.name)}</span>
+                <span class="text-[11px] text-slate-300 hidden sm:inline">&bull; ${escapeHTML(tbl.subtitle)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${highlightedSet.size > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">${highlightedSet.size} matched</span>` : ""}
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${rows.length} rows</span>
+              </div>
+            </div>
+            <div class="p-3">
+              ${schemaHTML}
+              <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                      ${tbl.fields.map(f => `
+                        <th class="py-2 px-3 font-mono-code font-bold">${escapeHTML(f.name)}</th>
+                      `).join("")}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${dataRowsHTML}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStepNavigation() {
+      const qKey = state.activeQuestion;
+      const list = QUESTIONS[qKey];
+      const currIdx = state.activeStepIndex[qKey];
+
+      const completedCount = list.filter(sq => (state.revealStage[sq.id] || 0) >= 1).length;
+      document.getElementById("progress-label").textContent =
+        state.viewMode === "step"
+          ? `Step ${currIdx + 1} of ${list.length} — ${list[currIdx].label}`
+          : `Showing All ${list.length} Sub-Questions`;
+      document.getElementById("revealed-count-badge").textContent =
+        `${completedCount} / ${list.length} Answered`;
+
+      const pct = Math.round(((currIdx + 1) / list.length) * 100);
+      document.getElementById("step-progress-bar").style.width = `${pct}%`;
+
+      document.getElementById("prev-step-btn").disabled = (currIdx === 0 || state.viewMode === "all");
+      document.getElementById("next-step-btn").disabled = (currIdx === list.length - 1 || state.viewMode === "all");
+
+      // Sub-question clickable pills
+      const pillsEl = document.getElementById("subquestion-pills");
+      pillsEl.innerHTML = list.map((sq, idx) => {
+        const stage = state.revealStage[sq.id] || 0;
+        const isActive = idx === currIdx;
+
+        let pillStyle = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+        let statusDot = "";
+
+        if (stage === 1) {
+          pillStyle = "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100";
+          statusDot = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>`;
+        } else if (stage === 2) {
+          pillStyle = "bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100";
+          statusDot = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>`;
+        }
+
+        if (isActive && state.viewMode === "step") {
+          pillStyle = "bg-indigo-600 text-white border-indigo-600 shadow-sm ring-2 ring-indigo-200";
+          statusDot = stage > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>` : "";
+        }
+
+        return `
+          <button
+            onclick="handlePillClick(${idx}, '${sq.id}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${pillStyle}"
+          >
+            ${statusDot}
+            <span>${escapeHTML(sq.pill)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function handlePillClick(idx, sqId) {
+      const qKey = state.activeQuestion;
+      state.activeStepIndex[qKey] = idx;
+      renderAll();
+      if (state.viewMode === "all") {
+        const card = document.getElementById(`card-${sqId}`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function buildSingleQuestionCardHTML(sq, idx, totalCount) {
+      const qKey = state.activeQuestion;
+      const db = state.liveData[qKey];
+      const stage = state.revealStage[sq.id] || 0;
+      const evalResult = stage >= 1 ? sq.evaluate(db) : null;
+      const useAlt = state.showAltSql[sq.id] && sq.altSql;
+      const activeSqlText = useAlt ? sq.altSql : sq.sql;
+
+      // Stage Badges
+      const stageBadge = stage === 0
+        ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Ready — Click 1 to Reveal Answer</span>`
+        : stage === 1
+          ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Click 1 Revealed: Answer &amp; Result</span>`
+          : `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Click 2 Revealed: Full Explanation</span>`;
+
+      // Progressive Action Buttons
+      const click1Btn = stage === 0 ? `
+        <button
+          onclick="setRevealStage('${sq.id}', 1)"
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow transition flex items-center justify-center gap-2"
+        >
+          <span class="w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">1</span>
+          <span>Click to Show Answer &amp; SQL Result</span>
+        </button>
+      ` : `
+        <button
+          onclick="setRevealStage('${sq.id}', 0)"
+          class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5"
+        >
+          <span>✓ 1. Answer &amp; Result Shown</span>
+          <span class="text-[11px] font-normal text-emerald-600 ml-1">(Hide)</span>
+        </button>
+      `;
+
+      const click2Btn = stage === 0 ? `
+        <button
+          disabled
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-400 text-xs flex items-center justify-center">2</span>
+          <span>Click to Show Reason &amp; Explanation</span>
+        </button>
+      ` : stage === 1 ? `
+        <button
+          onclick="setRevealStage('${sq.id}', 2)"
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm hover:shadow transition flex items-center justify-center gap-2"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-950/15 text-xs flex items-center justify-center">2</span>
+          <span>Click to Show Reason &amp; Explanation</span>
+        </button>
+      ` : `
+        <button
+          onclick="setRevealStage('${sq.id}', 1)"
+          class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5"
+        >
+          <span>✓ 2. Reason &amp; Explanation Shown</span>
+          <span class="text-[11px] font-normal text-indigo-600 ml-1">(Collapse)</span>
+        </button>
+      `;
+
+      // STAGE 1 CONTENT: Model Answer / SQL + Live Result Table side-by-side or stacked
+      let stage1HTML = "";
+      if (stage >= 1 && evalResult) {
+        const answerSectionHTML = sq.type === "sql" ? `
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-900 shadow-sm">
+            <div class="px-4 py-2 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  ${useAlt ? "Alternative Accepted SQL" : "Model SQL Statement"}
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${sq.altSql ? `
+                  <button
+                    onclick="toggleAltSql('${sq.id}')"
+                    class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition"
+                  >
+                    ${useAlt ? "Show Primary SQL" : "Show Alternative SQL"}
+                  </button>
+                ` : ""}
+                <button
+                  onclick="copyTextToClipboard(${JSON.stringify(activeSqlText).replace(/"/g, "&quot;")})"
+                  class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+                >
+                  Copy SQL
+                </button>
+              </div>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm font-mono-code text-slate-100 overflow-x-auto leading-relaxed">${highlightSQL(activeSqlText)}</pre>
+          </div>
+        ` : `
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+              <span>✓ Model Exam Answer</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${evalResult.answerCards.map(c => `
+                <div class="bg-white rounded-lg border border-emerald-200/90 p-3 shadow-2xs">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHTML(c.table)}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHTML(c.badge)}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-semibold text-indigo-950 font-mono-code">${escapeHTML(c.answer)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        // Live SQL Result / Data Demonstration Table
+        const resultTitle = sq.type === "sql"
+          ? "Live SQL Query Result (Computed from Active Sample Data)"
+          : (evalResult.demoTitle || "Live Data Demonstration");
+
+        const resultTableHTML = `
+          <div class="rounded-xl border border-indigo-200 bg-white overflow-hidden shadow-2xs">
+            <div class="px-4 py-2.5 bg-indigo-50/90 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span class="text-xs font-extrabold text-indigo-950">${escapeHTML(resultTitle)}</span>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">
+                ${evalResult.rows.length} ${evalResult.rows.length === 1 ? "row" : "rows"} returned
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              ${evalResult.rows.length === 0 ? `
+                <div class="p-5 text-center text-xs text-slate-500 italic">
+                  0 rows returned for current sample data. Try switching datasets or adding matching rows!
+                </div>
+              ` : `
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                      ${evalResult.columns.map(col => `
+                        <th class="py-2 px-4 font-mono-code font-bold">${escapeHTML(col)}</th>
+                      `).join("")}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${evalResult.rows.map(r => `
+                      <tr class="hover:bg-indigo-50/40">
+                        ${evalResult.columns.map(col => `
+                          <td class="py-2 px-4 font-mono-code text-slate-800 font-medium">${escapeHTML(r[col])}</td>
+                        `).join("")}
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              `}
+            </div>
+          </div>
+        `;
+
+        stage1HTML = `
+          <div class="mt-5 space-y-4 animate-reveal">
+            ${answerSectionHTML}
+            ${resultTableHTML}
+          </div>
+        `;
+      }
+
+      // STAGE 2 CONTENT: Reason, Step-by-Step Execution Trace & Exam Trap
+      let stage2HTML = "";
+      if (stage >= 2 && evalResult) {
+        stage2HTML = `
+          <div class="mt-4 rounded-xl border border-amber-300 bg-amber-50/50 overflow-hidden animate-reveal">
+            <div class="px-4 py-2.5 bg-amber-100/80 border-b border-amber-200 flex items-center gap-2">
+              <span class="text-base">💡</span>
+              <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">Reason, Step-by-Step Execution Trace &amp; Exam Tips</h4>
+            </div>
+            <div class="p-4 space-y-4 text-xs sm:text-sm">
+              <!-- 1. Conceptual Reason -->
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                  1. Why This Works (Reason)
+                </div>
+                <p class="text-slate-700 leading-relaxed bg-white p-3 rounded-lg border border-amber-200/80">
+                  ${escapeHTML(evalResult.reason)}
+                </p>
+              </div>
+
+              <!-- 2. Step-by-Step Execution Trace -->
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                  2. Step-by-Step Trace on Current Sample Data
+                </div>
+                <ol class="space-y-1.5">
+                  ${evalResult.trace.map((stepText, sIdx) => `
+                    <li class="flex items-start gap-2.5 bg-white px-3 py-2 rounded-lg border border-slate-200/80">
+                      <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${sIdx + 1}
+                      </span>
+                      <span class="text-slate-700 leading-relaxed">${escapeHTML(stepText)}</span>
+                    </li>
+                  `).join("")}
+                </ol>
+              </div>
+
+              <!-- 3. Exam Trap / Pitfall -->
+              <div class="rounded-lg bg-rose-50 border border-rose-200 p-3 flex items-start gap-2.5">
+                <span class="text-rose-600 font-extrabold text-sm shrink-0 mt-0.5">⚠</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-rose-800 mb-0.5">
+                    Exam Trap / Watch Out
+                  </div>
+                  <p class="text-rose-900 leading-relaxed text-xs sm:text-sm">
+                    ${escapeHTML(evalResult.examTrap)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Footer Next Step Shortcut inside Step-by-Step mode when fully revealed
+      const nextShortcutHTML = (state.viewMode === "step" && stage === 2 && idx < totalCount - 1) ? `
+        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+          <button
+            onclick="navigateStep(1)"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5"
+          >
+            <span>Continue to Next Sub-Question (${escapeHTML(QUESTIONS[qKey][idx + 1].pill)})</span>
+            <span>→</span>
+          </button>
+        </div>
+      ` : "";
+
+      return `
+        <article
+          id="card-${sq.id}"
+          onclick="focusCardQuestion(${idx})"
+          class="bg-white rounded-2xl border ${idx === state.activeStepIndex[qKey] && state.viewMode === "all" ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200"} shadow-sm p-5 sm:p-6 transition"
+        >
+          <!-- Question Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-xs sm:text-sm">
+                ${escapeHTML(sq.label)}
+              </span>
+              <span class="text-xs font-semibold uppercase tracking-wider ${sq.type === "sql" ? "text-sky-700 bg-sky-50 border-sky-200" : "text-purple-700 bg-purple-50 border-purple-200"} px-2.5 py-0.5 rounded-full border">
+                ${sq.type === "sql" ? "SQL Query Task" : "Database Concept"}
+              </span>
+            </div>
+            ${stageBadge}
+          </div>
+
+          <!-- Question Prompt -->
+          <div class="mt-4">
+            <p class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+              ${escapeHTML(sq.prompt)}
+            </p>
+          </div>
+
+          <!-- Two-Click Progressive Reveal Buttons -->
+          <div class="mt-5 flex flex-wrap items-center gap-2.5">
+            ${click1Btn}
+            ${click2Btn}
+          </div>
+
+          <!-- Stage 1 & Stage 2 Panels -->
+          ${stage1HTML}
+          ${stage2HTML}
+          ${nextShortcutHTML}
+        </article>
+      `;
+    }
+
+    function focusCardQuestion(idx) {
+      const qKey = state.activeQuestion;
+      if (state.viewMode === "all" && state.activeStepIndex[qKey] !== idx) {
+        state.activeStepIndex[qKey] = idx;
+        renderDatabaseInspector();
+        renderStepNavigation();
+      }
+    }
+
+    function renderQuestionsArea() {
+      const qKey = state.activeQuestion;
+      const list = QUESTIONS[qKey];
+      const container = document.getElementById("questions-container");
+
+      if (state.viewMode === "step") {
+        const currIdx = state.activeStepIndex[qKey];
+        container.innerHTML = buildSingleQuestionCardHTML(list[currIdx], currIdx, list.length);
+      } else {
+        container.innerHTML = list.map((sq, idx) =>
+          buildSingleQuestionCardHTML(sq, idx, list.length)
+        ).join("");
+      }
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderDatabaseInspector();
+      renderStepNavigation();
+      renderQuestionsArea();
+    }
+
+    // ============================================================================
+    // 7. SAMPLE DATA EDITOR MODAL (ADD / DELETE ROWS LIVE)
+    // ============================================================================
+    function openDataEditorModal() {
+      const qKey = state.activeQuestion;
+      state.modalTableTab = SCHEMAS[qKey].tables[0].name;
+      document.getElementById("data-editor-modal").classList.remove("hidden");
+      renderModalContent();
+    }
+
+    function closeDataEditorModal() {
+      document.getElementById("data-editor-modal").classList.add("hidden");
+      renderAll();
+    }
+
+    function selectModalTableTab(tableName) {
+      state.modalTableTab = tableName;
+      renderModalContent();
+    }
+
+    function renderModalContent() {
+      const qKey = state.activeQuestion;
+      const tables = SCHEMAS[qKey].tables;
+      const activeTbl = tables.find(t => t.name === state.modalTableTab) || tables[0];
+      const rows = state.liveData[qKey][activeTbl.name];
+
+      // Tabs
+      document.getElementById("modal-table-tabs").innerHTML = tables.map(t => {
+        const isCurrent = t.name === activeTbl.name;
+        return `
+          <button
+            onclick="selectModalTableTab('${t.name}')"
+            class="px-3.5 py-2 text-xs font-bold border-b-2 transition ${isCurrent ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"}"
+          >
+            ${escapeHTML(t.name)} (${state.liveData[qKey][t.name].length})
+          </button>
+        `;
+      }).join("");
+
+      // Add Row Form + Current Rows Table
+      document.getElementById("modal-body-content").innerHTML = `
+        <form onsubmit="handleAddSampleRow(event)" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-indigo-950 mb-2.5">
+            + Add New Row to <span class="font-mono-code">${escapeHTML(activeTbl.name)}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-${Math.min(activeTbl.fields.length, 5)} gap-2.5">
+            ${activeTbl.fields.map(f => `
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 font-mono-code">
+                  ${escapeHTML(f.name)} <span class="font-normal text-slate-500">(${escapeHTML(f.type)})</span>
+                </label>
+                <input
+                  name="${escapeHTML(f.name)}"
+                  type="${f.jsType === "number" ? "number" : "text"}"
+                  ${f.maxLen ? `maxlength="${f.maxLen}"` : ""}
+                  required
+                  placeholder="${escapeHTML(f.placeholder || "")}"
+                  class="w-full px-2.5 py-1.5 text-xs font-mono-code bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            `).join("")}
+          </div>
+          <div class="mt-3 flex justify-end">
+            <button
+              type="submit"
+              class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition"
+            >
+              Add Row to ${escapeHTML(activeTbl.name)}
+            </button>
+          </div>
+        </form>
+
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                ${activeTbl.fields.map(f => `<th class="py-2 px-3 font-mono-code font-bold">${escapeHTML(f.name)}</th>`).join("")}
+                <th class="py-2 px-3 text-right font-semibold">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows.map((r, rIdx) => `
+                <tr class="hover:bg-slate-50">
+                  ${activeTbl.fields.map(f => `
+                    <td class="py-1.5 px-3 font-mono-code">${escapeHTML(r[f.name])}</td>
+                  `).join("")}
+                  <td class="py-1.5 px-3 text-right">
+                    <button
+                      onclick="deleteSampleRow('${activeTbl.name}', ${rIdx})"
+                      class="text-rose-600 hover:text-rose-800 font-semibold px-2 py-0.5 rounded hover:bg-rose-50 transition"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function handleAddSampleRow(event) {
+      event.preventDefault();
+      const qKey = state.activeQuestion;
+      const activeTbl = SCHEMAS[qKey].tables.find(t => t.name === state.modalTableTab);
+      const formData = new FormData(event.target);
+      const newRow = {};
+      activeTbl.fields.forEach(f => {
+        const raw = (formData.get(f.name) ?? "").toString().trim();
+        newRow[f.name] = f.jsType === "number" ? Number(raw) : raw;
+      });
+      state.liveData[qKey][activeTbl.name].push(newRow);
+      state.isCustomEdited[qKey] = true;
+      renderModalContent();
+      renderAll();
+      showToast(`Added row to ${activeTbl.name}`);
+    }
+
+    function deleteSampleRow(tableName, rowIndex) {
+      const qKey = state.activeQuestion;
+      state.liveData[qKey][tableName].splice(rowIndex, 1);
+      state.isCustomEdited[qKey] = true;
+      renderModalContent();
+      renderAll();
+    }
+
+    // ============================================================================
+    // 8. KEYBOARD SHORTCUTS FOR CLASSROOM PROJECTION
+    // ============================================================================
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const modalOpen = !document.getElementById("data-editor-modal").classList.contains("hidden");
+      if (modalOpen) {
+        if (e.key === "Escape") closeDataEditorModal();
+        return;
+      }
+
+      if (e.key === "ArrowRight" && state.viewMode === "step") {
+        e.preventDefault();
+        navigateStep(1);
+      } else if (e.key === "ArrowLeft" && state.viewMode === "step") {
+        e.preventDefault();
+        navigateStep(-1);
+      } else if (e.key === " " && state.viewMode === "step") {
+        e.preventDefault();
+        const qKey = state.activeQuestion;
+        const sq = QUESTIONS[qKey][state.activeStepIndex[qKey]];
+        const currentStage = state.revealStage[sq.id] || 0;
+        if (currentStage < 2) {
+          setRevealStage(sq.id, currentStage + 1);
+        }
+      }
+    });
+
+    // Initial boot render
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>

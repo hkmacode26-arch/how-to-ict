@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Algorithm Flowchart</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            width: 100%;
+        }
+        .main-container {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            max-width: 1400px;
+            margin: 20px auto;
+            gap: 20px;
+        }
+        .flowchart-panel {
+            flex: 1;
+            min-width: 300px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .simulation-panel {
+            flex: 3;
+        }
+        .simulation-container {
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .array-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .array-element {
+            border: 2px solid #3498db;
+            background-color: #eaf5ff;
+            padding: 10px;
+            margin: 5px;
+            text-align: center;
+            border-radius: 5px;
+            min-width: 50px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .array-element .index {
+            font-size: 0.8em;
+            color: #555;
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .array-element.highlight {
+            background-color: #f1c40f;
+            transform: scale(1.1);
+        }
+        .array-element.found {
+            background-color: #2ecc71;
+            border-color: #27ae60;
+        }
+        .array-element.max {
+            background-color: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+        }
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input[type="number"], button {
+            padding: 10px;
+            font-size: 1em;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            cursor: pointer;
+            background-color: #3498db;
+            color: white;
+            border: none;
+        }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .message-box {
+            text-align: center;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        h2, h3 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            color: #2c3e50;
+        }
+        .flowchart {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .flowchart li {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .flowchart li .symbol {
+            font-size: 1.5em;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+        .flowchart li.active-step {
+            background-color: #dbe8ff;
+            border-color: #3498db;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Interactive Algorithm Flowchart</h1>
+
+    <div class="main-container">
+        <div class="flowchart-panel">
+            <h3>Flowchart</h3>
+            
+            <div id="search-flowchart-container">
+                <h4>Linear Search</h4>
+                <ol class="flowchart">
+                    <li id="search-step-1"><span class="symbol">▶️</span><span>Start at the first element.</span></li>
+                    <li id="search-step-2"><span class="symbol">❓</span><span>Compare current element with target.</span></li>
+                    <li id="search-step-3"><span class="symbol">✅</span><span>If equal, item is found. Stop.</span></li>
+                    <li id="search-step-4"><span class="symbol">🔄</span><span>If not, move to the next element.</span></li>
+                    <li id="search-step-5"><span class="symbol">❌</span><span>If end is reached, item not found.</span></li>
+                </ol>
+            </div>
+            
+            <div id="max-flowchart-container" class="hidden">
+                <h4>Find Maximum</h4>
+                <ol class="flowchart">
+                    <li id="max-step-1"><span class="symbol">▶️</span><span>Assume first element is max.</span></li>
+                    <li id="max-step-2"><span class="symbol">❓</span><span>Compare current element with max.</span></li>
+                    <li id="max-step-3"><span class="symbol">📝</span><span>If larger, update the max.</span></li>
+                    <li id="max-step-4"><span class="symbol">🔄</span><span>Move to the next element.</span></li>
+                    <li id="max-step-5"><span class="symbol">✅</span><span>After all checks, max is found.</span></li>
+                </ol>
+            </div>
+
+            <div id="sorted-flowchart-container" class="hidden">
+                <h4>Check If Sorted</h4>
+                <ol class="flowchart">
+                    <li id="sorted-step-1"><span class="symbol">▶️</span><span>Start with the first pair.</span></li>
+                    <li id="sorted-step-2"><span class="symbol">❓</span><span>Is current element > next element?</span></li>
+                    <li id="sorted-step-3"><span class="symbol">❌</span><span>If yes, array is not sorted. Stop.</span></li>
+                    <li id="sorted-step-4"><span class="symbol">🔄</span><span>If no, move to the next pair.</span></li>
+                    <li id="sorted-step-5"><span class="symbol">✅</span><span>If all pairs checked, array is sorted.</span></li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="simulation-panel">
+            <div class="simulation-container">
+                <h2>Array Visualization</h2>
+                <div id="array-container" class="array-container"></div>
+                <div id="message-box" class="message-box">
+                    <p>Select an operation to begin.</p>
+                </div>
+            </div>
+
+            <div class="simulation-container">
+                <h2>Controls</h2>
+                <div class="controls">
+                    <input type="number" id="target-value" placeholder="Target for Search">
+                    <button id="search-btn">Linear Search</button>
+                    <button id="find-max-btn">Find Maximum</button>
+                    <button id="check-sorted-btn">Check if Sorted</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const arrayData = [172.2, 152.3, 165, 170, 168.5, 175, 188, 160, 150, 155];
+        const arrayContainer = document.getElementById('array-container');
+        const messageBox = document.getElementById('message-box');
+        
+        const searchBtn = document.getElementById('search-btn');
+        const findMaxBtn = document.getElementById('find-max-btn');
+        const checkSortedBtn = document.getElementById('check-sorted-btn');
+        const targetInput = document.getElementById('target-value');
+
+        const buttons = [searchBtn, findMaxBtn, checkSortedBtn];
+        const flowcharts = ['search-flowchart-container', 'max-flowchart-container', 'sorted-flowchart-container'];
+
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        function renderArray() {
+            arrayContainer.innerHTML = '';
+            arrayData.forEach((value, index) => {
+                const element = document.createElement('div');
+                element.className = 'array-element';
+                element.id = `elem-${index}`;
+                element.textContent = value;
+                const indexLabel = document.createElement('div');
+                indexLabel.className = 'index';
+                indexLabel.textContent = index;
+                element.appendChild(indexLabel);
+                arrayContainer.appendChild(element);
+            });
+        }
+        
+        function showFlowchart(chartId) {
+            flowcharts.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(chartId).classList.remove('hidden');
+        }
+
+        function highlightStep(stepId) {
+            document.querySelectorAll('.flowchart li').forEach(li => li.classList.remove('active-step'));
+            if (stepId) {
+                document.getElementById(stepId).classList.add('active-step');
+            }
+        }
+
+        function disableButtons(activeChartId) {
+            buttons.forEach(btn => btn.disabled = true);
+            showFlowchart(activeChartId);
+            highlightStep(null);
+        }
+
+        function enableButtons() {
+            buttons.forEach(btn => btn.disabled = false);
+        }
+
+        async function linearSearch() {
+            disableButtons('search-flowchart-container');
+            renderArray();
+            const target = parseFloat(targetInput.value);
+            if (isNaN(target)) {
+                messageBox.innerHTML = '<p style="color: red;">Enter a valid number.</p>';
+                enableButtons();
+                return;
+            }
+
+            let found = false;
+            highlightStep('search-step-1');
+            await sleep(1000);
+
+            for (let i = 0; i < arrayData.length; i++) {
+                const element = document.getElementById(`elem-${i}`);
+                highlightStep('search-step-2');
+                element.classList.add('highlight');
+                messageBox.innerHTML = `<p>Checking index ${i}. Is ${arrayData[i]} == ${target}?</p>`;
+                await sleep(1500);
+
+                if (arrayData[i] === target) {
+                    highlightStep('search-step-3');
+                    found = true;
+                    element.classList.add('found');
+                    messageBox.innerHTML = `<p style="color: green;">Found at index ${i}!</p>`;
+                    await sleep(1500);
+                    break;
+                } else {
+                    highlightStep('search-step-4');
+                    element.classList.remove('highlight');
+                    messageBox.innerHTML = `<p>No, moving next.</p>`;
+                    await sleep(1000);
+                }
+            }
+            if (!found) {
+                highlightStep('search-step-5');
+                messageBox.innerHTML = `<p style="color: red;">Target not found.</p>`;
+            }
+            enableButtons();
+        }
+
+        async function findMax() {
+            disableButtons('max-flowchart-container');
+            renderArray();
+            let maxVal = arrayData[0];
+            let maxIndex = 0;
+            
+            highlightStep('max-step-1');
+            document.getElementById('elem-0').classList.add('max');
+            messageBox.innerHTML = `<p>Assume max = ${maxVal}.</p>`;
+            await sleep(1500);
+
+            for (let i = 1; i < arrayData.length; i++) {
+                const currentElem = document.getElementById(`elem-${i}`);
+                highlightStep('max-step-2');
+                currentElem.classList.add('highlight');
+                messageBox.innerHTML = `<p>Comparing ${arrayData[i]} with ${maxVal}.</p>`;
+                await sleep(1500);
+
+                if (arrayData[i] > maxVal) {
+                    highlightStep('max-step-3');
+                    messageBox.innerHTML = `<p>New max found: ${arrayData[i]}.</p>`;
+                    document.getElementById(`elem-${maxIndex}`).classList.remove('max');
+                    maxVal = arrayData[i];
+                    maxIndex = i;
+                    currentElem.classList.add('max');
+                } else {
+                    messageBox.innerHTML = `<p>${arrayData[i]} is not > ${maxVal}.</p>`;
+                }
+                currentElem.classList.remove('highlight');
+                highlightStep('max-step-4');
+                await sleep(1500);
+            }
+            highlightStep('max-step-5');
+            messageBox.innerHTML = `<p style="color: green;">Final max is ${maxVal}.</p>`;
+            enableButtons();
+        }
+
+        async function checkSorted() {
+            disableButtons('sorted-flowchart-container');
+            renderArray();
+            let isSorted = true;
+
+            highlightStep('sorted-step-1');
+            await sleep(1000);
+
+            for (let i = 0; i < arrayData.length - 1; i++) {
+                const elem1 = document.getElementById(`elem-${i}`);
+                const elem2 = document.getElementById(`elem-${i+1}`);
+                
+                highlightStep('sorted-step-2');
+                elem1.classList.add('highlight');
+                elem2.classList.add('highlight');
+                messageBox.innerHTML = `<p>Is ${arrayData[i]} > ${arrayData[i+1]}?</p>`;
+                await sleep(1500);
+                
+                if (arrayData[i] > arrayData[i+1]) {
+                    highlightStep('sorted-step-3');
+                    isSorted = false;
+                    elem1.classList.add('max');
+                    elem2.classList.add('max');
+                    messageBox.innerHTML = `<p style="color: red;">Yes. Disorder found!</p>`;
+                    await sleep(2000);
+                    break;
+                } else {
+                    highlightStep('sorted-step-4');
+                    messageBox.innerHTML = `<p>No, continue.</p>`;
+                }
+                elem1.classList.remove('highlight');
+                elem2.classList.remove('highlight');
+                await sleep(1000);
+            }
+            
+            if (isSorted) {
+                highlightStep('sorted-step-5');
+                messageBox.innerHTML = `<p style="color: green;">Array is sorted!</p>`;
+            }
+            enableButtons();
+        }
+
+        searchBtn.addEventListener('click', linearSearch);
+        findMaxBtn.addEventListener('click', findMax);
+        checkSortedBtn.addEventListener('click', checkSorted);
+        window.onload = renderArray;
+    </script>
+</body>
+</html>

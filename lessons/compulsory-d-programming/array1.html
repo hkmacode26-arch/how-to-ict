@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Array vs Variables Learning Tool</title>
+    <style>
+        :root {
+            --john-color: #ffcccc;
+            --jenny-color: #ccffcc;
+            --dark-bg: #1e1e1e;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f4f4f9; }
+        h1, h2 { color: #2c3e50; text-align: center; }
+        
+        /* Interactive Section */
+        .demo-container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .slider-box { text-align: center; margin: 20px 0; background: #eee; padding: 15px; border-radius: 8px; }
+        input[type=range] { width: 80%; cursor: pointer; }
+        
+        .code-split { display: flex; gap: 20px; }
+        .card { flex: 1; padding: 15px; border-radius: 8px; border: 2px solid #ddd; }
+        .card.john { border-color: #e57373; background-color: #fff5f5; }
+        .card.jenny { border-color: #81c784; background-color: #f1f8e9; }
+        
+        .code-block { background: var(--dark-bg); color: #dcdcdc; padding: 15px; border-radius: 5px; font-family: 'Consolas', monospace; height: 250px; overflow-y: auto; white-space: pre; font-size: 0.9em; margin-top: 10px; }
+        
+        /* Pros and Cons Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #2c3e50; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .pro { color: #2e7d32; font-weight: bold; }
+        .con { color: #c62828; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>The Power of Arrays</h1>
+
+    <div class="demo-container">
+        <h2>1. Interactive Code Comparison</h2>
+        <p>In the photo, John and Jenny both want to store ages. Drag the slider to see how their code changes as the number of people grows.</p>
+        
+        <div class="slider-box">
+            <strong>Number of People: <span id="countDisplay">4</span></strong><br>
+            <input type="range" id="dataSlider" min="1" max="100" value="4">
+        </div>
+
+        <div class="code-split">
+            <div class="card john">
+                <h3>John (Individual Variables)</h3>
+                <p>Needs a new name for every box.</p>
+                <div id="johnCode" class="code-block"></div>
+            </div>
+            <div class="card jenny">
+                <h3>Jenny (The Array)</h3>
+                <p>One list, one loop.</p>
+                <div id="jennyCode" class="code-block"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-container">
+        <h2>2. Pros vs. Cons</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Pros (+)</th>
+                    <th>Cons (-)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Size & Scaling</strong></td>
+                    <td class="pro">Handles thousands of items with only 3 lines of code.</td>
+                    <td class="con">Often has a fixed size; you must know the limit in advance.</td>
+                </tr>
+                <tr>
+                    <td><strong>Access Speed</strong></td>
+                    <td class="pro">Instant access to any item if you know the index (e.g., Age[5]).</td>
+                    <td class="con">Searching for a specific value (like "find age 21") can be slow.</td>
+                </tr>
+                <tr>
+                    <td><strong>Organization</strong></td>
+                    <td class="pro">Keeps related data grouped together logically.</td>
+                    <td class="con">Can usually only store one data type (e.g., only numbers).</td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance</strong></td>
+                    <td class="pro">Easy to find averages, totals, and highest values using loops.</td>
+                    <td class="con">Deleting an item in the middle requires "shifting" everything else.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const slider = document.getElementById('dataSlider');
+        const countDisplay = document.getElementById('countDisplay');
+        const johnDiv = document.getElementById('johnCode');
+        const jennyDiv = document.getElementById('jennyCode');
+
+        function update() {
+            const val = slider.value;
+            countDisplay.innerText = val;
+
+            // Update John
+            let jCode = "";
+            for(let i=1; i<=val; i++) {
+                jCode += `Input Age${i}\n`;
+            }
+            johnDiv.innerText = jCode;
+
+            // Update Jenny
+            jennyDiv.innerText = `FOR i = 1 TO ${val}\n   Input Age[i]\nNEXT`;
+        }
+
+        slider.oninput = update;
+        update(); // Initial call
+    </script>
+</body>
+</html>

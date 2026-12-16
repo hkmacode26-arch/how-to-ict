@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSS ICT - 4-Bit Integer Representation Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'Fira Code', monospace; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-12">
+
+    <!-- Header / Banner -->
+    <header class="bg-slate-800 border-b border-slate-700 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-inner font-bold text-lg">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white">NSS ICT: 3.3 Number Representation</h1>
+                    <p class="text-xs text-slate-400">Sign-and-Magnitude vs. Two's Complement (4-Bit & Word Lengths)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900/60 p-1 rounded-xl border border-slate-700 text-xs">
+                <button onclick="switchTab('explorer')" id="tab-explorer" class="px-3 py-1.5 rounded-lg font-medium transition bg-indigo-600 text-white shadow">4-Bit Interactive</button>
+                <button onclick="switchTab('stepper')" id="tab-stepper" class="px-3 py-1.5 rounded-lg font-medium transition text-slate-400 hover:text-white">Conversion Stepper</button>
+                <button onclick="switchTab('table')" id="tab-table" class="px-3 py-1.5 rounded-lg font-medium transition text-slate-400 hover:text-white">Full 16-Pattern Map</button>
+                <button onclick="switchTab('wordlength')" id="tab-wordlength" class="px-3 py-1.5 rounded-lg font-medium transition text-slate-400 hover:text-white">Word Length Limits</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+
+        <!-- TAB 1: 4-BIT INTERACTIVE EXPLORER -->
+        <section id="view-explorer" class="space-y-6">
+            
+            <!-- Bit Switch Interactive Panel -->
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 shadow-xl">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400 bg-indigo-950/80 px-3 py-1 rounded-full border border-indigo-800">Interactive 4-Bit Input</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">Toggle the 4 Bits Below</h2>
+                    <p class="text-sm text-slate-400">Click any bit to flip between 0 and 1. See how Sign-and-Magnitude and Two's Complement interpret the exact same pattern differently!</p>
+                </div>
+
+                <!-- Bit Switches -->
+                <div class="flex justify-center items-center gap-3 sm:gap-6 my-6">
+                    <!-- Bit 3 (MSB) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-bold text-amber-400 mb-1">Bit 3 (Sign)</span>
+                        <button onclick="toggleBit(3)" id="bit-btn-3" class="w-16 h-20 sm:w-20 sm:h-24 bg-indigo-600 hover:bg-indigo-500 rounded-2xl border-2 border-indigo-400 shadow-lg flex flex-col items-center justify-center transition-all transform hover:-translate-y-1">
+                            <span id="bit-val-3" class="text-3xl sm:text-4xl font-extrabold mono text-white">0</span>
+                            <span class="text-[10px] text-indigo-200 mt-1 uppercase font-semibold">MSB</span>
+                        </button>
+                        <span class="text-xs text-slate-400 mt-2 mono">Weight: 2³</span>
+                    </div>
+
+                    <!-- Bit 2 -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-bold text-slate-400 mb-1">Bit 2</span>
+                        <button onclick="toggleBit(2)" id="bit-btn-2" class="w-16 h-20 sm:w-20 sm:h-24 bg-slate-700 hover:bg-slate-600 rounded-2xl border-2 border-slate-500 shadow-lg flex flex-col items-center justify-center transition-all transform hover:-translate-y-1">
+                            <span id="bit-val-2" class="text-3xl sm:text-4xl font-extrabold mono text-white">0</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Mag</span>
+                        </button>
+                        <span class="text-xs text-slate-400 mt-2 mono">Weight: 2²</span>
+                    </div>
+
+                    <!-- Bit 1 -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-bold text-slate-400 mb-1">Bit 1</span>
+                        <button onclick="toggleBit(1)" id="bit-btn-1" class="w-16 h-20 sm:w-20 sm:h-24 bg-slate-700 hover:bg-slate-600 rounded-2xl border-2 border-slate-500 shadow-lg flex flex-col items-center justify-center transition-all transform hover:-translate-y-1">
+                            <span id="bit-val-1" class="text-3xl sm:text-4xl font-extrabold mono text-white">0</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Mag</span>
+                        </button>
+                        <span class="text-xs text-slate-400 mt-2 mono">Weight: 2¹</span>
+                    </div>
+
+                    <!-- Bit 0 (LSB) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-bold text-slate-400 mb-1">Bit 0</span>
+                        <button onclick="toggleBit(0)" id="bit-btn-0" class="w-16 h-20 sm:w-20 sm:h-24 bg-slate-700 hover:bg-slate-600 rounded-2xl border-2 border-slate-500 shadow-lg flex flex-col items-center justify-center transition-all transform hover:-translate-y-1">
+                            <span id="bit-val-0" class="text-3xl sm:text-4xl font-extrabold mono text-white">0</span>
+                            <span class="text-[10px] text-slate-400 mt-1 uppercase">LSB</span>
+                        </button>
+                        <span class="text-xs text-slate-400 mt-2 mono">Weight: 2⁰</span>
+                    </div>
+                </div>
+
+                <!-- Current Binary Readout -->
+                <div class="text-center">
+                    <span class="text-slate-400 text-xs uppercase tracking-wider font-semibold">Active Binary String:</span>
+                    <div id="binary-str" class="text-3xl font-black mono text-indigo-300 mt-1">0000₂</div>
+                </div>
+            </div>
+
+            <!-- Special Alert Box for 1000 Wasted Zero -->
+            <div id="special-alert" class="hidden rounded-2xl p-4 border transition-all duration-300"></div>
+
+            <!-- Side-by-Side Comparison Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Sign-and-Magnitude Card -->
+                <div id="sm-card" class="bg-slate-800 rounded-2xl border border-rose-900/60 p-6 shadow-xl relative overflow-hidden transition-all">
+                    <div class="absolute top-0 right-0 bg-rose-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
+                        Slide 1 & 2 Method
+                    </div>
+                    
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold text-lg">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Sign-and-Magnitude</h3>
+                            <p class="text-xs text-slate-400">Sign bit (0=+, 1=-) + Magnitude bits</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-700 mb-4 text-center">
+                        <span class="text-xs text-slate-400 block mb-1">Decimal Equivalent Value</span>
+                        <span id="sm-denary" class="text-4xl font-black text-rose-400">0</span>
+                        <span id="sm-note" class="text-xs block text-slate-400 mt-1">Positive Zero (+0)</span>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex justify-between bg-slate-900/40 p-2 rounded">
+                            <span class="text-slate-400">Sign Bit (Bit 3):</span>
+                            <span id="sm-sign-explain" class="font-semibold text-rose-300">0 (Positive)</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-900/40 p-2 rounded">
+                            <span class="text-slate-400">Magnitude (Bits 2..0):</span>
+                            <span id="sm-mag-explain" class="font-semibold mono">000₂ = 0₁₀</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-900/40 p-2 rounded">
+                            <span class="text-slate-400">4-Bit Range Limit:</span>
+                            <span class="font-semibold text-rose-400">-7₁₀ to +7₁₀</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two's Complement Card -->
+                <div id="tc-card" class="bg-slate-800 rounded-2xl border border-emerald-900/60 p-6 shadow-xl relative overflow-hidden transition-all">
+                    <div class="absolute top-0 right-0 bg-emerald-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
+                        Slide 3 Method
+                    </div>
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-lg">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Two's Complement</h3>
+                            <p class="text-xs text-slate-400">Widely used in modern computers</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-700 mb-4 text-center">
+                        <span class="text-xs text-slate-400 block mb-1">Decimal Equivalent Value</span>
+                        <span id="tc-denary" class="text-4xl font-black text-emerald-400">0</span>
+                        <span id="tc-note" class="text-xs block text-slate-400 mt-1">Unique Zero Representation</span>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex justify-between bg-slate-900/40 p-2 rounded">
+                            <span class="text-slate-400">Bit Weight Calculation:</span>
+                            <span id="tc-math-explain" class="font-semibold text-emerald-300 mono">-8(0) + 4(0) + 2(0) + 1(0)</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-900/40 p-2 rounded">
+                            <span class="text-slate-400">Representation Status:</span>
+                            <span id="tc-status-explain" class="font-semibold text-emerald-400">Standard Representation</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-900/40 p-2 rounded">
+                            <span class="text-slate-400">4-Bit Range Limit:</span>
+                            <span class="font-semibold text-emerald-400">-8₁₀ to +7₁₀ (1 Extra Negative!)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Visual Range Comparison Chart -->
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 shadow-xl space-y-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-ruler-horizontal text-indigo-400"></i> Visual Range Comparison (4-Bit System)
+                </h3>
+                <p class="text-xs text-slate-400">Notice how Two's Complement extends one step further to the left (-8), utilizing all 16 bit combinations effectively!</p>
+                
+                <!-- Sign-and-Magnitude Bar -->
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-rose-400">Sign-and-Magnitude Range (-7 to +7)</span>
+                        <span class="text-slate-400">15 Unique Values (1 Wasted Duplicate Zero)</span>
+                    </div>
+                    <div class="h-8 bg-slate-900 rounded-xl p-1 relative flex items-center border border-slate-700">
+                        <!-- Bar range: -8 to +7 total slots = 16 slots. Sign-magnitude occupies slot 1 (-7) to 15 (+7) -->
+                        <div class="h-full bg-rose-500/30 border border-rose-500 rounded-lg absolute left-[6.25%] right-[0%] flex items-center justify-between px-2 text-[10px] font-bold text-rose-200">
+                            <span>-7</span>
+                            <span>0 (+0 & -0)</span>
+                            <span>+7</span>
+                        </div>
+                        <div id="sm-pointer" class="w-3 h-7 bg-rose-400 rounded shadow-md absolute top-0.5 transition-all duration-300 z-10 -ml-1.5 border border-white" style="left: 50%;"></div>
+                    </div>
+                </div>
+
+                <!-- Two's Complement Bar -->
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-emerald-400">Two's Complement Range (-8 to +7)</span>
+                        <span class="text-slate-400">16 Unique Values (0 to 15 mapped cleanly)</span>
+                    </div>
+                    <div class="h-8 bg-slate-900 rounded-xl p-1 relative flex items-center border border-slate-700">
+                        <div class="h-full bg-emerald-500/30 border border-emerald-500 rounded-lg absolute left-0 right-0 flex items-center justify-between px-2 text-[10px] font-bold text-emerald-200">
+                            <span>-8</span>
+                            <span>0</span>
+                            <span>+7</span>
+                        </div>
+                        <div id="tc-pointer" class="w-3 h-7 bg-emerald-400 rounded shadow-md absolute top-0.5 transition-all duration-300 z-10 -ml-1.5 border border-white" style="left: 50%;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TAB 2: CONVERSION STEPPER (Slide 4) -->
+        <section id="view-stepper" class="hidden space-y-6">
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 shadow-xl space-y-6">
+                <div class="text-center max-w-2xl mx-auto">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400 bg-indigo-950/80 px-3 py-1 rounded-full border border-indigo-800">Slide 4 Algorithm</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">Two's Complement Conversion Tool</h2>
+                    <p class="text-sm text-slate-400 mt-1">To get a negative binary integer: Start with positive binary integer $\rightarrow$ invert all bits (One's complement) $\rightarrow$ add 1.</p>
+                </div>
+
+                <!-- Input Selector -->
+                <div class="flex justify-center items-center gap-4 bg-slate-900 p-4 rounded-xl border border-slate-700 max-w-md mx-auto">
+                    <label for="stepper-val" class="text-sm font-semibold text-slate-300">Select Positive Denary (+1 to +7):</label>
+                    <select id="stepper-val" onchange="runConversion()" class="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white font-bold mono focus:ring-2 focus:ring-indigo-500">
+                        <option value="1">+1₁₀</option>
+                        <option value="2">+2₁₀</option>
+                        <option value="3">+3₁₀</option>
+                        <option value="4" selected>+4₁₀</option>
+                        <option value="5">+5₁₀</option>
+                        <option value="6">+6₁₀</option>
+                        <option value="7">+7₁₀</option>
+                    </select>
+                </div>
+
+                <!-- 3-Step Pipeline -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                    
+                    <!-- Step 1 -->
+                    <div class="bg-slate-900/90 rounded-xl p-5 border border-indigo-500/40 relative">
+                        <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center mb-3">1</div>
+                        <h4 class="font-bold text-white text-sm">Original Positive Value</h4>
+                        <p class="text-xs text-slate-400 mt-1">Standard 4-bit representation of <span id="step1-num" class="text-indigo-300 font-bold">+4₁₀</span></p>
+                        <div id="step1-bin" class="text-2xl font-black mono text-indigo-400 mt-4 text-center bg-slate-800 py-3 rounded-lg border border-slate-700">0100₂</div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-slate-900/90 rounded-xl p-5 border border-amber-500/40 relative">
+                        <div class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center mb-3">2</div>
+                        <h4 class="font-bold text-white text-sm">Invert All Bits (One's Complement)</h4>
+                        <p class="text-xs text-slate-400 mt-1">Flip '0' to '1' and '1' to '0'</p>
+                        <div id="step2-bin" class="text-2xl font-black mono text-amber-400 mt-4 text-center bg-slate-800 py-3 rounded-lg border border-slate-700">1011₂</div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-slate-900/90 rounded-xl p-5 border border-emerald-500/40 relative">
+                        <div class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center mb-3">3</div>
+                        <h4 class="font-bold text-white text-sm">Add 1 (Two's Complement)</h4>
+                        <p class="text-xs text-slate-400 mt-1">Add 1 to the One's Complement result</p>
+                        <div id="step3-bin" class="text-2xl font-black mono text-emerald-400 mt-4 text-center bg-slate-800 py-3 rounded-lg border border-slate-700">1100₂</div>
+                        <p class="text-xs text-center text-emerald-300 mt-2 font-semibold">Represents <span id="step3-num">-4₁₀</span> in Two's Complement!</p>
+                    </div>
+
+                </div>
+
+                <div class="bg-indigo-950/40 border border-indigo-800 rounded-xl p-4 text-xs text-indigo-200 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-indigo-400 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="font-bold text-white">Slide 4 Key Note:</strong> The exact same inversion + 1 steps can also be used in reverse to convert a negative Two's complement integer back into its positive binary integer equivalent!
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 3: FULL 16-PATTERN MAP (Slide 3) -->
+        <section id="view-table" class="hidden space-y-6">
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Full 4-Bit Integer Mapping Table</h2>
+                        <p class="text-xs text-slate-400">Recreated directly from NSS ICT Presentation Slide 3</p>
+                    </div>
+                    <div class="text-xs bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300">
+                        Total Possible Combinations: <strong class="text-indigo-400 font-bold">2⁴ = 16</strong>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-700">
+                                <th class="p-3">4-Bit Binary</th>
+                                <th class="p-3">Sign-and-Magnitude</th>
+                                <th class="p-3">Two's Complement (Slide 3)</th>
+                                <th class="p-3">Comparison Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-map-tbody" class="divide-y divide-slate-700/60 font-medium">
+                            <!-- JS Generated Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: WORD LENGTH LIMITS (Slide 2 & Slide 5/6) -->
+        <section id="view-wordlength" class="hidden space-y-6">
+            <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 shadow-xl space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Minimum and Maximum Values across Word Lengths</h2>
+                    <p class="text-xs text-slate-400">Comparing Sign-and-Magnitude (Slide 2) vs Two's Complement (Slide 5 & 6)</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Sign-and-Magnitude Table -->
+                    <div class="bg-slate-900 rounded-xl p-5 border border-rose-900/50 space-y-3">
+                        <h3 class="text-sm font-bold text-rose-400 flex items-center gap-2">
+                            <i class="fa-solid fa-table"></i> Sign-and-Magnitude Limits (Slide 2)
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800">
+                                        <th class="py-2">Word Length</th>
+                                        <th class="py-2">Min Value (Denary)</th>
+                                        <th class="py-2">Max Value (Denary)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 font-mono text-slate-200">
+                                    <tr>
+                                        <td class="py-2 font-bold text-rose-300">4-bit</td>
+                                        <td class="py-2">1111₂ = -7₁₀</td>
+                                        <td class="py-2">0111₂ = +7₁₀</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-rose-300">8-bit</td>
+                                        <td class="py-2">-127₁₀</td>
+                                        <td class="py-2">+127₁₀</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-rose-300">16-bit</td>
+                                        <td class="py-2">-32,767₁₀</td>
+                                        <td class="py-2">+32,767₁₀</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-rose-300">24-bit</td>
+                                        <td class="py-2">-8,388,607₁₀</td>
+                                        <td class="py-2">+8,388,607₁₀</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Two's Complement Table -->
+                    <div class="bg-slate-900 rounded-xl p-5 border border-emerald-900/50 space-y-3">
+                        <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-table"></i> Two's Complement Limits (Slide 5)
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800">
+                                        <th class="py-2">Word Length</th>
+                                        <th class="py-2">Min Value (Denary)</th>
+                                        <th class="py-2">Max Value (Denary)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 font-mono text-slate-200">
+                                    <tr class="bg-emerald-950/30">
+                                        <td class="py-2 font-bold text-emerald-300">4-bit</td>
+                                        <td class="py-2 font-bold text-emerald-400">1000₂ = -8₁₀</td>
+                                        <td class="py-2">0111₂ = +7₁₀</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-emerald-300">8-bit</td>
+                                        <td class="py-2 font-bold text-emerald-400">1000 0000₂ = -128₁₀</td>
+                                        <td class="py-2">0111 1111₂ = +127₁₀</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-emerald-300">16-bit</td>
+                                        <td class="py-2 font-bold text-emerald-400">-32,768₁₀</td>
+                                        <td class="py-2">+32,767₁₀</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-slate-500">General (n-bit)</td>
+                                        <td class="py-2 font-bold text-emerald-400">-2^(n-1)</td>
+                                        <td class="py-2">+2^(n-1) - 1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Range Advantage Summary Card -->
+                <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-5 space-y-2">
+                    <h4 class="font-bold text-indigo-300 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i> Why is Two's Complement's range larger?
+                    </h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        In an $n$-bit system, there are exactly $2^n$ unique bit patterns. Sign-and-magnitude wastes 2 bit patterns for zero (<span class="font-mono text-rose-300">0000 = +0</span> and <span class="font-mono text-rose-300">1000 = -0</span>), leaving only $2^n - 1$ unique numerical values. Two's complement assigns <span class="font-mono text-emerald-300">1000</span> to <span class="font-mono text-emerald-300 font-bold">-8</span>, ensuring all $2^n$ patterns represent a unique integer!
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State
+        let currentBits = [0, 0, 0, 0]; // [bit3, bit2, bit1, bit0]
+
+        function toggleBit(bitIndex) {
+            currentBits[bitIndex] = currentBits[bitIndex] === 0 ? 1 : 0;
+            updateUI();
+        }
+
+        function setBits(b3, b2, b1, b0) {
+            currentBits = [b3, b2, b1, b0];
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update buttons
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`bit-btn-${i}`);
+                const valSpan = document.getElementById(`bit-val-${i}`);
+                valSpan.textContent = currentBits[i];
+                if (currentBits[i] === 1) {
+                    btn.classList.remove('bg-slate-700', 'border-slate-500');
+                    btn.classList.add('bg-indigo-600', 'border-indigo-400');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'border-indigo-400');
+                    btn.classList.add('bg-slate-700', 'border-slate-500');
+                }
+            }
+
+            const binStr = currentBits.join('');
+            document.getElementById('binary-str').textContent = `${binStr}₂`;
+
+            // Calculate Sign and Magnitude
+            const signBit = currentBits[0];
+            const magVal = (currentBits[1] * 4) + (currentBits[2] * 2) + (currentBits[3] * 1);
+            let smDenary = 0;
+            let smNote = '';
+            
+            if (signBit === 0) {
+                smDenary = magVal;
+                smNote = magVal === 0 ? 'Positive Zero (+0)' : `+${magVal}₁₀`;
+            } else {
+                smDenary = -magVal;
+                smNote = magVal === 0 ? 'Negative Zero (-0) [Duplicate!]' : `-${magVal}₁₀`;
+            }
+
+            document.getElementById('sm-denary').textContent = smNote.includes('Duplicate') ? '-0' : (smDenary > 0 ? `+${smDenary}` : smDenary);
+            document.getElementById('sm-note').textContent = smNote;
+            document.getElementById('sm-sign-explain').textContent = `${signBit} (${signBit === 0 ? 'Positive' : 'Negative'})`;
+            document.getElementById('sm-mag-explain').textContent = `${currentBits.slice(1).join('')}₂ = ${magVal}₁₀`;
+
+            // Calculate Two's Complement
+            let tcDenary = 0;
+            if (currentBits[0] === 1) {
+                tcDenary = -8 + magVal;
+            } else {
+                tcDenary = magVal;
+            }
+
+            document.getElementById('tc-denary').textContent = tcDenary > 0 ? `+${tcDenary}` : tcDenary;
+            document.getElementById('tc-note').textContent = tcDenary === 0 ? 'Unique Zero Representation' : (tcDenary === -8 ? 'Extra Negative Limit (-8)' : `${tcDenary}₁₀`);
+            document.getElementById('tc-math-explain').textContent = `-8(${currentBits[0]}) + 4(${currentBits[1]}) + 2(${currentBits[2]}) + 1(${currentBits[3]})`;
+            document.getElementById('tc-status-explain').textContent = binStr === '1000' ? 'Unlocks -8₁₀ (Not possible in Sign-Mag)' : 'Standard Unique Mapping';
+
+            // Special Alert Box
+            const alertBox = document.getElementById('special-alert');
+            if (binStr === '1000') {
+                alertBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-700', 'text-emerald-200');
+                alertBox.classList.add('bg-amber-950/80', 'border-amber-700', 'text-amber-200', 'border');
+                alertBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xl mt-0.5"></i>
+                        <div>
+                            <strong class="font-bold text-white text-sm">Key PDF Insight (Pattern 1000₂):</strong>
+                            <p class="text-xs mt-1">In <strong>Sign-and-Magnitude</strong>, <span class="mono bg-amber-900/60 px-1.5 py-0.5 rounded">1000₂</span> means <strong class="text-rose-300">-0</strong> (duplicate zero waste).<br>In <strong>Two's Complement</strong>, <span class="mono bg-amber-900/60 px-1.5 py-0.5 rounded">1000₂</span> represents <strong class="text-emerald-300 font-bold">-8₁₀</strong>, granting 1 extra negative integer range!</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            // Update Range Chart Pointers (-8 to +7 = 16 steps)
+            // Left percentage = ((tcDenary - (-8)) / 15) * 100
+            const tcPct = Math.min(100, Math.max(0, ((tcDenary - (-8)) / 15) * 100));
+            document.getElementById('tc-pointer').style.left = `${tcPct}%`;
+
+            // For Sign and Magnitude: range is -7 to +7
+            // If smDenary is -0 or +0, treat as 0
+            const smValForChart = smDenary === 0 ? 0 : smDenary;
+            const smPct = Math.min(100, Math.max(0, ((smValForChart - (-8)) / 15) * 100));
+            document.getElementById('sm-pointer').style.left = `${smPct}%`;
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            ['explorer', 'stepper', 'table', 'wordlength'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('bg-indigo-600', 'text-white', 'shadow');
+                document.getElementById(`tab-${t}`).classList.add('text-slate-400');
+            });
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('bg-indigo-600', 'text-white', 'shadow');
+            document.getElementById(`tab-${tabId}`).classList.remove('text-slate-400');
+        }
+
+        // Stepper Conversion logic
+        function runConversion() {
+            const val = parseInt(document.getElementById('stepper-val').value);
+            document.getElementById('step1-num').textContent = `+${val}₁₀`;
+
+            // 4-bit binary string
+            const origBin = val.toString(2).padStart(4, '0');
+            document.getElementById('step1-bin').textContent = `${origBin}₂`;
+
+            // Invert bits
+            const invBin = origBin.split('').map(b => b === '0' ? '1' : '0').join('');
+            document.getElementById('step2-bin').textContent = `${invBin}₂`;
+
+            // Add 1
+            const tcVal = (-val & 0xF).toString(2).padStart(4, '0');
+            document.getElementById('step3-bin').textContent = `${tcVal}₂`;
+            document.getElementById('step3-num').textContent = `-${val}₁₀`;
+        }
+
+        // Populate Full 16-Pattern Map Table
+        function renderMapTable() {
+            const tbody = document.getElementById('full-map-tbody');
+            let html = '';
+
+            for (let i = 0; i < 16; i++) {
+                const bin = i.toString(2).padStart(4, '0');
+                const b0 = parseInt(bin[0]);
+                const b1 = parseInt(bin[1]);
+                const b2 = parseInt(bin[2]);
+                const b3 = parseInt(bin[3]);
+
+                // Sign-and-Mag
+                const mag = (b1 * 4) + (b2 * 2) + (b3 * 1);
+                let smText = '';
+                if (b0 === 0) smText = `+${mag}`;
+                else smText = mag === 0 ? '-0 (Duplicate)' : `-${mag}`;
+
+                // Two's complement
+                let tcVal = b0 === 1 ? -8 + mag : mag;
+                let tcText = tcVal > 0 ? `+${tcVal}` : `${tcVal}`;
+
+                let statusBadge = '';
+                if (bin === '0000') {
+                    statusBadge = '<span class="bg-indigo-900/60 text-indigo-300 text-[10px] px-2 py-0.5 rounded font-semibold">Identical Zero</span>';
+                } else if (bin === '1000') {
+                    statusBadge = '<span class="bg-amber-900/80 text-amber-200 text-[10px] px-2 py-0.5 rounded font-bold border border-amber-600">Slide 3 Highlight: TC = -8, SM = -0</span>';
+                } else if (b0 === 0) {
+                    statusBadge = '<span class="text-slate-400 text-[10px]">Identical Positive Value</span>';
+                } else {
+                    statusBadge = '<span class="text-slate-400 text-[10px]">Different Negative Mapping</span>';
+                }
+
+                html += `
+                    <tr class="hover:bg-slate-700/40 cursor-pointer transition" onclick="setBits(${b0},${b1},${b2},${b3}); switchTab('explorer');">
+                        <td class="p-3 font-mono font-bold text-indigo-300 flex items-center gap-2">
+                            <i class="fa-solid fa-play text-[9px] text-slate-500"></i> ${bin}₂
+                        </td>
+                        <td class="p-3 font-mono ${smText.includes('Duplicate') ? 'text-rose-400 font-bold' : 'text-slate-200'}">${smText}</td>
+                        <td class="p-3 font-mono ${bin === '1000' ? 'text-emerald-400 font-bold' : 'text-slate-200'}">${tcText}</td>
+                        <td class="p-3">${statusBadge}</td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = html;
+        }
+
+        // Init
+        window.onload = function() {
+            updateUI();
+            runConversion();
+            renderMapTable();
+        };
+    </script>
+</body>
+</html>

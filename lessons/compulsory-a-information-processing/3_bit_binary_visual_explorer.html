@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Bit Integers: Sign-Magnitude vs Two's Complement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0b0f19',
+                            card: '#131b2e',
+                            cardLight: '#1d283d',
+                            border: '#2a3854',
+                            problem: '#ef4444',
+                            problemBg: '#2c1517',
+                            solution: '#10b981',
+                            solutionBg: '#0d2820',
+                            accent: '#6366f1',
+                            gold: '#f59e0b'
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .pulse-border-red {
+            animation: pulseRed 2s infinite;
+        }
+        .pulse-border-green {
+            animation: pulseGreen 2s infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.4); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+            50% { border-color: rgba(239, 68, 68, 1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
+        }
+
+        @keyframes pulseGreen {
+            0%, 100% { border-color: rgba(16, 185, 129, 0.4); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+            50% { border-color: rgba(16, 185, 129, 1); box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+        }
+
+        .bit-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .bit-btn:hover {
+            transform: translateY(-3px);
+        }
+        .bit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .row-hover {
+            transition: background-color 0.15s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-brand-dark text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <header class="border-b border-brand-border bg-brand-card/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-500/20 border border-indigo-500/40 rounded-xl text-indigo-400 font-mono font-extrabold text-xl">
+                    011
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        3-Bit Integers Visualizer
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">CS Concept</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">
+                        Sign-Magnitude <span class="text-rose-400 font-semibold">(The Problem: -0)</span> vs. Two's Complement <span class="text-emerald-400 font-semibold">(The Solution: -4)</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <span class="text-slate-400">Quick Presets:</span>
+                <button onclick="setPattern('000')" class="px-2.5 py-1 bg-brand-cardLight hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition">000 (Zero)</button>
+                <button onclick="setPattern('100')" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg font-bold transition">100 (The Key Slot!)</button>
+                <button onclick="setPattern('011')" class="px-2.5 py-1 bg-brand-cardLight hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition">011 (+3)</button>
+                <button onclick="setPattern('111')" class="px-2.5 py-1 bg-brand-cardLight hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition">111 (-3 vs -1)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-10">
+
+        <section class="bg-brand-card rounded-2xl p-6 border border-brand-border shadow-2xl space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="text-lg font-bold text-white uppercase tracking-wider text-indigo-400 font-mono">
+                    Step 1: Click Any Bit Below To Toggle (0 or 1)
+                </h2>
+                <p class="text-xs text-slate-300">
+                    Watch how Bit 2 (MSB) behaves completely differently between the two systems!
+                </p>
+            </div>
+
+            <!-- Bit Buttons Layout -->
+            <div class="grid grid-cols-3 gap-4 sm:gap-6 max-w-2xl mx-auto">
+                
+                <!-- Bit 2 (MSB) -->
+                <div onclick="toggleBit(2)" class="bit-btn cursor-pointer p-5 rounded-2xl bg-brand-cardLight border-2 border-indigo-500/60 hover:border-indigo-400 flex flex-col items-center justify-between relative group select-none shadow-xl">
+                    <span class="text-[10px] uppercase font-mono font-bold tracking-widest text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/30">
+                        Bit 2 (MSB) - Secret Bit!
+                    </span>
+                    
+                    <div id="bit-2-display" class="text-6xl font-mono font-extrabold text-indigo-400 my-4">
+                        0
+                    </div>
+
+                    <div class="w-full text-center text-[11px] font-mono pt-2 border-t border-slate-700/80 space-y-1">
+                        <div class="text-rose-400 flex justify-between px-1">
+                            <span>Sign-Mag:</span>
+                            <span id="sm-b2-role" class="font-bold">+ Sign</span>
+                        </div>
+                        <div class="text-emerald-400 flex justify-between px-1">
+                            <span>Two's Comp:</span>
+                            <span id="tc-b2-role" class="font-bold">0 Weight</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bit 1 -->
+                <div onclick="toggleBit(1)" class="bit-btn cursor-pointer p-5 rounded-2xl bg-brand-cardLight border-2 border-slate-700 hover:border-slate-500 flex flex-col items-center justify-between relative group select-none shadow-xl">
+                    <span class="text-[10px] uppercase font-mono font-bold tracking-widest text-slate-400">
+                        Bit 1
+                    </span>
+                    
+                    <div id="bit-1-display" class="text-6xl font-mono font-extrabold text-slate-200 my-4">
+                        0
+                    </div>
+
+                    <div class="w-full text-center text-[11px] font-mono pt-2 border-t border-slate-700/80 space-y-1">
+                        <div class="text-slate-400 flex justify-between px-1">
+                            <span>Weight:</span>
+                            <span id="b1-weight-text" class="font-bold text-slate-300">+2 Weight</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bit 0 (LSB) -->
+                <div onclick="toggleBit(0)" class="bit-btn cursor-pointer p-5 rounded-2xl bg-brand-cardLight border-2 border-slate-700 hover:border-slate-500 flex flex-col items-center justify-between relative group select-none shadow-xl">
+                    <span class="text-[10px] uppercase font-mono font-bold tracking-widest text-slate-400">
+                        Bit 0 (LSB)
+                    </span>
+                    
+                    <div id="bit-0-display" class="text-6xl font-mono font-extrabold text-slate-200 my-4">
+                        0
+                    </div>
+
+                    <div class="w-full text-center text-[11px] font-mono pt-2 border-t border-slate-700/80 space-y-1">
+                        <div class="text-slate-400 flex justify-between px-1">
+                            <span>Weight:</span>
+                            <span id="b0-weight-text" class="font-bold text-slate-300">+1 Weight</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- LEFT CARD: SIGN-MAGNITUDE (THE PROBLEM) -->
+            <div id="card-sm" class="bg-brand-card rounded-2xl p-6 border-2 border-rose-500/40 bg-brand-problemBg/30 flex flex-col justify-between space-y-6 shadow-xl relative overflow-hidden transition-all">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-rose-500/20 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <h3 class="font-bold text-rose-400 uppercase tracking-wider text-sm font-mono">
+                                Sign-Magnitude (The Problem ⚠️)
+                            </h3>
+                        </div>
+                        <span class="text-xs bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded font-mono">
+                            Naive Approach
+                        </span>
+                    </div>
+
+                    <!-- Calculated Result Display -->
+                    <div class="flex items-baseline justify-between bg-brand-dark/80 p-4 rounded-xl border border-rose-500/30">
+                        <span class="text-xs text-slate-400 font-mono">Decimal Value:</span>
+                        <span id="sm-result-value" class="text-4xl font-mono font-extrabold text-rose-400">
+                            +0
+                        </span>
+                    </div>
+
+                    <!-- Formula Explanation -->
+                    <div class="text-xs space-y-1.5 font-mono bg-brand-cardLight/50 p-3 rounded-lg border border-slate-800">
+                        <div class="text-slate-400">Interpretation Formula:</div>
+                        <div id="sm-formula-breakdown" class="text-rose-300 font-bold">
+                            Sign Bit (0) &amp; Magnitude (0 + 0) = +0
+                        </div>
+                        <p class="text-[11px] text-slate-400 pt-1">
+                            Bit 2 only sets sign (+ or -). Remaining bits set magnitude (0 to 3).
+                        </p>
+                    </div>
+
+                    <!-- Warning Banner for '100' -->
+                    <div id="sm-warning-banner" class="hidden p-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs space-y-1">
+                        <div class="font-bold flex items-center gap-1 text-amber-400">
+                            <span>⚠️ REDUNDANT ZERO FOUND (-0)!</span>
+                        </div>
+                        <p class="text-[11px] text-amber-200/90 leading-relaxed">
+                            Pattern <code class="font-mono bg-amber-950 px-1 rounded text-amber-300">100</code> represents negative zero. But <code class="font-mono bg-amber-950 px-1 rounded text-amber-300">000</code> is already zero! Having two zeros wastes 1 binary pattern out of only 8 available.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Number Line: Sign Magnitude -->
+                <div class="space-y-2 pt-2 border-t border-rose-500/20">
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-slate-400">Sign-Mag Range:</span>
+                        <span class="text-rose-400 font-bold">-3 to +3 (7 Unique Values)</span>
+                    </div>
+                    
+                    <!-- Number line grid -->
+                    <div class="grid grid-cols-8 gap-1 text-center font-mono text-xs pt-1">
+                        <div id="nl-sm-m3" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">-3</div>
+                        <div id="nl-sm-m2" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">-2</div>
+                        <div id="nl-sm-m1" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">-1</div>
+                        <div id="nl-sm-m0" class="p-1.5 rounded bg-amber-500/10 border border-amber-500/40 text-amber-400 text-[11px] relative font-bold">
+                            -0
+                        </div>
+                        <div id="nl-sm-p0" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+0</div>
+                        <div id="nl-sm-p1" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+1</div>
+                        <div id="nl-sm-p2" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+2</div>
+                        <div id="nl-sm-p3" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+3</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT CARD: TWO'S COMPLEMENT (THE SOLUTION) -->
+            <div id="card-tc" class="bg-brand-card rounded-2xl p-6 border-2 border-emerald-500/40 bg-brand-solutionBg/30 flex flex-col justify-between space-y-6 shadow-xl relative overflow-hidden transition-all">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-emerald-500/20 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <h3 class="font-bold text-emerald-400 uppercase tracking-wider text-sm font-mono">
+                                Two's Complement (The Solution ✅)
+                            </h3>
+                        </div>
+                        <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-mono">
+                            Modern Hardware Standard
+                        </span>
+                    </div>
+
+                    <!-- Calculated Result Display -->
+                    <div class="flex items-baseline justify-between bg-brand-dark/80 p-4 rounded-xl border border-emerald-500/30">
+                        <span class="text-xs text-slate-400 font-mono">Decimal Value:</span>
+                        <span id="tc-result-value" class="text-4xl font-mono font-extrabold text-emerald-400">
+                            0
+                        </span>
+                    </div>
+
+                    <!-- Formula Explanation -->
+                    <div class="text-xs space-y-1.5 font-mono bg-brand-cardLight/50 p-3 rounded-lg border border-slate-800">
+                        <div class="text-slate-400">Interpretation Formula:</div>
+                        <div id="tc-formula-breakdown" class="text-emerald-300 font-bold">
+                            (0 × -4) + (0 × 2) + (0 × 1) = 0
+                        </div>
+                        <p class="text-[11px] text-slate-400 pt-1">
+                            Bit 2 carries a negative math weight of <strong class="text-emerald-400">-4</strong>! No separate sign flag needed.
+                        </p>
+                    </div>
+
+                    <!-- Success Banner for '100' -->
+                    <div id="tc-success-banner" class="hidden p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs space-y-1">
+                        <div class="font-bold flex items-center gap-1 text-emerald-300">
+                            <span>🎉 UNLOCKED EXTRA NEGATIVE NUMBER (-4)!</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-200/90 leading-relaxed">
+                            Pattern <code class="font-mono bg-emerald-950 px-1 rounded text-emerald-300">100</code> is calculated as <code class="font-mono bg-emerald-950 px-1 rounded text-emerald-300">(1 × -4) + 0 + 0 = -4</code>! Because zero has only one representation (<code class="font-mono bg-emerald-950 px-1 rounded text-emerald-300">000</code>), this slot is reclaimed to extend the negative range to -4.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Number Line: Two's Complement -->
+                <div class="space-y-2 pt-2 border-t border-emerald-500/20">
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-slate-400">Two's Comp Range:</span>
+                        <span class="text-emerald-400 font-bold">-4 to +3 (8 Unique Values!)</span>
+                    </div>
+                    
+                    <!-- Number line grid -->
+                    <div class="grid grid-cols-8 gap-1 text-center font-mono text-xs pt-1">
+                        <div id="nl-tc-m4" class="p-1.5 rounded bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 text-[11px] relative font-bold">
+                            -4
+                        </div>
+                        <div id="nl-tc-m3" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">-3</div>
+                        <div id="nl-tc-m2" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">-2</div>
+                        <div id="nl-tc-m1" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">-1</div>
+                        <div id="nl-tc-p0" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">0</div>
+                        <div id="nl-tc-p1" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+1</div>
+                        <div id="nl-tc-p2" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+2</div>
+                        <div id="nl-tc-p3" class="p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]">+3</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="bg-brand-card rounded-2xl p-6 border border-brand-border shadow-2xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border pb-4">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <span>Step 2: Compare All 8 Possible 3-Bit Combinations</span>
+                    </h3>
+                    <p class="text-xs text-slate-400">
+                        Click any row below to instantly load that bit pattern into the visualizer above!
+                    </p>
+                </div>
+                <div class="text-xs font-mono text-slate-400">
+                    Total Patterns: <span class="text-indigo-400 font-bold">2<sup>3</sup> = 8 Slots</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left font-mono text-xs">
+                    <thead>
+                        <tr class="border-b border-brand-border text-slate-400 bg-brand-dark/50">
+                            <th class="p-3">Binary Pattern</th>
+                            <th class="p-3 text-rose-400">Sign-Magnitude</th>
+                            <th class="p-3 text-emerald-400">Two's Complement</th>
+                            <th class="p-3">Key Difference / Hardware Note</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrix-body" class="divide-y divide-brand-border/60">
+                        <!-- Table populated dynamically by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border bg-brand-card py-4 text-center text-xs text-slate-500 font-mono">
+        Computer Science Curriculum Visualizer • 3-Bit Range & Representation
+    </footer>
+
+    <script>
+        // State
+        const state = {
+            bits: [0, 0, 0] // [Bit 2 (MSB), Bit 1, Bit 0 (LSB)]
+        };
+
+        // All 8 binary patterns with pre-calculated metadata
+        const patterns = [
+            { bits: [0, 0, 0], pattern: '000', sm: '+0', tc: 0, note: 'Both agree on +0 representation' },
+            { bits: [0, 0, 1], pattern: '001', sm: '+1', tc: 1, note: 'Identical positive integer' },
+            { bits: [0, 1, 0], pattern: '010', sm: '+2', tc: 2, note: 'Identical positive integer' },
+            { bits: [0, 1, 1], pattern: '011', sm: '+3', tc: 3, note: 'Maximum positive value (+3) for both' },
+            { bits: [1, 0, 0], pattern: '100', sm: '-0 ⚠️', tc: -4, note: '🔥 KEY DIFFERENCE: SM wastes on -0; TC unlocks -4!', special: true },
+            { bits: [1, 0, 1], pattern: '101', sm: '-1', tc: -3, note: 'SM magnitude 1 with sign; TC is -4 + 1 = -3' },
+            { bits: [1, 1, 0], pattern: '110', sm: '-2', tc: -2, note: 'SM magnitude 2 with sign; TC is -4 + 2 = -2' },
+            { bits: [1, 1, 1], pattern: '111', sm: '-3', tc: -1, note: 'SM max negative (-3); TC rolls back to -1' }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMatrixTable();
+            updateUI();
+        });
+
+        function toggleBit(index) {
+            state.bits[index] = state.bits[index] === 0 ? 1 : 0;
+            updateUI();
+        }
+
+        function setPattern(patStr) {
+            state.bits = patStr.split('').map(Number);
+            updateUI();
+        }
+
+        function updateUI() {
+            const [b2, b1, b0] = state.bits;
+            const patStr = `${b2}${b1}${b0}`;
+
+            // Update Bit button texts
+            document.getElementById('bit-2-display').textContent = b2;
+            document.getElementById('bit-1-display').textContent = b1;
+            document.getElementById('bit-0-display').textContent = b0;
+
+            // Update Bit 2 Role Text
+            if (b2 === 1) {
+                document.getElementById('sm-b2-role').textContent = '- (Negative)';
+                document.getElementById('tc-b2-role').textContent = '-4 Weight Active';
+            } else {
+                document.getElementById('sm-b2-role').textContent = '+ (Positive)';
+                document.getElementById('tc-b2-role').textContent = '0 Weight';
+            }
+
+            // Calculate Values
+            // Sign-Magnitude:
+            const smValNum = b1 * 2 + b0 * 1;
+            const smValStr = b2 === 0 ? `+${smValNum}` : `-${smValNum}`;
+
+            // Two's Complement:
+            const tcValNum = (b2 * -4) + (b1 * 2) + (b0 * 1);
+            const tcValStr = tcValNum > 0 ? `+${tcValNum}` : `${tcValNum}`;
+
+            // Update Card Result Values
+            document.getElementById('sm-result-value').textContent = smValStr;
+            document.getElementById('tc-result-value').textContent = tcValStr;
+
+            // Update Formula breakdowns
+            document.getElementById('sm-formula-breakdown').textContent = 
+                `Sign Bit (${b2} = ${b2 === 0 ? '+' : '-'}) & Magnitude (${b1}×2 + ${b0}×1 = ${smValNum}) = ${smValStr}`;
+
+            document.getElementById('tc-formula-breakdown').textContent = 
+                `(${b2} × -4) + (${b1} × 2) + (${b0} × 1) = ${tcValNum}`;
+
+            // Handle Special '100' Banners
+            const smCard = document.getElementById('card-sm');
+            const tcCard = document.getElementById('card-tc');
+            const smBanner = document.getElementById('sm-warning-banner');
+            const tcBanner = document.getElementById('tc-success-banner');
+
+            if (patStr === '100') {
+                smBanner.classList.remove('hidden');
+                tcBanner.classList.remove('hidden');
+                smCard.classList.add('pulse-border-red');
+                tcCard.classList.add('pulse-border-green');
+            } else {
+                smBanner.classList.add('hidden');
+                tcBanner.classList.add('hidden');
+                smCard.classList.remove('pulse-border-red');
+                tcCard.classList.remove('pulse-border-green');
+            }
+
+            // Update Number Line Highlights
+            updateNumberLines(b2, smValNum, tcValNum);
+
+            // Highlight Matrix Table Row
+            highlightMatrixRow(patStr);
+        }
+
+        function updateNumberLines(b2, smValNum, tcValNum) {
+            // Reset SM number line
+            const smKeys = ['m3', 'm2', 'm1', 'm0', 'p0', 'p1', 'p2', 'p3'];
+            smKeys.forEach(k => {
+                const el = document.getElementById(`nl-sm-${k}`);
+                if (el) {
+                    if (k === 'm0') {
+                        el.className = "p-1.5 rounded bg-amber-500/10 border border-amber-500/40 text-amber-400 text-[11px] relative font-bold";
+                    } else {
+                        el.className = "p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]";
+                    }
+                }
+            });
+
+            // Highlight active SM node
+            let smKey = '';
+            if (b2 === 1) smKey = `m${smValNum}`;
+            else smKey = `p${smValNum}`;
+            const activeSm = document.getElementById(`nl-sm-${smKey}`);
+            if (activeSm) {
+                activeSm.className = "p-1.5 rounded bg-rose-500 text-white font-extrabold text-[11px] border-2 border-white scale-110 shadow-lg transition-transform";
+            }
+
+            // Reset TC number line
+            const tcKeys = ['m4', 'm3', 'm2', 'm1', 'p0', 'p1', 'p2', 'p3'];
+            tcKeys.forEach(k => {
+                const el = document.getElementById(`nl-tc-${k}`);
+                if (el) {
+                    if (k === 'm4') {
+                        el.className = "p-1.5 rounded bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 text-[11px] relative font-bold";
+                    } else {
+                        el.className = "p-1.5 rounded bg-brand-dark border border-slate-800 text-slate-500 text-[11px]";
+                    }
+                }
+            });
+
+            // Highlight active TC node
+            let tcKey = '';
+            if (tcValNum < 0) tcKey = `m${Math.abs(tcValNum)}`;
+            else tcKey = `p${tcValNum}`;
+            const activeTc = document.getElementById(`nl-tc-${tcKey}`);
+            if (activeTc) {
+                activeTc.className = "p-1.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-[11px] border-2 border-white scale-110 shadow-lg transition-transform";
+            }
+        }
+
+        function renderMatrixTable() {
+            const tbody = document.getElementById('matrix-body');
+            tbody.innerHTML = patterns.map(p => `
+                <tr id="matrix-row-${p.pattern}" onclick="setPattern('${p.pattern}')" 
+                    class="row-hover cursor-pointer border-b border-brand-border/40 ${p.special ? 'bg-amber-500/10' : 'hover:bg-brand-cardLight/60'}">
+                    <td class="p-3 font-bold text-indigo-300 font-mono flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full ${p.special ? 'bg-amber-400 animate-ping' : 'bg-slate-600'}"></span>
+                        ${p.pattern}
+                    </td>
+                    <td class="p-3 font-bold text-rose-400">${p.sm}</td>
+                    <td class="p-3 font-bold text-emerald-400">${p.tc > 0 ? '+' + p.tc : p.tc}</td>
+                    <td class="p-3 text-slate-300 ${p.special ? 'text-amber-300 font-bold' : ''}">${p.note}</td>
+                </tr>
+            `).join('');
+        }
+
+        function highlightMatrixRow(patStr) {
+            patterns.forEach(p => {
+                const el = document.getElementById(`matrix-row-${p.pattern}`);
+                if (el) {
+                    if (p.pattern === patStr) {
+                        el.className = "row-hover cursor-pointer bg-indigo-500/20 border-l-4 border-indigo-400 font-bold";
+                    } else {
+                        el.className = `row-hover cursor-pointer border-b border-brand-border/40 ${p.special ? 'bg-amber-500/10' : 'hover:bg-brand-cardLight/60'}`;
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

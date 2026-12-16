@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE 2016 2A Q1 Master Explainer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sql-box { background: #1e1e1e; color: #dcdcdc; padding: 15px; border-radius: 8px; font-family: monospace; margin: 10px 0; }
+        .keyword { color: #569cd6; font-weight: bold; }
+        .explanation { display: none; background: #f0f9ff; border-left: 5px solid #0ea5e9; padding: 20px; margin-top: 10px; border-radius: 4px; }
+        .section-card { background: white; padding: 24px; border-radius: 12px; shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body class="bg-slate-50 p-4 md:p-10 font-sans">
+
+    <div class="max-w-5xl mx-auto space-y-10">
+        <header class="border-b-4 border-blue-600 pb-6">
+            <h1 class="text-4xl font-black text-slate-800">Exam Explainer: 2016 2A Q1</h1>
+            <p class="text-slate-500 mt-2 text-lg">Volunteer Activity Database: <strong>MEM</strong>, <strong>ACT</strong>, and <strong>APP</strong> tables.</p>
+        </header>
+
+        <section class="section-card">
+            <h2 class="font-bold text-xl text-blue-800">Part (a): Text Pattern Search</h2>
+            <p class="mt-2 text-slate-700 font-medium">Question: List the identity codes of the activities whose names consist of 'flag selling', descending by date.</p>
+            <div class="sql-box">
+                <span class="keyword">SELECT</span> VID <span class="keyword">FROM</span> ACT<br>
+                <span class="keyword">WHERE</span> VNAME <span class="keyword">LIKE</span> '%flag selling%'<br>
+                <span class="keyword">ORDER BY</span> VDATE <span class="keyword">DESC</span>;
+            </div>
+            <button onclick="toggle('expA')" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">Show Explanation</button>
+            <div id="expA" class="explanation">
+                <ul class="list-disc ml-5 space-y-2">
+                    <li><strong>LIKE '%flag selling%'</strong>: The % symbols are wildcards. They allow the query to match names like "Red Cross <u>flag selling</u> day" because the phrase can appear anywhere.</li>
+                    <li><strong>ORDER BY VDATE DESC</strong>: "DESC" stands for descending, meaning the newest activities appear first.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="font-bold text-xl text-blue-800">Part (b): Date Range Filtering</h2>
+            <p class="mt-2 text-slate-700 font-medium">Question: List names of activities held from January to March in 2016.</p>
+            <div class="sql-box">
+                <span class="keyword">SELECT</span> VNAME <span class="keyword">FROM</span> ACT<br>
+                <span class="keyword">WHERE MONTH</span>(VDATE) <span class="keyword">BETWEEN</span> 1 <span class="keyword">AND</span> 3 <span class="keyword">AND YEAR</span>(VDATE) = 2016;
+            </div>
+            <button onclick="toggle('expB')" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">Show Explanation</button>
+            <div id="expB" class="explanation">
+                <p>Standard dates must be broken into parts. <code>MONTH()</code> converts the date into a number (1-12). <code>BETWEEN 1 AND 3</code> targets the first quarter, while <code>YEAR() = 2016</code> ensures only that specific year is included.</p>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="font-bold text-xl text-blue-800">Part (c): Finding Non-Applicants</h2>
+            <p class="mt-2 text-slate-700 font-medium">Question: List the names of the members who have not applied for any activity.</p>
+            <div class="sql-box">
+                <span class="keyword">SELECT</span> MNAME <span class="keyword">FROM</span> MEM<br>
+                <span class="keyword">WHERE</span> MID <span class="keyword">NOT IN</span> (<span class="keyword">SELECT</span> MID <span class="keyword">FROM</span> APP);
+            </div>
+            <button onclick="toggle('expC')" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">Show Explanation</button>
+            <div id="expC" class="explanation">
+                This uses a <strong>Subquery</strong>. First, the inner query <code>(SELECT MID FROM APP)</code> makes a list of all member IDs that *did* apply. The outer query then filters the <strong>MEM</strong> table to find names whose IDs are <u>not</u> on that list.
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="font-bold text-xl text-blue-800">Part (d): The View Method</h2>
+            <p class="mt-2 text-slate-700 font-medium">Question: List activities where applications are less than the quota needed.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <span class="text-xs font-bold text-blue-500 uppercase">Step 1: Create Summary View</span>
+                    <div class="sql-box">
+                        <span class="keyword">CREATE VIEW</span> CNT <span class="keyword">AS</span><br>
+                        (<span class="keyword">SELECT</span> ACT.VID, <span class="keyword">COUNT</span>(MID) <span class="keyword">AS</span> APP_NO<br>
+                        &nbsp;<span class="keyword">FROM</span> ACT <span class="keyword">LEFT JOIN</span> APP <span class="keyword">ON</span> APP.VID=ACT.VID<br>
+                        &nbsp;<span class="keyword">GROUP BY</span> ACT.VID)
+                    </div>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-blue-500 uppercase">Step 2: Filter Using the View</span>
+                    <div class="sql-box">
+                        <span class="keyword">SELECT</span> ACT.VID <span class="keyword">FROM</span> ACT, CNT<br>
+                        <span class="keyword">WHERE</span> (ACT.VID = CNT.VID) <span class="keyword">AND</span> (ACT.QUOTA > CNT.APP_NO);
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="toggle('expD')" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">Show Step-by-Step Logic</button>
+            <div id="expD" class="explanation">
+                <ol class="list-decimal ml-5 space-y-3">
+                    <li><strong>The View (CNT):</strong> We create a virtual table that counts how many people applied for each <code>VID</code>. We use a <code>LEFT JOIN</code> so that activities with 0 applicants are still included.</li>
+                    <li><strong>The Comparison:</strong> We then join the <strong>ACT</strong> table with our <strong>CNT</strong> view. We only select activities where the <code>QUOTA</code> (required number) is higher than <code>APP_NO</code> (actual applicants).</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="font-bold text-xl text-blue-800">Part (e): Seniority Logic</h2>
+            <p class="mt-2 text-slate-700 font-medium">Question: Identify the output and purpose of the seniority-based SQL command.</p>
+            
+            <div class="bg-slate-100 p-4 rounded-lg my-3 font-mono text-sm border">
+                <strong>Output:</strong> Ben Shing, Greg Chan, Rita Lam
+            </div>
+
+            <button onclick="toggle('expE')" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">Show Explanation</button>
+            <div id="expE" class="explanation">
+                <ul class="list-disc ml-5 space-y-2">
+                    <li><strong>Mechanism:</strong> A smaller <code>MID</code> indicates a member joined earlier (seniority).</li>
+                    <li><strong>Logic:</strong> The subquery counts how many people joined before the current member. If that count is 2 or less, it means the member is one of the <strong>three most senior members</strong>.</li>
+                </ul>
+            </div>
+
+    <h2 class="text-2xl font-bold text-slate-800 mb-4">Part (e): Seniority & Subqueries</h2>
+    
+    <div class="grid md:grid-cols-2 gap-8">
+        <div>
+            <h3 class="font-bold text-purple-700 uppercase text-sm tracking-widest mb-2">The Concept</h3>
+            <p class="text-slate-700 leading-relaxed">
+                In this database, <strong>Seniority</strong> is determined by the <code>MID</code>. 
+                Because IDs are assigned in order, a <span class="bg-yellow-200 px-1 font-bold">Smaller MID</span> 
+                means they joined the organization earlier.
+            </p>
+            
+            <div class="mt-6 p-4 bg-slate-100 rounded-lg border font-mono text-sm">
+                <span class="text-blue-600">-- The Goal: Find the Top 3 Seniors</span><br>
+                SELECT MNAME FROM MEM A<br>
+                WHERE 2 >= (SELECT COUNT(*) FROM MEM B <br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE A.MID > B.MID);
+            </div>
+        </div>
+
+        <div class="bg-purple-50 p-6 rounded-xl border border-purple-100">
+            <h3 class="font-bold text-slate-800 mb-4">How the query "thinks":</h3>
+            <ul class="space-y-4 text-sm">
+                <li class="flex items-start">
+                    <span class="bg-purple-600 text-white rounded-full h-5 w-5 flex items-center justify-center mr-3 mt-1">1</span>
+                    <span>It picks a member (A).</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="bg-purple-600 text-white rounded-full h-5 w-5 flex items-center justify-center mr-3 mt-1">2</span>
+                    <span>It counts how many people (B) have an ID <strong>smaller</strong> than them.</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="bg-purple-600 text-white rounded-full h-5 w-5 flex items-center justify-center mr-3 mt-1">3</span>
+                    <span>If that count is 0, 1, or 2, they are in the <strong>Top 3 Seniors</strong>.</span>
+                </li>
+            </ul>
+            <button onclick="showSeniors()" class="w-full mt-6 bg-purple-600 text-white py-2 rounded-lg font-bold hover:bg-purple-700 transition">Show Top 3 Seniors</button>
+            <p id="senior-ans" class="hidden mt-4 text-center font-bold text-purple-800 animate-bounce">
+                Rita Lam (#1), Ben Shing (#2), Greg Chan (#3)
+            </p>
+        </div>
+    </div>
+</div>
+
+        </section>
+
+        <section class="section-card">
+            <h2 class="font-bold text-xl text-blue-800">Part (f): Database Design</h2>
+            <p class="mt-2 text-slate-700 font-medium">Question: Suggest two additional fields for rejection explanatory notes.</p>
+            
+            <div class="grid md:grid-cols-2 gap-4 mt-4">
+                <div class="p-4 bg-slate-50 border rounded-lg">
+                    <strong>1. STATUS</strong><br>
+                    Type: Character/Logical<br>
+                    Purpose: Indicates acceptance or rejection.
+                </div>
+                <div class="p-4 bg-slate-50 border rounded-lg">
+                    <strong>2. REASON</strong><br>
+                    Type: Character/Text<br>
+                    Purpose: Stores the explanatory note for rejection.
+                </div>
+            </div>
+            
+            <button onclick="toggle('expF')" class="mt-4 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">Show Explanation</button>
+            <div id="expF" class="explanation">
+                To fulfill the requirement of providing an "explanatory note," the database needs a field to store the actual message (REASON) and a field to track whether the member was rejected in the first place (STATUS).
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function toggle(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>

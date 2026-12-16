@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f2f5; }
+        .stage { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 20px; text-align: center; }
+        
+        /* THE BOX */
+        #demo-box { width: 150px; height: 150px; margin: 20px auto; border: 2px dashed #ccc; transition: all 0.4s; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* THE CLASS (10 Points) */
+        .blue-team { background-color: #3498db !important; color: white; border: 2px solid #2980b9; }
+
+        /* THE ID (100 Points) */
+        #gold-winner { background-color: #f1c40f !important; color: black; border: 4px solid #f39c12; transform: scale(1.2); }
+
+        .controls { margin-top: 20px; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; border-radius: 5px; border: 1px solid #ddd; }
+        .scorecard { font-size: 1.2rem; margin-top: 10px; color: #555; }
+    </style>
+</head>
+<body>
+
+    <div class="stage">
+        <h2>ID vs. Class Simulation</h2>
+        <div id="demo-box">Empty</div>
+        <div class="scorecard">Specificity Points: <span id="points">0</span></div>
+        
+        <div class="controls">
+            <button onclick="addClass()">1. Apply Class (.blue-team)</button>
+            <button onclick="addID()">2. Apply ID (#gold-winner)</button>
+            <button onclick="reset()">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        const box = document.getElementById('demo-box');
+        const points = document.getElementById('points');
+
+        function addClass() {
+            box.classList.add('blue-team');
+            box.innerText = "CLASS";
+            points.innerText = "10";
+        }
+
+        function addID() {
+            box.id = "gold-winner";
+            box.innerText = "ID WINS!";
+            points.innerText = "100";
+        }
+
+        function reset() {
+            box.classList.remove('blue-team');
+            box.id = "demo-box";
+            box.innerText = "Empty";
+            points.innerText = "0";
+        }
+    </script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Cheat Sheet: ID vs. Class</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --id-color: #f1c40f;
+            --class-color: #e67e22;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--primary);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+            color: var(--accent);
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: var(--secondary);
+            border-left: 5px solid var(--accent);
+            padding-left: 15px;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+        }
+
+        .highlight-id { color: #b7950b; font-weight: bold; }
+        .highlight-class { color: #d35400; font-weight: bold; }
+
+        /* Power Level Section */
+        .power-card {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .power-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #455a64;
+        }
+
+        .points {
+            font-family: 'Courier New', Courier, monospace;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        /* FAQ Section */
+        .faq-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 5px;
+        }
+
+        .question {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: var(--accent);
+        }
+
+        .print-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        @media print {
+            .print-btn { display: none; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📘 CSS Cheat Sheet: ID vs. Class</h1>
+
+    <h2>1. The Comparison Table</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th class="highlight-id">ID Selector (#)</th>
+                <th class="highlight-class">Class Selector (.)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>HTML Attribute</strong></td>
+                <td><code>id="header"</code></td>
+                <td><code>class="menu-item"</code></td>
+            </tr>
+            <tr>
+                <td><strong>Uniqueness</strong></td>
+                <td>Unique (1 per page)</td>
+                <td>Reusable (Many per page)</td>
+            </tr>
+            <tr>
+                <td><strong>Specificity</strong></td>
+                <td>100 Points</td>
+                <td>10 Points</td>
+            </tr>
+            <tr>
+                <td><strong>Primary Use</strong></td>
+                <td>Big Layout Pieces</td>
+                <td>Repeated Styles</td>
+            </tr>
+        </tbody>
+    </table>
+
+    
+
+    <h2>2. The Specificity "Power Level"</h2>
+    <div class="power-card">
+        <div class="power-item"><span>Inline Style (style="")</span> <span class="points">1,000 pts</span></div>
+        <div class="power-item"><span>ID Selector (#)</span> <span class="points">100 pts</span></div>
+        <div class="power-item"><span>Class Selector (.)</span> <span class="points">10 pts</span></div>
+        <div class="power-item"><span>Element (div, p, h1)</span> <span class="points">1 pt</span></div>
+    </div>
+    <p><em>*The rule with the highest points wins the battle!</em></p>
+
+    
+
+    <h2>3. Student FAQ</h2>
+    <div class="faq-item">
+        <span class="question">Q: Can an element have both an ID and a Class?</span>
+        <span>A: <strong>Yes!</strong> Just like a person can have a specific Name (ID) and wear a Uniform (Class).</span>
+    </div>
+
+    <div class="faq-item">
+        <span class="question">Q: Why shouldn't I use IDs for everything?</span>
+        <span>A: Because IDs are "too strong." They make your CSS hard to change later. Classes make your code flexible and reusable.</span>
+    </div>
+
+    <div class="faq-item">
+        <span class="question">Q: Can I use multiple classes on one element?</span>
+        <span>A: <strong>Yes!</strong> Example: <code>&lt;div class="card shadow rounded"&gt;</code>. You can't do this with IDs.</span>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">Print this Cheat Sheet</button>
+</div>
+
+
+</body>
+</html>

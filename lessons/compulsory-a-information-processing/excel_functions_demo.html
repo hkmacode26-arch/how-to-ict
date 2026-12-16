@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Functions Interactive Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .excel-table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: white;
+        }
+        .excel-table th, .excel-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        .excel-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+        }
+        .excel-table td.row-header {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            width: 40px;
+        }
+        .highlighted-cell {
+            background-color: #dbeafe !important; /* light blue */
+            border: 2px solid #3b82f6 !important; /* blue border */
+            font-weight: 600;
+        }
+        .tab-active {
+            border-bottom: 2px solid #2563eb;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .function-btn {
+            transition: all 0.2s ease;
+        }
+        .function-btn:hover {
+            transform: translateX(4px);
+        }
+        .function-active {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Spreadsheet Functions Masterclass</h1>
+            <p class="text-slate-600">Interactive learning module for Text and Lookup functions.</p>
+        </header>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50">
+                <button onclick="switchTab('text')" id="tab-text" class="flex-1 py-4 text-center text-slate-600 hover:bg-slate-100 transition-colors tab-active">
+                    Text Functions
+                </button>
+                <button onclick="switchTab('lookup')" id="tab-lookup" class="flex-1 py-4 text-center text-slate-600 hover:bg-slate-100 transition-colors">
+                    Lookup Functions
+                </button>
+                <button onclick="switchTab('conditional')" id="tab-conditional" class="flex-1 py-4 text-center text-slate-600 hover:bg-slate-100 transition-colors">
+                    Conditional & Counting
+                </button>
+            </div>
+
+            <!-- Text Functions Section -->
+            <div id="section-text" class="p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Left Column: Table -->
+                    <div>
+                        <h2 class="text-lg font-semibold mb-4 text-slate-700">Data Table</h2>
+                        <div class="overflow-x-auto rounded-lg border border-slate-300">
+                            <table class="excel-table">
+                                <thead>
+                                    <tr>
+                                        <th class="w-10"></th>
+                                        <th>A</th>
+                                        <th>B</th>
+                                        <th>C</th>
+                                        <th>D</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="row-header">1</td>
+                                        <td id="text-A1" class="font-semibold">Name</td>
+                                        <td id="text-B1"></td>
+                                        <td id="text-C1"></td>
+                                        <td id="text-D1"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">2</td>
+                                        <td id="text-A2">Ada</td>
+                                        <td id="text-B2">Hello!Ada,Morning!</td>
+                                        <td id="text-C2">ning!</td>
+                                        <td id="text-D2"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">3</td>
+                                        <td id="text-A3">Billy</td>
+                                        <td id="text-B3"></td>
+                                        <td id="text-C3"></td>
+                                        <td id="text-D3"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">4</td>
+                                        <td id="text-A4">Cindy</td>
+                                        <td id="text-B4">CINDY</td>
+                                        <td id="text-C4">Cindy</td>
+                                        <td id="text-D4">5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">5</td>
+                                        <td id="text-A5">David</td>
+                                        <td id="text-B5">david</td>
+                                        <td id="text-C5">avi</td>
+                                        <td id="text-D5"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Interactive Controls & Explanation -->
+                    <div class="flex flex-col h-full">
+                        <h2 class="text-lg font-semibold mb-4 text-slate-700">Select a Function to Learn</h2>
+                        
+                        <div class="grid grid-cols-2 gap-2 mb-6" id="text-buttons-container">
+                            <!-- Buttons injected by JS -->
+                        </div>
+
+                        <div class="mt-auto bg-slate-50 border border-slate-200 rounded-lg p-6 min-h-[200px]" id="text-explanation-panel">
+                            <div class="text-center text-slate-400 mt-8">
+                                <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                                <p>Click a function above to see how it works.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lookup Functions Section -->
+            <div id="section-lookup" class="p-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Left Column: Table -->
+                    <div>
+                        <h2 class="text-lg font-semibold mb-4 text-slate-700">Data Table (Sorted by Col A)</h2>
+                        <div class="overflow-x-auto rounded-lg border border-slate-300">
+                            <table class="excel-table">
+                                <thead>
+                                    <tr>
+                                        <th class="w-10"></th>
+                                        <th>A</th>
+                                        <th>B</th>
+                                        <th>C</th>
+                                        <th>D</th>
+                                        <th>E</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="row-header">1</td>
+                                        <td id="lookup-A1">25</td>
+                                        <td id="lookup-B1">65</td>
+                                        <td id="lookup-C1">47</td>
+                                        <td id="lookup-D1"></td>
+                                        <td id="lookup-E1" class="text-blue-600 font-semibold">51</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">2</td>
+                                        <td id="lookup-A2">36</td>
+                                        <td id="lookup-B2">62</td>
+                                        <td id="lookup-C2">22</td>
+                                        <td id="lookup-D2"></td>
+                                        <td id="lookup-E2"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">3</td>
+                                        <td id="lookup-A3" class="font-bold">61</td>
+                                        <td id="lookup-B3" class="text-red-500">19</td>
+                                        <td id="lookup-C3">93</td>
+                                        <td id="lookup-D3"></td>
+                                        <td id="lookup-E3" class="text-blue-600 font-semibold">19</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">4</td>
+                                        <td id="lookup-A4">65</td>
+                                        <td id="lookup-B4">94</td>
+                                        <td id="lookup-C4">16</td>
+                                        <td id="lookup-D4"></td>
+                                        <td id="lookup-E4"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">5</td>
+                                        <td id="lookup-A5" class="font-bold">69</td>
+                                        <td id="lookup-B5">84</td>
+                                        <td id="lookup-C5" class="text-red-500">51</td>
+                                        <td id="lookup-D5"></td>
+                                        <td id="lookup-E5" class="text-blue-600 font-semibold">84</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">6</td>
+                                        <td id="lookup-A6">74</td>
+                                        <td id="lookup-B6">39</td>
+                                        <td id="lookup-C6">32</td>
+                                        <td id="lookup-D6"></td>
+                                        <td id="lookup-E6" class="text-red-600 font-semibold">#N/A</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-header">7</td>
+                                        <td id="lookup-A7" class="text-red-500 font-bold">84</td>
+                                        <td id="lookup-B7">31</td>
+                                        <td id="lookup-C7">65</td>
+                                        <td id="lookup-D7"></td>
+                                        <td id="lookup-E7"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2 italic">* Note: Column A is sorted in ascending order, which is crucial for LOOKUP and VLOOKUP (when range_lookup is TRUE or omitted).</p>
+                    </div>
+
+                    <!-- Right Column: Interactive Controls & Explanation -->
+                    <div class="flex flex-col h-full">
+                        <h2 class="text-lg font-semibold mb-4 text-slate-700">Select a Function to Learn</h2>
+                        
+                        <div class="flex flex-col gap-2 mb-6" id="lookup-buttons-container">
+                            <!-- Buttons injected by JS -->
+                        </div>
+
+                        <!-- Explanation Panel for Lookup -->
+                        <div class="mt-auto bg-slate-50 border border-slate-200 rounded-lg p-6 min-h-[200px]" id="lookup-explanation-panel">
+                            <div class="text-center text-slate-400 mt-8">
+                                <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                                <p>Click a function above to see how it works.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conditional & Counting Functions Section -->
+            <div id="section-conditional" class="p-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column: Tables -->
+                    <div class="space-y-6">
+                        <!-- Table 3: Logical -->
+                        <div>
+                            <h2 class="text-lg font-semibold mb-2 text-slate-700">Logical Functions (Sample 3)</h2>
+                            <div class="overflow-x-auto rounded-lg border border-slate-300">
+                                <table class="excel-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th class="w-10"></th><th>A</th><th>B</th><th>C</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="row-header">1</td><td id="log-A1">HELLO</td><td id="log-B1"></td><td id="log-C1">FALSE</td></tr>
+                                        <tr><td class="row-header">2</td><td id="log-A2">Hello</td><td id="log-B2"></td><td id="log-C2">TRUE</td></tr>
+                                        <tr><td class="row-header">3</td><td id="log-A3">12345</td><td id="log-B3"></td><td id="log-C3">TRUE</td></tr>
+                                        <tr><td class="row-header">4</td><td id="log-A4">TRUE</td><td id="log-B4"></td><td id="log-C4">FALSE</td></tr>
+                                        <tr><td class="row-header">5</td><td id="log-A5"></td><td id="log-B5"></td><td id="log-C5"></td></tr>
+                                        <tr><td class="row-header">6</td><td id="log-A6">FALSE</td><td id="log-B6">TRUE</td><td id="log-C6">TRUE</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Table 4: Conditional -->
+                        <div>
+                            <h2 class="text-lg font-semibold mb-2 text-slate-700">Conditional Functions (Sample 4)</h2>
+                            <div class="overflow-x-auto rounded-lg border border-slate-300">
+                                <table class="excel-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th class="w-10"></th><th>A</th><th>B</th><th>C</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="row-header">1</td><td id="cond-A1">65</td><td id="cond-B1">PASS</td><td id="cond-C1">ODD</td></tr>
+                                        <tr><td class="row-header">2</td><td id="cond-A2">49</td><td id="cond-B2">FAIL</td><td id="cond-C2">ODD</td></tr>
+                                        <tr><td class="row-header">3</td><td id="cond-A3">52</td><td id="cond-B3">PASS</td><td id="cond-C3"></td></tr>
+                                        <tr><td class="row-header">4</td><td id="cond-A4">77</td><td id="cond-B4">PASS</td><td id="cond-C4">ODD</td></tr>
+                                        <tr><td class="row-header">5</td><td id="cond-A5">2</td><td id="cond-B5">FAIL</td><td id="cond-C5"></td></tr>
+                                        <tr><td class="row-header">6</td><td id="cond-A6">100</td><td id="cond-B6">PASS</td><td id="cond-C6"></td></tr>
+                                        <tr><td class="row-header">7</td><td id="cond-A7" class="font-bold text-blue-600">4</td><td id="cond-B7" class="font-bold text-blue-600">51</td><td id="cond-C7" class="font-bold text-blue-600">3</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Interactive Controls & Explanation -->
+                    <div class="flex flex-col h-full">
+                        <h2 class="text-lg font-semibold mb-4 text-slate-700">Select a Function to Learn</h2>
+                        
+                        <div class="grid grid-cols-2 gap-2 mb-6" id="conditional-buttons-container">
+                            <!-- Buttons injected by JS -->
+                        </div>
+
+                        <!-- Explanation Panel -->
+                        <div class="mt-auto bg-slate-50 border border-slate-200 rounded-lg p-6 min-h-[200px]" id="conditional-explanation-panel">
+                            <div class="text-center text-slate-400 mt-8">
+                                <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                                <p>Click a function above to see how it works.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data definitions for Text Functions
+        const textFunctionsData = [
+            {
+                id: 'concat',
+                name: 'CONCATENATE',
+                formula: '=CONCATENATE("Hello!", A2, ",Morning!")',
+                result: 'Hello!Ada,Morning!',
+                explanation: 'Joins two or more text strings into one string. Here, it combines the literal string "Hello!", the value in A2 ("Ada"), and the literal string ",Morning!".',
+                highlights: ['text-A2', 'text-B2']
+            },
+            {
+                id: 'len',
+                name: 'LEN',
+                formula: '=LEN(A4)',
+                result: '5',
+                explanation: 'Returns the number of characters in a text string. The name "Cindy" in cell A4 has 5 characters.',
+                highlights: ['text-A4', 'text-D4']
+            },
+            {
+                id: 'upper',
+                name: 'UPPER',
+                formula: '=UPPER(A4)',
+                result: 'CINDY',
+                explanation: 'Converts text to uppercase. "Cindy" becomes "CINDY".',
+                highlights: ['text-A4', 'text-B4']
+            },
+            {
+                id: 'lower',
+                name: 'LOWER',
+                formula: '=LOWER(A5)',
+                result: 'david',
+                explanation: 'Converts text to lowercase. "David" becomes "david".',
+                highlights: ['text-A5', 'text-B5']
+            },
+            {
+                id: 'proper',
+                name: 'PROPER',
+                formula: '=PROPER(B4)',
+                result: 'Cindy',
+                explanation: 'Capitalizes the first letter in a text string and any other letters in text that follow any character other than a letter. Converts all other letters to lowercase.',
+                highlights: ['text-B4', 'text-C4']
+            },
+            {
+                id: 'right',
+                name: 'RIGHT',
+                formula: '=RIGHT(B2, 5)',
+                result: 'ning!',
+                explanation: 'Returns the specified number of characters from the end of a text string. The last 5 characters of "Hello!Ada,Morning!" are "ning!".',
+                highlights: ['text-B2', 'text-C2']
+            },
+            {
+                id: 'left',
+                name: 'LEFT',
+                formula: '=LEFT(A2, 2)',
+                result: 'Ad',
+                explanation: 'Returns the specified number of characters from the start of a text string. The first 2 characters of "Ada" are "Ad".',
+                highlights: ['text-A2']
+            },
+            {
+                id: 'mid',
+                name: 'MID',
+                formula: '=MID(A5, 2, 3)',
+                result: 'avi',
+                explanation: 'Returns a specific number of characters from a text string, starting at the position you specify. Starting at the 2nd character of "David", 3 characters gives "avi".',
+                highlights: ['text-A5', 'text-C5']
+            }
+        ];
+
+        // Data definitions for Lookup Functions
+        const lookupFunctionsData = [
+            {
+                id: 'lookup1',
+                name: 'LOOKUP (Exact Match)',
+                formula: '=LOOKUP(69, A1:A7, C1:C7)',
+                result: '51',
+                explanation: 'Searches for the value 69 in the vector A1:A7, finds it exactly in row 5, and returns the corresponding value from C1:C7, which is 51.',
+                highlights: ['lookup-A5', 'lookup-C5', 'lookup-E1']
+            },
+            {
+                id: 'lookup2',
+                name: 'LOOKUP (Approximate Match)',
+                formula: '=LOOKUP(62, A1:A7, C1:C7)',
+                result: '93',
+                explanation: 'Searches for 62 in A1:A7. Since 62 is not found, it falls back to the largest value that is less than or equal to 62 (which is 61 in row 3), and returns the corresponding value from C1:C7, which is 93.',
+                highlights: ['lookup-A3', 'lookup-C3', 'lookup-E3']
+            },
+            {
+                id: 'lookup3',
+                name: 'LOOKUP (Not Found)',
+                formula: '=LOOKUP(10, A1:A7, C1:C7)',
+                result: '#N/A',
+                explanation: 'Searches for 10 in A1:A7. Because 10 is smaller than the first number in the list (25), it cannot match a value and returns an error.',
+                highlights: ['lookup-A1', 'lookup-E6']
+            },
+            {
+                id: 'vlookup1',
+                name: 'VLOOKUP (Index 3)',
+                formula: '=VLOOKUP(69, A1:C7, 3)',
+                result: '51',
+                explanation: 'Looks up 69 in the first column of array A1:C7. It finds it in row 5, and returns the value from the 3rd column (Column C) in that row.',
+                highlights: ['lookup-A5', 'lookup-C5', 'lookup-E1']
+            },
+            {
+                id: 'vlookup2',
+                name: 'VLOOKUP (Approximate, Index 2)',
+                formula: '=VLOOKUP(62, A1:C7, 2)',
+                result: '19',
+                explanation: 'Looks up 62 in A1:C7. By default (or TRUE), it does an approximate match. It falls back to 61 in row 3, and returns the value from the 2nd column (Column B).',
+                highlights: ['lookup-A3', 'lookup-B3', 'lookup-E3']
+            },
+            {
+                id: 'vlookup3',
+                name: 'VLOOKUP (Exact Match Mode)',
+                formula: '=VLOOKUP(62, A1:C7, 3, FALSE)',
+                result: '#N/A',
+                explanation: 'The FALSE parameter specifies an EXACT match is required. Since 62 does not exist in the first column, it returns #N/A instead of falling back to 61.',
+                highlights: ['lookup-A2', 'lookup-A3', 'lookup-E6']
+            }
+        ];
+
+        // Data definitions for Conditional & Counting Functions
+        const conditionalFunctionsData = [
+            { id: 'if', name: 'IF', formula: '=IF(A1 >= 50, "PASS", "FAIL")', result: 'PASS', explanation: 'Evaluates a condition and returns one value if TRUE, another if FALSE. 65 >= 50 is TRUE, so it returns "PASS".', highlights: ['cond-A1', 'cond-B1'] },
+            { id: 'countif', name: 'COUNTIF', formula: '=COUNTIF(A1:A6, ">=50")', result: '4', explanation: 'Counts the number of cells in a range that meet a single condition. There are 4 scores >= 50 in column A.', highlights: ['cond-A1', 'cond-A2', 'cond-A3', 'cond-A4', 'cond-A5', 'cond-A6', 'cond-A7'] },
+            { id: 'sumif', name: 'SUMIF', formula: '=SUMIF(B1:B6, "FAIL", A1:A6)', result: '51', explanation: 'Sums values in A1:A6 where the corresponding cells in B1:B6 equal "FAIL" (49 + 2 = 51).', highlights: ['cond-B1', 'cond-B2', 'cond-B3', 'cond-B4', 'cond-B5', 'cond-B6', 'cond-A1', 'cond-A2', 'cond-A3', 'cond-A4', 'cond-A5', 'cond-A6', 'cond-B7'] },
+            { id: 'countblank', name: 'COUNTBLANK', formula: '=COUNTBLANK(C1:C6)', result: '3', explanation: 'Counts the number of empty cells in a specified range. There are 3 blank cells in column C.', highlights: ['cond-C1', 'cond-C2', 'cond-C3', 'cond-C4', 'cond-C5', 'cond-C6', 'cond-C7'] },
+            { id: 'count', name: 'COUNT / COUNTA', formula: '=COUNT() or =COUNTA()', result: 'Varies', explanation: 'COUNT returns the number of cells containing numeric values. COUNTA returns the number of non-blank cells (numbers, text, errors).', highlights: [] },
+            { id: 'exact', name: 'EXACT', formula: '=EXACT(A1, A2)', result: 'FALSE', explanation: 'Checks if two strings are exactly the same (case-sensitive). "HELLO" and "Hello" are not exact matches.', highlights: ['log-A1', 'log-A2', 'log-C1'] },
+            { id: 'isnumber', name: 'ISNUMBER', formula: '=ISNUMBER(A3)', result: 'TRUE', explanation: 'Returns TRUE if the value is a number. 12345 is a numeric value.', highlights: ['log-A3', 'log-C3'] },
+            { id: 'and_or', name: 'AND / OR', formula: '=AND(...) / =OR(...)', result: 'TRUE / FALSE', explanation: 'AND returns TRUE if ALL conditions are met. OR returns TRUE if ANY condition is met.', highlights: ['log-B6', 'log-C6'] }
+        ];
+
+        let activeHighlights = [];
+        let activeFunctionBtn = null;
+
+        function renderButtons() {
+            // Text Buttons
+            const textContainer = document.getElementById('text-buttons-container');
+            textFunctionsData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'function-btn text-left px-4 py-3 bg-white border border-slate-200 rounded-md font-mono text-sm text-slate-700 hover:border-blue-400 hover:text-blue-600 focus:outline-none';
+                btn.innerHTML = `<span class="font-bold">${item.name}</span>`;
+                btn.onclick = (e) => showDetails(item, e.currentTarget, 'text');
+                textContainer.appendChild(btn);
+            });
+
+            // Lookup Buttons
+            const lookupContainer = document.getElementById('lookup-buttons-container');
+            lookupFunctionsData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'function-btn text-left px-4 py-3 bg-white border border-slate-200 rounded-md font-mono text-sm text-slate-700 hover:border-blue-400 hover:text-blue-600 focus:outline-none';
+                btn.innerHTML = `<span class="font-bold block text-xs mb-1 text-slate-500">${item.name.split(' (')[1] ? '(' + item.name.split(' (')[1] : ''}</span>${item.formula}`;
+                btn.onclick = (e) => showDetails(item, e.currentTarget, 'lookup');
+                lookupContainer.appendChild(btn);
+            });
+
+            // Conditional Buttons
+            const conditionalContainer = document.getElementById('conditional-buttons-container');
+            conditionalFunctionsData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'function-btn text-left px-4 py-3 bg-white border border-slate-200 rounded-md font-mono text-sm text-slate-700 hover:border-blue-400 hover:text-blue-600 focus:outline-none';
+                btn.innerHTML = `<span class="font-bold block text-xs mb-1 text-slate-500">${item.name}</span>${item.formula}`;
+                btn.onclick = (e) => showDetails(item, e.currentTarget, 'conditional');
+                conditionalContainer.appendChild(btn);
+            });
+        }
+
+        function clearHighlights() {
+            activeHighlights.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.remove('highlighted-cell');
+            });
+            activeHighlights = [];
+        }
+
+        function showDetails(item, btnElement, section) {
+            // Update button styles
+            if (activeFunctionBtn) {
+                activeFunctionBtn.classList.remove('function-active');
+            }
+            btnElement.classList.add('function-active');
+            activeFunctionBtn = btnElement;
+
+            // Update Panel
+            const panel = document.getElementById(`${section}-explanation-panel`);
+            panel.innerHTML = `
+                <div class="mb-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Formula</h3>
+                    <div class="bg-blue-50 border border-blue-200 text-blue-800 font-mono p-3 rounded text-lg">
+                        ${item.formula}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Result</h3>
+                    <div class="text-2xl font-bold text-emerald-600">
+                        ${item.result}
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">How it works</h3>
+                    <p class="text-slate-700 leading-relaxed">
+                        ${item.explanation}
+                    </p>
+                </div>
+            `;
+
+            // Update Highlights
+            clearHighlights();
+            item.highlights.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.classList.add('highlighted-cell');
+                    activeHighlights.push(id);
+                }
+            });
+        }
+
+        function switchTab(tabId) {
+            // Hide all sections
+            document.getElementById('section-text').classList.add('hidden');
+            document.getElementById('section-lookup').classList.add('hidden');
+            document.getElementById('section-conditional').classList.add('hidden');
+            
+            // Remove active classes from tabs
+            document.getElementById('tab-text').classList.remove('tab-active');
+            document.getElementById('tab-lookup').classList.remove('tab-active');
+            document.getElementById('tab-conditional').classList.remove('tab-active');
+
+            // Show selected section and activate tab
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('tab-active');
+
+            // Reset state
+            clearHighlights();
+            if (activeFunctionBtn) {
+                activeFunctionBtn.classList.remove('function-active');
+            }
+            
+            // Reset panels
+            const emptyPanelHTML = `
+                <div class="text-center text-slate-400 mt-8">
+                    <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                    <p>Click a function above to see how it works.</p>
+                </div>
+            `;
+            document.getElementById('text-explanation-panel').innerHTML = emptyPanelHTML;
+            document.getElementById('lookup-explanation-panel').innerHTML = emptyPanelHTML;
+            document.getElementById('conditional-explanation-panel').innerHTML = emptyPanelHTML;
+        }
+
+        // Initialize
+        window.onload = () => {
+            renderButtons();
+        };
+    </script>
+</body>
+</html>

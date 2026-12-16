@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Join Demo: Old Style + Name Condition</title>
+<style>
+  :root { --primary:#2563eb; --success:#16a34a; --warning:#d97706; --danger:#dc2626; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:#1e293b; margin:0; padding:16px; line-height:1.5; }
+  .container { max-width:1100px; margin:0 auto; }
+  h1 { text-align:center; color:var(--primary); margin-bottom:0.2rem; }
+  .subtitle { text-align:center; color:#64748b; margin-bottom:1rem; }
+  .analogy { background:#eff6ff; border-left:5px solid var(--primary); padding:14px 18px; border-radius:0 10px 10px 0; margin:15px 0; }
+  .tables-container { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin:15px 0; }
+  .table-box { background:white; border:2px solid #cbd5e1; border-radius:12px; padding:12px; min-width:300px; flex:1; max-width:460px; }
+  .table-box h3 { margin:0 0 8px 0; text-align:center; color:#1e40af; }
+  .left { border-color:#3b82f6; } .right { border-color:#8b5cf6; }
+  table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+  th,td { border:1px solid #e2e8f0; padding:7px 8px; text-align:left; }
+  th { background:#f1f5f9; }
+  tr:nth-child(even) { background:#f8fafc; }
+  tr.hl-couple1 { background:#fce7f3 !important; font-weight:600; }
+  tr.hl-couple2 { background:#e0e7ff !important; font-weight:600; }
+  tr.hl-father { background:#dbeafe !important; font-weight:600; }
+  tr.hl-son { background:#fef3c7 !important; font-weight:600; }
+  button { background:var(--primary); color:white; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-size:0.95rem; margin:6px 4px; }
+  button:hover { background:#1d4ed8; }
+  button.secondary { background:#64748b; }
+  button.success { background:var(--success); }
+  .controls { text-align:center; margin:10px 0; }
+  .results { background:white; border-radius:12px; padding:16px; margin-top:15px; border:1px solid #e2e8f0; }
+  .pair { background:#f0fdf4; border-left:4px solid var(--success); padding:10px 14px; margin:8px 0; border-radius:0 8px 8px 0; }
+  .step-box { background:#fffbeb; border-left:4px solid var(--warning); padding:12px 16px; margin:10px 0; border-radius:0 8px 8px 0; }
+  .sql { background:#1e293b; color:#e2e8f0; padding:12px; border-radius:8px; font-family:monospace; font-size:0.85rem; overflow-x:auto; white-space:pre-wrap; margin:10px 0; }
+  .section { display:none; } .section.active { display:block; }
+  .problem { background:#fef2f2; border-left:4px solid var(--danger); padding:12px 16px; margin:10px 0; border-radius:0 8px 8px 0; }
+  .good { background:#f0fdf4; border-left:4px solid var(--success); padding:12px 16px; margin:10px 0; border-radius:0 8px 8px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Self-Join Demo: Old Style Syntax + A.Name &lt; B.Name</h1>
+  <p class="subtitle">Couples Example using classic FROM table1, table2 WHERE</p>
+
+  <div class="analogy">
+    <strong>Self-Join Concept:</strong><br>
+    We join the <em>same table to itself</em> by giving it two aliases (A and B).<br>
+    Imagine two copies of the ACTORS list — one in your left hand (A), one in your right hand (B).
+  </div>
+
+  <div class="tables-container">
+    <div class="table-box left">
+      <h3>Left Hand (A)</h3>
+      <table id="tableA"><thead><tr><th>Name</th><th>Sex</th><th>Age</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="table-box right">
+      <h3>Right Hand (B)</h3>
+      <table id="tableB"><thead><tr><th>Name</th><th>Sex</th><th>Age</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="showSection('couples')">Couples</button>
+    <button onclick="showSection('fatherson')">Father-Son</button>
+    <button onclick="showSection('whyname')">Why A.Name &lt; B.Name?</button>
+    <button onclick="showSection('whyabs')">Why ABS()?</button>
+    <button class="secondary" onclick="resetAll()">Reset</button>
+  </div>
+
+  <!-- Couples -->
+  <div id="couples" class="section active">
+    <h2>a) Couples (Age Diff ≤ 15, different sex)</h2>
+    <p>Using <strong>old-style join</strong> syntax:</p>
+    <div class="sql">SELECT A.Name AS Name1, B.Name AS Name2, ABS(B.Age - A.Age) AS AgeDiff
+FROM ACTORS A, ACTORS B
+WHERE ABS(B.Age - A.Age) <= 15
+  AND A.Sex <> B.Sex
+  AND A.Name < B.Name;</div>
+    <div class="controls">
+      <button class="success" onclick="runCouples()">Show Matching Couples</button>
+      <button onclick="stepCouples()">Step-by-Step</button>
+    </div>
+    <div id="couplesResults" class="results" style="display:none;"></div>
+    <div id="couplesSteps"></div>
+  </div>
+
+  <!-- Father-Son -->
+  <div id="fatherson" class="section">
+    <h2>b) Father-Son (Age Diff ≥ 18, both male)</h2>
+    <p>Using <strong>old-style join</strong> syntax:</p>
+    <div class="sql">SELECT A.Name AS Father, B.Name AS Son, (A.Age - B.Age) AS AgeDiff
+FROM ACTORS A, ACTORS B
+WHERE A.Sex = 'M' AND B.Sex = 'M'
+  AND (A.Age - B.Age) >= 18
+  AND A.Name <> B.Name;</div>
+    <div class="controls">
+      <button class="success" onclick="runFatherSon()">Show Father-Son Results (with A.Name <> B.Name)</button>
+      <button onclick="runFatherSonNoName()">Show Results WITHOUT A.Name <> B.Name</button>
+      <button onclick="stepFatherSon()">Step-by-Step</button>
+    </div>
+    <div id="fsResults" class="results" style="display:none;"></div>
+    <div id="fsSteps"></div>
+    <div id="fsNoNameNote" class="problem" style="display:none; margin-top:15px;">
+      <strong>What happens without A.Name <> B.Name?</strong><br>
+      Without this condition, the result includes:
+      <ul>
+        <li>Self-pairs (e.g. Peter → Peter)</li>
+        <li>Reverse pairs (e.g. both Peter→David and David→Peter)</li>
+      </ul>
+      This creates many duplicate / unwanted records. That is why we must add <code>A.Name <> B.Name</code> (or better <code>A.Name < B.Name</code>).
+    </div>
+  </div>
+
+  <!-- Why Name -->
+  <div id="whyname" class="section">
+    <h2>Why do we need A.Name &lt; B.Name?</h2>
+    <div class="good">
+      <strong>Purpose:</strong> Avoid duplicate pairs and self-pairs.<br>
+      Without this condition, every couple appears twice:<br>
+      (John, Mary) and (Mary, John)
+    </div>
+    <div class="problem">
+      <strong>Without A.Name &lt; B.Name:</strong><br>
+      You get both directions of the same pair. Students see the same couple listed twice, which is confusing and incorrect for "unique pairs".
+    </div>
+    <div class="good">
+      <strong>With A.Name &lt; B.Name:</strong><br>
+      We keep only the pair where the first name comes first alphabetically.<br>
+      Result: each unique couple appears exactly once.
+    </div>
+    <p>Example:</p>
+    <ul>
+      <li>John and Mary → "John" &lt; "Mary" → keep (John, Mary)</li>
+      <li>Mary and John → "Mary" &lt; "John" is false → discard</li>
+    </ul>
+    <div class="controls">
+      <button onclick="showSection('couples')">Back to Couples</button>
+    </div>
+  </div>
+
+  <!-- Why Abs -->
+  <div id="whyabs" class="section">
+    <h2>Why ABS(B.Age - A.Age)?</h2>
+    <div class="problem">
+      Without ABS, age difference can be negative. Only pairs where B is older (or equal) would pass, missing pairs where A is older.
+    </div>
+    <div class="good">
+      ABS makes the difference always positive, so order does not matter. Essential for couples.
+    </div>
+    <div class="controls">
+      <button onclick="showSection('couples')">Back to Couples</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const actors = [
+  { name:"Peter", sex:"M", age:55 },
+  { name:"John",  sex:"M", age:35 },
+  { name:"David", sex:"M", age:28 },
+  { name:"Tom",   sex:"M", age:40 },
+  { name:"Mary",  sex:"F", age:32 },
+  { name:"Susan", sex:"F", age:50 },
+  { name:"Lisa",  sex:"F", age:25 },
+  { name:"Anna",  sex:"F", age:38 }
+];
+
+function populateTables() {
+  ["A","B"].forEach(side => {
+    const tbody = document.querySelector(`#table${side} tbody`);
+    tbody.innerHTML = "";
+    actors.forEach(a => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${a.name}</td><td>${a.sex}</td><td>${a.age}</td>`;
+      tr.dataset.name = a.name;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+function clearHighlights() {
+  document.querySelectorAll("tr").forEach(tr => tr.classList.remove("hl-couple1","hl-couple2","hl-father","hl-son"));
+}
+function resetAll() {
+  clearHighlights();
+  document.getElementById("couplesResults").style.display = "none";
+  document.getElementById("couplesSteps").innerHTML = "";
+  document.getElementById("fsResults").style.display = "none";
+  document.getElementById("fsSteps").innerHTML = "";
+}
+function showSection(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  resetAll();
+}
+
+function getCouples() {
+  const results = [];
+  for (let i = 0; i < actors.length; i++) {
+    for (let j = i+1; j < actors.length; j++) {
+      const A = actors[i], B = actors[j];
+      const [n1, n2] = A.name < B.name ? [A,B] : [B,A];
+      const diff = Math.abs(n1.age - n2.age);
+      if (n1.sex !== n2.sex && diff <= 15) {
+        results.push({n1:n1.name, n2:n2.name, diff, s1:n1.sex, s2:n2.sex});
+      }
+    }
+  }
+  return results;
+}
+
+function runCouples() {
+  clearHighlights();
+  const results = getCouples();
+  const div = document.getElementById("couplesResults");
+  div.style.display = "block";
+  let html = `<h3>Matching Couples (${results.length} unique pairs)</h3>`;
+  results.forEach(r => {
+    html += `<div class="pair"><strong>${r.n1}</strong> (${r.s1}) & <strong>${r.n2}</strong> (${r.s2}) — Age Diff = ${r.diff}</div>`;
+    document.querySelectorAll(`#tableA tr[data-name="${r.n1}"]`).forEach(tr => tr.classList.add("hl-couple1"));
+    document.querySelectorAll(`#tableB tr[data-name="${r.n2}"]`).forEach(tr => tr.classList.add("hl-couple2"));
+  });
+  div.innerHTML = html;
+  document.getElementById("couplesSteps").innerHTML = "";
+}
+
+function stepCouples() {
+  clearHighlights();
+  const stepsDiv = document.getElementById("couplesSteps");
+  stepsDiv.innerHTML = "<h3>Step-by-Step (only unique pairs because of Name order)</h3>";
+  let step = 0;
+  for (let i = 0; i < actors.length; i++) {
+    for (let j = i+1; j < actors.length; j++) {
+      const A = actors[i], B = actors[j];
+      const [n1, n2] = A.name < B.name ? [A,B] : [B,A];
+      const diff = Math.abs(n1.age - n2.age);
+      const match = n1.sex !== n2.sex && diff <= 15;
+      step++;
+      const box = document.createElement("div");
+      box.className = "step-box";
+      box.innerHTML = `<strong>Step ${step}:</strong> ${n1.name} vs ${n2.name} | Diff=${diff} | ${match?"✅ MATCH":"❌ No"}`;
+      stepsDiv.appendChild(box);
+    }
+  }
+  document.getElementById("couplesResults").style.display = "none";
+}
+
+function getFatherSon() {
+  const results = [];
+  for (let i = 0; i < actors.length; i++) {
+    for (let j = 0; j < actors.length; j++) {
+      if (i === j) continue;
+      const A = actors[i], B = actors[j];
+      if (A.sex === "M" && B.sex === "M" && (A.age - B.age) >= 18) {
+        results.push({ father: A.name, son: B.name, fa: A.age, sa: B.age, diff: A.age - B.age });
+      }
+    }
+  }
+  return results;
+}
+
+function runFatherSon() {
+  clearHighlights();
+  const results = getFatherSon();
+  const div = document.getElementById("fsResults");
+  div.style.display = "block";
+  document.getElementById("fsNoNameNote").style.display = "none";
+  let html = `<h3>Father-Son Pairs (with A.Name <> B.Name) — ${results.length} pairs</h3>`;
+  results.forEach(r => {
+    html += `<div class="pair"><strong>${r.father}</strong> (Age ${r.fa}) as Father → <strong>${r.son}</strong> (Age ${r.sa}) as Son — Diff = ${r.diff}</div>`;
+    document.querySelectorAll(`#tableA tr[data-name="${r.father}"]`).forEach(tr => tr.classList.add("hl-father"));
+    document.querySelectorAll(`#tableB tr[data-name="${r.son}"]`).forEach(tr => tr.classList.add("hl-son"));
+  });
+  div.innerHTML = html;
+  document.getElementById("fsSteps").innerHTML = "";
+}
+
+function runFatherSonNoName() {
+  clearHighlights();
+  // Show both directions + self to demonstrate many duplicate / unwanted records
+  const results = [];
+  const males = actors.filter(a => a.sex === "M");
+  for (let i = 0; i < males.length; i++) {
+    for (let j = 0; j < males.length; j++) {
+      const A = males[i], B = males[j];
+      // Include all male-male pairs (including self and reverse) to show the problem
+      results.push({ 
+        name1: A.name, 
+        name2: B.name, 
+        age1: A.age, 
+        age2: B.age, 
+        diff: A.age - B.age,
+        isSelf: A.name === B.name
+      });
+    }
+  }
+  const div = document.getElementById("fsResults");
+  div.style.display = "block";
+  document.getElementById("fsNoNameNote").style.display = "block";
+  let html = `<h3>Results WITHOUT A.Name <> B.Name — ${results.length} records (including self & reverse)</h3>
+  <p style="color:#dc2626;">Notice: many unwanted records appear (self-pairs and reverse pairs).</p>`;
+  results.forEach(r => {
+    const style = r.isSelf ? 'style="background:#fee2e2;"' : '';
+    html += `<div class="pair" ${style}><strong>${r.name1}</strong> (Age ${r.age1}) → <strong>${r.name2}</strong> (Age ${r.age2}) — Diff = ${r.diff} ${r.isSelf ? "← SELF" : ""}</div>`;
+  });
+  div.innerHTML = html;
+  document.getElementById("fsSteps").innerHTML = "";
+}
+
+function stepFatherSon() {
+  clearHighlights();
+  const stepsDiv = document.getElementById("fsSteps");
+  stepsDiv.innerHTML = "<h3>Step-by-Step (Male pairs)</h3>";
+  const males = actors.filter(a => a.sex === "M");
+  let step = 0;
+  for (let i = 0; i < males.length; i++) {
+    for (let j = 0; j < males.length; j++) {
+      if (i === j) continue;
+      const A = males[i], B = males[j];
+      const match = (A.age - B.age) >= 18;
+      step++;
+      const box = document.createElement("div");
+      box.className = "step-box";
+      box.innerHTML = `<strong>Step ${step}:</strong> ${A.name} (${A.age}) vs ${B.name} (${B.age}) | Diff=${A.age - B.age} | ${match?"✅ Possible":"❌ No"}`;
+      stepsDiv.appendChild(box);
+    }
+  }
+  document.getElementById("fsResults").style.display = "none";
+}
+
+populateTables();
+showSection("couples");
+</script>
+</body>
+</html>

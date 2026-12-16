@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GET vs. POST Simulation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        h1, h2 {
+            color: #1c1e21;
+        }
+        .main-container {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .simulation-section {
+            flex: 1;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 95%;
+            padding: 10px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+        button {
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        .get-btn {
+            background-color: #42b72a;
+            color: white;
+        }
+        .post-btn {
+            background-color: #1877f2;
+            color: white;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f0f2f5;
+            border: 1px solid #e0e0e0;
+            min-height: 100px;
+            word-wrap: break-word;
+        }
+        .result-box h4 {
+            margin-top: 0;
+            color: #606770;
+        }
+        .url-display {
+            font-family: 'Courier New', Courier, monospace;
+            background: #e9ebee;
+            padding: 8px;
+            border-radius: 4px;
+            color: #d62929;
+            font-weight: bold;
+        }
+        .body-display {
+             font-family: 'Courier New', Courier, monospace;
+             font-style: italic;
+             color: #377d22;
+        }
+        .summary-table {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 30px;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .summary-table th, .summary-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .summary-table th {
+            background-color: #f5f6f7;
+            font-size: 1.1em;
+        }
+        .summary-table td:first-child {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>HTTP GET vs. POST Simulation</h1>
+
+    <div class="main-container">
+        <!-- GET Method Section -->
+        <div class="simulation-section">
+            <h2>GET Method</h2>
+            <p>Used for retrieving data. Data is appended to the URL as query parameters.</p>
+            <form id="get-form">
+                <div class="form-group">
+                    <label for="get-name">Name:</label>
+                    <input type="text" id="get-name" name="name" value="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="get-email">Email:</label>
+                    <input type="email" id="get-email" name="email" value="john.doe@example.com">
+                </div>
+                <button type="submit" class="get-btn">Submit with GET</button>
+            </form>
+            <div id="get-result" class="result-box">
+                <h4>Simulated HTTP Request:</h4>
+                <p>Submit the form to see the generated URL.</p>
+            </div>
+        </div>
+
+        <!-- POST Method Section -->
+        <div class="simulation-section">
+            <h2>POST Method</h2>
+            <p>Used for submitting data to be processed. Data is sent in the request body.</p>
+            <form id="post-form">
+                <div class="form-group">
+                    <label for="post-name">Name:</label>
+                    <input type="text" id="post-name" name="name" value="Jane Smith">
+                </div>
+                <div class="form-group">
+                    <label for="post-email">Email:</label>
+                    <input type="email" id="post-email" name="email" value="jane.smith@example.com">
+                </div>
+                <button type="submit" class="post-btn">Submit with POST</button>
+            </form>
+            <div id="post-result" class="result-box">
+                <h4>Simulated HTTP Request:</h4>
+                <p>Submit the form to see where the data goes.</p>
+            </div>
+        </div>
+    </div>
+
+    <table class="summary-table">
+        <thead>
+            <tr>
+                <th>Characteristic</th>
+                <th>GET</th>
+                <th>POST</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Data Visibility</td>
+                <td>Data is visible in the URL.</td>
+                <td>Data is hidden in the request body.</td>
+            </tr>
+            <tr>
+                <td>Security</td>
+                <td>Less secure for sensitive data.</td>
+                <td>More secure for sensitive data.</td>
+            </tr>
+            <tr>
+                <td>Data Size</td>
+                <td>Limited by URL length (approx. 2048 characters).</td>
+                <td>No size limit. Suitable for large data and files.</td>
+            </tr>
+            <tr>
+                <td>Caching</td>
+                <td>Can be cached by browsers.</td>
+                <td>Not cached by default.</td>
+            </tr>
+            <tr>
+                <td>Bookmarks</td>
+                <td>Can be bookmarked.</td>
+                <td>Cannot be bookmarked.</td>
+            </tr>
+             <tr>
+                <td>Idempotent</td>
+                <td>Yes (calling it multiple times has no new effect).</td>
+                <td>No (calling it multiple times may create multiple resources).</td>
+            </tr>
+            <tr>
+                <td>Primary Use</td>
+                <td>Requesting/retrieving data (e.g., search queries).</td>
+                <td>Creating/updating data (e.g., user sign-up, form submissions).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        // --- GET Form Simulation ---
+        const getForm = document.getElementById('get-form');
+        const getResultBox = document.getElementById('get-result');
+
+        getForm.addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent actual form submission
+
+            const name = document.getElementById('get-name').value;
+            const email = document.getElementById('get-email').value;
+
+            // Simulate the URL with query parameters
+            const url = `https://example.com/search?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`;
+
+            getResultBox.innerHTML = `
+                <h4>Simulated HTTP Request:</h4>
+                <p>The data is sent directly in the URL:</p>
+                <div class="url-display">${url}</div>
+                <p style="margin-top:10px;">Notice how the name and email are clearly visible. This is why GET is not suitable for sensitive information.</p>
+            `;
+        });
+
+        // --- POST Form Simulation ---
+        const postForm = document.getElementById('post-form');
+        const postResultBox = document.getElementById('post-result');
+
+        postForm.addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent actual form submission
+
+            const name = document.getElementById('post-name').value;
+            const email = document.getElementById('post-email').value;
+
+            const url = 'https://example.com/register';
+            const body = `{
+    "name": "${name}",
+    "email": "${email}"
+}`;
+
+            postResultBox.innerHTML = `
+                <h4>Simulated HTTP Request:</h4>
+                <p>The URL remains clean:</p>
+                <div class="url-display">${url}</div>
+                <p style="margin-top:10px;">The data is sent securely in the request body (not visible):</p>
+                <pre class="body-display">${body}</pre>
+                <p>This is ideal for submitting forms with personal or sensitive information.</p>
+            `;
+        });
+    </script>
+</body>
+</html>

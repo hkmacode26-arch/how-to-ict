@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astronomy Club SQL Exercise – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 6px; color: var(--primary); font-size: 1.5rem; }
+  .schema, .sample {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+  table.sample-table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 8px;
+    font-size: 0.9rem;
+  }
+  table.sample-table th, table.sample-table td {
+    border: 1px solid #ccc;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  table.sample-table th { background: #f1f5f9; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section { display: none; border-top: 1px solid var(--border); background: #f8fafc; }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 14px 18px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  .code-block {
+    background: #1e2937;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    margin: 8px 0;
+    white-space: pre-wrap;
+  }
+  mark.kw {
+    background: var(--highlight);
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Astronomy Club SQL Exercise</h1>
+    <p>Interactive Practice – Click to reveal Answer & Reason</p>
+  </header>
+
+  <div class="schema">
+    <strong>TABLE: ast_club</strong><br>
+    cls CHAR(2) – Class<br>
+    clsno INTEGER – Class Number<br>
+    name CHAR(20) – Student Name<br>
+    sex CHAR(1) – Sex<br>
+    post CHAR(20) – Post in Committee
+  </div>
+
+  <div class="sample">
+    <strong>Sample records:</strong>
+    <table class="sample-table">
+      <tr><th>cls</th><th>clsno</th><th>name</th><th>sex</th><th>post</th></tr>
+      <tr><td>1A</td><td>1</td><td>John</td><td>M</td><td>Member</td></tr>
+      <tr><td>1B</td><td>13</td><td>Peter</td><td>M</td><td>Chairperson</td></tr>
+      <tr><td>2A</td><td>24</td><td>Mary</td><td>F</td><td>Secretary</td></tr>
+      <tr><td>1C</td><td>15</td><td>Susan</td><td>F</td><td>Member</td></tr>
+    </table>
+  </div>
+
+  <!-- a -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(a) Count the number of members (including committee members) in the club.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT COUNT(*)
+FROM ast_club;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        COUNT(*) counts all records in the table (all members).
+      </div>
+    </div>
+  </div>
+
+  <!-- b -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(b) Count the number of <mark class="kw">female</mark> students in the club.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT COUNT(*)
+FROM ast_club
+WHERE sex = 'F';</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Use WHERE to filter only <mark class="kw">female</mark> students (sex = 'F'), then count.
+      </div>
+    </div>
+  </div>
+
+  <!-- c -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(c) Count the number of <mark class="kw">male</mark> students from class <mark class="kw">1A</mark> in the club.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT COUNT(*)
+FROM ast_club
+WHERE sex = 'M' AND cls = '1A';</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Two conditions: <mark class="kw">male</mark> (sex = 'M') AND from class <mark class="kw">1A</mark>.
+      </div>
+    </div>
+  </div>
+
+  <!-- d -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(d) List the number of club member (post = “Member”) for <mark class="kw">each class</mark>.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, COUNT(*)
+FROM ast_club
+WHERE post = 'Member'
+GROUP BY cls;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Filter post = 'Member' first, then GROUP BY cls to count for <mark class="kw">each class</mark>.
+      </div>
+    </div>
+  </div>
+
+  <!-- e -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(e) List the number of students of <mark class="kw">each post</mark>.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT post, COUNT(*)
+FROM ast_club
+GROUP BY post;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GROUP BY post to count students for <mark class="kw">each post</mark>.
+      </div>
+    </div>
+  </div>
+
+  <!-- f -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(f) List the number of students from <mark class="kw">each class</mark>.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, COUNT(*)
+FROM ast_club
+GROUP BY cls;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GROUP BY cls to count students from <mark class="kw">each class</mark>.
+      </div>
+    </div>
+  </div>
+
+  <!-- g -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(g) List the number of students of <mark class="kw">each post</mark> from <mark class="kw">each class</mark>.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, post, COUNT(*)
+FROM ast_club
+GROUP BY cls, post;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GROUP BY both cls and post to get the count for each combination of class and post.
+      </div>
+    </div>
+  </div>
+
+  <!-- h -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(h) List the number of students of <mark class="kw">each sex</mark> from <mark class="kw">each class</mark>.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, sex, COUNT(*)
+FROM ast_club
+GROUP BY cls, sex;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GROUP BY both cls and sex to count students of each sex in each class.
+      </div>
+    </div>
+  </div>
+
+  <!-- i -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(i) List the posts of which there are <mark class="kw">more than three</mark> students.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT post
+FROM ast_club
+GROUP BY post
+HAVING COUNT(*) > 3;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GROUP BY post first, then use HAVING COUNT(*) > 3 to keep only posts with <mark class="kw">more than three</mark> students.
+      </div>
+    </div>
+  </div>
+
+  <!-- j -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(j) List the class in which there are <mark class="kw">more than 10</mark> students in the club.</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls
+FROM ast_club
+GROUP BY cls
+HAVING COUNT(*) > 10;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GROUP BY cls, then HAVING COUNT(*) > 10 to find classes with <mark class="kw">more than 10</mark> students.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Astronomy Club SQL Exercise – Interactive Practice<br>
+    Click any question to show/hide answer & reason
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

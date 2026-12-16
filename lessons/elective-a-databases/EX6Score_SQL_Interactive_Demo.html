@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Score Table SQL Exercise – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 4px; color: var(--primary); font-size: 1.45rem; }
+  .schema {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+  }
+  .sample-toggle {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .sample-table-wrap { display: none; margin-bottom: 16px; }
+  .sample-table-wrap.show { display: block; }
+  table.sample {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.85rem;
+  }
+  table.sample th, table.sample td {
+    border: 1px solid #ccc;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  table.sample th { background: #f1f5f9; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section { display: none; border-top: 1px solid var(--border); background: #f8fafc; }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 12px 16px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  .code-block {
+    background: #1e2937;
+    color: #e2e8f0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.82rem;
+    overflow-x: auto;
+    margin: 6px 0;
+    white-space: pre-wrap;
+  }
+  mark.kw { background: var(--highlight); padding: 1px 3px; border-radius: 3px; font-weight: 600; }
+  footer { text-align: center; margin-top: 24px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Score Table SQL Exercise</h1>
+    <p>Interactive Practice – Click to reveal Answer & Reason</p>
+  </header>
+
+  <div class="schema">
+    <strong>TABLE: score</strong><br>
+    cls CHAR(2), clsno INTEGER, name CHAR(20), sex CHAR(1), test NUMERIC, exam NUMERIC
+  </div>
+
+  <div class="sample-toggle" onclick="document.getElementById('sample').classList.toggle('show')">
+    ▶ Click to show / hide 20 sample records
+  </div>
+  <div id="sample" class="sample-table-wrap">
+    <table class="sample">
+      <tr><th>cls</th><th>clsno</th><th>name</th><th>sex</th><th>test</th><th>exam</th></tr>
+      <tr><td>1A</td><td>1</td><td>Alice Chan</td><td>F</td><td>82</td><td>78</td></tr>
+      <tr><td>1A</td><td>2</td><td>Bob Lee</td><td>M</td><td>65</td><td>70</td></tr>
+      <tr><td>1A</td><td>3</td><td>Cindy Wong</td><td>F</td><td>91</td><td>88</td></tr>
+      <tr><td>1A</td><td>4</td><td>David Cheung</td><td>M</td><td>48</td><td>55</td></tr>
+      <tr><td>1B</td><td>5</td><td>Eva Lam</td><td>F</td><td>76</td><td>80</td></tr>
+      <tr><td>1B</td><td>6</td><td>Frank Ng</td><td>M</td><td>59</td><td>62</td></tr>
+      <tr><td>1B</td><td>7</td><td>Grace Ho</td><td>F</td><td>88</td><td>92</td></tr>
+      <tr><td>1C</td><td>8</td><td>Henry Yip</td><td>M</td><td>42</td><td>48</td></tr>
+      <tr><td>1C</td><td>9</td><td>Ivy Tsang</td><td>F</td><td>95</td><td>90</td></tr>
+      <tr><td>1C</td><td>10</td><td>Jack Ma</td><td>M</td><td>73</td><td>68</td></tr>
+      <tr><td>1D</td><td>11</td><td>Kelly Au</td><td>F</td><td>67</td><td>75</td></tr>
+      <tr><td>1D</td><td>12</td><td>Leo Tang</td><td>M</td><td>54</td><td>51</td></tr>
+      <tr><td>1E</td><td>13</td><td>Mia Chow</td><td>F</td><td>81</td><td>85</td></tr>
+      <tr><td>1E</td><td>14</td><td>Nick Fong</td><td>M</td><td>39</td><td>45</td></tr>
+      <tr><td>2A</td><td>15</td><td>Olivia Poon</td><td>F</td><td>86</td><td>82</td></tr>
+      <tr><td>2A</td><td>16</td><td>Peter Kwok</td><td>M</td><td>71</td><td>74</td></tr>
+      <tr><td>2B</td><td>17</td><td>Queenie Lau</td><td>F</td><td>93</td><td>96</td></tr>
+      <tr><td>2B</td><td>18</td><td>Ray Cheung</td><td>M</td><td>58</td><td>63</td></tr>
+      <tr><td>2C</td><td>19</td><td>Sally Mak</td><td>F</td><td>77</td><td>79</td></tr>
+      <tr><td>2C</td><td>20</td><td>Tom Lai</td><td>M</td><td>46</td><td>52</td></tr>
+    </table>
+  </div>
+
+  <!-- a -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(a) List the <mark class="kw">maximum examination marks</mark> for <mark class="kw">all classes</mark></div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, MAX(exam)
+FROM score
+GROUP BY cls;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Use MAX(exam) with GROUP BY cls to get the highest exam mark for each class.
+      </div>
+    </div>
+  </div>
+
+  <!-- b -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(b) List the <mark class="kw">average test marks</mark> of the <mark class="kw">female</mark> students in class <mark class="kw">1A</mark></div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT AVG(test)
+FROM score
+WHERE cls = '1A' AND sex = 'F';</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Filter class 1A and female first, then calculate AVG(test).
+      </div>
+    </div>
+  </div>
+
+  <!-- c -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(c) List the <mark class="kw">average test marks</mark> of students in <mark class="kw">form 1 classes</mark> (1A, 1B, 1C, 1D, 1E)</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT AVG(test)
+FROM score
+WHERE cls IN ('1A', '1B', '1C', '1D', '1E');</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Use IN to select all form 1 classes, then AVG(test).
+      </div>
+    </div>
+  </div>
+
+  <!-- d -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(d) Count the number of students who have <mark class="kw">passed (>=50) both</mark> test and examination</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT COUNT(*)
+FROM score
+WHERE test >= 50 AND exam >= 50;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Both test and exam must be >= 50 → use AND.
+      </div>
+    </div>
+  </div>
+
+  <!-- e -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(e) List the name of students who have a <mark class="kw">total mark (0.3*test + 0.7*exam) greater than 90</mark></div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT name
+FROM score
+WHERE 0.3*test + 0.7*exam > 90;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Calculate the weighted total directly in the WHERE clause.
+      </div>
+    </div>
+  </div>
+
+  <!-- f -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(f) Count the number of students who have a total mark (0.3*test + 0.7*exam) greater than 90</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT COUNT(*)
+FROM score
+WHERE 0.3*test + 0.7*exam > 90;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Same condition as (e), but use COUNT(*) instead of listing names.
+      </div>
+    </div>
+  </div>
+
+  <!-- g -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(g) List the average examination marks for the classes in which <mark class="kw">all students passing the exam</mark> (exam >=50)</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, AVG(exam)
+FROM score
+GROUP BY cls
+HAVING MIN(exam) >= 50;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        If the minimum exam mark in a class is >= 50, then all students in that class passed.
+      </div>
+    </div>
+  </div>
+
+  <!-- h -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(h) List the number of students who have <mark class="kw">failed in the examination</mark> (<50) in <mark class="kw">each class</mark></div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">SELECT cls, COUNT(*)
+FROM score
+WHERE exam < 50
+GROUP BY cls;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Filter failed students first (exam < 50), then GROUP BY class to count.
+      </div>
+    </div>
+  </div>
+
+  <!-- i -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div class="q-title">(i) Insert a new column “total” ... calculated by 0.3*test + 0.7*exam (two statements)</div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Answer</div>
+        <div class="code-block">ALTER TABLE score ADD total NUMERIC;
+UPDATE score SET total = 0.3*test + 0.7*exam;</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        First add the new column, then update all rows with the calculated total.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Score Table SQL Exercise – Interactive Practice<br>
+    Click any question to show/hide answer & reason
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSE ICT SQL - Old Style Comma Syntax (DSE Favourite)</title>
+<style>
+  body {font-family: Arial; margin:40px; background:#f8fff8; line-height:1.6;}
+  h1 {text-align:center; color:#27ae60; font-size:30px;}
+  .data {background:white; padding:30px; border-radius:15px; box-shadow:0 8px 25px rgba(0,0,0,0.1); margin-bottom:50px;}
+  table {border-collapse:collapse; width:100%; margin:20px 0;}
+  th {background:#27ae60; color:white; padding:15px; font-size:16px;}
+  td {border:1px solid #ddd; padding:12px; text-align:center;}
+  .q {margin:40px 0; padding:30px; background:white; border-radius:15px; box-shadow:0 8px 25px rgba(0,0,0,0.1);}
+  button {padding:15px 40px; background:#27ae60; color:white; border:none; border-radius:10px; cursor:pointer; font-size:18px;}
+  button:hover {background:#219653;}
+  .ans {display:none; margin-top:25px; padding:30px; background:#f0fff0; border-left:8px solid #27ae60; border-radius:12px;}
+  pre {background:#2c3e50; color:#1abc9c; padding:20px; border-radius:10px; overflow-x:auto; font-size:16px;}
+  .tip {background:#fff8e1; padding:15px; border-left:6px solid #ffa500; margin:15px 0; border-radius:8px; font-weight:bold; font-size:15px;}
+  .result table th {background:#3498db;}
+</style>
+</head>
+<body>
+
+<h1>DSE ICT SQL 2025<br><small>Old Style Comma Syntax – 100% DSE Safe</small></h1>
+
+<div class="data">
+  <h2>Sample Data</h2>
+  
+  <h3>SOFTWARE</h3>
+  <table><tr><th>SID</th><th>LTYPE</th><th>NAME</th><th>AMOUNT</th></tr>
+  <tr><td>D012</td><td>0</td><td>DesignX</td><td>25</td></tr>
+  <tr><td>D015</td><td>1</td><td>DesignMaster</td><td>0</td></tr>
+  <tr><td>O365</td><td>1</td><td>Office 365</td><td>0</td></tr>
+  <tr><td>AV01</td><td>0</td><td>Antivirus Pro</td><td>150</td></tr>
+  <tr><td>PY01</td><td>0</td><td>Python IDE</td><td>40</td></tr></table>
+
+  <h3>COMPUTER</h3>
+  <table><tr><th>COMPID</th><th>BRAND</th><th>MODEL</th><th>RNUM</th></tr>
+  <tr><td>W101</td><td>XComp</td><td>XC1000-7</td><td>301</td></tr>
+  <tr><td>W102</td><td>XComp</td><td>XC1000-7</td><td>301</td></tr>
+  <tr><td>W103</td><td>XComp</td><td>XC2000</td><td>303</td></tr>
+  <tr><td>W201</td><td>YTech</td><td>YT-500</td><td>401</td></tr>
+  <tr><td>W202</td><td>YTech</td><td>YT-500</td><td>401</td></tr>
+  <tr><td>W301</td><td>XComp</td><td>XC1000-7</td><td>501</td></tr>
+  <tr><td>W401</td><td>XComp</td><td>XC2000</td><td>401</td></tr></table>
+
+  <h3>INSTALL</h3>
+  <table><tr><th>SID</th><th>COMPID</th></tr>
+  <tr><td>D012</td><td>W101</td></tr><tr><td>D012</td><td>W102</td></tr>
+  <tr><td>D015</td><td>W101</td></tr><tr><td>D015</td><td>W103</td></tr>
+  <tr><td>D015</td><td>W201</td></tr><tr><td>D015</td><td>W401</td></tr>
+  <tr><td>O365</td><td>W101</td></tr><tr><td>O365</td><td>W102</td></tr>
+  <tr><td>O365</td><td>W103</td></tr><tr><td>AV01</td><td>W301</td></tr></table>
+</div>
+
+<div class="q">
+  <strong>a) Total number of software (single-license copies only)</strong>
+  <button onclick="t('a')">Show Answer</button>
+  <div id="a" class="ans">
+    <div class="tip">LTYPE = 1 = site license → 唔使計</div>
+    <pre>SELECT SUM(AMOUNT)
+FROM SOFTWARE
+WHERE LTYPE = 0;</pre>
+    <div class="result"><table><tr><th>Total</th></tr><tr><td>215</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>b) Names of software having site license</strong>
+  <button onclick="t('b')">Show Answer</button>
+  <div id="b" class="ans">
+    <pre>SELECT NAME
+FROM SOFTWARE
+WHERE LTYPE = 1;</pre>
+    <div class="result"><table><tr><th>NAME</th></tr><tr><td>DesignMaster</td></tr><tr><td>Office 365</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>c) List of brands and models</strong>
+  <button onclick="t('c')">Show Answer</button>
+  <div id="c" class="ans">
+    <div class="tip">一定要加 DISTINCT！</div>
+    <pre>SELECT DISTINCT BRAND, MODEL
+FROM COMPUTER;</pre>
+    <div class="result"><table><tr><th>BRAND</th><th>MODEL</th></tr>
+    <tr><td>XComp</td><td>XC1000-7</td></tr><tr><td>XComp</td><td>XC2000</td></tr><tr><td>YTech</td><td>YT-500</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>d) Quantity of each brand-model</strong>
+  <button onclick="t('d')">Show Answer</button>
+  <div id="d" class="ans">
+    <pre>SELECT BRAND, MODEL, COUNT(*)
+FROM COMPUTER
+GROUP BY BRAND, MODEL;</pre>
+    <div class="result"><table><tr><th>BRAND</th><th>MODEL</th><th>COUNT(*)</th></tr>
+    <tr><td>XComp</td><td>XC1000-7</td><td>3</td></tr><tr><td>XComp</td><td>XC2000</td><td>2</td></tr><tr><td>YTech</td><td>YT-500</td><td>2</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>e) Rooms with XComp computers</strong>
+  <button onclick="t('e')">Show Answer</button>
+  <div id="e" class="ans">
+    <div class="tip">要加 DISTINCT！</div>
+    <pre>SELECT DISTINCT RNUM
+FROM COMPUTER
+WHERE BRAND = 'XComp';</pre>
+    <div class="result"><table><tr><th>RNUM</th></tr><tr><td>301</td></tr><tr><td>303</td></tr><tr><td>401</td></tr><tr><td>501</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>f) Number of computers with DesignMaster installed</strong>
+  <button onclick="t('f')">Show Answer</button>
+  <div id="f" class="ans">
+    <pre>SELECT COUNT(*)
+FROM INSTALL, SOFTWARE
+WHERE INSTALL.SID = SOFTWARE.SID
+  AND SOFTWARE.NAME = 'DesignMaster';</pre>
+    <div class="result"><table><tr><th>COUNT(*)</th></tr><tr><td>4</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>g) Number of computers in each room</strong>
+  <button onclick="t('g')">Show Answer</button>
+  <div id="g" class="ans">
+    <pre>SELECT RNUM, COUNT(*)
+FROM COMPUTER
+GROUP BY RNUM
+ORDER BY RNUM;</pre>
+    <div class="result"><table><tr><th>RNUM</th><th>COUNT(*)</th></tr>
+    <tr><td>301</td><td>2</td></tr><tr><td>303</td><td>1</td></tr>tr><tr><td>401</td><td>3</td></tr><tr><td>501</td><td>1</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>h) Software available in Room 401</strong>
+  <button onclick="t('h')">Show Answer</button>
+  <div id="h" class="ans">
+    <pre>SELECT DISTINCT SOFTWARE.NAME
+FROM SOFTWARE, INSTALL, COMPUTER
+WHERE SOFTWARE.SID = INSTALL.SID
+  AND INSTALL.COMPID = COMPUTER.COMPID
+  AND COMPUTER.RNUM = '401';</pre>
+    <div class="result"><table><tr><th>NAME</th></tr><tr><td>DesignMaster</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>i) Rooms with DesignMaster installed</strong>
+  <button onclick="t('i')">Show Answer</button>
+  <div id="i" class="ans">
+    <pre>SELECT DISTINCT COMPUTER.RNUM
+FROM COMPUTER, INSTALL, SOFTWARE
+WHERE COMPUTER.COMPID = INSTALL.COMPID
+  AND INSTALL.SID = SOFTWARE.SID
+  AND SOFTWARE.NAME = 'DesignMaster'
+ORDER BY COMPUTER.RNUM;</pre>
+    <div class="result"><table><tr><th>RNUM</th></tr><tr><td>301</td></tr><tr><td>303</td></tr><tr><td>401</td></tr></table></div>
+  </div>
+</div>
+
+<div class="q">
+  <strong>j) Software in inventory but NOT installed anywhere</strong>
+  <button onclick="t('j')">Show Answer</button>
+  <div id="j" class="ans">
+    <div class="tip">DSE 最愛！LEFT JOIN + IS NULL（或者用 NOT IN 都得）</div>
+    <pre>SELECT SOFTWARE.SID, SOFTWARE.NAME
+FROM SOFTWARE LEFT JOIN INSTALL
+     ON SOFTWARE.SID = INSTALL.SID
+WHERE INSTALL.SID IS NULL;</pre>
+    <div class="result"><table><tr><th>SID</th><th>NAME</th></tr>
+    <tr><td>PY01</td><td>Python IDE</td></tr></table></div>
+  </div>
+</div>
+
+<script>
+function t(id) {
+  var x = document.getElementById(id);
+  x.style.display = (x.style.display === 'block') ? 'none' : 'block';
+}
+</script>
+
+<div style="text-align:center; margin:80px 0; color:#27ae60; font-size:26px;">
+  This is the real DSE style SQL page<br>
+  All answers are written exactly like 5** students!<br>
+  Save now → Full marks in SQL section!
+</div>
+
+</body>
+</html>

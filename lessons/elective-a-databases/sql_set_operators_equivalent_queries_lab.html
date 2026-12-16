@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Set Operators &amp; Equivalent Queries Lab (M3B-12: UNION, INTERSECT, MINUS &amp; 2004-ASL-CA-PaperI-Q10)</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --paper: #ffffff;
+    --paper-warm: #fffdf7;
+    --border: #cbd5e1;
+    --border-dark: #334155;
+    --text: #0f172a;
+    --muted: #475569;
+    --tb-green: #2e8540;
+    --tb-green-bg: #eaf6ed;
+    --first-blue: #1d70b8;
+    --first-bg: #eef6fc;
+    --second-pink: #c2185b;
+    --second-bg: #fdf0f5;
+    --both-purple: #6d28d9;
+    --both-bg: #f3e8ff;
+    --sql-red: #c91c1c;
+    --sql-blue: #1d4ed8;
+    --sql-green: #047857;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --radius: 12px;
+    --shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  code, pre, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+  }
+
+  /* Header & Global Navigation */
+  .app-header {
+    background: #0f172a;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+  .header-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--tb-green), var(--first-blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .m3b-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(46, 133, 64, 0.28);
+    color: #86efac;
+    border: 1px solid rgba(134, 239, 172, 0.4);
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-bottom: 2px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .app-title span { color: #fde047; }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .hdr-btn {
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hdr-btn:hover { background: #334155; }
+  .hdr-btn.mode-teacher {
+    background: #065f46;
+    border-color: #10b981;
+    color: #ecfdf5;
+  }
+  .hdr-btn.mode-student {
+    background: #92400e;
+    border-color: #f59e0b;
+    color: #fffbeb;
+  }
+  .hdr-btn.db-ref {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    border: none;
+    font-weight: 800;
+  }
+
+  /* 4 Main Tabs */
+  .nav-wrap {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-tabs {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 920px) {
+    .nav-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 540px) {
+    .nav-tabs { grid-template-columns: 1fr; }
+  }
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .nav-tab:hover { background: var(--tb-green-bg); border-color: #86efac; color: #166534; }
+  .nav-tab.active {
+    background: var(--tb-green);
+    color: #fff;
+    border-color: #1e6b30;
+    box-shadow: 0 3px 8px rgba(46, 133, 64, 0.25);
+  }
+  .nav-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nav-tab.active .nav-num {
+    background: #ffffff;
+    color: var(--tb-green);
+  }
+
+  /* Layout & Cards */
+  .container {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 20px 18px 54px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeUp 0.2s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-textbook {
+    background: var(--paper-warm);
+    border: 1.5px solid #cbd5e1;
+  }
+
+  /* Textbook Section Headings (3.3, A, C, D) */
+  .tb-sec-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .tb-green-tag {
+    background: var(--tb-green);
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 3px 11px;
+    border-radius: 4px 10px 10px 4px;
+    letter-spacing: 0.03em;
+    display: inline-block;
+  }
+  .tb-sec-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    color: #1e293b;
+    letter-spacing: 0.01em;
+  }
+
+  /* Textbook Classic Bordered Tables */
+  .tb-table-title {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  table.tb-tbl {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    background: #fff;
+  }
+  table.tb-tbl th, table.tb-tbl td {
+    border: 1.5px solid #334155;
+    padding: 5px 9px;
+    text-align: center;
+  }
+  table.tb-tbl th {
+    background: #d8dde6;
+    color: #1e293b;
+    font-weight: 800;
+    font-size: 12.5px;
+  }
+  .row-shared-03517 {
+    background: #fef9c3;
+    transition: background 0.15s;
+  }
+  .row-shared-03517:hover {
+    background: #fde047 !important;
+  }
+
+  /* Buttons & Switchers */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #eff6ff; border-color: #93c5fd; }
+  .btn.active-op {
+    background: var(--tb-green);
+    color: #fff;
+    border-color: #166534;
+    box-shadow: 0 2px 6px rgba(46, 133, 64, 0.28);
+  }
+  .btn-trap-toggle {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+  }
+  .btn-trap-toggle.active-trap {
+    background: #dc2626;
+    border-color: #991b1b;
+    color: #fff;
+  }
+  .btn-primary { background: #1d4ed8; color: #fff; border-color: #1e40af; }
+  .btn-primary:hover { background: #1e40af; color: #fff; }
+  .btn-green { background: #059669; color: #fff; border-color: #047857; }
+  .btn-green:hover { background: #047857; color: #fff; }
+  .btn-amber { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+  .btn-amber:hover { background: #d97706; color: #fff; }
+
+  /* Under-Bracketed Photo-Style SQL Query Display */
+  .bracket-sql-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin: 14px 0 18px;
+  }
+  .sql-part-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sql-part-code {
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    letter-spacing: 0.01em;
+  }
+  .sql-part-blue { color: var(--first-blue); }
+  .sql-part-pink { color: var(--second-pink); }
+
+  .under-bracket {
+    width: 100%;
+    height: 10px;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    position: relative;
+    margin-top: 2px;
+  }
+  .under-bracket::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    width: 2px;
+    height: 8px;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+  .under-bracket-label {
+    margin-top: 9px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .op-mid-pill {
+    font-size: 15px;
+    font-weight: 900;
+    color: #4c1d95;
+    background: #ede9fe;
+    border: 1.5px solid #c4b5fd;
+    padding: 4px 12px;
+    border-radius: 7px;
+    align-self: flex-start;
+  }
+
+  /* 3-Character Stick Figure Textbook Stage */
+  .photo-stage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 16px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  @media (max-width: 900px) {
+    .photo-stage-grid { grid-template-columns: 1fr; }
+  }
+  .char-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+  }
+  .char-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .speech-oval {
+    position: relative;
+    background: #ffffff;
+    border: 1.8px solid #334155;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    max-width: 260px;
+  }
+  .speech-oval::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 32px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-right: 1.8px solid #334155;
+    border-bottom: 1.8px solid #334155;
+    transform: rotate(45deg);
+  }
+  .mini-tbl-wrap { min-width: 128px; }
+  .mini-caption {
+    font-size: 11.5px;
+    font-weight: 900;
+    margin-bottom: 3px;
+    letter-spacing: 0.03em;
+  }
+  table.mini-tbl {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+    background: #fff;
+  }
+  table.mini-tbl th, table.mini-tbl td {
+    border: 1.5px solid #334155;
+    padding: 4px 10px;
+    text-align: center;
+  }
+  table.mini-tbl th {
+    background: #d8dde6;
+    color: #334155;
+    font-weight: 800;
+    font-size: 12px;
+  }
+  .txt-blue { color: var(--first-blue); font-weight: 700; }
+  .txt-pink { color: var(--second-pink); font-weight: 700; }
+  .txt-purple { color: var(--both-purple); font-weight: 800; background: #f5f3ff; }
+
+  .mini-row-click { cursor: pointer; transition: background 0.12s; }
+  .mini-row-click:hover { background: #fef9c3 !important; }
+  .mini-row-active {
+    background: #fde047 !important;
+    outline: 2px solid #ca8a04;
+    outline-offset: -2px;
+  }
+
+  /* Venn Diagram Box */
+  .venn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /* Equivalence & Notes Grid */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .three-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  .sql-method-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sql-method-card.m-red { border-top: 4px solid var(--sql-red); }
+  .sql-method-card.m-blue { border-top: 4px solid var(--sql-blue); }
+  .sql-method-card.m-green { border-top: 4px solid var(--sql-green); }
+
+  .sql-pre {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.48;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  .sql-pre.c-red { color: var(--sql-red); }
+  .sql-pre.c-blue { color: var(--sql-blue); }
+  .sql-pre.c-green { color: var(--sql-green); }
+
+  .same-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .trap-alert {
+    background: #fef2f2;
+    border: 1.5px solid #f87171;
+    color: #7f1d1d;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    margin-top: 12px;
+  }
+  .note-callout {
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    margin-top: 12px;
+  }
+
+  /* Tab 3 Database Row Highlighting */
+  .hl-match { background: #dcfce7 !important; font-weight: 700; outline: 2px solid #16a34a; outline-offset: -2px; }
+  .hl-second { background: #fce7f3 !important; font-weight: 700; outline: 2px solid #db2777; outline-offset: -2px; }
+  .hl-both { background: #ede9fe !important; font-weight: 800; outline: 2px solid #7c3aed; outline-offset: -2px; }
+  .hl-excluded { background: #fee2e2 !important; color: #991b1b; opacity: 0.72; }
+
+  /* Student Mode Blur/Gate */
+  .student-shield {
+    border: 2px dashed #f59e0b;
+    background: #fffbeb;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* Timeline Visualizer in Q10(e) */
+  .timeline-track {
+    position: relative;
+    height: 36px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin: 6px 0 12px;
+    overflow: hidden;
+  }
+  .timeline-window {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(239, 68, 68, 0.16);
+    border-left: 2px dashed #dc2626;
+    border-right: 2px dashed #dc2626;
+    pointer-events: none;
+  }
+  .timeline-bar {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 0 6px;
+  }
+
+  /* Modal Slide-Over for Reference Database */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 1060px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Quiz Options */
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 13px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .quiz-opt:hover { background: #f8fafc; border-color: #64748b; }
+  .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+  .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+  .table-scroll { overflow-x: auto; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- STICKY HEADER                                                         -->
+<!-- ===================================================================== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-box">
+      <div class="brand-icon mono">SET</div>
+      <div>
+        <span class="m3b-pill">M3B(12) • Relational Databases &amp; SQL</span>
+        <h1 class="app-title">SQL Set Operators &amp; Equivalent Queries Lab <span>(UNION, INTERSECT, MINUS &amp; Q10)</span></h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-mode-toggle" class="hdr-btn mode-teacher">
+        👨‍🏫 Teacher Mode (Answers Visible)
+      </button>
+      <button type="button" id="btn-open-db-modal" class="hdr-btn db-ref">
+        🗄️ Reference: Q10 Sample Database (MEM, FAC, RES)
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-wrap">
+    <nav class="nav-tabs" id="main-nav">
+      <button type="button" class="nav-tab active" data-tab="1">
+        <span class="nav-num">1</span>
+        <span>Photo-Style Set Operators (UNION / INTERSECT / MINUS)</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="2">
+        <span class="nav-num">2</span>
+        <span>Same Result, Different SQL! (Equivalence Guide)</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="3">
+        <span class="nav-num">3</span>
+        <span>Class Practice: 2004-ASL-CA-PaperI-Q10 (a–e)</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="4">
+        <span class="nav-num">4</span>
+        <span>Exam Traps &amp; Quick Quiz</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- =================================================================== -->
+  <!-- TAB 1: PHOTO-STYLE SET OPERATORS (TEXTBOOK 3.3 COMBINING RESULTS)   -->
+  <!-- =================================================================== -->
+  <section id="tab-1" class="tab-pane active">
+    <div class="card card-textbook">
+      <div class="tb-sec-header">
+        <span class="tb-green-tag">3.3</span>
+        <h2 class="tb-sec-title">Combining Results</h2>
+      </div>
+      <p style="margin:0 0 12px; font-size:14.5px; color:#334155;">
+        Sometimes we want to combine the results from two queries. For example, we have two tables storing the data of students: <code class="mono" style="font-weight:700;">STUDENT</code> and <code class="mono" style="font-weight:700;">STUDENT2</code>.
+        <span style="background:#fef9c3; color:#854d0e; padding:2px 8px; border-radius:6px; font-size:12.5px; font-weight:700; margin-left:6px;">
+          👀 Look closely at ID 03517 in both tables: NAME is "Ben" in STUDENT, but "Benz" in STUDENT2!
+        </span>
+      </p>
+
+      <!-- Two Source Tables Side by Side -->
+      <div class="two-col">
+        <div class="table-scroll">
+          <div class="tb-table-title mono" style="color:var(--first-blue);">STUDENT</div>
+          <table class="tb-tbl mono" id="t1-src-student">
+            <thead>
+              <tr><th>SID</th><th>NAME</th><th>SEX</th><th>CLASS</th><th>SCORE</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <div class="tb-table-title mono" style="color:var(--second-pink);">STUDENT2</div>
+          <table class="tb-tbl mono" id="t1-src-student2">
+            <thead>
+              <tr><th>STUDENTID</th><th>NAME</th><th>SEX</th><th>CLASS</th><th>DOB</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Operator Switcher & Multi-Column Exam Trap Toggle -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
+        <div>
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">
+            1. Choose Set Operator (Textbook Sections A, C, D)
+          </div>
+          <div class="btn-row" id="op-btn-group">
+            <button type="button" class="btn active-op" data-op="UNION">[A] UNION</button>
+            <button type="button" class="btn" data-op="UNION_ALL">[A+] UNION ALL</button>
+            <button type="button" class="btn" data-op="INTERSECT">[C] INTERSECT</button>
+            <button type="button" class="btn" data-op="MINUS">[D] EXCEPT / MINUS</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">
+            2. Selected Columns &amp; Table Order
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-trap-toggle" id="btn-toggle-name-col">
+              🔹 Currently: Select ID Only (Click to test + NAME Exam Trap!)
+            </button>
+            <button type="button" class="btn hidden" id="btn-swap-minus">
+              ⇄ Swap Order (STUDENT2 MINUS STUDENT)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Photo-Style Textbook Stage -->
+      <div style="margin-top:16px;">
+        <div class="tb-sec-header">
+          <span class="tb-green-tag" id="op-badge-letter">A</span>
+          <h3 class="tb-sec-title" id="op-heading-title">UNION</h3>
+        </div>
+        <p id="op-desc-text" style="margin:4px 0 12px; font-size:14.5px; color:#1e293b;"></p>
+
+        <!-- Under-Bracketed Color SQL Statement -->
+        <div class="bracket-sql-stage" id="op-bracket-sql"></div>
+
+        <!-- Student Mode Gate or Visible Stage -->
+        <div id="t1-student-gate" class="student-shield hidden">
+          <div style="font-weight:800; font-size:15px; color:#92400e; margin-bottom:8px;">
+            🎓 Student Mode: Predict how many rows will appear in <code>SQL Result</code> before revealing!
+          </div>
+          <button type="button" class="btn btn-amber" id="btn-t1-reveal">👁️ Reveal Stick-Figure Result &amp; Venn Diagram</button>
+        </div>
+
+        <div id="t1-visual-answer-wrap">
+          <div style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:8px;">
+            👆 <em>Tip: Click any row in the left or right mini table below to trace what happens to it in <strong>SQL Result</strong>!</em>
+          </div>
+
+          <!-- 3-Column Stick Figure + Speech Bubble + Mini Table Stage -->
+          <div class="photo-stage-grid">
+            <!-- Left Character (first result) -->
+            <div class="char-panel">
+              <div class="speech-oval mono" id="char-left-speech">SID...</div>
+              <div class="char-row">
+                <div class="mini-tbl-wrap" id="char-left-table"></div>
+                <div id="char-left-svg"></div>
+              </div>
+            </div>
+
+            <!-- Middle Character (SQL Result) -->
+            <div class="char-panel" style="border-style:solid; border-color:#94a3b8; background:#fcfcff;">
+              <div class="speech-oval" id="char-mid-speech">Uh!</div>
+              <div class="char-row">
+                <div class="mini-tbl-wrap" id="char-mid-table"></div>
+                <div id="char-mid-svg"></div>
+              </div>
+              <div id="t1-trace-msg" style="margin-top:10px; font-size:12.5px; font-weight:700; color:#1e40af; text-align:center;"></div>
+            </div>
+
+            <!-- Right Character (second result) -->
+            <div class="char-panel">
+              <div class="speech-oval mono" id="char-right-speech">STUDENTID...</div>
+              <div class="char-row">
+                <div id="char-right-svg"></div>
+                <div class="mini-tbl-wrap" id="char-right-table"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Venn Diagram -->
+          <div class="venn-wrap">
+            <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">
+              Set Theory Venn Diagram View
+            </div>
+            <div id="t1-venn-box" style="width:100%; max-width:440px;"></div>
+          </div>
+        </div>
+
+        <!-- Textbook Bottom Notes -->
+        <div class="note-callout" id="op-bottom-note"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 2: SAME RESULT, DIFFERENT SQL! (EQUIVALENCE MATRIX)             -->
+  <!-- =================================================================== -->
+  <section id="tab-2" class="tab-pane">
+    <div class="card" style="background:linear-gradient(135deg, #1e3a8a, #065f46); color:#fff; border:none;">
+      <span class="m3b-pill" style="background:rgba(253,224,71,0.2); color:#fde047; border-color:rgba(253,224,71,0.45);">Key Exam Insight</span>
+      <h2 style="margin:6px 0; font-size:21px; font-weight:900;">Why Do Marking Schemes Show 2 or 3 Different SQL Queries?</h2>
+      <p style="margin:0; font-size:14.5px; color:#e2e8f0; max-width:940px;">
+        In SQL, <strong>Set Operators (<code>INTERSECT</code>, <code>MINUS</code>)</strong>, <strong>Sub-queries (<code>IN</code>, <code>NOT IN</code>)</strong>, and <strong>Table Joins (<code>Self-Join</code>, <code>LEFT JOIN ... IS NULL</code>)</strong> can solve the exact same problem and produce the <strong>exact same result table</strong>! Compare the 3 patterns from <code class="mono">2004-ASL-CA-PaperI-Q10</code> below.
+      </p>
+    </div>
+
+    <!-- EQUIVALENCE CASE 1: INTERSECT vs IN vs SELF-JOIN -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="same-badge">🔄 Pattern 1 • 3 Queries = Exact Same Result</span>
+          <h3 style="margin:6px 0 2px; font-size:18px;">"Both Conditions Across Different Rows" — Q10(d): Dates where BOTH S01 AND S02 are reserved</h3>
+        </div>
+        <div class="mini-tbl-wrap">
+          <table class="mini-tbl mono">
+            <thead><tr><th>SQL Result: UDATE</th></tr></thead>
+            <tbody>
+              <tr><td class="txt-purple">10/09/03</td></tr>
+              <tr><td class="txt-purple">21/09/03</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <div class="sql-method-card m-blue">
+          <div>
+            <strong style="color:var(--sql-blue); font-size:14px;">Method 1: Using INTERSECT (Set Operator)</strong>
+            <pre class="sql-pre c-blue mono">SELECT UDATE FROM RES
+WHERE FCODE = "S01"
+INTERSECT
+SELECT UDATE FROM RES
+WHERE FCODE = "S02"</pre>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            ✅ <strong>No <code>DISTINCT</code> needed!</strong> Set operators (<code>UNION</code>, <code>INTERSECT</code>, <code>MINUS</code>) automatically remove duplicate rows.
+          </div>
+        </div>
+
+        <div class="sql-method-card m-red">
+          <div>
+            <strong style="color:var(--sql-red); font-size:14px;">Method 2: Using IN Sub-query</strong>
+            <pre class="sql-pre c-red mono">SELECT DISTINCT UDATE FROM RES
+WHERE FCODE = "S01"
+  AND UDATE IN (
+    SELECT UDATE FROM RES
+    WHERE FCODE = "S02"
+  )</pre>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            ⚠️ <strong>Needs <code>DISTINCT</code>!</strong> If <code>S01</code> is booked twice on the same date (morning &amp; afternoon), the outer query would list that date twice without <code>DISTINCT</code>.
+          </div>
+        </div>
+
+        <div class="sql-method-card m-green">
+          <div>
+            <strong style="color:var(--sql-green); font-size:14px;">Method 3: Using Self-Join (Table-join)</strong>
+            <pre class="sql-pre c-green mono">SELECT DISTINCT A.UDATE
+FROM RES A, RES B
+WHERE (A.FCODE = "S01")
+  AND (B.FCODE = "S02")
+  AND (A.UDATE = B.UDATE)</pre>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            ⚠️ <strong>NeedsAliases <code>A</code>, <code>B</code> + <code>DISTINCT</code>!</strong> Pairs an <code>S01</code> row in copy <code>A</code> with an <code>S02</code> row in copy <code>B</code> sharing the same <code>UDATE</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="trap-alert">
+        <strong>🚨 Common Student Mistake: Why does <code>SELECT UDATE FROM RES WHERE FCODE = "S01" AND FCODE = "S02"</code> fail?</strong><br>
+        <code>WHERE</code> checks <strong>one row at a time</strong>. A single row in <code>RES</code> only has ONE <code>FCODE</code> value—it can never be <code>"S01"</code> and <code>"S02"</code> at the same time, so it ALWAYS returns <strong>0 rows (Empty set)</strong>!
+      </div>
+    </div>
+
+    <!-- EQUIVALENCE CASE 2: MINUS vs NOT IN vs LEFT JOIN IS NULL -->
+    <div class="card">
+      <span class="same-badge">🔄 Pattern 2 • Exclusion / Unmatched Records</span>
+      <h3 style="margin:6px 0 10px; font-size:18px;">"In Set A, But NOT in Set B" — Comparing <code>MINUS</code>, <code>NOT IN</code>, and <code>LEFT JOIN ... IS NULL</code></h3>
+
+      <div class="three-col">
+        <div class="sql-method-card m-blue">
+          <div>
+            <strong style="color:var(--sql-blue); font-size:14px;">Approach A: MINUS / EXCEPT</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Best when both queries return the exact same column(s) (e.g. Q10e <code>FCODE</code>):</div>
+            <pre class="sql-pre c-blue mono">SELECT FCODE FROM FAC
+WHERE FCODE LIKE "Q%"
+MINUS
+SELECT FCODE FROM RES
+WHERE FCODE LIKE "Q%" AND ...</pre>
+          </div>
+          <div style="font-size:12.5px; color:#1e3a8a; background:#eff6ff; padding:7px 9px; border-radius:6px;">
+            💡 <strong>Watch out in Q10(b):</strong> You cannot write <code>SELECT MNAME FROM MEM MINUS SELECT MNAME FROM RES</code> because <code>RES</code> does NOT have an <code>MNAME</code> column!
+          </div>
+        </div>
+
+        <div class="sql-method-card m-red">
+          <div>
+            <strong style="color:var(--sql-red); font-size:14px;">Approach B: NOT IN (Sub-query)</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Works in BOTH Q10(e) and Q10(b) (outer selects <code>MNAME</code>, inner checks <code>MEMID</code>!):</div>
+            <pre class="sql-pre c-red mono">SELECT MNAME FROM MEM
+WHERE MEMID NOT IN (
+  SELECT MEMID FROM RES
+)</pre>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            Outputs Q10(b): <strong>Ho Mei Ling, Cheung Ka Ho</strong><br>
+            Outputs Q10(e): <strong>Q02, Q04</strong>
+          </div>
+        </div>
+
+        <div class="sql-method-card m-green">
+          <div>
+            <strong style="color:var(--sql-green); font-size:14px;">Approach C: LEFT JOIN + IS NULL</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Classic Outer Join solution for Q10(b) unmatched members:</div>
+            <pre class="sql-pre c-green mono">SELECT M.MNAME
+FROM MEM M
+LEFT JOIN RES R
+  ON M.MEMID = R.MEMID
+WHERE R.MEMID IS NULL</pre>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);">
+            Preserves all members in <code>MEM</code>; unmatched rows get <code>NULL</code> in <code>R.MEMID</code>. (Remember: write <code>IS NULL</code>, never <code>= NULL</code>!)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EQUIVALENCE CASE 3: TABLE JOIN + DISTINCT vs IN SUBQUERY -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="same-badge">🔄 Pattern 3 • Parent Lookup by Child Records</span>
+          <h3 style="margin:6px 0 2px; font-size:18px;">Q10(a): Members (without duplicates) who reserved facilities on 21/09/03</h3>
+        </div>
+        <button type="button" class="btn btn-trap-toggle" id="btn-toggle-distinct-demo">
+          🧪 Click to Test: What if we FORGET "DISTINCT" in Table Join?
+        </button>
+      </div>
+
+      <div class="two-col">
+        <div class="sql-method-card m-red">
+          <div>
+            <strong style="color:var(--sql-red); font-size:14px;">Using Table Join (Requires <code id="distinct-kw-badge">DISTINCT</code>)</strong>
+            <pre class="sql-pre c-red mono" id="distinct-sql-preview">SELECT DISTINCT M.MNAME
+FROM MEM M, RES R
+WHERE (M.MEMID = R.MEMID)
+  AND (YEAR(R.UDATE)=2003)
+  AND (MONTH(R.UDATE)=9)
+  AND (DAY(R.UDATE)=21)</pre>
+          </div>
+          <div id="distinct-join-output"></div>
+        </div>
+
+        <div class="sql-method-card m-blue">
+          <div>
+            <strong style="color:var(--sql-blue); font-size:14px;">Using Sub-query (<code>IN</code> tests each <code>MEM</code> row once)</strong>
+            <pre class="sql-pre c-blue mono">SELECT MNAME FROM MEM
+WHERE MEMID IN (
+  SELECT MEMID FROM RES
+  WHERE (YEAR(R.UDATE)=2003)
+    AND (MONTH(R.UDATE)=9)
+    AND (DAY(R.UDATE)=21)
+)</pre>
+          </div>
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:4px;">Result (2 unique rows, because MEMID is unique in MEM):</div>
+            <table class="mini-tbl mono" style="max-width:240px;">
+              <thead><tr><th>MNAME</th></tr></thead>
+              <tbody><tr><td>Chan Po Po</td></tr><tr><td>Wong Tai Man</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 3: CLASS PRACTICE (2004-ASL-CA-PaperI-Q10) INTERACTIVE LAB      -->
+  <!-- =================================================================== -->
+  <section id="tab-3" class="tab-pane">
+    <!-- Problem Scenario & Collapsible 3-Table Sample Database -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <span class="m3b-pill" style="background:#dbeafe; color:#1e40af; border-color:#93c5fd;">M3B(12) Worksheet</span>
+          <h2 style="margin:4px 0; font-size:19px; font-weight:900;">Class Practice (2004-ASL-CA-PaperI-Q10) — Recreation Centre Database</h2>
+          <p style="margin:0; font-size:13.5px; color:var(--muted); max-width:850px;">
+            A recreation centre provides leisure facilities (tennis courts, soccer pitches, barbecue sites) daily from <strong>9 a.m. to 11 p.m.</strong> <code class="mono">RES</code> stores reservations by members in <strong>2003</strong>.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-clear-q10-hl">✕ Clear Table Highlights</button>
+          <button type="button" class="btn btn-primary" id="btn-toggle-q10-db">🔼 Collapse Sample Tables</button>
+        </div>
+      </div>
+
+      <div id="q10-db-panel" style="margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0;">
+        <div id="q10-hl-banner" class="note-callout hidden" style="margin:0 0 12px; padding:8px 12px;"></div>
+        <div style="display:grid; grid-template-columns: 1fr 1.2fr 1.8fr; gap:14px; align-items:start;" class="q10-tables-grid">
+          <style>
+            @media (max-width: 1020px) { .q10-tables-grid { grid-template-columns: 1fr !important; } }
+          </style>
+          <!-- MEM -->
+          <div class="table-scroll">
+            <div class="tb-table-title mono">Table: MEM (5 members)</div>
+            <table class="tb-tbl mono" id="q10-tbl-mem">
+              <thead><tr><th>MEMID</th><th>MNAME</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <!-- FAC -->
+          <div class="table-scroll">
+            <div class="tb-table-title mono">Table: FAC (7 facilities)</div>
+            <table class="tb-tbl mono" id="q10-tbl-fac">
+              <thead><tr><th>FCODE</th><th>FTYPE</th><th>RATE ($/hr)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <!-- RES -->
+          <div class="table-scroll">
+            <div class="tb-table-title mono">Table: RES (12 reservations in 2003)</div>
+            <table class="tb-tbl mono" id="q10-tbl-res">
+              <thead><tr><th>#</th><th>MEMID</th><th>FCODE</th><th>UDATE</th><th>START</th><th>END</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-question Selector Bar -->
+    <div class="card" style="padding:12px 16px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="btn-row" id="q10-subnav">
+          <button type="button" class="btn active-op" data-qsub="a">(a) 21/09 Members [3m]</button>
+          <button type="button" class="btn" data-qsub="b">(b) Unreserved Members [3m]</button>
+          <button type="button" class="btn" data-qsub="c">(c) Sept Bill &gt; $1000 [5m]</button>
+          <button type="button" class="btn" data-qsub="d">(d) Both S01 &amp; S02 (INTERSECT) [4m]</button>
+          <button type="button" class="btn" data-qsub="e">(e) Free BBQ 6–9pm (MINUS) [5m]</button>
+          <button type="button" class="btn btn-amber" data-qsub="all">📜 Show All (a)–(e)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Container for Q10 (a)-(e) Cards -->
+    <div id="q10-questions-container"></div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 4: EXAM TRAPS & QUICK QUIZ                                      -->
+  <!-- =================================================================== -->
+  <section id="tab-4" class="tab-pane">
+    <div class="card" style="background:linear-gradient(135deg, #0f172a, #1e3a8a); color:#fff; border:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <span class="m3b-pill">5-Question Mastery Check</span>
+          <h2 style="margin:4px 0; font-size:20px; font-weight:900;">Exam Traps &amp; Set Operator Quick Quiz</h2>
+          <p style="margin:0; font-size:14px; color:#cbd5e1;">Test your understanding of <code>UNION</code>, <code>INTERSECT</code>, <code>MINUS</code>, multi-column matching traps, and time-overlap logic!</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.12); padding:10px 16px; border-radius:10px; text-align:center;">
+          <div style="font-size:11px; text-transform:uppercase; color:#fde047; font-weight:800;">Current Score</div>
+          <div class="mono" style="font-size:22px; font-weight:900;" id="quiz-score-box">0 / 5</div>
+          <button type="button" class="btn" id="btn-reset-quiz" style="padding:3px 9px; font-size:11.5px; margin-top:4px;">↺ Reset Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-list-container"></div>
+  </section>
+
+</main>
+
+<!-- ===================================================================== -->
+<!-- REFERENCE DATABASE MODAL (MEM, FAC, RES SCHEMA + SAMPLE DATA)         -->
+<!-- ===================================================================== -->
+<div class="modal-backdrop" id="db-modal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid #e2e8f0; margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0; font-size:18px; font-weight:900;">🗄️ 2004-ASL-CA-PaperI-Q10 Schema &amp; Sample Data Reference</h3>
+        <div style="font-size:13px; color:var(--muted);">Recreation Centre open daily 9 a.m. (9) to 11 p.m. (23). All reservations in <code>RES</code> are in 2003.</div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-close-db-modal">✕ Close</button>
+    </div>
+
+    <div class="three-col" style="margin-bottom:16px;">
+      <div>
+        <div class="tb-table-title mono">Schema: MEM</div>
+        <table class="tb-tbl" style="font-size:12.5px;">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">MEMID</td><td>Char(6)</td><td>Member ID (e.g. 123456)</td></tr>
+            <tr><td class="mono">MNAME</td><td>Char(20)</td><td>Member Name</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="tb-table-title mono">Schema: FAC</div>
+        <table class="tb-tbl" style="font-size:12.5px;">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">FCODE</td><td>Char(3)</td><td>Facility Code (T02, S01, Q01...)</td></tr>
+            <tr><td class="mono">FTYPE</td><td>Char(30)</td><td>Type of facility</td></tr>
+            <tr><td class="mono">RATE</td><td>Numeric</td><td>Charge per hour ($)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="tb-table-title mono">Schema: RES</div>
+        <table class="tb-tbl" style="font-size:12.5px;">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">MEMID</td><td>Char(6)</td><td>Member ID</td></tr>
+            <tr><td class="mono">FCODE</td><td>Char(3)</td><td>Facility Code</td></tr>
+            <tr><td class="mono">UDATE</td><td>Date</td><td>Date of use (DD/MM/YY)</td></tr>
+            <tr><td class="mono">START</td><td>Numeric</td><td>Start hour (e.g. 11 = 11am)</td></tr>
+            <tr><td class="mono">END</td><td>Numeric</td><td>End hour (e.g. 14 = 2pm)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="modal-tables-clone"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. DATASETS (TEXTBOOK 3.3 + Q10 RECREATION CENTRE)
+  // =========================================================================
+  const STUDENT_1 = [
+    { id: "03493", name: "Ada",  sex: "F", cls: "3A", score: 0 },
+    { id: "03496", name: "Clem", sex: "F", cls: "3B", score: 89 },
+    { id: "03505", name: "Eva",  sex: "F", cls: "3B", score: 83 },
+    { id: "03506", name: "Gabe", sex: "M", cls: "3C", score: 47 },
+    { id: "03510", name: "Finn", sex: "M", cls: "3B", score: 35 },
+    { id: "03513", name: "Dio",  sex: "M", cls: "3C", score: 67 },
+    { id: "03517", name: "Ben",  sex: "M", cls: "3A", score: 86 }
+  ];
+
+  const STUDENT_2 = [
+    { id: "03517", name: "Benz", sex: "M", cls: "3A", dob: "2015-05-12" },
+    { id: "03518", name: "Xing", sex: "M", cls: "3A", dob: "2015-05-01" },
+    { id: "03519", name: "Yen",  sex: "F", cls: "3B", dob: "2015-01-05" },
+    { id: "03520", name: "Zack", sex: "M", cls: "3D", dob: "2015-02-15" }
+  ];
+
+  const MEM = [
+    { memid: "123456", mname: "Chan Po Po" },
+    { memid: "234567", mname: "Wong Tai Man" },
+    { memid: "345678", mname: "Lee Siu Ming" },
+    { memid: "456789", mname: "Ho Mei Ling" },
+    { memid: "567890", mname: "Cheung Ka Ho" }
+  ];
+
+  const FAC = [
+    { fcode: "T02", ftype: "Tennis Court",    rate: 40 },
+    { fcode: "S01", ftype: "Soccer Pitch 1",  rate: 200 },
+    { fcode: "S02", ftype: "Soccer Pitch 2",  rate: 200 },
+    { fcode: "Q01", ftype: "Barbecue Site 1", rate: 50 },
+    { fcode: "Q02", ftype: "Barbecue Site 2", rate: 50 },
+    { fcode: "Q03", ftype: "Barbecue Site 3", rate: 50 },
+    { fcode: "Q04", ftype: "Barbecue Site 4", rate: 50 }
+  ];
+
+  const RES = [
+    { no: 1,  memid: "123456", fcode: "S01", udate: "10/09/03", month: 9,  day: 10, start: 10, end: 14 },
+    { no: 2,  memid: "345678", fcode: "S02", udate: "10/09/03", month: 9,  day: 10, start: 14, end: 16 },
+    { no: 3,  memid: "234567", fcode: "S01", udate: "15/09/03", month: 9,  day: 15, start: 18, end: 21 },
+    { no: 4,  memid: "234567", fcode: "Q04", udate: "15/09/03", month: 9,  day: 15, start: 18, end: 21 },
+    { no: 5,  memid: "123456", fcode: "T02", udate: "21/09/03", month: 9,  day: 21, start: 10, end: 12 },
+    { no: 6,  memid: "123456", fcode: "Q01", udate: "21/09/03", month: 9,  day: 21, start: 17, end: 20 },
+    { no: 7,  memid: "123456", fcode: "Q03", udate: "21/09/03", month: 9,  day: 21, start: 19, end: 22 },
+    { no: 8,  memid: "234567", fcode: "S01", udate: "21/09/03", month: 9,  day: 21, start: 13, end: 16 },
+    { no: 9,  memid: "234567", fcode: "S02", udate: "21/09/03", month: 9,  day: 21, start: 16, end: 19 },
+    { no: 10, memid: "234567", fcode: "Q02", udate: "21/09/03", month: 9,  day: 21, start: 15, end: 18 },
+    { no: 11, memid: "345678", fcode: "S02", udate: "25/09/03", month: 9,  day: 25, start: 9,  end: 11 },
+    { no: 12, memid: "123456", fcode: "T02", udate: "31/12/03", month: 12, day: 31, start: 11, end: 14 }
+  ];
+
+  // Global App State
+  let teacherMode = true;
+  let t1RevealedInStudent = false;
+  const q10Revealed = { a: false, b: false, c: false, d: false, e: false };
+
+  // =========================================================================
+  // 2. REUSABLE SVG STICK-FIGURE & VENN DIAGRAM GENERATORS
+  // =========================================================================
+  function makeStickFigureSVG(kind) {
+    // kind: 'left' (blue right-pointing arm), 'right' (pink left-pointing arm), 'mid' (blue+pink folded arms)
+    let arms = "";
+    if (kind === "left") {
+      arms =
+        '<path d="M32 42 L18 52 L11 43" fill="none" stroke="#1d70b8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M32 42 L42 66" fill="none" stroke="#111827" stroke-width="4.2" stroke-linecap="round"/>';
+    } else if (kind === "right") {
+      arms =
+        '<path d="M32 42 L46 52 L53 43" fill="none" stroke="#c2185b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M32 42 L22 66" fill="none" stroke="#111827" stroke-width="4.2" stroke-linecap="round"/>';
+    } else {
+      arms =
+        '<path d="M32 42 L21 56 L29 49" fill="none" stroke="#1d70b8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M32 42 L43 56 L35 49" fill="none" stroke="#c2185b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    return (
+      '<svg width="64" height="118" viewBox="0 0 64 118" aria-hidden="true">' +
+        '<circle cx="32" cy="18" r="12" fill="#111827"/>' +
+        '<line x1="32" y1="30" x2="32" y2="74" stroke="#111827" stroke-width="4.8" stroke-linecap="round"/>' +
+        arms +
+        '<path d="M32 74 L21 112" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M32 74 L43 112" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>' +
+      "</svg>"
+    );
+  }
+
+  function makeVennSVG(opts) {
+    // opts: { mode: 'UNION'|'UNION_ALL'|'INTERSECT'|'MINUS_LR'|'MINUS_RL', leftLabel, rightLabel, leftItems, midItems, rightItems }
+    const shadeLeftOnly = opts.mode === "UNION" || opts.mode === "UNION_ALL" || opts.mode === "MINUS_LR";
+    const shadeMid      = opts.mode === "UNION" || opts.mode === "UNION_ALL" || opts.mode === "INTERSECT";
+    const shadeRightOnly= opts.mode === "UNION" || opts.mode === "UNION_ALL" || opts.mode === "MINUS_RL";
+
+    const fillL = shadeLeftOnly ? "#cfe8fc" : "#ffffff";
+    const fillR = shadeRightOnly ? "#fce4ec" : "#ffffff";
+    const fillM = shadeMid ? (opts.mode === "INTERSECT" ? "#ddd6fe" : "#e0e7ff") : "#ffffff";
+
+    return (
+      '<svg viewBox="0 0 420 195" width="100%" height="auto" role="img" aria-label="Venn diagram">' +
+        "<defs>" +
+          '<clipPath id="venn-clip-l-' + opts.uid + '"><circle cx="160" cy="98" r="76"/></clipPath>' +
+          '<clipPath id="venn-clip-r-' + opts.uid + '"><circle cx="260" cy="98" r="76"/></clipPath>' +
+        "</defs>" +
+        // Base circles
+        '<circle cx="160" cy="98" r="76" fill="' + fillL + '"/>' +
+        '<circle cx="260" cy="98" r="76" fill="' + fillR + '"/>' +
+        // Reset or shade intersection lens cleanly
+        '<circle cx="260" cy="98" r="76" clip-path="url(#venn-clip-l-' + opts.uid + ')" fill="' + fillM + '"/>' +
+        // Outlines
+        '<circle cx="160" cy="98" r="76" fill="none" stroke="#1d70b8" stroke-width="2.6"/>' +
+        '<circle cx="260" cy="98" r="76" fill="none" stroke="#c2185b" stroke-width="2.6"/>' +
+        // Labels
+        '<text x="124" y="72" text-anchor="middle" fill="#1d70b8" font-weight="900" font-size="13">' + opts.leftLabel + "</text>" +
+        '<text x="296" y="72" text-anchor="middle" fill="#c2185b" font-weight="900" font-size="13">' + opts.rightLabel + "</text>" +
+        // Region summaries
+        '<text x="122" y="102" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">' + (opts.leftItems || "") + "</text>" +
+        '<text x="210" y="99" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="900">' + (opts.midItems || "∅") + "</text>" +
+        '<text x="298" y="102" text-anchor="middle" fill="#881337" font-size="11" font-weight="700">' + (opts.rightItems || "") + "</text>" +
+      "</svg>"
+    );
+  }
+
+  function makeBracketSQLHTML(leftSQL, opText, rightSQL) {
+    return (
+      '<div class="sql-part-wrap sql-part-blue">' +
+        '<div class="sql-part-code mono">' + leftSQL + "</div>" +
+        '<div class="under-bracket"></div>' +
+        '<div class="under-bracket-label">first result</div>' +
+      "</div>" +
+      '<div class="op-mid-pill mono">' + opText + "</div>" +
+      '<div class="sql-part-wrap sql-part-pink">' +
+        '<div class="sql-part-code mono">' + rightSQL + "</div>" +
+        '<div class="under-bracket"></div>' +
+        '<div class="under-bracket-label">second result</div>' +
+      "</div>"
+    );
+  }
+
+  // =========================================================================
+  // 3. GLOBAL CONTROLS (NAVIGATION, TEACHER/STUDENT MODE, DB MODAL)
+  // =========================================================================
+  document.querySelectorAll("#main-nav .nav-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const target = btn.getAttribute("data-tab");
+      document.querySelectorAll("#main-nav .nav-tab").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === target);
+      });
+      document.querySelectorAll(".tab-pane").forEach(function (pane) {
+        pane.classList.toggle("active", pane.id === "tab-" + target);
+      });
+    });
+  });
+
+  const modeBtn = document.getElementById("btn-mode-toggle");
+  modeBtn.addEventListener("click", function () {
+    teacherMode = !teacherMode;
+    t1RevealedInStudent = false;
+    Object.keys(q10Revealed).forEach(function (k) { q10Revealed[k] = false; });
+
+    if (teacherMode) {
+      modeBtn.className = "hdr-btn mode-teacher";
+      modeBtn.textContent = "👨‍🏫 Teacher Mode (Answers Visible)";
+    } else {
+      modeBtn.className = "hdr-btn mode-student";
+      modeBtn.textContent = "🎓 Student Mode (Click to Reveal)";
+    }
+    renderTab1Stage();
+    renderQ10Cards();
+  });
+
+  // Reference DB Modal
+  const dbModal = document.getElementById("db-modal");
+  document.getElementById("btn-open-db-modal").addEventListener("click", function () {
+    dbModal.classList.add("open");
+  });
+  document.getElementById("btn-close-db-modal").addEventListener("click", function () {
+    dbModal.classList.remove("open");
+  });
+  dbModal.addEventListener("click", function (e) {
+    if (e.target === dbModal) dbModal.classList.remove("open");
+  });
+
+  // =========================================================================
+  // 4. TAB 1 ENGINE: PHOTO-STYLE SET OPERATORS (3.3 COMBINING RESULTS)
+  // =========================================================================
+  let t1Op = "UNION"; // 'UNION' | 'UNION_ALL' | 'INTERSECT' | 'MINUS'
+  let t1WithName = false;
+  let t1SwapMinus = false;
+  let t1ClickedKey = null;
+
+  function renderTab1SourceTables() {
+    document.querySelector("#t1-src-student tbody").innerHTML = STUDENT_1.map(function (r) {
+      const cls = r.id === "03517" ? "row-shared-03517" : "";
+      return "<tr class='" + cls + "'><td>" + r.id + "</td><td>" + r.name + "</td><td>" + r.sex + "</td><td>" + r.cls + "</td><td>" + r.score + "</td></tr>";
+    }).join("");
+
+    document.querySelector("#t1-src-student2 tbody").innerHTML = STUDENT_2.map(function (r) {
+      const cls = r.id === "03517" ? "row-shared-03517" : "";
+      return "<tr class='" + cls + "'><td>" + r.id + "</td><td>" + r.name + "</td><td>" + r.sex + "</td><td>" + r.cls + "</td><td>" + r.dob + "</td></tr>";
+    }).join("");
+  }
+
+  function rowKey(r) {
+    return t1WithName ? r.id + "|" + r.name : r.id;
+  }
+
+  function renderMiniTableHTML(caption, captionColor, headers, rows, sideTag) {
+    const ths = headers.map(function (h) { return "<th>" + h + "</th>"; }).join("");
+    let trs = "";
+    if (rows.length === 0) {
+      trs = '<tr><td colspan="' + headers.length + '" style="font-style:italic; color:#dc2626; font-weight:800; padding:8px;">Empty set</td></tr>';
+    } else {
+      trs = rows.map(function (r) {
+        const key = rowKey(r);
+        const activeCls = t1ClickedKey === key ? "mini-row-active" : "";
+        let colorCls = "txt-blue";
+        if (r.origin === "R") colorCls = "txt-pink";
+        if (r.origin === "BOTH") colorCls = "txt-purple";
+        const cells = t1WithName
+          ? "<td>" + r.id + "</td><td>" + r.name + "</td>"
+          : "<td>" + r.id + "</td>";
+        return '<tr class="mini-row-click mono ' + colorCls + " " + activeCls + '" data-rkey="' + key + '" data-side="' + sideTag + '">' + cells + "</tr>";
+      }).join("");
+    }
+    return (
+      '<div class="mini-caption mono" style="color:' + captionColor + ';">' + caption + "</div>" +
+      '<table class="mini-tbl">' +
+        "<thead><tr>" + ths + "</tr></thead>" +
+        "<tbody>" + trs + "</tbody>" +
+      "</table>"
+    );
+  }
+
+  function renderTab1Stage() {
+    const swapBtn = document.getElementById("btn-swap-minus");
+    swapBtn.classList.toggle("hidden", t1Op !== "MINUS");
+    swapBtn.textContent = t1SwapMinus
+      ? "⇄ Currently: STUDENT2 MINUS STUDENT (Click to revert)"
+      : "⇄ Swap Order (STUDENT2 MINUS STUDENT)";
+
+    const trapBtn = document.getElementById("btn-toggle-name-col");
+    if (t1WithName) {
+      trapBtn.classList.add("active-trap");
+      trapBtn.textContent = "⚠️ Exam Trap ON: Selecting ID + NAME (Ben ≠ Benz!) — Click for ID Only";
+    } else {
+      trapBtn.classList.remove("active-trap");
+      trapBtn.textContent = "🔹 Currently: Select ID Only (Click to test + NAME Exam Trap!)";
+    }
+
+    const leftIsS1 = !(t1Op === "MINUS" && t1SwapMinus);
+    const firstArr = (leftIsS1 ? STUDENT_1 : STUDENT_2).map(function (r) {
+      return { id: r.id, name: r.name, origin: leftIsS1 ? "L" : "R" };
+    });
+    const secondArr = (leftIsS1 ? STUDENT_2 : STUDENT_1).map(function (r) {
+      return { id: r.id, name: r.name, origin: leftIsS1 ? "R" : "L" };
+    });
+
+    const firstTableName = leftIsS1 ? "STUDENT" : "STUDENT2";
+    const secondTableName = leftIsS1 ? "STUDENT2" : "STUDENT";
+    const firstIdCol = leftIsS1 ? "SID" : "STUDENTID";
+    const secondIdCol = leftIsS1 ? "STUDENTID" : "SID";
+
+    const leftColsSQL = t1WithName ? firstIdCol + ", NAME" : firstIdCol;
+    const rightColsSQL = t1WithName ? secondIdCol + ", NAME" : secondIdCol;
+
+    // Metadata per operator
+    const letterEl = document.getElementById("op-badge-letter");
+    const titleEl = document.getElementById("op-heading-title");
+    const descEl = document.getElementById("op-desc-text");
+    const noteEl = document.getElementById("op-bottom-note");
+
+    let opDisplaySQL = t1Op;
+    if (t1Op === "UNION") {
+      letterEl.textContent = "A";
+      titleEl.textContent = "UNION";
+      descEl.innerHTML = 'If we want to show the rows from both tables at the same time, we use <code class="mono">UNION</code>. <strong style="color:#4c1d95;">Duplicated rows are removed, as if DISTINCT is used.</strong>';
+    } else if (t1Op === "UNION_ALL") {
+      opDisplaySQL = "UNION ALL";
+      letterEl.textContent = "A+";
+      titleEl.textContent = "UNION ALL (Comparison)";
+      descEl.innerHTML = '<code class="mono">UNION ALL</code> combines all rows from both queries <strong>WITHOUT removing duplicates</strong> (so 7 + 4 = 11 rows).';
+    } else if (t1Op === "INTERSECT") {
+      letterEl.textContent = "C";
+      titleEl.textContent = "INTERSECT";
+      descEl.innerHTML = '<code class="mono">INTERSECT</code> returns <strong>only the rows that exist in BOTH results</strong> (rows with completely identical data across all selected columns).';
+    } else {
+      opDisplaySQL = "EXCEPT  /* or MINUS */";
+      letterEl.textContent = "D";
+      titleEl.textContent = "EXCEPT / MINUS";
+      descEl.innerHTML = '<code class="mono">EXCEPT</code> (written as <code class="mono">MINUS</code> in Oracle &amp; HKASL M3B notes) returns the rows from the <strong>first result excluding those which also exist in the second result</strong>.';
+    }
+
+    document.getElementById("op-bracket-sql").innerHTML = makeBracketSQLHTML(
+      "SELECT " + leftColsSQL + " FROM " + firstTableName,
+      opDisplaySQL,
+      "SELECT " + rightColsSQL + " FROM " + secondTableName
+    );
+
+    // Compute Set Result
+    const secondSet = new Set(secondArr.map(rowKey));
+    const firstSet = new Set(firstArr.map(rowKey));
+    let resultRows = [];
+
+    if (t1Op === "UNION") {
+      const seen = new Set();
+      firstArr.concat(secondArr).forEach(function (r) {
+        const k = rowKey(r);
+        if (!seen.has(k)) {
+          seen.add(k);
+          const inBoth = firstSet.has(k) && secondSet.has(k);
+          resultRows.push({ id: r.id, name: r.name, origin: inBoth ? "BOTH" : r.origin });
+        }
+      });
+    } else if (t1Op === "UNION_ALL") {
+      resultRows = firstArr.concat(secondArr);
+    } else if (t1Op === "INTERSECT") {
+      const seen = new Set();
+      firstArr.forEach(function (r) {
+        const k = rowKey(r);
+        if (secondSet.has(k) && !seen.has(k)) {
+          seen.add(k);
+          resultRows.push({ id: r.id, name: r.name, origin: "BOTH" });
+        }
+      });
+    } else if (t1Op === "MINUS") {
+      const seen = new Set();
+      firstArr.forEach(function (r) {
+        const k = rowKey(r);
+        if (!secondSet.has(k) && !seen.has(k)) {
+          seen.add(k);
+          resultRows.push({ id: r.id, name: r.name, origin: r.origin });
+        }
+      });
+    }
+
+    // Gate for Student Mode
+    const showAnswer = teacherMode || t1RevealedInStudent;
+    document.getElementById("t1-student-gate").classList.toggle("hidden", showAnswer);
+    document.getElementById("t1-visual-answer-wrap").classList.toggle("hidden", !showAnswer);
+
+    // Speech Bubbles & Mini Tables
+    document.getElementById("char-left-speech").textContent = leftColsSQL + "...";
+    document.getElementById("char-right-speech").textContent = rightColsSQL + "...";
+
+    let midSpeech = "Uh!";
+    if (!t1WithName) {
+      if (t1Op === "UNION") midSpeech = "Uh! Duplicate 03517 merged → 10 rows!";
+      if (t1Op === "UNION_ALL") midSpeech = "11 rows! 03517 appears TWICE!";
+      if (t1Op === "INTERSECT") midSpeech = "Uh! Only 03517 exists in both!";
+      if (t1Op === "MINUS") midSpeech = "Uh! 03517 is excluded → " + resultRows.length + " rows!";
+    } else {
+      if (t1Op === "UNION") midSpeech = "11 rows! (03517, Ben) ≠ (03517, Benz)!";
+      if (t1Op === "UNION_ALL") midSpeech = "11 rows combined!";
+      if (t1Op === "INTERSECT") midSpeech = "Empty set! Ben ≠ Benz!";
+      if (t1Op === "MINUS") midSpeech = "03517 is NOT excluded (Ben ≠ Benz)!";
+    }
+    document.getElementById("char-mid-speech").textContent = midSpeech;
+
+    const leftHdrs = t1WithName ? [firstIdCol, "NAME"] : [firstIdCol];
+    const rightHdrs = t1WithName ? [secondIdCol, "NAME"] : [secondIdCol];
+    const resHdrs = leftHdrs; // SQL rule: result column names always come from FIRST SELECT!
+
+    document.getElementById("char-left-table").innerHTML = renderMiniTableHTML(firstTableName, "#1d70b8", leftHdrs, firstArr, "first");
+    document.getElementById("char-right-table").innerHTML = renderMiniTableHTML(secondTableName, "#c2185b", rightHdrs, secondArr, "second");
+    document.getElementById("char-mid-table").innerHTML = renderMiniTableHTML("SQL Result (" + resultRows.length + ")", "#111827", resHdrs, resultRows, "result");
+
+    document.getElementById("char-left-svg").innerHTML = makeStickFigureSVG("left");
+    document.getElementById("char-right-svg").innerHTML = makeStickFigureSVG("right");
+    document.getElementById("char-mid-svg").innerHTML = makeStickFigureSVG("mid");
+
+    // Trace message when a row is clicked
+    const traceEl = document.getElementById("t1-trace-msg");
+    if (!t1ClickedKey) {
+      traceEl.textContent = "";
+    } else {
+      const in1 = firstSet.has(t1ClickedKey);
+      const in2 = secondSet.has(t1ClickedKey);
+      const inRes = resultRows.some(function (r) { return rowKey(r) === t1ClickedKey; });
+      const pretty = t1ClickedKey.replace("|", ", ");
+      traceEl.textContent =
+        "Row (" + pretty + "): " +
+        (in1 ? "In first result ✓" : "Not in first ✗") + " | " +
+        (in2 ? "In second result ✓" : "Not in second ✗") + " ➔ " +
+        (inRes ? "INCLUDED in SQL Result ✅" : "EXCLUDED from SQL Result ❌");
+    }
+
+    // Bind row click tracing
+    document.querySelectorAll("#t1-visual-answer-wrap .mini-row-click").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        const k = tr.getAttribute("data-rkey");
+        t1ClickedKey = t1ClickedKey === k ? null : k;
+        renderTab1Stage();
+      });
+    });
+
+    // Venn Diagram
+    let vennMode = t1Op;
+    if (t1Op === "MINUS") {
+      vennMode = t1SwapMinus ? "MINUS_RL" : "MINUS_LR";
+    }
+    document.getElementById("t1-venn-box").innerHTML = makeVennSVG({
+      uid: "t1",
+      mode: vennMode,
+      leftLabel: "STUDENT",
+      rightLabel: "STUDENT2",
+      leftItems: t1WithName ? "7 rows (incl. 03517 Ben)" : "6 IDs (03493..03513)",
+      midItems: t1WithName ? "∅ (Empty)" : "03517",
+      rightItems: t1WithName ? "4 rows (incl. 03517 Benz)" : "3 IDs (03518..03520)"
+    });
+
+    // Textbook Callout Note
+    if (t1WithName) {
+      noteEl.innerHTML =
+        "<strong>⚠️ Textbook Multi-Column Rule Active:</strong> Set operators only match rows with <strong>completely identical data across ALL selected columns</strong>. Because <code>(03517, 'Ben')</code> and <code>(03517, 'Benz')</code> have different names, SQL treats them as two completely different rows! Notice also that the <code>SQL Result</code> column header always uses the column name from the <strong>first result</strong> (<code>" + leftHdrs.join(", ") + "</code>).";
+    } else {
+      noteEl.innerHTML =
+        "<strong>📘 Textbook Rules for Set Operators (Union Compatibility):</strong> (1) Both <code>SELECT</code> queries must have the <strong>same number of columns</strong> with compatible data types. (2) Result column headers always come from the <strong>first result</strong> (<code>" + leftHdrs[0] + "</code>, even though the second table calls it <code>" + rightHdrs[0] + "</code>). (3) Try clicking the orange <strong>+ NAME Exam Trap</strong> button above to see what happens when <code>NAME</code> is also selected!";
+    }
+  }
+
+  document.querySelectorAll("#op-btn-group button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      t1Op = btn.getAttribute("data-op");
+      t1ClickedKey = null;
+      t1RevealedInStudent = false;
+      document.querySelectorAll("#op-btn-group button").forEach(function (b) {
+        b.classList.toggle("active-op", b.getAttribute("data-op") === t1Op);
+      });
+      renderTab1Stage();
+    });
+  });
+
+  document.getElementById("btn-toggle-name-col").addEventListener("click", function () {
+    t1WithName = !t1WithName;
+    t1ClickedKey = null;
+    t1RevealedInStudent = false;
+    renderTab1Stage();
+  });
+
+  document.getElementById("btn-swap-minus").addEventListener("click", function () {
+    t1SwapMinus = !t1SwapMinus;
+    t1ClickedKey = null;
+    t1RevealedInStudent = false;
+    renderTab1Stage();
+  });
+
+  document.getElementById("btn-t1-reveal").addEventListener("click", function () {
+    t1RevealedInStudent = true;
+    renderTab1Stage();
+  });
+
+  // =========================================================================
+  // 5. TAB 2 ENGINE: DISTINCT TOGGLE DEMO IN EQUIVALENCE GUIDE
+  // =========================================================================
+  let forgotDistinct = false;
+  function renderDistinctDemo() {
+    const btn = document.getElementById("btn-toggle-distinct-demo");
+    const sqlPre = document.getElementById("distinct-sql-preview");
+    const outBox = document.getElementById("distinct-join-output");
+    const kwBadge = document.getElementById("distinct-kw-badge");
+
+    if (!forgotDistinct) {
+      btn.classList.remove("active-trap");
+      btn.textContent = '🧪 Click to Test: What if we FORGET "DISTINCT" in Table Join?';
+      kwBadge.textContent = "DISTINCT";
+      sqlPre.textContent =
+        "SELECT DISTINCT M.MNAME\nFROM MEM M, RES R\nWHERE (M.MEMID = R.MEMID)\n  AND (YEAR(R.UDATE)=2003)\n  AND (MONTH(R.UDATE)=9)\n  AND (DAY(R.UDATE)=21)";
+      outBox.innerHTML =
+        '<div style="font-size:12px; font-weight:800; color:#166534; margin-bottom:4px;">✅ Result WITH DISTINCT (2 unique rows — matches Sub-query!):</div>' +
+        '<table class="mini-tbl mono" style="max-width:240px;"><thead><tr><th>MNAME</th></tr></thead><tbody><tr><td>Chan Po Po</td></tr><tr><td>Wong Tai Man</td></tr></tbody></table>';
+    } else {
+      btn.classList.add("active-trap");
+      btn.textContent = "✅ Restore DISTINCT to Fix Duplicate Names";
+      kwBadge.textContent = "/* MISSING DISTINCT! */";
+      sqlPre.textContent =
+        "SELECT M.MNAME   -- ❌ Forgot DISTINCT!\nFROM MEM M, RES R\nWHERE (M.MEMID = R.MEMID)\n  AND (YEAR(R.UDATE)=2003)\n  AND (MONTH(R.UDATE)=9)\n  AND (DAY(R.UDATE)=21)";
+      outBox.innerHTML =
+        '<div style="font-size:12px; font-weight:800; color:#dc2626; margin-bottom:4px;">❌ Result WITHOUT DISTINCT (6 rows! Each booked 3 facilities on 21/09/03 — loses marks!):</div>' +
+        '<table class="mini-tbl mono" style="max-width:240px;"><thead><tr><th>MNAME</th></tr></thead><tbody>' +
+        '<tr style="background:#fee2e2;"><td>Chan Po Po (T02)</td></tr>' +
+        '<tr style="background:#fee2e2;"><td>Chan Po Po (Q01)</td></tr>' +
+        '<tr style="background:#fee2e2;"><td>Chan Po Po (Q03)</td></tr>' +
+        '<tr style="background:#fee2e2;"><td>Wong Tai Man (S01)</td></tr>' +
+        '<tr style="background:#fee2e2;"><td>Wong Tai Man (S02)</td></tr>' +
+        '<tr style="background:#fee2e2;"><td>Wong Tai Man (Q02)</td></tr>' +
+        "</tbody></table>";
+    }
+  }
+  document.getElementById("btn-toggle-distinct-demo").addEventListener("click", function () {
+    forgotDistinct = !forgotDistinct;
+    renderDistinctDemo();
+  });
+
+  // =========================================================================
+  // 6. TAB 3 ENGINE: 2004-ASL-CA-PaperI-Q10 INTERACTIVE LAB
+  // =========================================================================
+  let activeQSub = "a";
+  let q10HlTopic = null; // 'a'|'b'|'c'|'d'|'e'|null
+  let simStart = 17;
+  let simEnd = 20;
+
+  function renderQ10DatabaseTables() {
+    const memHTML = MEM.map(function (m) {
+      let cls = "";
+      if (q10HlTopic === "a" && (m.memid === "123456" || m.memid === "234567")) cls = "hl-match";
+      if (q10HlTopic === "b") cls = (m.memid === "456789" || m.memid === "567890") ? "hl-match" : "hl-excluded";
+      if (q10HlTopic === "c" && (m.memid === "123456" || m.memid === "234567")) cls = "hl-match";
+      return "<tr class='" + cls + "'><td>" + m.memid + "</td><td>" + m.mname + "</td></tr>";
+    }).join("");
+
+    const facHTML = FAC.map(function (f) {
+      let cls = "";
+      if (q10HlTopic === "d" && (f.fcode === "S01" || f.fcode === "S02")) cls = "hl-both";
+      if (q10HlTopic === "e" && f.fcode.indexOf("Q") === 0) {
+        cls = (f.fcode === "Q02" || f.fcode === "Q04") ? "hl-match" : "hl-second";
+      }
+      return "<tr class='" + cls + "'><td>" + f.fcode + "</td><td>" + f.ftype + "</td><td>" + f.rate + "</td></tr>";
+    }).join("");
+
+    const resHTML = RES.map(function (r) {
+      let cls = "";
+      if (q10HlTopic === "a" && r.udate === "21/09/03") cls = "hl-match";
+      if (q10HlTopic === "b") cls = "hl-second";
+      if (q10HlTopic === "c") cls = r.month === 9 ? "hl-match" : "hl-excluded";
+      if (q10HlTopic === "d") {
+        if (r.fcode === "S01") cls = (r.udate === "10/09/03" || r.udate === "21/09/03") ? "hl-both" : "hl-match";
+        if (r.fcode === "S02") cls = (r.udate === "10/09/03" || r.udate === "21/09/03") ? "hl-both" : "hl-second";
+      }
+      if (q10HlTopic === "e" && r.fcode.indexOf("Q") === 0) {
+        if (r.udate === "21/09/03" && r.start < 21 && r.end > 18) cls = "hl-second";
+        else cls = "hl-match";
+      }
+      return (
+        "<tr class='" + cls + "'>" +
+          "<td>" + r.no + "</td><td>" + r.memid + "</td><td>" + r.fcode + "</td>" +
+          "<td>" + r.udate + "</td><td>" + r.start + "</td><td>" + r.end + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+
+    document.querySelector("#q10-tbl-mem tbody").innerHTML = memHTML;
+    document.querySelector("#q10-tbl-fac tbody").innerHTML = facHTML;
+    document.querySelector("#q10-tbl-res tbody").innerHTML = resHTML;
+
+    // Populate modal reference clone once
+    const modalClone = document.getElementById("modal-tables-clone");
+    if (modalClone && !modalClone.innerHTML) {
+      modalClone.innerHTML =
+        '<div class="three-col">' +
+          '<div><div class="tb-table-title mono">Sample MEM</div><table class="tb-tbl mono" style="font-size:12px;"><thead><tr><th>MEMID</th><th>MNAME</th></tr></thead><tbody>' + memHTML + "</tbody></table></div>" +
+          '<div><div class="tb-table-title mono">Sample FAC</div><table class="tb-tbl mono" style="font-size:12px;"><thead><tr><th>FCODE</th><th>FTYPE</th><th>RATE</th></tr></thead><tbody>' + facHTML + "</tbody></table></div>" +
+          '<div><div class="tb-table-title mono">Sample RES</div><table class="tb-tbl mono" style="font-size:12px;"><thead><tr><th>#</th><th>MEMID</th><th>FCODE</th><th>UDATE</th><th>START</th><th>END</th></tr></thead><tbody>' + resHTML + "</tbody></table></div>" +
+        "</div>";
+    }
+
+    const banner = document.getElementById("q10-hl-banner");
+    const msgs = {
+      a: "🔦 Highlighting Q10(a): Green rows in RES are bookings on 21/09/03 (Rows #5–#10), belonging to 123456 (Chan Po Po) and 234567 (Wong Tai Man).",
+      b: "🔦 Highlighting Q10(b): Pink rows in RES show booked MEMIDs (123456, 234567, 345678). Green rows in MEM (456789 Ho Mei Ling, 567890 Cheung Ka Ho) NEVER appear in RES!",
+      c: "🔦 Highlighting Q10(c): Green rows in RES are September bookings (MONTH = 9). Red Row #12 (31/12/03) is excluded because it is in December!",
+      d: "🔦 Highlighting Q10(d): S01 dates = {10/09/03, 15/09/03, 21/09/03}; S02 dates = {10/09/03, 21/09/03, 25/09/03}. Purple rows show overlapping dates {10/09/03, 21/09/03}!",
+      e: "🔦 Highlighting Q10(e): Pink BBQ sites (Q01 17–20, Q03 19–22) overlap 18:00–21:00 on 21/09/03. Green BBQ sites (Q02 15–18 ends right at 18:00, and Q04 was booked on 15/09/03) are FREE!"
+    };
+    if (q10HlTopic && msgs[q10HlTopic]) {
+      banner.classList.remove("hidden");
+      banner.textContent = msgs[q10HlTopic];
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  let dbPanelOpen = true;
+  document.getElementById("btn-toggle-q10-db").addEventListener("click", function () {
+    dbPanelOpen = !dbPanelOpen;
+    document.getElementById("q10-db-panel").classList.toggle("hidden", !dbPanelOpen);
+    this.textContent = dbPanelOpen ? "🔼 Collapse Sample Tables" : "🔽 Show Sample Tables (MEM, FAC, RES)";
+  });
+
+  document.getElementById("btn-clear-q10-hl").addEventListener("click", function () {
+    q10HlTopic = null;
+    renderQ10DatabaseTables();
+  });
+
+  function buildPhotoMiniDiagram(cfg) {
+    // Compact textbook photo-style diagram for Q10(b), Q10(d), Q10(e)
+    return (
+      '<div style="background:#fffdf7; border:1.5px solid #cbd5e1; border-radius:10px; padding:14px; margin-top:12px;">' +
+        '<div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--tb-green); margin-bottom:6px;">📸 Photo-Style Visual Set Trace</div>' +
+        '<div class="bracket-sql-stage" style="margin:6px 0 12px; padding:10px;">' +
+          makeBracketSQLHTML(cfg.leftSQL, cfg.op, cfg.rightSQL) +
+        "</div>" +
+        '<div class="photo-stage-grid">' +
+          '<div class="char-panel">' +
+            '<div class="speech-oval mono">' + cfg.leftSpeech + "</div>" +
+            '<div class="char-row">' +
+              '<div class="mini-tbl-wrap"><div class="mini-caption mono" style="color:#1d70b8;">first result</div>' +
+                '<table class="mini-tbl mono"><thead><tr><th>' + cfg.col + "</th></tr></thead><tbody>" +
+                  cfg.leftVals.map(function (v) { return '<tr class="txt-blue"><td>' + v + "</td></tr>"; }).join("") +
+                "</tbody></table></div>" +
+              makeStickFigureSVG("left") +
+            "</div>" +
+          "</div>" +
+          '<div class="char-panel" style="border-style:solid; border-color:#94a3b8;">' +
+            '<div class="speech-oval">' + cfg.midSpeech + "</div>" +
+            '<div class="char-row">' +
+              '<div class="mini-tbl-wrap"><div class="mini-caption mono">SQL Result</div>' +
+                '<table class="mini-tbl mono"><thead><tr><th>' + cfg.col + "</th></tr></thead><tbody>" +
+                  cfg.resVals.map(function (v) { return '<tr class="txt-purple"><td>' + v + "</td></tr>"; }).join("") +
+                "</tbody></table></div>" +
+              makeStickFigureSVG("mid") +
+            "</div>" +
+          "</div>" +
+          '<div class="char-panel">' +
+            '<div class="speech-oval mono">' + cfg.rightSpeech + "</div>" +
+            '<div class="char-row">' +
+              makeStickFigureSVG("right") +
+              '<div class="mini-tbl-wrap"><div class="mini-caption mono" style="color:#c2185b;">second result</div>' +
+                '<table class="mini-tbl mono"><thead><tr><th>' + cfg.col + "</th></tr></thead><tbody>" +
+                  cfg.rightVals.map(function (v) { return '<tr class="txt-pink"><td>' + v + "</td></tr>"; }).join("") +
+                "</tbody></table></div>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div style="max-width:390px; margin:10px auto 0;">' +
+          makeVennSVG({
+            uid: cfg.uid,
+            mode: cfg.vennMode,
+            leftLabel: cfg.vennL,
+            rightLabel: cfg.vennR,
+            leftItems: cfg.vennItemsL,
+            midItems: cfg.vennItemsM,
+            rightItems: cfg.vennItemsR
+          }) +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function buildTimelineVisualizerHTML() {
+    // Hours 9 to 23 (span = 14 hours)
+    const pct = function (hr) { return ((hr - 9) / 14) * 100; };
+    const winLeft = pct(18);
+    const winWidth = pct(21) - pct(18);
+
+    const bookings = [
+      { label: "Q01 (17:00–20:00) → Overlaps!", start: 17, end: 20, color: "#dc2626" },
+      { label: "Q02 (15:00–18:00) → Ends at 18:00 (FREE 6–9pm!)", start: 15, end: 18, color: "#16a34a" },
+      { label: "Q03 (19:00–22:00) → Overlaps!", start: 19, end: 22, color: "#dc2626" }
+    ];
+
+    const cond1 = simStart < 21;
+    const cond2 = simEnd > 18;
+    const validRange = simEnd > simStart;
+    const overlaps = validRange && cond1 && cond2;
+
+    const barsHTML = bookings.map(function (b) {
+      return (
+        '<div class="timeline-track">' +
+          '<div class="timeline-window" style="left:' + winLeft + '%; width:' + winWidth + '%;"></div>' +
+          '<div class="timeline-bar" style="left:' + pct(b.start) + '%; width:' + (pct(b.end) - pct(b.start)) + '%; background:' + b.color + ';">' + b.label + "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    return (
+      '<div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:14px; margin-top:12px;">' +
+        '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
+          '<strong>⏰ Interactive 6 p.m. – 9 p.m. (18:00–21:00) Time-Overlap Visualizer: <code class="mono">(START &lt; 21) AND (END &gt; 18)</code></strong>' +
+          '<span style="font-size:12px; color:#dc2626; font-weight:800;">Red dashed zone = 18:00 to 21:00</span>' +
+        "</div>" +
+        '<div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b; font-weight:700;" class="mono">' +
+          "<span>09:00</span><span>12:00</span><span>15:00</span><span style='color:#dc2626;'>18:00 (6pm)</span><span style='color:#dc2626;'>21:00 (9pm)</span><span>23:00</span>" +
+        "</div>" +
+        barsHTML +
+        '<div style="font-size:12.5px; color:#334155; margin-bottom:10px;">' +
+          "• <strong>Q04</strong> was reserved on <code>15/09/03</code> (not <code>21/09/03</code>), so Q04 is completely free on 21/09/03!<br>" +
+          "• Look at <strong>Q02 (15:00–18:00)</strong>: <code>START &lt; 21</code> (15 &lt; 21 is TRUE), but <code>END &gt; 18</code> (18 &gt; 18 is <strong>FALSE</strong>)! Someone finishing at 6 p.m. leaves the site free for 6 p.m.–9 p.m.!" +
+        "</div>" +
+        '<div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">' +
+          '<div style="font-size:12.5px; font-weight:800; margin-bottom:6px;">🎛️ Test Any Custom Reservation Slot with Sliders:</div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">' +
+            '<label style="font-size:13px; font-weight:700;">START: <span class="mono">' + simStart + ':00</span> <input type="range" id="sim-start-rng" min="9" max="22" value="' + simStart + '"></label>' +
+            '<label style="font-size:13px; font-weight:700;">END: <span class="mono">' + simEnd + ':00</span> <input type="range" id="sim-end-rng" min="10" max="23" value="' + simEnd + '"></label>' +
+            '<div class="mono" style="font-size:12.5px; font-weight:800;">' +
+              '(START &lt; 21): <span style="color:' + (cond1 ? "#16a34a" : "#dc2626") + ';">' + cond1 + "</span> &nbsp;AND&nbsp; " +
+              '(END &gt; 18): <span style="color:' + (cond2 ? "#16a34a" : "#dc2626") + ';">' + cond2 + "</span> ➔ " +
+              (!validRange
+                ? '<span style="color:#dc2626;">(Invalid: END must be &gt; START)</span>'
+                : overlaps
+                  ? '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:5px;">OVERLAPS 6–9pm (Excluded by MINUS)</span>'
+                  : '<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:5px;">NO OVERLAP (Site stays AVAILABLE!)</span>') +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderQ10Cards() {
+    const container = document.getElementById("q10-questions-container");
+    const items = [
+      {
+        id: "a",
+        title: "(a) List the names of members, without duplicates, who have reserved one or more of the facilities on 21/09/03.",
+        marks: "3 marks",
+        hint: 'Use inner join on MEM and RES. Or you may use sub-query. Date condition can be written as (YEAR(UDATE)=2003) AND (MONTH(UDATE)=9) AND (DAY(UDATE)=21) OR UDATE = {2003/9/21} OR UDATE = #21/9/2003#.',
+        bodyHTML: function () {
+          return (
+            '<div class="two-col">' +
+              '<div class="sql-method-card m-red">' +
+                '<div><strong style="color:var(--sql-red);">Using Table join:</strong>' +
+                '<pre class="sql-pre c-red mono">SELECT DISTINCT M.MNAME\nFROM MEM M, RES R\nWHERE (M.MEMID = R.MEMID)\n  AND (YEAR(R.UDATE)=2003)\n  AND (MONTH(R.UDATE)=9)\n  AND (DAY(R.UDATE)=21)</pre></div>' +
+                '<div style="font-size:12.5px; color:var(--muted);"><code>DISTINCT</code> removes duplicate names when a member books multiple facilities on 21/09/03.</div>' +
+              "</div>" +
+              '<div class="sql-method-card m-blue">' +
+                '<div><strong style="color:var(--sql-blue);">Using Sub-query:</strong>' +
+                '<pre class="sql-pre c-blue mono">SELECT MNAME FROM MEM\nWHERE MEMID IN (\n  SELECT MEMID FROM RES\n  WHERE (YEAR(R.UDATE)=2003)\n    AND (MONTH(R.UDATE)=9)\n    AND (DAY(R.UDATE)=21)\n)</pre></div>' +
+                '<div style="font-size:12.5px; color:var(--muted);">Produces the <strong>exact same result</strong> without needing <code>DISTINCT</code>!</div>' +
+              "</div>" +
+            "</div>" +
+            '<div style="margin-top:12px;"><span class="same-badge">✅ Identical SQL Result (2 rows)</span>' +
+              '<table class="mini-tbl mono" style="max-width:240px; margin-top:6px;"><thead><tr><th>MNAME</th></tr></thead><tbody><tr><td>Chan Po Po</td></tr><tr><td>Wong Tai Man</td></tr></tbody></table>' +
+            "</div>"
+          );
+        }
+      },
+      {
+        id: "b",
+        title: "(b) Output the names of members who have NOT reserved any facilities of the centre.",
+        marks: "3 marks",
+        hint: "Use outer join on MEM and RES, and then check for rows with NULL fields (WHERE R.MEMID IS NULL). Or use sub-query with NOT IN.",
+        bodyHTML: function () {
+          return (
+            '<div class="two-col">' +
+              '<div class="sql-method-card m-red">' +
+                '<div><strong style="color:var(--sql-red);">Using Table-join (Outer Join):</strong>' +
+                '<pre class="sql-pre c-red mono">SELECT M.MNAME\nFROM MEM M\nLEFT JOIN RES R ON M.MEMID = R.MEMID\nWHERE R.MEMID IS NULL</pre></div>' +
+                '<div style="font-size:12.5px; color:var(--muted);">Unmatched members in <code>MEM</code> have <code>NULL</code> in <code>R.MEMID</code>.</div>' +
+              "</div>" +
+              '<div class="sql-method-card m-blue">' +
+                '<div><strong style="color:var(--sql-blue);">Using Sub-query (NOT IN):</strong>' +
+                '<pre class="sql-pre c-blue mono">SELECT MNAME FROM MEM\nWHERE MEMID NOT IN (\n  SELECT MEMID FROM RES\n)</pre></div>' +
+                '<div style="font-size:12.5px; color:var(--muted);">Also equivalent to filtering <code>MEMID</code> with <code>SELECT MEMID FROM MEM MINUS SELECT MEMID FROM RES</code>!</div>' +
+              "</div>" +
+            "</div>" +
+            buildPhotoMiniDiagram({
+              uid: "q10b",
+              leftSQL: "SELECT MEMID FROM MEM",
+              op: "MINUS / NOT IN",
+              rightSQL: "SELECT DISTINCT MEMID FROM RES",
+              leftSpeech: "5 Members",
+              rightSpeech: "3 Active IDs",
+              midSpeech: "2 Never Booked!",
+              col: "MEMID → MNAME",
+              leftVals: ["123456 (Chan)", "234567 (Wong)", "345678 (Lee)", "456789 (Ho)", "567890 (Cheung)"],
+              rightVals: ["123456", "234567", "345678"],
+              resVals: ["Ho Mei Ling", "Cheung Ka Ho"],
+              vennMode: "MINUS_LR",
+              vennL: "MEM",
+              vennR: "RES",
+              vennItemsL: "Ho, Cheung",
+              vennItemsM: "Chan, Wong, Lee",
+              vennItemsR: ""
+            })
+          );
+        }
+      },
+      {
+        id: "c",
+        title: "(c) Charge = (END - START) × RATE. List the names of members, and the total amount of the charge in September for those members who are billed for more than $1000 in this month, arranged in descending order of the total amount.",
+        marks: "5 marks",
+        hint: "Use inner join on MEM, FAC and RES. Filter MONTH(R.UDATE) = 9. Group by M.MNAME. Use HAVING SUM(...) > 1000. ORDER BY AMOUNT DESC must be the last clause.",
+        bodyHTML: function () {
+          return (
+            '<div class="sql-method-card m-red" style="margin-bottom:12px;">' +
+              '<strong style="color:var(--sql-red);">Official M3B(12) SQL Solution:</strong>' +
+              '<pre class="sql-pre c-red mono">SELECT M.MNAME, SUM((R.END - R.START) * F.RATE) AS AMOUNT\nFROM MEM M, FAC F, RES R\nWHERE (M.MEMID = R.MEMID) AND (F.FCODE = R.FCODE)\n  AND MONTH(R.UDATE) = 9\nGROUP BY M.MNAME\nHAVING SUM((R.END - R.START) * F.RATE) > 1000\nORDER BY AMOUNT DESC</pre>' +
+            "</div>" +
+            '<div class="two-col">' +
+              "<div>" +
+                '<div class="tb-table-title">Step 1 &amp; 2: September Bookings &amp; GROUP BY M.MNAME</div>' +
+                '<table class="tb-tbl mono" style="font-size:12.5px;">' +
+                  "<thead><tr><th>MNAME</th><th>September Bookings Breakdown</th><th>SUM ($)</th></tr></thead>" +
+                  "<tbody>" +
+                    '<tr class="hl-match"><td>Wong Tai Man</td><td>S01(3h×200) + Q04(3h×50) + S01(3h×200) + S02(3h×200) + Q02(3h×50)</td><td>2100</td></tr>' +
+                    '<tr class="hl-match"><td>Chan Po Po</td><td>S01(4h×200) + T02(2h×40) + Q01(3h×50) + Q03(3h×50)<br><span style="color:#dc2626; font-size:11px;">(31/12/03 T02 excluded by MONTH=9)</span></td><td>1180</td></tr>' +
+                    '<tr class="hl-excluded"><td>Lee Siu Ming</td><td>S02(2h×200) + S02(2h×200) → $800 ≤ $1000 (Filtered out by HAVING!)</td><td>800</td></tr>' +
+                  "</tbody>" +
+                "</table>" +
+              "</div>" +
+              "<div>" +
+                '<div class="tb-table-title">Step 3: Final SQL Result (HAVING &gt; 1000 + ORDER BY DESC)</div>' +
+                '<table class="tb-tbl mono" style="max-width:340px;">' +
+                  "<thead><tr><th>MNAME</th><th>AMOUNT</th></tr></thead>" +
+                  "<tbody>" +
+                    '<tr class="txt-purple"><td>Wong Tai Man</td><td>2100</td></tr>' +
+                    '<tr class="txt-purple"><td>Chan Po Po</td><td>1180</td></tr>' +
+                  "</tbody>" +
+                "</table>" +
+              "</div>" +
+            "</div>"
+          );
+        }
+      },
+      {
+        id: "d",
+        title: '(d) There are two soccer pitches with facility codes, "S01" and "S02", in the centre. Output the dates on which the two soccer pitches are both reserved.',
+        marks: "4 marks",
+        hint: "You may use sub-query, INTERSECT, or Self-Join (RES A, RES B).",
+        bodyHTML: function () {
+          return (
+            '<div class="three-col">' +
+              '<div class="sql-method-card m-red">' +
+                '<strong style="color:var(--sql-red);">1. Using Sub-query:</strong>' +
+                '<pre class="sql-pre c-red mono">SELECT DISTINCT UDATE FROM RES\nWHERE FCODE = "S01"\n  AND UDATE IN (\n    SELECT UDATE FROM RES\n    WHERE FCODE = "S02"\n  )</pre>' +
+              "</div>" +
+              '<div class="sql-method-card m-blue">' +
+                '<strong style="color:var(--sql-blue);">2. Using INTERSECT:</strong>' +
+                '<pre class="sql-pre c-blue mono">SELECT UDATE FROM RES\nWHERE FCODE = "S01"\nINTERSECT\nSELECT UDATE FROM RES\nWHERE FCODE = "S02"</pre>' +
+              "</div>" +
+              '<div class="sql-method-card m-green">' +
+                '<strong style="color:var(--sql-green);">3. Using Table-join (Self-join):</strong>' +
+                '<pre class="sql-pre c-green mono">SELECT DISTINCT A.UDATE\nFROM RES A, RES B\nWHERE (A.FCODE = "S01")\n  AND (B.FCODE = "S02")\n  AND (A.UDATE = B.UDATE)</pre>' +
+              "</div>" +
+            "</div>" +
+            buildPhotoMiniDiagram({
+              uid: "q10d",
+              leftSQL: 'SELECT UDATE FROM RES WHERE FCODE="S01"',
+              op: "INTERSECT",
+              rightSQL: 'SELECT UDATE FROM RES WHERE FCODE="S02"',
+              leftSpeech: "S01 Dates...",
+              rightSpeech: "S02 Dates...",
+              midSpeech: "Uh! Both booked on 2 dates!",
+              col: "UDATE",
+              leftVals: ["10/09/03", "15/09/03", "21/09/03"],
+              rightVals: ["10/09/03", "21/09/03", "25/09/03"],
+              resVals: ["10/09/03", "21/09/03"],
+              vennMode: "INTERSECT",
+              vennL: "S01 Dates",
+              vennR: "S02 Dates",
+              vennItemsL: "15/09/03",
+              vennItemsM: "10/09, 21/09",
+              vennItemsR: "25/09/03"
+            })
+          );
+        }
+      },
+      {
+        id: "e",
+        title: '(e) The first character of the facility code of all barbecue sites is "Q". Output the facility codes of the barbecue sites which are NOT reserved during the time from 6 p.m. to 9 p.m. on 21/09/03.',
+        marks: "5 marks",
+        hint: "Tables involved are FAC and RES. Check date with Year(), Month(), Day(). Check if a site is reserved during 6 p.m. to 9 p.m. using (START < 21) AND (END > 18). Use sub-query (NOT IN) or MINUS.",
+        bodyHTML: function () {
+          return (
+            '<div class="two-col">' +
+              '<div class="sql-method-card m-red">' +
+                '<strong style="color:var(--sql-red);">1. Using Sub-query (NOT IN):</strong>' +
+                '<pre class="sql-pre c-red mono">SELECT FCODE FROM FAC\nWHERE FCODE LIKE "Q%"\n  AND FCODE NOT IN (\n    SELECT FCODE FROM RES\n    WHERE FCODE LIKE "Q%"\n      AND (YEAR(UDATE)=2003) AND (MONTH(UDATE)=9) AND (DAY(UDATE)=21)\n      AND ((START < 21) AND (END > 18))\n  )</pre>' +
+              "</div>" +
+              '<div class="sql-method-card m-blue">' +
+                '<strong style="color:var(--sql-blue);">2. Using MINUS (Set Operator):</strong>' +
+                '<pre class="sql-pre c-blue mono">SELECT FCODE FROM FAC WHERE FCODE LIKE "Q%"\nMINUS\nSELECT FCODE FROM RES\nWHERE FCODE LIKE "Q%"\n  AND (YEAR(UDATE)=2003) AND (MONTH(UDATE)=9) AND (DAY(UDATE)=21)\n  AND ((START < 21) AND (END > 18))</pre>' +
+              "</div>" +
+            "</div>" +
+            buildTimelineVisualizerHTML() +
+            buildPhotoMiniDiagram({
+              uid: "q10e",
+              leftSQL: 'SELECT FCODE FROM FAC WHERE FCODE LIKE "Q%"',
+              op: "MINUS",
+              rightSQL: "SELECT FCODE FROM RES WHERE ... (6pm–9pm on 21/9)",
+              leftSpeech: "All BBQ Sites",
+              rightSpeech: "Busy 6–9pm",
+              midSpeech: "Uh! Q02 & Q04 are FREE!",
+              col: "FCODE",
+              leftVals: ["Q01", "Q02", "Q03", "Q04"],
+              rightVals: ["Q01", "Q03"],
+              resVals: ["Q02", "Q04"],
+              vennMode: "MINUS_LR",
+              vennL: "All Q% in FAC",
+              vennR: "Busy 18–21",
+              vennItemsL: "Q02, Q04",
+              vennItemsM: "Q01, Q03",
+              vennItemsR: ""
+            })
+          );
+        }
+      }
+    ];
+
+    const visibleItems = activeQSub === "all"
+      ? items
+      : items.filter(function (it) { return it.id === activeQSub; });
+
+    container.innerHTML = visibleItems.map(function (it) {
+      const showAns = teacherMode || q10Revealed[it.id];
+      return (
+        '<div class="card">' +
+          '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">' +
+            '<div style="max-width:860px;">' +
+              '<span class="m3b-pill" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;">' + it.marks + "</span>" +
+              '<h3 style="margin:6px 0 0; font-size:16.5px;">' + it.title + "</h3>" +
+            "</div>" +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-hl-q10" data-qid="' + it.id + '">🔦 Highlight Rows in Sample Tables</button>' +
+              '<button type="button" class="btn btn-hint-q10" data-qid="' + it.id + '">💡 Official Hint</button>' +
+            "</div>" +
+          "</div>" +
+          '<div id="q10-hint-' + it.id + '" class="note-callout hidden" style="margin:0 0 12px;"><strong>Official Hint:</strong> ' + it.hint + "</div>" +
+          (!showAns
+            ? '<div class="student-shield">' +
+                '<div style="font-weight:800; color:#92400e; margin-bottom:8px;">🎓 Student Mode: Write down your SQL statement(s) first, then click below to compare all equivalent official solutions!</div>' +
+                '<button type="button" class="btn btn-amber btn-rev-q10" data-qid="' + it.id + '">👁️ Reveal Equivalent SQL &amp; Visual Result</button>' +
+              "</div>"
+            : it.bodyHTML()) +
+        "</div>"
+      );
+    }).join("");
+
+    // Attach card listeners
+    container.querySelectorAll(".btn-hl-q10").forEach(function (b) {
+      b.addEventListener("click", function () {
+        q10HlTopic = b.getAttribute("data-qid");
+        if (!dbPanelOpen) {
+          dbPanelOpen = true;
+          document.getElementById("q10-db-panel").classList.remove("hidden");
+          document.getElementById("btn-toggle-q10-db").textContent = "🔼 Collapse Sample Tables";
+        }
+        renderQ10DatabaseTables();
+        document.getElementById("q10-db-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    container.querySelectorAll(".btn-hint-q10").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const id = b.getAttribute("data-qid");
+        document.getElementById("q10-hint-" + id).classList.toggle("hidden");
+      });
+    });
+
+    container.querySelectorAll(".btn-rev-q10").forEach(function (b) {
+      b.addEventListener("click", function () {
+        q10Revealed[b.getAttribute("data-qid")] = true;
+        renderQ10Cards();
+      });
+    });
+
+    // Attach sliders if Q10(e) is rendered
+    const sRng = document.getElementById("sim-start-rng");
+    const eRng = document.getElementById("sim-end-rng");
+    if (sRng && eRng) {
+      sRng.addEventListener("input", function () {
+        simStart = parseInt(sRng.value, 10);
+        renderQ10Cards();
+      });
+      eRng.addEventListener("input", function () {
+        simEnd = parseInt(eRng.value, 10);
+        renderQ10Cards();
+      });
+    }
+  }
+
+  document.querySelectorAll("#q10-subnav button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeQSub = btn.getAttribute("data-qsub");
+      document.querySelectorAll("#q10-subnav button").forEach(function (b) {
+        if (b.getAttribute("data-qsub") === "all") return;
+        b.classList.toggle("active-op", b.getAttribute("data-qsub") === activeQSub);
+      });
+      renderQ10Cards();
+    });
+  });
+
+  // =========================================================================
+  // 7. TAB 4 ENGINE: 5-QUESTION EXAM TRAPS & QUICK QUIZ
+  // =========================================================================
+  const QUIZ_DATA = [
+    {
+      q: "1. STUDENT has 7 rows (including SID = '03517') and STUDENT2 has 4 rows (including STUDENTID = '03517'). How many rows are returned by: SELECT SID FROM STUDENT UNION SELECT STUDENTID FROM STUDENT2 ?",
+      opts: [
+        "11 rows (all rows from both tables are kept)",
+        "10 rows (UNION automatically removes the duplicate '03517', just like DISTINCT)",
+        "1 row ('03517' only)",
+        "Error, because the column names SID and STUDENTID are different"
+      ],
+      ans: 1,
+      exp: "Correct! UNION combines 7 + 4 = 11 rows and automatically removes duplicates → 10 rows (with column header SID from the first query). UNION ALL would return 11 rows."
+    },
+    {
+      q: "2. In STUDENT, ID '03517' has NAME = 'Ben'. In STUDENT2, ID '03517' has NAME = 'Benz'. What is the result of: SELECT SID, NAME FROM STUDENT INTERSECT SELECT STUDENTID, NAME FROM STUDENT2 ?",
+      opts: [
+        "1 row: (03517, Ben)",
+        "2 rows: (03517, Ben) and (03517, Benz)",
+        "Empty set (0 rows), because set operators only match rows where ALL selected columns are identical",
+        "Syntax error"
+      ],
+      ans: 2,
+      exp: "Textbook Exam Trap! Set operators compare entire rows across all selected columns. Since ('03517', 'Ben') ≠ ('03517', 'Benz'), INTERSECT returns an Empty set!"
+    },
+    {
+      q: '3. Why does SELECT UDATE FROM RES WHERE FCODE = "S01" AND FCODE = "S02" fail to find dates where both soccer pitches are reserved?',
+      opts: [
+        "Because WHERE evaluates one row at a time, and a single row's FCODE cannot equal both 'S01' and 'S02' simultaneously",
+        "Because UDATE cannot be selected without GROUP BY",
+        "Because AND is not allowed with text strings in SQL",
+        "It actually works if you add DISTINCT"
+      ],
+      ans: 0,
+      exp: "Exactly! To check two different rows sharing the same UDATE, you must use INTERSECT, an IN sub-query, or a Self-Join (FROM RES A, RES B)."
+    },
+    {
+      q: "4. In Q10(e), we check for bookings overlapping 6 p.m.–9 p.m. (18:00–21:00) using ((START < 21) AND (END > 18)). If Barbecue Site Q02 is booked from 15:00 to 18:00, what happens to Q02?",
+      opts: [
+        "Q02 is treated as busy during 6–9 p.m. and excluded from the final result",
+        "END > 18 evaluates to 18 > 18 (FALSE), so Q02 is NOT in the busy set and IS output as available!",
+        "START < 21 evaluates to FALSE",
+        "Q02 causes a NULL error"
+      ],
+      ans: 1,
+      exp: "Spot on! A booking from 15:00 to 18:00 finishes right at 6 p.m., so 18 > 18 is FALSE. Therefore MINUS / NOT IN keeps Q02 in the available barbecue sites list!"
+    },
+    {
+      q: "5. Which pair of SQL queries produces the EXACT SAME list of members who have never made any reservation in RES?",
+      opts: [
+        "INNER JOIN between MEM and RES  vs  UNION between MEM and RES",
+        "SELECT M.MNAME FROM MEM M LEFT JOIN RES R ON M.MEMID = R.MEMID WHERE R.MEMID = NULL  vs  INTERSECT",
+        "SELECT M.MNAME FROM MEM M LEFT JOIN RES R ON M.MEMID = R.MEMID WHERE R.MEMID IS NULL  vs  SELECT MNAME FROM MEM WHERE MEMID NOT IN (SELECT MEMID FROM RES)",
+        "SELECT MNAME FROM MEM MINUS SELECT FCODE FROM RES"
+      ],
+      ans: 2,
+      exp: "Correct! LEFT JOIN ... WHERE R.MEMID IS NULL (never '= NULL'!) and WHERE MEMID NOT IN (SELECT MEMID FROM RES) are classic equivalent patterns for finding unmatched parent records."
+    }
+  ];
+
+  const userAnswers = {};
+
+  function renderQuiz() {
+    let score = 0;
+    Object.keys(userAnswers).forEach(function (idx) {
+      if (userAnswers[idx] === QUIZ_DATA[idx].ans) score++;
+    });
+    document.getElementById("quiz-score-box").textContent = score + " / " + QUIZ_DATA.length;
+
+    const wrap = document.getElementById("quiz-list-container");
+    wrap.innerHTML = QUIZ_DATA.map(function (item, qIdx) {
+      const picked = userAnswers[qIdx];
+      const answered = picked !== undefined;
+
+      const optsHTML = item.opts.map(function (optText, oIdx) {
+        let cls = "quiz-opt";
+        if (answered) {
+          if (oIdx === item.ans) cls += " correct";
+          else if (oIdx === picked) cls += " wrong";
+        }
+        return '<button type="button" class="' + cls + '" data-q="' + qIdx + '" data-o="' + oIdx + '">' + optText + "</button>";
+      }).join("");
+
+      return (
+        '<div class="card">' +
+          '<div style="font-weight:800; font-size:15px; margin-bottom:10px;">' + item.q + "</div>" +
+          optsHTML +
+          (answered
+            ? '<div class="note-callout" style="margin-top:8px;"><strong>' +
+                (picked === item.ans ? "✅ Correct! " : "❌ Review: ") +
+              "</strong>" + item.exp + "</div>"
+            : "") +
+        "</div>"
+      );
+    }).join("");
+
+    wrap.querySelectorAll(".quiz-opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const q = parseInt(btn.getAttribute("data-q"), 10);
+        const o = parseInt(btn.getAttribute("data-o"), 10);
+        userAnswers[q] = o;
+        renderQuiz();
+      });
+    });
+  }
+
+  document.getElementById("btn-reset-quiz").addEventListener("click", function () {
+    Object.keys(userAnswers).forEach(function (k) { delete userAnswers[k]; });
+    renderQuiz();
+  });
+
+  // =========================================================================
+  // 8. INITIALIZE APPLICATION
+  // =========================================================================
+  renderTab1SourceTables();
+  renderTab1Stage();
+  renderDistinctDemo();
+  renderQ10DatabaseTables();
+  renderQ10Cards();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

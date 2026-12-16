@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Normalization Interactive Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #0056b3;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        h3 {
+             margin-top: 25px;
+        }
+         h4 {
+            color: #c9302c;
+            margin-top: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .key {
+            text-decoration: underline;
+            font-weight: bold;
+        }
+        .explanation {
+            background-color: #e3f2fd;
+            border-left: 5px solid #007bff;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .code {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #e9ecef;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .hidden {
+            display: none;
+        }
+        .table-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .table-container {
+            flex: 1;
+            min-width: 300px;
+        }
+        .anomaly-table td {
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Database Normalization Interactive Demo</h1>
+
+        <!-- Step 1: 1NF to 2NF -->
+        <div class="step">
+            <h2>1. From 1NF to 2NF (Resolving Partial Dependency)</h2>
+            <div id="step1_before">
+                <p>The <code class="code">INVOICE1</code> table below is in 1NF. Its composite primary key is (<span class="key">Invoice_No</span>, <span class="key">Product_ID</span>).</p>
+                
+                <div class="explanation">
+                    <h4>The Problem: Partial Dependency</h4>
+                    A partial dependency exists when a non-key attribute depends on <strong>only a part</strong> of the composite primary key.
+                    <ul>
+                        <li><code class="code">Order_Date</code> only depends on <span class="key">Invoice_No</span>.</li>
+                        <li><code class="code">Product_Name</code> and <code class="code">Unit_Price</code> only depend on <span class="key">Product_ID</span>.</li>
+                        <li>Only <code class="code">Quantity</code> depends on the <strong>entire</strong> key (<span class="key">Invoice_No</span>, <span class="key">Product_ID</span>).</li>
+                    </ul>
+                    
+                    <h4>Why is this bad? It causes data anomalies:</h4>
+                    <table class="anomaly-table">
+                        <tr>
+                            <td><strong>Data Redundancy</strong></td>
+                            <td>The same information is stored multiple times. For example, 'Obobe' and its price are stored for both invoice 0307 and 0308.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Update Anomaly</strong></td>
+                            <td>If the price of 'Obobe' changes, you must find and update it in every row it appears in. Missing one leads to inconsistent data.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Insertion Anomaly</strong></td>
+                            <td>You cannot add a new product (e.g., 'Guitar') to the database until a customer buys it and it gets an <code class="code">Invoice_No</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deletion Anomaly</strong></td>
+                            <td>If you delete the only order for a product (e.g., 'Violin' on invoice 0309), you also lose all information about that invoice itself.</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <h3>INVOICE1 (in 1NF)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th><span class="key">Invoice_No</span></th>
+                            <th>Order_Date</th>
+                            <th><span class="key">Product_ID</span></th>
+                            <th>Product_Name</th>
+                            <th>Unit_Price</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>0307</td><td>13/8/2006</td><td>011</td><td>Obobe</td><td>1200</td><td>5</td></tr>
+                        <tr><td>0307</td><td>13/8/2006</td><td>012</td><td>Piccolo</td><td>1300</td><td>4</td></tr>
+                        <tr><td>0308</td><td>14/8/2006</td><td>011</td><td>Obobe</td><td>1200</td><td>6</td></tr>
+                        <tr><td>0308</td><td>14/8/2006</td><td>004</td><td>Trumpet</td><td>7500</td><td>4</td></tr>
+                        <tr><td>0309</td><td>16/8/2006</td><td>020</td><td>Violin</td><td>7100</td><td>3</td></tr>
+                    </tbody>
+                </table>
+                <button id="normalizeTo2NF" class="btn">Normalize this table to 2NF</button>
+            </div>
+
+            <div id="step1_after" class="hidden">
+                <div class="explanation">
+                    <strong>Solution:</strong> The original table is split into three tables to eliminate partial dependencies. Each non-key attribute is now fully dependent on its table's primary key. This resolves the data anomalies.
+                </div>
+                <div class="table-group">
+                    <div class="table-container">
+                        <h3>INVOICE</h3>
+                        <table>
+                            <thead><tr><th><span class="key">Invoice_No</span></th><th>Order_Date</th></tr></thead>
+                            <tbody>
+                                <tr><td>0307</td><td>13/8/2006</td></tr>
+                                <tr><td>0308</td><td>14/8/2006</td></tr>
+                                <tr><td>0309</td><td>16/8/2006</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-container">
+                        <h3>PRODUCT</h3>
+                        <table>
+                            <thead><tr><th><span class="key">Product_ID</span></th><th>Product_Name</th><th>Unit_Price</th></tr></thead>
+                            <tbody>
+                                <tr><td>011</td><td>Obobe</td><td>1200</td></tr>
+                                <tr><td>012</td><td>Piccolo</td><td>1300</td></tr>
+                                <tr><td>004</td><td>Trumpet</td><td>7500</td></tr>
+                                <tr><td>020</td><td>Violin</td><td>7100</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-container">
+                        <h3>INVOICE_LINE</h3>
+                        <table>
+                            <thead><tr><th><span class="key">Invoice_No</span></th><th><span class="key">Product_ID</span></th><th>Quantity</th></tr></thead>
+                            <tbody>
+                                <tr><td>0307</td><td>011</td><td>5</td></tr>
+                                <tr><td>0307</td><td>012</td><td>4</td></tr>
+                                <tr><td>0308</td><td>011</td><td>6</td></tr>
+                                <tr><td>0308</td><td>004</td><td>4</td></tr>
+                                <tr><td>0309</td><td>020</td><td>3</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: 2NF to 3NF -->
+        <div class="step">
+            <h2>2. From 2NF to 3NF (Resolving Transitive Dependency)</h2>
+            <div id="step2_before">
+                <p>The <code class="code">PRODUCT_GODOWN</code> table below is in 2NF. Its primary key is <span class="key">Product_ID</span>.</p>
+                <div class="explanation">
+                    <b>Problem (Transitive Dependency):</b><br>
+                     - <code class="code">Address</code> and <code class="code">Extension</code> depend on <code class="code">Godown_ID</code>.
+                     - And <code class="code">Godown_ID</code> depends on the primary key, <span class="key">Product_ID</span>.<br>
+                    This forms a "transitive" chain of dependencies: <span class="key">Product_ID</span> → <code class="code">Godown_ID</code> → <code class="code">Address</code>. A non-key attribute should not depend on another non-key attribute.
+                </div>
+                <h3>PRODUCT_GODOWN (in 2NF)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th><span class="key">Product_ID</span></th>
+                            <th>Product_Name</th>
+                            <th>Godown_ID</th>
+                            <th>Address</th>
+                            <th>Extension</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>001</td><td>Clarinet</td><td>001</td><td>2/F 8 Kerfule Road</td><td>52</td></tr>
+                        <tr><td>002</td><td>Trombone</td><td>001</td><td>2/F 8 Kerfule Road</td><td>52</td></tr>
+                        <tr><td>005</td><td>Saxophone</td><td>002</td><td>5/F 8 Kerfule Road</td><td>23</td></tr>
+                        <tr><td>007</td><td>French Horn</td><td>003</td><td>8/F 8 Kerfule Road</td><td>12</td></tr>
+                    </tbody>
+                </table>
+                <button id="normalizeTo3NF" class="btn">Normalize this table to 3NF</button>
+            </div>
+
+            <div id="step2_after" class="hidden">
+                <div class="explanation">
+                    <strong>Solution:</strong> The godown (warehouse) information is split into a new table to eliminate the transitive dependency.
+                </div>
+                <div class="table-group">
+                    <div class="table-container">
+                        <h3>PRODUCT</h3>
+                        <table>
+                            <thead><tr><th><span class="key">Product_ID</span></th><th>Product_Name</th><th>Godown_ID</th></tr></thead>
+                            <tbody>
+                                <tr><td>001</td><td>Clarinet</td><td>001</td></tr>
+                                <tr><td>002</td><td>Trombone</td><td>001</td></tr>
+                                <tr><td>005</td><td>Saxophone</td><td>002</td></tr>
+                                <tr><td>007</td><td>French Horn</td><td>003</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-container">
+                        <h3>GODOWN</h3>
+                        <table>
+                            <thead><tr><th><span class="key">Godown_ID</span></th><th>Address</th><th>Extension</th></tr></thead>
+                            <tbody>
+                                <tr><td>001</td><td>2/F 8 Kerfule Road</td><td>52</td></tr>
+                                <tr><td>002</td><td>5/F 8 Kerfule Road</td><td>23</td></tr>
+                                <tr><td>003</td><td>8/F 8 Kerfule Road</td><td>12</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('normalizeTo2NF').addEventListener('click', function() {
+            document.getElementById('step1_after').classList.remove('hidden');
+            this.style.display = 'none'; // Hide the button after clicking
+        });
+
+        document.getElementById('normalizeTo3NF').addEventListener('click', function() {
+            document.getElementById('step2_after').classList.remove('hidden');
+            this.style.display = 'none'; // Hide the button after clicking
+        });
+    </script>
+
+</body>
+</html>

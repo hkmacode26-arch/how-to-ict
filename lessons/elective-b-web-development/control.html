@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>4 Player Counter - Control</title>
+    <style>
+        .player {
+            display: inline-block;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>4 Player Counter - Control</h1>
+
+    <div class="player">
+        <h2 id="player1">Player 1</h2>
+        <p>Score: <span id="score1">0</span></p>
+        <button onclick="incrementScore(1)">+</button>
+        <button onclick="decrementScore(1)">-</button>
+    </div>
+
+    <div class="player">
+        <h2 id="player2">Player 2</h2>
+        <p>Score: <span id="score2">0</span></p>
+        <button onclick="incrementScore(2)">+</button>
+        <button onclick="decrementScore(2)">-</button>
+    </div>
+
+    <div class="player">
+        <h2 id="player3">Player 3</h2>
+        <p>Score: <span id="score3">0</span></p>
+        <button onclick="incrementScore(3)">+</button>
+        <button onclick="decrementScore(3)">-</button>
+    </div>
+
+    <div class="player">
+        <h2 id="player4">Player 4</h2>
+        <p>Score: <span id="score4">0</span></p>
+        <button onclick="incrementScore(4)">+</button>
+        <button onclick="decrementScore(4)">-</button>
+    </div>
+
+    <form method="post" action="save_scores.php">
+        <input type="hidden" name="score1" id="input_score1" value="0">
+        <input type="hidden" name="score2" id="input_score2" value="0">
+        <input type="hidden" name="score3" id="input_score3" value="0">
+        <input type="hidden" name="score4" id="input_score4" value="0">
+        <button type="submit">Save Scores</button>
+    </form>
+
+    <script>
+document.querySelectorAll('form, div').forEach(() => {});
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const txt = btn.textContent.trim();
+  if (txt === '+' || txt === '-') {
+    e.preventDefault();
+    const box = btn.parentElement;
+    const span = box && box.querySelector('span');
+    if (span) span.textContent = Math.max(0, (parseInt(span.textContent, 10) || 0) + (txt === '+' ? 1 : -1));
+  }
+});
+</script>
+</body>
+</html>

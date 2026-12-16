@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compiler vs. Interpreter Simulation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            gap: 20px;
+        }
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 1200px;
+        }
+        h1, h2 {
+            color: #1a253c;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 10px;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #reset-button {
+            background-color: #dc3545;
+        }
+        #reset-button:hover {
+            background-color: #c82333;
+        }
+        .simulation-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .simulation-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            min-height: 300px;
+        }
+        .output {
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+        }
+        .output p {
+            margin: 0 0 8px 0;
+            padding: 5px;
+            border-left: 3px solid transparent;
+        }
+        .output .step { border-left-color: #17a2b8; }
+        .output .result { border-left-color: #28a745; font-weight: bold; }
+        .output .error { border-left-color: #dc3545; color: #dc3545; font-weight: bold; }
+        .output .code { background-color: #e9ecef; padding: 10px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Compiler vs. Interpreter Simulation</h1>
+    <p>Enter a simple program below. Use commands like <code>VAR x = 10</code>, <code>VAR z = x + y</code>, or <code>PRINT z</code>.</p>
+    
+    <textarea id="sourceCode" placeholder="Enter your code here...">VAR a = 10
+VAR b = 20
+VAR c = a + b
+PRINT c</textarea>
+
+    <div class="controls">
+        <button onclick="runCompiler()">Run Compiler</button>
+        <button onclick="runInterpreter()">Run Interpreter</button>
+        <button id="reset-button" onclick="resetSim()">Reset</button>
+    </div>
+
+    <div class="simulation-area">
+        <div class="simulation-box">
+            <h2>🚀 Compiler</h2>
+            <div id="compiler-output" class="output"></div>
+        </div>
+        <div class="simulation-box">
+            <h2>🚀 Interpreter</h2>
+            <div id="interpreter-output" class="output"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const compilerOutput = document.getElementById('compiler-output');
+    const interpreterOutput = document.getElementById('interpreter-output');
+    const sourceCodeEl = document.getElementById('sourceCode');
+    const delay = 300; // ms delay for simulation steps
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function log(area, message, type = 'step') {
+        area.innerHTML += `<p class="${type}">${message}</p>`;
+        area.scrollTop = area.scrollHeight;
+    }
+
+    function resetSim() {
+        compilerOutput.innerHTML = '';
+        interpreterOutput.innerHTML = '';
+    }
+
+    async function runCompiler() {
+        compilerOutput.innerHTML = '';
+        const code = sourceCodeEl.value.split('\n').filter(line => line.trim() !== '');
+
+        // 1. Syntax Checking
+        log(compilerOutput, "1. Checking entire source for syntax errors...");
+        await sleep(delay * 2);
+
+        let errors = [];
+        code.forEach((line, index) => {
+            const parts = line.trim().split(/\s+/);
+            if (parts.length === 0) return;
+            const command = parts[0];
+            if (command === "VAR") {
+                if (!(parts.length === 4 && parts[2] === "=") && !(parts.length === 6 && parts[2] === "=" && parts[4] === "+")) {
+                    errors.push(`Syntax error on line ${index + 1}: '${line}'`);
+                }
+            } else if (command === "PRINT") {
+                if (parts.length !== 2) {
+                    errors.push(`Syntax error on line ${index + 1}: '${line}'`);
+                }
+            } else {
+                 errors.push(`Unknown command on line ${index + 1}: '${command}'`);
+            }
+        });
+
+        if (errors.length > 0) {
+            errors.forEach(err => log(compilerOutput, err, 'error'));
+            log(compilerOutput, '❌ Compilation failed. No object code generated.', 'error');
+            return;
+        }
+        log(compilerOutput, '✅ No syntax errors found.');
+        await sleep(delay);
+
+        // 2. Translation
+        log(compilerOutput, "\n2. Translating source to object code...");
+        await sleep(delay * 2);
+        const objectCode = [];
+        code.forEach(line => {
+            const parts = line.trim().split(/\s+/);
+            if (parts[0] === "VAR") {
+                objectCode.push(parts.length === 4 ? `LOAD ${parts[1]} ${parts[3]}` : `ADD ${parts[1]} ${parts[3]} ${parts[5]}`);
+            } else if (parts[0] === "PRINT") {
+                objectCode.push(`PRINT ${parts[1]}`);
+            }
+        });
+        log(compilerOutput, `<div class="code">--- Object Code ---\n${objectCode.join('\n')}</div>`, 'step');
+        await sleep(delay);
+
+        // 3. Execution
+        log(compilerOutput, "3. Executing object code...");
+        await sleep(delay * 2);
+        let variables = {};
+        for (const instruction of objectCode) {
+            const parts = instruction.split(/\s+/);
+            const op = parts[0];
+            try {
+                 if (op === "LOAD") {
+                    variables[parts[1]] = parseInt(parts[2]);
+                    log(compilerOutput, `Executed: ${instruction} -> {${Object.keys(variables).map(k=>`${k}:${variables[k]}`).join(', ')}}`);
+                } else if (op === "ADD") {
+                    variables[parts[1]] = variables[parts[2]] + variables[parts[3]];
+                    log(compilerOutput, `Executed: ${instruction} -> {${Object.keys(variables).map(k=>`${k}:${variables[k]}`).join(', ')}}`);
+                } else if (op === "PRINT") {
+                    log(compilerOutput, `✅ Final Output: ${variables[parts[1]]}`, 'result');
+                }
+            } catch(e) {
+                log(compilerOutput, `Runtime error during execution: ${e.message}`, 'error');
+                return;
+            }
+            await sleep(delay);
+        }
+    }
+
+    async function runInterpreter() {
+        interpreterOutput.innerHTML = '';
+        const code = sourceCodeEl.value.split('\n').filter(line => line.trim() !== '');
+        
+        log(interpreterOutput, "1. Reading and executing line-by-line...");
+        await sleep(delay);
+
+        let variables = {};
+        for (let i = 0; i < code.length; i++) {
+            const line = code[i];
+            log(interpreterOutput, `\n--- Processing Line ${i + 1}: '${line}' ---`, 'step');
+            await sleep(delay * 2);
+
+            const parts = line.trim().split(/\s+/);
+            try {
+                if (parts.length === 0) continue;
+                const command = parts[0];
+                if (command === "VAR") {
+                     if (parts.length === 6 && parts[2] === "=" && parts[4] === "+") { // ADD
+                        variables[parts[1]] = variables[parts[3]] + variables[parts[5]];
+                        log(interpreterOutput, `   Executed ADD -> {${Object.keys(variables).map(k=>`${k}:${variables[k]}`).join(', ')}}`);
+                    } else if (parts.length === 4 && parts[2] === "=") { // LOAD
+                        variables[parts[1]] = parseInt(parts[3]);
+                        log(interpreterOutput, `   Executed LOAD -> {${Object.keys(variables).map(k=>`${k}:${variables[k]}`).join(', ')}}`);
+                    } else {
+                        throw new Error("Invalid VAR syntax");
+                    }
+                } else if (command === "PRINT") {
+                    if (parts.length !== 2) throw new Error("Invalid PRINT syntax");
+                    log(interpreterOutput, `   Output: ${variables[parts[1]]}`, 'result');
+                } else {
+                    throw new Error(`Unknown command '${command}'`);
+                }
+            } catch (e) {
+                log(interpreterOutput, `❌ Runtime error: ${e.message}. Execution stopped.`, 'error');
+                return; // Stop execution
+            }
+        }
+        log(interpreterOutput, '\n✅ Program finished.', 'result');
+    }
+</script>
+
+</body>
+</html>

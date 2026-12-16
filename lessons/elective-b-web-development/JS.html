@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Interactive Lab - Login & Redirect</title>
+    <style>
+        /* --- Overall Layout & Theming (Same as before) --- */
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #1e1e1e; color: #d4d4d4; line-height: 1.6; }
+        .lab-container { display: flex; gap: 20px; padding: 20px; max-width: 1600px; margin: auto; }
+        .lab-column { background-color: #252526; border: 1px solid #333; border-radius: 8px; padding: 20px; flex: 1; }
+        h1, h2, h3 { color: #569cd6; border-bottom: 1px solid #444; padding-bottom: 10px; }
+        h1 { text-align: center; }
+
+        /* --- Column 1: The Interactive Views --- */
+        .view { padding: 10px; }
+        #welcome-view { display: none; text-align: center; } /* Hidden by default! */
+        #welcome-message { font-size: 24px; color: #4bce4b; font-weight: bold; }
+        #logout-button { background-color: #c586c0; border-color: #c586c0; margin-top: 20px; }
+
+        .login-form { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .login-form input { background-color: #3e3e42; color: #ccc; border: 2px solid #555; border-radius: 5px; padding: 10px; font-size: 16px; }
+        .login-form button { padding: 12px; font-size: 16px; cursor: pointer; background-color: #007acc; border: 2px solid #00aaff; color: white; border-radius: 5px; font-weight: bold; transition: background-color 0.2s; }
+        #login-error-message { margin-top: 20px; text-align: center; font-size: 16px; color: #f44336; min-height: 25px; }
+
+        /* --- Column 2 & 3: The Explanation & Code --- */
+        .explanation-box { background-color: #333; padding: 15px; border-radius: 5px; margin-top: 15px; border-left: 4px solid #569cd6; }
+        .code-display { background-color: #1e1e1e; padding: 15px; border-radius: 5px; font-family: 'Consolas', 'Monaco', monospace; font-size: 14px; white-space: pre-wrap; transition: background-color 0.5s ease; }
+        .code-line { transition: background-color 0.5s ease; padding: 2px 5px; border-radius: 3px; display: block; }
+        .code-line.highlight { background-color: #636b2c; }
+        .js-keyword { color: #c586c0; }
+        .js-function { color: #dcdcaa; }
+        .js-string { color: #ce9178; }
+        .js-comment { color: #6a9955; }
+    </style>
+</head>
+<body>
+
+<div class="lab-container">
+
+    <!-- =========== COLUMN 1: THE INTERACTIVE RESULT =========== -->
+    <div class="lab-column">
+        <h1>1. The Result</h1>
+
+        <!-- The Login Page View -->
+        <div id="login-view" class="view">
+            <h3>Login Page</h3>
+            <p>(Hint: Try username "admin" and password "1234")</p>
+            <div class="login-form">
+                <input type="text" id="username-input" placeholder="Username">
+                <input type="password" id="password-input" placeholder="Password">
+                <button onclick="runLoginTutorial()">Login</button>
+            </div>
+            <p id="login-error-message"></p>
+        </div>
+
+        <!-- The Welcome Page View (Initially Hidden) -->
+        <div id="welcome-view" class="view">
+            <h3>Dashboard</h3>
+            <p id="welcome-message"></p>
+            <p>You have successfully logged in!</p>
+            <button id="logout-button" class="login-form button" onclick="runLogoutTutorial()">Logout</button>
+        </div>
+    </div>
+
+    <!-- =========== COLUMN 2: THE LIVE EXPLANATION =========== -->
+    <div class="lab-column">
+        <h1>2. The Explanation (How it Works)</h1>
+        <div class="explanation-box">
+            <strong>Analogy:</strong> A Room with a Magic Door.
+            <br>• The <b>Login Form</b> is the keyhole.
+            <br>• The <b>Welcome Page</b> is a hidden room behind a magic door.
+            <br>• <b>JavaScript</b> checks your key. If it's correct, it speaks the magic word to make the login wall disappear and the welcome door appear.
+        </div>
+        <h3 id="explanation-title">What just happened?</h3>
+        <p id="explanation-text">Enter the correct username and password and click "Login".</p>
+    </div>
+
+    <!-- =========== COLUMN 3: THE CODE =========== -->
+    <div class="lab-column">
+        <h1>3. The Code</h1>
+        <h2>JavaScript - The "Door Keeper"</h2>
+        <div id="js-code-display" class="code-display">
+            <span class="code-line js-line" id="js-line-1"><span class="js-keyword">function</span> <span class="js-function">runLoginTutorial</span>() {</span>
+            <span class="code-line js-line" id="js-line-2">  <span class="js-comment">// ... (get username and password)</span></span>
+            <span class="code-line js-line" id="js-line-3"><br></span>
+            <span class="code-line js-line" id="js-line-4">  <span class="js-keyword">if</span> (username === <span class="js-string">'admin'</span> && password === <span class="js-string">'1234'</span>) {</span>
+            <span class="code-line js-line" id="js-line-5">    <span class="js-comment">// --- SUCCESS ---</span></span>
+            <span class="code-line js-line" id="js-line-6">    <span class="js-comment">// Hide login view, show welcome view</span></span>
+            <span class="code-line js-line" id="js-line-7">    document.getElementById(<span class="js-string">'login-view'</span>).style.display = <span class="js-string">'none'</span>;</span>
+            <span class="code-line js-line" id="js-line-8">    document.getElementById(<span class="js-string">'welcome-view'</span>).style.display = <span class="js-string">'block'</span>;</span>
+            <span class="code-line js-line" id="js-line-9"><br></span>
+            <span class="code-line js-line" id="js-line-10">    <span class="js-comment">// To redirect to a REAL new page, you would use this:</span></span>
+            <span class="code-line js-line" id="js-line-11">    <span class="js-comment">// window.location.href = 'dashboard.html';</span></span>
+            <span class="code-line js-line" id="js-line-12">  } <span class="js-keyword">else</span> {</span>
+            <span class="code-line js-line" id="js-line-13">    <span class="js-comment">// --- FAILURE ---</span></span>
+            <span class="code-line js-line" id="js-line-14">    <span class="js-comment">// Show an error message</span></span>
+            <span class="code-line js-line" id="js-line-15">    document.getElementById(<span class="js-string">'login-error-message'</span>).textContent = <span class="js-string">'Error!'</span>;</span>
+            <span class="code-line js-line" id="js-line-16">  }</span>
+            <span class="code-line js-line" id="js-line-17">}</span>
+        </div>
+    </div>
+</div>
+
+<!-- =========== THE JAVASCRIPT "BRAIN" FOR THE PAGE =========== -->
+<script>
+    // --- Get references to all our view elements ---
+    const loginView = document.getElementById('login-view');
+    const welcomeView = document.getElementById('welcome-view');
+    const explanationTitle = document.getElementById('explanation-title');
+    const explanationText = document.getElementById('explanation-text');
+
+    function runLoginTutorial() {
+        // --- Clear previous highlights & get user input ---
+        document.querySelectorAll('.code-line').forEach(el => el.classList.remove('highlight'));
+        const username = document.getElementById('username-input').value;
+        const password = document.getElementById('password-input').value;
+        
+        explanationTitle.innerHTML = `Checking Credentials...`;
+        explanationText.innerHTML = `<p>JavaScript is reading the username and password you entered.</p>`;
+
+        setTimeout(() => {
+            if (username === 'admin' && password === '1234') {
+                // SUCCESS
+                explanationText.innerHTML += `<p><strong>SUCCESS!</strong> The key is correct.</p>
+                                            <p>Now, JavaScript will HIDE the login page and SHOW the welcome page by changing their CSS 'display' style.</p>
+                                            <p>To go to a real new page, we would use <code>window.location.href</code>. That code is shown commented out in gray.</p>`;
+                highlightLine('js-line-7');
+                highlightLine('js-line-8');
+                highlightLine('js-line-11');
+                
+                // Perform the "redirection"
+                loginView.style.display = 'none';
+                welcomeView.style.display = 'block';
+                document.getElementById('welcome-message').textContent = `Welcome, ${username}!`;
+
+            } else {
+                // FAILURE
+                explanationText.innerHTML += `<p><strong>FAILURE!</strong> The key is incorrect. An error message will be displayed.</p>`;
+                highlightLine('js-line-15');
+                document.getElementById('login-error-message').textContent = 'Invalid username or password.';
+            }
+        }, 1000);
+    }
+
+    function runLogoutTutorial() {
+        // This function resets the simulation
+        explanationTitle.innerHTML = `Logged Out`;
+        explanationText.innerHTML = `<p>The 'Logout' button called a function that hides the welcome view and shows the login view again, resetting the simulation.</p>`;
+        welcomeView.style.display = 'none';
+        loginView.style.display = 'block';
+        document.getElementById('username-input').value = '';
+        document.getElementById('password-input').value = '';
+        document.getElementById('login-error-message').textContent = '';
+    }
+
+    function highlightLine(id) {
+        document.getElementById(id).classList.add('highlight');
+    }
+</script>
+
+</body>
+</html>

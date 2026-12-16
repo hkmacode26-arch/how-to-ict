@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malware Explained: Virus, Worm, or Trojan?</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --light-bg: #ecf0f1;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--text);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; }
+        h2 { color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; margin-top: 2rem; }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Gallery Section */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card h3 { color: var(--accent); margin-top: 0; }
+
+        /* Diagram Section */
+        .diagram-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        
+        .diagram-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .diagram-box {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .diagram-box img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .caption {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Quiz Section */
+        #quiz-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .question { font-size: 1.2rem; margin-bottom: 1rem; font-weight: bold; }
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            background-color: var(--light-bg);
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s;
+        }
+        .options button:hover { background-color: #ddd; }
+        
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 5px;
+            display: none;
+        }
+        .correct { background-color: #d4edda; color: #155724; }
+        .incorrect { background-color: #f8d7da; color: #721c24; }
+        
+        button.next-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Viruses vs. Worms vs. Trojans</h1>
+    <p>Understanding Network Security Threats: A Visual Guide</p>
+</header>
+
+<div class="container">
+
+    <section class="intro">
+        <p>Malware comes in different shapes and sizes. While they all harm your computer, the main difference lies in <strong>how they spread</strong>.</p>
+    </section>
+
+    <h2>1. The Big Three: Visual Comparison</h2>
+    <div class="gallery-grid">
+        <article class="card">
+            <img src="https://placehold.co/600x400/2c3e50/ffffff?text=Virus:+Needs+a+Host" alt="Computer Virus attaching to a file">
+            <div class="card-content">
+                <h3>Computer Virus 🦠</h3>
+                <p><strong>Think: "The Flu"</strong></p>
+                <p>Just like a biological virus needs a human cell to live, a computer virus needs a host file (like a .doc or .exe) to survive.</p>
+                <p><em>It only spreads if YOU open or share the infected file.</em></p>
+            </div>
+        </article>
+
+        <article class="card">
+            <img src="https://placehold.co/600x400/e74c3c/ffffff?text=Worm:+Spreads+Automatically" alt="Computer Worm spreading across network">
+            <div class="card-content">
+                <h3>Computer Worm 🐛</h3>
+                <p><strong>Think: "A Rumor"</strong></p>
+                <p>Worms are standalone programs. They don't need a host file. They use network loopholes to copy themselves automatically.</p>
+                <p><em>It spreads from computer to computer without any human help.</em></p>
+            </div>
+        </article>
+
+        <article class="card">
+            <img src="https://placehold.co/600x400/f1c40f/333333?text=Trojan:+Disguised+Trick" alt="Trojan Horse hiding malware">
+            <div class="card-content">
+                <h3>Trojan Horse 🐴</h3>
+                <p><strong>Think: "The Trojan War"</strong></p>
+                <p>Disguised as something good (like a free game). When you install it, it opens a backdoor for hackers.</p>
+                <p><em>It does not replicate itself; it relies on tricking you into installing it.</em></p>
+            </div>
+        </article>
+    </div>
+
+    <h2>2. Visualizing the Spread</h2>
+    <div class="diagram-section">
+        <div class="diagram-container">
+            <div class="diagram-box">
+                <img src="https://placehold.co/500x300/e8f4f8/333333?text=Virus+vs.+Worm+Diagram" alt="Diagram showing Virus requiring human action vs Worm spreading automatically">
+                <p class="caption"><strong>Diagram 1:</strong> Notice how the Virus (left) stops until a user clicks, while the Worm (right) keeps moving through the network cables automatically.</p>
+            </div>
+            <div class="diagram-box">
+                <img src="https://placehold.co/500x300/000000/ffffff?text=ILOVEYOU+Virus+Email" alt="Screenshot of the ILOVEYOU virus email">
+                <p class="caption"><strong>Real Life Example:</strong> The famous "ILOVEYOU" virus from 2000. It looked like a love letter (Trojan tactic) but spread to everyone in your address book (Worm-like behavior).</p>
+            </div>
+        </div>
+    </div>
+
+    <section id="quiz-section">
+        <h2>Test Your Knowledge</h2>
+        <div id="quiz-container">
+            <div id="question-text" class="question"></div>
+            <div id="options-container" class="options"></div>
+            <div id="feedback" class="feedback"></div>
+            <button id="next-btn" class="next-btn" onclick="nextQuestion()">Next Question</button>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>Based on Chapter 5: Network Security and Privacy Threats. <br> <em>Note: Images are placeholders. Download actual educational images to replace them for classroom use.</em></p>
+</footer>
+
+<script>
+    const questions = [
+        {
+            question: "Look at the 'Trojan' card above. Why is it called that?",
+            options: ["Because it runs fast like a horse", "Because it disguises itself as a gift to trick you", "Because it is very strong"],
+            answer: 1, 
+            explanation: "Correct! Like the Greek myth, it looks like a gift (free software) but hides enemies (malware) inside."
+        },
+        {
+            question: "If a malware spreads automatically across the school network without anyone clicking anything, which image above fits best?",
+            options: ["The Virus (Flu)", "The Worm (Rumor)", "The Trojan (Horse)"],
+            answer: 1, 
+            explanation: "Correct! The Worm card explains that worms spread automatically through networks without human help."
+        },
+        {
+            question: "You downloaded a file called 'Free_Minecraft_Skin.exe'. It didn't work, but now your computer is acting weird. Which type is this?",
+            options: ["Virus", "Worm", "Trojan"],
+            answer: 2, 
+            explanation: "Correct! It tricked you into downloading it by pretending to be a game skin. That is a classic Trojan tactic."
+        }
+    ];
+
+    let currentQuestion = 0;
+
+    function loadQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById('question-text').textContent = (currentQuestion + 1) + ". " + q.question;
+        const optionsDiv = document.getElementById('options-container');
+        optionsDiv.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsDiv.appendChild(btn);
+        });
+
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function checkAnswer(selectedIndex) {
+        const q = questions[currentQuestion];
+        const feedbackDiv = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const buttons = document.querySelectorAll('.options button');
+
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (selectedIndex === q.answer) {
+            feedbackDiv.className = 'feedback correct';
+            feedbackDiv.innerHTML = "<strong>✅ Correct!</strong> " + q.explanation;
+        } else {
+            feedbackDiv.className = 'feedback incorrect';
+            feedbackDiv.innerHTML = "<strong>❌ Incorrect.</strong> The correct answer was <em>" + q.options[q.answer] + "</em>. " + q.explanation;
+        }
+
+        feedbackDiv.style.display = 'block';
+        
+        if (currentQuestion < questions.length - 1) {
+            nextBtn.style.display = 'inline-block';
+        } else {
+            nextBtn.textContent = "Restart Quiz";
+            nextBtn.style.display = 'inline-block';
+            nextBtn.onclick = restartQuiz;
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        loadQuestion();
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        document.getElementById('next-btn').textContent = "Next Question";
+        document.getElementById('next-btn').onclick = nextQuestion;
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>

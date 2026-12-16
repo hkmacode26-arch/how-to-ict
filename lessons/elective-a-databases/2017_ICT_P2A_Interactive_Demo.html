@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2017 HKDSE ICT Paper 2A – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 6px; color: var(--primary); font-size: 1.5rem; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); font-size: 1.05rem; }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section { display: none; border-top: 1px solid var(--border); background: #f8fafc; }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 14px 18px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  .code-block {
+    background: #1e2937;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    margin: 8px 0;
+    white-space: pre-wrap;
+  }
+  table.schema {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0;
+    font-size: 0.9rem;
+  }
+  table.schema th, table.schema td {
+    border: 1px solid #ccc;
+    padding: 5px 8px;
+    text-align: left;
+  }
+  table.schema th { background: #f1f5f9; }
+  mark.kw { background: var(--highlight); padding: 1px 3px; border-radius: 3px; font-weight: 600; }
+  footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>2017 HKDSE ICT Paper 2A (Databases)</h1>
+    <p>Interactive Practice – Click to reveal Answer & Reason</p>
+  </header>
+
+  <!-- Question 1 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 1 – Country Park Routes & Spots</div>
+        <div style="margin-top:8px;">Tables: SPOT (SID, SNAME) and ROUTE (RID, RNAME, SID, SN, DIFF, NUM)</div>
+        <div><b>(a)</b> Identify <mark class="kw">primary keys</mark> and <mark class="kw">foreign keys</mark> for ROUTE and SPOT. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(b)</b> Why is <mark class="kw">NUM</mark> a <mark class="kw">derived attribute</mark>? Major benefit of using NUM? <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)</b> Example of <mark class="kw">redundant data</mark> (other than NUM). <mark class="kw">Normalise</mark> into <mark class="kw">3NF</mark> and give new schema. <span style="color:#6b7280">(5 marks)</span></div>
+        <div><b>(d)</b> Interface for creating new routes: <mark class="kw">form or report</mark>? Complete the draft UI. <span style="color:#6b7280">(5 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b><br>
+        ROUTE: PK = RID + SN (or RID + SID), FK = SID<br>
+        SPOT: PK = SID, FK = N/A</div>
+        <div><b>(b)(i)</b> NUM can be calculated by counting the number of records in ROUTE for that route.<br>
+        <b>(b)(ii)</b> It can save computational time in queries (faster execution).</div>
+        <div><b>(c)(i)</b> RNAME (or DIFF) is redundant – the same route name is stored repeatedly for each spot on the route.<br>
+        <b>(c)(ii)</b> SPOT(SID, SNAME)<br>
+        ROUTE(RID, RNAME, DIFF)<br>
+        PATH(SID, RID, SN)</div>
+        <div><b>(d)(i)</b> It should be a form because it is mainly used for collecting data from users.<br>
+        <b>(d)(ii)</b> Should include: choice of sightseeing spots, creation of a route comprehensively, layout design (user-friendly, logical & easy-to-input).</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason / Examiner Notes</div>
+        Composite key is needed in ROUTE because one route has multiple spots. NUM is derived because it can be counted from the number of rows. 3NF separates route attributes from the path relationship. Form is for data input; report is for output.
+      </div>
+    </div>
+  </div>
+
+  <!-- Question 2 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 2 – E-Wallet System</div>
+        <div style="margin-top:8px;">Tables: EW (ENO, AMT) and TRANS (TNO, ENO, SID, ADDM, DT)</div>
+        <div><b>(a)</b> SQL to add <mark class="kw">$100 rebate</mark> to e-wallets with TNO <mark class="kw">between 1 and 1000</mark>. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(b)</b> Estimate maximum number of TRANS records that can be stored in <mark class="kw">1 MB</mark>. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)</b> <mark class="kw">Referential integrity</mark> problem when deleting. <span style="color:#6b7280">(4 marks)</span></div>
+        <div><b>(d)</b> Difference between <mark class="kw">DELETE FROM TRANS</mark> and <mark class="kw">DROP TABLE TRANS</mark>. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(e)</b> How to use <mark class="kw">data mining</mark> to determine sales strategies. <span style="color:#6b7280">(3 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div class="code-block">UPDATE EW
+SET AMT = AMT + 100
+WHERE ENO IN (SELECT ENO FROM TRANS
+               WHERE TNO BETWEEN 1 AND 1000);</div>
+        <div><b>(b)</b> Record size = 32+16+8+4+8 = 68 bytes<br>
+        Number of records = 1 MB / 68 ≈ 15,420</div>
+        <div><b>(c)</b> Referential integrity problem – TRANS.ENO is a foreign key of EW. If EW record is deleted first, related TRANS records cannot refer to a non-existing EW record.</div>
+        <div><b>(d)</b> DELETE removes rows but keeps the table structure (can be rolled back). DROP deletes the entire table structure.</div>
+        <div><b>(e)</b> Filter relevant customer records. Find trends/patterns/associations (e.g. sales volume and products sought compared with other groups).</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason / Examiner Notes</div>
+        Subquery is needed to find the relevant ENO. Storage calculation uses field sizes given. Foreign key constraint prevents orphan records. Data mining looks for patterns to support decision making.
+      </div>
+    </div>
+  </div>
+
+  <!-- Question 3 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 3 – Programming Competition</div>
+        <div style="margin-top:8px;">Tables: TEAM, PTASK, RESULT</div>
+        <div><b>(a)</b> List titles of tasks and names of the <mark class="kw">fastest teams</mark>. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)</b> Count tasks whose titles <mark class="kw">contain 'sort'</mark>. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)</b> List results (title, team name, mark > 50), ordered by title <mark class="kw">ASC</mark>, mark <mark class="kw">DESC</mark>. <span style="color:#6b7280">(4 marks)</span></div>
+        <div><b>(d)</b> List names of teams that are the fastest at solving <mark class="kw">more than one</mark> task. <span style="color:#6b7280">(4 marks)</span></div>
+        <div><b>(e)</b> Purpose and result of the <mark class="kw">EXISTS</mark> query. <span style="color:#6b7280">(3 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div class="code-block">SELECT TITLE, TNAME
+FROM PTASK, TEAM
+WHERE TEAM.TID = PTASK.FAST;</div>
+        <div class="code-block">SELECT COUNT(*)
+FROM PTASK
+WHERE TITLE LIKE '%sort%';</div>
+        <div class="code-block">SELECT TITLE, TNAME, MARK
+FROM TEAM A, PTASK B, RESULT C
+WHERE A.TID = C.TID AND B.PID = C.PID
+AND MARK > 50
+ORDER BY TITLE ASC, MARK DESC;</div>
+        <div class="code-block">SELECT TNAME
+FROM TEAM
+WHERE TID IN
+(SELECT FAST FROM PTASK
+ GROUP BY FAST HAVING COUNT(*) > 1);</div>
+        <div><b>(e)(i)</b> S010, S008<br>
+        <b>(e)(ii)</b> Check whether a team captain is a member of another team.</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason / Examiner Notes</div>
+        JOIN is needed to get team name from TID. LIKE '%sort%' finds partial match. HAVING COUNT(*) > 1 finds teams that are fastest more than once. EXISTS checks for overlapping membership.
+      </div>
+    </div>
+  </div>
+
+  <!-- Question 4 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 4 – School Exhibition System</div>
+        <div style="margin-top:8px;">CASE tools, manuals, ER diagram, technical challenges</div>
+        <div><b>(a)</b> Who uses <mark class="kw">ER diagram templates</mark> / <mark class="kw">Time scheduling</mark>? Which lifecycle stage? <span style="color:#6b7280">(4 marks)</span></div>
+        <div><b>(b)</b> Complete the <mark class="kw">manuals</mark> table. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(c)</b> Complete <mark class="kw">ER diagram</mark>. Two attributes for exhibition area table. <span style="color:#6b7280">(6 marks)</span></div>
+        <div><b>(d)</b> Three <mark class="kw">technical challenges</mark> for storing digital exhibits. <span style="color:#6b7280">(3 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)(i)</b> (1) Eva (Database designer) &nbsp; (2) Peter (Project manager)<br>
+        <b>(a)(ii)</b> (1) Database/application design &nbsp; (2) Testing / coding / maintenance</div>
+        <div><b>(b)</b><br>
+        User manual → End users → Understanding of the operations<br>
+        System manual → Developers → Maintenance & testing</div>
+        <div><b>(c)(i)</b> Entities: STUDENT, EXHIBIT, EXHIBITION AREA<br>
+        Relationships: create (M:M), belong/display (M:1)<br>
+        <b>(c)(ii)</b> Theme and identity code (name) of the exhibition area; location; number of exhibits</div>
+        <div><b>(d)</b> Storage size for multimedia, concurrency control, bandwidth for transferring, processing time for video streaming, etc.</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason / Examiner Notes</div>
+        Database designer uses ER tools; project manager handles scheduling. User manual is for end users; system manual is for developers. Multimedia storage raises issues of size, concurrency and bandwidth.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    2017 HKDSE ICT Paper 2A Interactive Practice<br>
+    Click any question to show/hide answer & reason
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Mission: The Phantom Revenue Hunt</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; color: #333; padding: 20px; }
+        h1 { text-align: center; color: #2c3e50; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 30px; }
+        
+        /* Container for Source Tables */
+        .data-container { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; flex-wrap: wrap; }
+        
+        .table-box { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .table-box h3 { text-align: center; margin-top: 0; }
+        
+        table { border-collapse: collapse; width: 100%; min-width: 250px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        
+        /* Specific Styles for Left/Right Tables */
+        .left-table th { background-color: #d4e6f1; border-color: #a9cce3; } /* Blue */
+        .right-table th { background-color: #d5f5e3; border-color: #a9dfbf; } /* Green */
+        
+        /* Controls */
+        .controls { text-align: center; margin-bottom: 30px; }
+        button { padding: 12px 24px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; margin: 0 10px; transition: transform 0.1s; }
+        button:hover { transform: scale(1.05); }
+        #btn-inner { background-color: #95a5a6; color: white; }
+        #btn-left { background-color: #e74c3c; color: white; font-weight: bold; box-shadow: 0 4px 0 #c0392b; }
+        
+        /* Result Section */
+        #result-area { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); display: none; }
+        .sql-code { background: #2c3e50; color: #2ecc71; padding: 15px; font-family: monospace; border-radius: 5px; margin-bottom: 20px; }
+        .null-value { color: #e74c3c; font-weight: bold; font-style: italic; background-color: #fadbd8; }
+        
+        .analysis-box { margin-top: 20px; padding: 15px; background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 5px; }
+        .lost-revenue { font-size: 1.2em; font-weight: bold; color: #d35400; }
+    </style>
+</head>
+<body>
+
+    <h1>Mission: The Phantom Revenue Hunt</h1>
+    <p class="subtitle">Why are we losing money? Find the unsold seats.</p>
+
+    <div class="data-container">
+        <div class="table-box">
+            <h3>Table A: Stadium_Map (Left)</h3>
+            <table class="left-table">
+                <thead><tr><th>Seat_ID</th><th>Section</th><th>Price</th></tr></thead>
+                <tbody>
+                    <tr><td>A1</td><td>VIP</td><td>$5,000</td></tr>
+                    <tr><td>A2</td><td>VIP</td><td>$5,000</td></tr>
+                    <tr><td>A3</td><td>VIP</td><td>$5,000</td></tr>
+                    <tr><td>B1</td><td>Upper</td><td>$200</td></tr>
+                    <tr><td>B2</td><td>Upper</td><td>$200</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-box">
+            <h3>Table B: Sales (Right)</h3>
+            <table class="right-table">
+                <thead><tr><th>Trans_ID</th><th>Seat_ID</th><th>Customer</th></tr></thead>
+                <tbody>
+                    <tr><td>T-101</td><td>A1</td><td>Taylor Swift</td></tr>
+                    <tr><td>T-102</td><td>B1</td><td>Ed Sheeran</td></tr>
+                    <tr><td>T-103</td><td>A3</td><td>Elon Musk</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="btn-inner" onclick="runJoin('INNER')">Run INNER JOIN</button>
+        <button id="btn-left" onclick="runJoin('LEFT')">Run LEFT JOIN (The Solution)</button>
+    </div>
+
+    <div id="result-area">
+        <h3>Query Result:</h3>
+        <div class="sql-code" id="sql-display"></div>
+        
+        <table id="result-table" style="width:100%">
+            <thead>
+                <tr>
+                    <th style="background-color: #d4e6f1;">Seat_ID</th>
+                    <th style="background-color: #d4e6f1;">Section</th>
+                    <th style="background-color: #d4e6f1;">Price</th>
+                    <th style="background-color: #d5f5e3;">Customer</th>
+                    <th style="background-color: #d5f5e3;">Paid?</th>
+                </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+        </table>
+
+        <div id="analysis" class="analysis-box" style="display:none;">
+            <strong>Analyst Report:</strong> 
+            <span id="analysis-text"></span>
+        </div>
+    </div>
+
+    <script>
+        // The Data
+        const seats = [
+            {id: 'A1', section: 'VIP', price: 5000},
+            {id: 'A2', section: 'VIP', price: 5000},
+            {id: 'A3', section: 'VIP', price: 5000},
+            {id: 'B1', section: 'Upper', price: 200},
+            {id: 'B2', section: 'Upper', price: 200}
+        ];
+
+        const sales = [
+            {trans: 'T-101', seat_id: 'A1', customer: 'Taylor Swift', paid: 'YES'},
+            {trans: 'T-102', seat_id: 'B1', customer: 'Ed Sheeran', paid: 'YES'},
+            {trans: 'T-103', seat_id: 'A3', customer: 'Elon Musk', paid: 'YES'}
+        ];
+
+        function runJoin(type) {
+            const resultBody = document.getElementById('result-body');
+            const sqlDisplay = document.getElementById('sql-display');
+            const resultArea = document.getElementById('result-area');
+            const analysisBox = document.getElementById('analysis');
+            const analysisText = document.getElementById('analysis-text');
+            
+            resultArea.style.display = 'block';
+            resultBody.innerHTML = '';
+            
+            let lostRevenue = 0;
+            let hiddenRows = 0;
+
+            if (type === 'INNER') {
+                sqlDisplay.innerText = "SELECT * FROM Stadium_Map INNER JOIN Sales ON Map.Seat_ID = Sales.Seat_ID;";
+                analysisBox.style.display = 'none';
+
+                // Logic: Only show matches
+                seats.forEach(seat => {
+                    const sale = sales.find(s => s.seat_id === seat.id);
+                    if (sale) {
+                        addRow(seat, sale);
+                    } else {
+                        hiddenRows++;
+                    }
+                });
+
+            } else if (type === 'LEFT') {
+                sqlDisplay.innerText = "SELECT * FROM Stadium_Map LEFT JOIN Sales ON Map.Seat_ID = Sales.Seat_ID;";
+                analysisBox.style.display = 'block';
+
+                // Logic: Show all seats, fill missing with NULL
+                seats.forEach(seat => {
+                    const sale = sales.find(s => s.seat_id === seat.id);
+                    if (sale) {
+                        addRow(seat, sale);
+                    } else {
+                        addRow(seat, null);
+                        lostRevenue += seat.price;
+                    }
+                });
+
+                analysisText.innerHTML = `Because we used a LEFT JOIN, we found the unsold seats. <br/><span class="lost-revenue">Potential Revenue Lost: $${lostRevenue.toLocaleString()}</span>`;
+            }
+        }
+
+        function addRow(seat, sale) {
+            const tr = document.createElement('tr');
+            
+            // If sale is null, we style the right side differently
+            const customerCell = sale ? sale.customer : '<span class="null-value">NULL</span>';
+            const paidCell = sale ? sale.paid : '<span class="null-value">NULL</span>';
+
+            tr.innerHTML = `
+                <td>${seat.id}</td>
+                <td>${seat.section}</td>
+                <td>$${seat.price.toLocaleString()}</td>
+                <td>${customerCell}</td>
+                <td>${paidCell}</td>
+            `;
+            document.getElementById('result-body').appendChild(tr);
+        }
+    </script>
+</body>
+</html>

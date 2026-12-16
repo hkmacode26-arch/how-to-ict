@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS AL Past Papers – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 6px; color: var(--primary); font-size: 1.5rem; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); font-size: 1.05rem; }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section { display: none; border-top: 1px solid var(--border); background: #f8fafc; }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 14px 18px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  mark.kw { background: var(--highlight); padding: 1px 3px; border-radius: 3px; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.9rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  .sub-reason { margin: 8px 0; padding: 8px; background: #fffbeb; border-radius: 6px; }
+  footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CS AL Past Papers – Interactive Practice</h1>
+    <p>Question first → Click to reveal Answer & Reason for each part</p>
+  </header>
+
+  <!-- Q1 Designer / Upgrade -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">1. Mr. Yu – Designer & Computer Upgrade</div>
+        <div style="margin-top:8px;">Mr. Yu uses a software suite to prepare graphics.</div>
+        <div><b>(a)</b> Give three different <mark class="kw">system requirements</mark> when selecting a new software suite. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(b)</b> Which computer (A or B) would you suggest for upgrade? Give two reasons.</div>
+        <table>
+          <tr><th>Computer A</th><th>Computer B</th></tr>
+          <tr><td>Pentium 805 (2.66GHz, 2×1MB L2)</td><td>Core 2 Duo E8300 (1.86GHz, 2×1MB L2)</td></tr>
+          <tr><td>2GB DDR2 533MHz</td><td>1GB DDR2 667MHz</td></tr>
+          <tr><td>512MB DVI/VGA</td><td>256MB VGA/TV-out</td></tr>
+          <tr><td>48X CD-RW/DVD Combo</td><td>16X DVD+/-RW</td></tr>
+        </table>
+        <div><b>(c)</b> Why is the size of <mark class="kw">cache memory</mark> in the CPU important? <span style="color:#6b7280">(1 mark)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> CPU speed / RAM size / hard disk space / graphics card capability / OS compatibility</div>
+        <div><b>(b)</b> Suggest Computer A – more RAM (2GB > 1GB) and better display card (512MB > 256MB)</div>
+        <div><b>(c)</b> Larger cache reduces the time needed to access data from slower main memory</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(a) Why these requirements?</b><br>
+        Software suites (especially graphics) need sufficient CPU power, RAM to load large files, hard disk space to store files, and a capable graphics card to display images smoothly. OS compatibility ensures the software can run.</div>
+        <div class="sub-reason"><b>(b) Why Computer A?</b><br>
+        For graphics design, larger RAM (2GB vs 1GB) allows more images to be loaded at once. A stronger display card (512MB vs 256MB) handles higher resolution graphics better. These two factors are more critical for design work than slight differences in CPU clock speed.</div>
+        <div class="sub-reason"><b>(c) Why is larger cache important?</b><br>
+        Cache is a small, very fast memory inside the CPU. A larger cache means the CPU can keep more frequently used data close by, reducing the number of times it has to wait for slower RAM. This directly improves processing speed.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encryption -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">7. Public & Private Key Encryption</div>
+        <div style="margin-top:8px;">Mary and Peter send email using public/private key encryption.</div>
+        <div>① Peter encrypts with Mary’s public key; Mary decrypts with her private key.</div>
+        <div>② Peter encrypts with his private key; Mary decrypts with Peter’s public key.</div>
+        <div><b>(a)</b> Advantage of method ①. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(b)</b> Why might Peter still want to use method ②? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(c)</b> Suggest a better method. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> Only Mary can read the email (confidentiality)</div>
+        <div><b>(b)</b> Mary can confirm the email is really sent by Peter (authentication)</div>
+        <div><b>(c)</b> Peter encrypts with his private key then Mary’s public key. Mary decrypts with her private key then Peter’s public key</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(a) Why only Mary can read?</b><br>
+        Method ① uses Mary’s public key. Only the matching private key (held by Mary) can decrypt it. No one else can read the content → confidentiality is achieved.</div>
+        <div class="sub-reason"><b>(b) Why method ② still useful?</b><br>
+        Method ② uses Peter’s private key. Only Peter has his private key, so if the email can be decrypted with Peter’s public key, it proves the email must have come from Peter → authentication / non-repudiation.</div>
+        <div class="sub-reason"><b>(c) Why combine both?</b><br>
+        Encrypting first with sender’s private key (proves identity) then with recipient’s public key (ensures only recipient can read) gives both authentication and confidentiality in one process. This is better than using either method alone.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Electronic Books -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Electronic Books</div>
+        <div style="margin-top:8px;">A publisher produces electronic books as web pages.</div>
+        <div><b>(a)</b> Basic requirements of software and hardware for reading e-books. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)</b> One benefit for publisher and one for customers (other than cost). <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)</b> Method 1 (subscribe & login) vs Method 2 (download + buy software). Which is better? Justify. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> Browser (to display HTML); network connection device (to access Internet)</div>
+        <div><b>(b)</b> Publisher: easy to update content. Customer: no need to carry physical books</div>
+        <div><b>(c)</b> Method 1: no extra software needed, can read on any computer. Method 2: no Internet needed when reading</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(a) Why browser and network device?</b><br>
+        Electronic books are in web page (HTML) format, so a browser is needed to display them. A network connection device is required to access the publisher’s website via the Internet.</div>
+        <div class="sub-reason"><b>(b) Why these benefits?</b><br>
+        Publisher can update book content anytime without reprinting or redistribution. Customers can access books on any device without carrying heavy physical books.</div>
+        <div class="sub-reason"><b>(c) Why Method 1 or 2?</b><br>
+        Method 1 is convenient because users only need a browser and Internet – no special software installation. Method 2 is better for offline use but requires purchasing and installing dedicated software.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web Registration -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Web Account Registration & CAPTCHA</div>
+        <div style="margin-top:8px;">Peter registers for a free account using email as login name.</div>
+        <div><b>(a)(i)</b> Benefit of using email address as login name. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(a)(ii)</b> Which password is better: wrg4evan or ao5R1n? Why? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(b)(i)</b> Purpose of the distorted character input. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(b)(ii)</b> Why are the characters distorted? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(c)</b> Give two examples of terms Peter may need to agree to. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)(i)</b> It is unique / can verify identity</div>
+        <div><b>(a)(ii)</b> ao5R1n – combination of letters and numbers is stronger</div>
+        <div><b>(b)(i)</b> Ensures registration is done by a human, not a robot (CAPTCHA)</div>
+        <div><b>(b)(ii)</b> Distorted so robot software cannot easily recognise them</div>
+        <div><b>(c)</b> Licensed uses, ownership, support, updates, fees, disclaimer, limitation of liability, etc.</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(a)(i) Why email as login?</b><br>
+        Email addresses are unique by nature. Using email also allows the website to verify the user’s identity by sending confirmation emails.</div>
+        <div class="sub-reason"><b>(a)(ii) Why ao5R1n is better?</b><br>
+        A password that mixes letters and numbers is harder to guess or crack than one made of only letters.</div>
+        <div class="sub-reason"><b>(b)(i) Purpose of CAPTCHA?</b><br>
+        It is a verification check to ensure the person registering is a real human, not an automated robot program that creates fake accounts.</div>
+        <div class="sub-reason"><b>(b)(ii) Why distorted?</b><br>
+        Distorted characters are difficult for OCR (optical character recognition) software used by bots to read, while humans can still recognise them.</div>
+        <div class="sub-reason"><b>(c) Why these terms?</b><br>
+        Terms of agreement protect the website (e.g. liability, ownership of content) and inform the user about rules, support, and updates.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Andy Upgrade -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">7. Andy – Computer Upgrade</div>
+        <div><b>(a)</b> To speed up the computer, which memory to increase: ROM, Cache or RAM? Explain. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)</b> Another unit that can be upgraded to speed up the computer. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(c)</b> Flash memory vs magnetic hard disk: one advantage and one disadvantage (other than cost). <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(d)</b> Two aspects to consider when choosing a new operating system. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> RAM – increasing RAM reduces the need to access slower secondary storage</div>
+        <div><b>(b)</b> CPU – a more powerful CPU executes more instructions per unit time</div>
+        <div><b>(c)</b> Advantage: much faster seek time. Disadvantage: relatively smaller capacity</div>
+        <div><b>(d)</b> Hardware and software compatibility requirements</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(a) Why increase RAM?</b><br>
+        More RAM allows more programs and data to stay in fast memory. This reduces the frequency of accessing the much slower hard disk (virtual memory), making the computer faster.</div>
+        <div class="sub-reason"><b>(b) Why upgrade CPU?</b><br>
+        A faster CPU can process more instructions per second, directly increasing overall system performance.</div>
+        <div class="sub-reason"><b>(c) Why these pros and cons?</b><br>
+        Flash memory has very fast access (seek) time compared with magnetic hard disks. However, flash memory usually has much smaller storage capacity than traditional hard disks.</div>
+        <div class="sub-reason"><b>(d) Why compatibility?</b><br>
+        The new OS must support the existing hardware (drivers) and the software the user needs to run. Otherwise the computer may not function properly.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bank & Copyright -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">5 & 6. Bank Security, Biometric & Copyright</div>
+        <div><b>(5a)</b> Extra mobile code for online banking: one advantage and one disadvantage. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(5b)</b> Two types of biometric devices for server room entrance. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(6a)</b> Peter uses a song as website background; David downloads and shares it. Who violated copyright? Explain. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(6b)</b> Two situations when Mary can legally post a song composed by another artist. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(6c)</b> One advantage of custom-made software and one of ready-made software. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(5a)</b> Advantage: extra layer of security. Disadvantage: cannot login if phone is lost or malfunctions</div>
+        <div><b>(5b)</b> Fingerprint scanner, face recognition system</div>
+        <div><b>(6a)</b> Both Peter and David violated copyright – no prior consent from the owner</div>
+        <div><b>(6b)</b> Obtain prior consent from the copyright owner; or the copyright period has expired</div>
+        <div><b>(6c)</b> Custom-made: can suit individual needs. Ready-made: immediately available, no waiting time</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(5a) Why extra security / disadvantage?</b><br>
+        Requiring a code sent to the mobile phone adds a second factor of authentication, making unauthorised access much harder. However, if the phone is lost or out of service, the legitimate user cannot log in.</div>
+        <div class="sub-reason"><b>(5b) Why these biometric devices?</b><br>
+        Fingerprint and face recognition use unique physical characteristics that are difficult to fake, suitable for high-security areas such as a server room.</div>
+        <div class="sub-reason"><b>(6a) Why both violated copyright?</b><br>
+        Peter uploaded the song without permission. David downloaded and shared it without permission. Both actions require the copyright owner’s consent, which was not obtained.</div>
+        <div class="sub-reason"><b>(6b) When is it legal?</b><br>
+        If Mary obtains written permission from the original composer, or if the copyright has expired (entered public domain), then posting the song is legal.</div>
+        <div class="sub-reason"><b>(6c) Why these advantages?</b><br>
+        Custom-made software can be designed exactly for Mary’s specific scheduling needs. Ready-made software can be purchased and used immediately without waiting for development.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    CS AL Past Papers Interactive Practice<br>
+    Click any question to show/hide answer & reason for each part
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS AL Past 1213 – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 6px; color: var(--primary); font-size: 1.5rem; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); font-size: 1.05rem; }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section { display: none; border-top: 1px solid var(--border); background: #f8fafc; }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 14px 18px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  mark.kw { background: var(--highlight); padding: 1px 3px; border-radius: 3px; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.9rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  .sub-reason { margin: 8px 0; padding: 8px; background: #fffbeb; border-radius: 6px; }
+  footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CS AL Past 2012/2013 – Interactive Practice</h1>
+    <p>Question first → Click to reveal Answer & Reason for each part</p>
+  </header>
+
+  <!-- Ada Computer Upgrade -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Ada – Computer Upgrade & Document Conversion</div>
+        <div><b>(b)(i)</b> Which computer should Ada choose for better performance? Give two reasons.</div>
+        <table>
+          <tr><th>Computer A</th><th>Computer B</th></tr>
+          <tr><td>Core 2 Quad 2.33 GHz</td><td>Core 2 Duo 3 GHz</td></tr>
+          <tr><td>4 GB RAM</td><td>8 GB RAM</td></tr>
+          <tr><td>1.5 TB Hard disk</td><td>750 GB Hard disk</td></tr>
+          <tr><td>3 GB Display card (DVI/VGA/HDMI)</td><td>2 GB Display card (DVI/D-SUB/HDMI)</td></tr>
+        </table>
+        <div><b>(b)(ii)</b> Why choose <mark class="kw">DVD+/-RW</mark> instead of DVD-ROM? <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(c)</b> Convert text on name cards into editable text. Suggest one software and one input device. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(b)(i)</b> Computer A: Quad-core better than Duo-core; graphics card with more memory<br>
+        OR Computer B: faster CPU clock speed; larger RAM</div>
+        <div><b>(b)(ii)</b> Able to write (burn) CD/DVD</div>
+        <div><b>(c)</b> Software: Optical Character Recognition (OCR)<br>
+        Input device: Scanner</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(b)(i) Why Computer A or B?</b><br>
+        Computer A has a Quad-core CPU which can handle multiple tasks better, and a stronger graphics card (3GB vs 2GB). Computer B has higher clock speed (3GHz vs 2.33GHz) and double the RAM (8GB vs 4GB). Either can be justified depending on which factors are prioritised for performance.</div>
+        <div class="sub-reason"><b>(b)(ii) Why DVD+/-RW?</b><br>
+        DVD-ROM can only read discs. DVD+/-RW can both read and write (burn) discs, allowing Ada to save data onto optical discs.</div>
+        <div class="sub-reason"><b>(c) Why OCR + Scanner?</b><br>
+        A scanner is needed to capture the printed text on name cards as an image. OCR software then converts the scanned image of text into editable digital text.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HTTPS & Video Streaming -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">4 & 5. HTTPS Bookstore & Video Streaming</div>
+        <div><b>(4a)(i)</b> What authentication should James obtain for HTTPS? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(4a)(ii)</b> From which organisation can he obtain it? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(4b)</b> Who uses the public key and who uses the private key in HTTPS? <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(5a)</b> One advantage and one disadvantage of video streaming vs file downloading. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(5b)(i)</b> Is it legal for John to use Peter’s account? Justify. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(5b)(ii)</b> One measure by Peter and one by cafe owner to prevent others using the login info. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(4a)(i)</b> Digital certificate<br>
+        <b>(4a)(ii)</b> Certification authority</div>
+        <div><b>(4b)</b> Public key: people browsing the online bookstore<br>
+        Private key: James / the online bookstore</div>
+        <div><b>(5a)</b> Advantage: no need to wait for the entire video to be downloaded before viewing<br>
+        Disadvantage: playback may not be smooth due to network delay</div>
+        <div><b>(5b)(i)</b> Illegal – unauthorised access / using other’s account without consent</div>
+        <div><b>(5b)(ii)</b> Peter: clear saved password / clear browser cache after logout<br>
+        Cafe owner: disable auto-save function in the browser</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(4a) Why digital certificate from CA?</b><br>
+        HTTPS requires a digital certificate to prove the website’s identity. This certificate is issued by a trusted Certification Authority (CA).</div>
+        <div class="sub-reason"><b>(4b) Why public key for users, private key for James?</b><br>
+        In HTTPS, the server (James) holds the private key. Visitors use the public key to encrypt data sent to the server. Only the private key can decrypt it, ensuring secure communication.</div>
+        <div class="sub-reason"><b>(5a) Why these pros and cons?</b><br>
+        Streaming allows viewing to start before the whole file is downloaded. However, if the network is slow, the video may pause or become choppy.</div>
+        <div class="sub-reason"><b>(5b) Why illegal? How to prevent?</b><br>
+        Using someone else’s account without permission is unauthorised access. Peter should clear saved passwords and cache. The cafe owner should disable the browser’s auto-save password feature so login details are not retained for the next user.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo & Network Drive -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">6 & 7. Logo Creation & Network Drive Permissions</div>
+        <div><b>(6a)</b> Describe with steps how Peter forms the logo from the two given images. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(6b)</b> Among JPG, BMP and GIF, which format gives the smallest file size? Explain. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(7a)</b> Folder structure and permission settings so students can store work but not delete/overwrite others’, while teachers and students can view all work. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(7b)</b> All students save feedback as N:\StudentComment.doc. Will a problem occur? Explain. <span style="color:#6b7280">(1 mark)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(6a)</b> Enlarge the trapezoid, rotate it by 90°, and flip it</div>
+        <div><b>(6b)</b> GIF – has less colour information with compression</div>
+        <div><b>(7a)</b> Create subfolders using individual students’ name/ID. Set write permission of each subfolder to that student only. Grant read permission to teachers and all students.</div>
+        <div><b>(7b)</b> The last student will overwrite the previous data of others</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(6a) Why these steps?</b><br>
+        The given images need to be resized (enlarged), rotated and flipped to combine into the final logo shape shown.</div>
+        <div class="sub-reason"><b>(6b) Why GIF is smallest?</b><br>
+        GIF uses limited colours (up to 256) and compression, resulting in a smaller file size compared with BMP (uncompressed) and JPG (for photographic images).</div>
+        <div class="sub-reason"><b>(7a) Why this folder and permission structure?</b><br>
+        Individual subfolders with write permission only for the owner prevent students from modifying others’ work. Read permission for everyone allows teachers and students to view all work for appreciation.</div>
+        <div class="sub-reason"><b>(7b) Why problem occurs?</b><br>
+        All students are saving to the same filename in the same location. Each new save overwrites the previous student’s file, so only the last student’s comment remains.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility Programs & Open Source -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">8. Utility Programs & Open Source OS</div>
+        <div><b>(a)</b> Suggest three kinds of utility programs Eric can add, and describe their functions briefly. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(b)</b> Advantage of open source OS to Eric and to the public. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)</b> One advantage and one disadvantage of custom-made OS compared with the open source OS in (b). <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> Anti-virus software (protect against viruses), backup software (backup data), disk cleaner (remove unnecessary files)</div>
+        <div><b>(b)</b> Eric: peer production by collaboration / popularity of the software<br>
+        Public: no cost / can be further modified and enhanced</div>
+        <div><b>(c)</b> Advantage: design meets client’s needs<br>
+        Disadvantage: expensive / time consuming compared with ready-made solutions</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason for each part</div>
+        <div class="sub-reason"><b>(a) Why these utilities?</b><br>
+        Anti-virus protects the system from malware. Backup software allows data recovery. Disk cleaner frees up storage space by removing temporary or unnecessary files.</div>
+        <div class="sub-reason"><b>(b) Why these advantages of open source?</b><br>
+        For Eric: other developers can collaborate and improve the software, increasing its popularity. For the public: free to download and can be modified to suit their own needs.</div>
+        <div class="sub-reason"><b>(c) Why custom-made pros and cons?</b><br>
+        Custom-made OS can be tailored exactly to the client’s specific requirements. However, it is usually more expensive and takes longer to develop compared with using or modifying an existing open source solution.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    CS AL Past 2012/2013 Interactive Practice<br>
+    Click any question to show/hide answer & reason for each part
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

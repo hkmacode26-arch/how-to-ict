@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>4 Player Counter - Pace Answer Race</title>
+    <style>
+        .hand-button {
+            margin-top: 10px;
+        }
+    </style>
+    <script>
+        // JavaScript code here
+    </script>
+</head>
+<body>
+    <h1>4 Player Counter - Pace Answer Race</h1>
+
+    <table>
+        <tr>
+            <th>Player</th>
+            <th>Score</th>
+        </tr>
+        <tr>
+            <td id="player1">Player 1</td>
+            <td id="score1">0</td>
+        </tr>
+        <tr>
+            <td id="player2">Player 2</td>
+            <td id="score2">0</td>
+        </tr>
+        <tr>
+            <td id="player3">Player 3</td>
+            <td id="score3">0</td>
+        </tr>
+        <tr>
+            <td id="player4">Player 4</td>
+            <td id="score4">0</td>
+        </tr>
+    </table>
+
+    <button id="handButton1" class="hand-button" onclick="raiseHand('Player 1')">Raise Hand (Player 1)</button>
+    <button id="handButton2" class="hand-button" onclick="raiseHand('Player 2')">Raise Hand (Player 2)</button>
+    <button id="handButton3" class="hand-button" onclick="raiseHand('Player 3')">Raise Hand (Player 3)</button>
+    <button id="handButton4" class="hand-button" onclick="raiseHand('Player 4')">Raise Hand (Player 4)</button>
+
+    <p id="raisedPlayers"></p>
+
+    <script>
+const scores = [0, 0, 0, 0];
+const raised = [];
+document.querySelectorAll('button').forEach((btn, idx) => {
+  btn.addEventListener('click', () => {
+    const p = idx + 1;
+    scores[idx] += 1;
+    const rows = document.querySelectorAll('table tr');
+    if (rows[p] && rows[p].cells[1]) rows[p].cells[1].textContent = scores[idx];
+    if (!raised.includes('Player ' + p)) raised.push('Player ' + p);
+    const out = document.getElementById('raisedPlayers');
+    if (out) out.textContent = 'Order: ' + raised.join(' → ');
+  });
+});
+</script>
+</body>
+</html>

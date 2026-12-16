@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Master Class: Joins vs Subqueries</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #fdfdfd; max-width: 1000px; margin: 0 auto; }
+        h1, h2, h3 { color: #2c3e50; }
+        p { line-height: 1.6; color: #555; }
+        
+        /* Table Styles */
+        table { border-collapse: collapse; margin: 10px 0; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); background: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #4CAF50; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        /* Layout */
+        .table-container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+        .table-box { flex: 1; min-width: 250px; max-width: 400px; }
+        
+        /* Buttons */
+        .btn-group { margin: 20px 0; text-align: center; }
+        button { margin: 5px; padding: 12px 18px; font-size: 14px; border: none; cursor: pointer; border-radius: 4px; transition: background 0.2s, transform 0.1s; }
+        button:active { transform: scale(0.98); }
+        
+        /* Button Colors */
+        .btn-sql { background-color: #2196F3; color: white; }
+        .btn-sql:hover { background-color: #1976D2; }
+        .btn-quiz { background-color: #FF9800; color: white; font-weight: bold; }
+        .btn-quiz:hover { background-color: #F57C00; }
+        .btn-sub { background-color: #9C27B0; color: white; font-weight: bold; } 
+        .btn-sub:hover { background-color: #7B1FA2; }
+
+        /* Reveal Button inside Quiz */
+        .btn-reveal { background-color: #607D8B; color: white; margin-top: 10px; width: 100%; }
+        
+        /* Result Area */
+        #result { margin-top: 20px; border: 2px solid #e0e0e0; padding: 25px; background-color: #fff; border-radius: 8px; min-height: 200px; }
+        
+        /* Formatting for Explanations */
+        .step-box { background: #f4f6f7; padding: 15px; border-left: 5px solid #9C27B0; margin: 10px 0; }
+        .code-block { background: #2d3436; color: #dfe6e9; padding: 12px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 1.1em; margin: 10px 0; }
+        .highlight-list { color: #E91E63; font-weight: bold; }
+        .null-cell { color: red; font-weight: bold; background-color: #ffe6e6; }
+        
+    </style>
+</head>
+<body>
+    <h1 style="text-align:center;">SQL Master Class: Joins & Subqueries</h1>
+    <p style="text-align:center;">Visualize how SQL connects data and solves complex questions.</p>
+    
+    <div class="table-container" id="main-tables">
+        <div class="table-box">
+            <h3>Teacher Table (Left)</h3>
+            <table>
+                <tr><th>TID</th><th>Name</th><th>Phone</th></tr>
+                <tr><td>001</td><td>Peter Wong</td><td>89127563</td></tr>
+                <tr><td>002</td><td>May Chan</td><td>77337789</td></tr>
+                <tr><td>004</td><td>Jacky Leung</td><td>23436113</td></tr>
+            </table>
+        </div>
+        <div class="table-box">
+            <h3>Subject Table (Right)</h3>
+            <table>
+                <tr><th>Name</th><th>Class</th><th>TID</th></tr>
+                <tr><td>Chinese</td><td>1A</td><td>001</td></tr>
+                <tr><td>English</td><td>1A</td><td>004</td></tr>
+                <tr><td>Chinese</td><td>1B</td><td>001</td></tr>
+                <tr><td>English</td><td>1B</td><td>003</td></tr>
+            </table>
+        </div>
+    </div>
+    
+    <div class="btn-group">
+        <button class="btn-sql" onclick="showExample('inner')">1. Inner Join</button>
+        <button class="btn-sql" onclick="showExample('left')">2. Left Join</button>
+        <button class="btn-sql" onclick="showExample('right')">3. Right Join</button>
+        <button class="btn-sql" onclick="showExample('full')">4. Full Join</button>
+        <button class="btn-sql" onclick="showExample('unmatched_teacher')">5. Find Unmatched (Using Join)</button>
+        <button class="btn-sub" onclick="showExample('subquery')">6. Subquery: Who has NO teaching duty?</button>
+        <button class="btn-quiz" onclick="showExample('missing_teacher')">? Quiz: Missing Teacher</button>
+    </div>
+    
+    <div id="result">
+        <p style="color:#aaa; text-align:center; padding-top:60px; font-size:1.2em;">Select a button above to start the lesson.</p>
+    </div>
+    
+    <script>
+        function showExample(type) {
+            const resultDiv = document.getElementById('result');
+            let content = '';
+            
+            // Standard Join Examples
+            if (type === 'inner') {
+                content = `
+                    <h3>Inner Join Example</h3>
+                    <div class="code-block">SELECT * FROM teacher t JOIN subject s ON t.TID = s.TID</div>
+                    <p>Only shows records where the TID matches in BOTH tables.</p>
+                    <table>
+                        <tr><th>Teacher Name</th><th>Subject Name</th><th>Class</th></tr>
+                        <tr><td>Peter Wong</td><td>Chinese</td><td>1A</td></tr>
+                        <tr><td>Peter Wong</td><td>Chinese</td><td>1B</td></tr>
+                        <tr><td>Jacky Leung</td><td>English</td><td>1A</td></tr>
+                    </table>`;
+            } 
+            else if (type === 'left') {
+                content = `
+                    <h3>Left Join Example</h3>
+                    <div class="code-block">SELECT * FROM teacher t LEFT JOIN subject s ON t.TID = s.TID</div>
+                    <p>Shows ALL Teachers. If they have no subject, the subject info is NULL.</p>
+                    <table>
+                        <tr><th>TID</th><th>Name</th><th>Subject</th><th>Class</th></tr>
+                        <tr><td>001</td><td>Peter Wong</td><td>Chinese</td><td>1A</td></tr>
+                        <tr><td>001</td><td>Peter Wong</td><td>Chinese</td><td>1B</td></tr>
+                        <tr><td>004</td><td>Jacky Leung</td><td>English</td><td>1A</td></tr>
+                        <tr><td>002</td><td>May Chan</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td></tr>
+                    </table>`;
+            } 
+            else if (type === 'right') {
+                content = `
+                    <h3>Right Join Example</h3>
+                    <div class="code-block">SELECT * FROM teacher t RIGHT JOIN subject s ON t.TID = s.TID</div>
+                    <p>Shows ALL Subjects. If the teacher ID doesn't exist, the teacher info is NULL.</p>
+                    <table>
+                        <tr><th>Teacher Name</th><th>Subject Name</th><th>Class</th><th>Subject TID</th></tr>
+                        <tr><td>Peter Wong</td><td>Chinese</td><td>1A</td><td>001</td></tr>
+                        <tr><td>Peter Wong</td><td>Chinese</td><td>1B</td><td>001</td></tr>
+                        <tr><td>Jacky Leung</td><td>English</td><td>1A</td><td>004</td></tr>
+                        <tr><td class="null-cell">NULL</td><td>English</td><td>1B</td><td>003</td></tr>
+                    </table>`;
+            } 
+            else if (type === 'full') {
+                content = `
+                    <h3>Full Join Example</h3>
+                    <div class="code-block">SELECT * FROM teacher t FULL JOIN subject s ON t.TID = s.TID</div>
+                    <p>Shows EVERYTHING. NULLs appear wherever data is missing.</p>
+                    <table>
+                        <tr><th>Teacher</th><th>Subject</th></tr>
+                        <tr><td>Peter Wong</td><td>Chinese</td></tr>
+                        <tr><td>Jacky Leung</td><td>English</td></tr>
+                        <tr><td>May Chan</td><td class="null-cell">NULL</td></tr>
+                        <tr><td class="null-cell">NULL</td><td>English 1B</td></tr>
+                    </table>`;
+            } 
+            else if (type === 'unmatched_teacher') {
+                content = `
+                    <h3>Finding Unmatched Teachers (Method 1: JOIN)</h3>
+                    <p>We can find teachers with no duty by filtering for NULLs.</p>
+                    <div class="code-block">SELECT Name FROM teacher t <br>LEFT JOIN subject s ON t.TID = s.TID <br>WHERE s.TID IS NULL</div>
+                    <table>
+                        <tr><th>Unmatched Teacher Name</th></tr>
+                        <tr><td>May Chan</td></tr>
+                    </table>`;
+            }
+            // --- SUBQUERY SECTION (UPDATED) ---
+            else if (type === 'subquery') {
+                content = `
+                    <h3>Finding Unmatched Teachers (Method 2: SUBQUERY)</h3>
+                    <p><strong>Goal:</strong> Who has NO teaching duty?</p>
+                    
+                    <div class="step-box">
+                        <strong>a) The question can be divided into:</strong>
+                        <ul>
+                            <li>i. Which TIDs <em>do</em> exist in the Subject table (who has a job)?</li>
+                            <li>ii. Which teachers are <em>NOT</em> in that list?</li>
+                        </ul>
+                    </div>
+
+                    <div class="step-box">
+                        <strong>b) The SQL statements:</strong>
+                        <ul>
+                            <li>i. <code>SELECT TID FROM subject</code> &rarr; This gives you the list of busy teachers: <span class="highlight-list">(001, 004, 003)</span>.</li>
+                            <li>ii. <code>SELECT Name FROM teacher WHERE TID NOT IN (...)</code></li>
+                        </ul>
+                    </div>
+
+                    <div class="step-box">
+                        <strong>c) See how sub-query (underlined part) can solve the problem:</strong>
+                        <div class="code-block">
+                            SELECT Name FROM teacher <br>
+                            WHERE TID NOT IN <span style="text-decoration: underline; color: #E91E63;">(SELECT TID FROM subject)</span>
+                        </div>
+                    </div>
+
+                    <h3>Final Result:</h3>
+                    <table>
+                        <tr><th>Name</th></tr>
+                        <tr><td>May Chan</td></tr>
+                    </table>
+                    <p><em>(Teacher 002 "May Chan" is not in the list of Subject TIDs, so she appears here.)</em></p>
+                `;
+            }
+            // --- QUIZ SECTION ---
+            else if (type === 'missing_teacher') {
+                content = `
+                    <h3>Quiz: Which subject has no valid teacher?</h3>
+                    <p>Look at the Right Table (Subjects). "English 1B" has TID <strong>003</strong>. Does Teacher 003 exist?</p>
+                    <button class="btn-reveal" onclick="document.getElementById('quiz-ans').style.display='block'">Reveal Answer</button>
+                    
+                    <div id="quiz-ans" style="display:none; margin-top:15px; border-top:1px solid #ddd; padding-top:10px;">
+                        <h4>Answer:</h4>
+                        <div class="code-block">
+                            SELECT s.Name, s.Class <br>
+                            FROM teacher t <br>
+                            RIGHT JOIN subject s ON t.TID = s.TID <br>
+                            WHERE t.TID IS NULL
+                        </div>
+                        <table>
+                            <tr><th>Subject Name</th><th>Class</th><th>Teacher Name</th></tr>
+                            <tr><td>English</td><td>1B</td><td class="null-cell">NULL</td></tr>
+                        </table>
+                    </div>
+                `;
+            }
+
+            resultDiv.innerHTML = content;
+        }
+    </script>
+</body>
+</html>

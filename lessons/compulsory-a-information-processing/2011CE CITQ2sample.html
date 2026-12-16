@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Question – Image + Video + MP4 Compression (Answers Hidden)</title>
+    <style>
+        body {font-family: Arial, sans-serif; margin: 30px; background:#f9f9f9; line-height:1.6;}
+        .question {background:white; padding:30px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+        table {border-collapse:collapse; width:100%; max-width:800px; margin:25px 0;}
+        th, td {border:1px solid #333; padding:12px; text-align:center;}
+        th {background:#333; color:white;}
+        button {background:#0066cc; color:white; border:none; padding:10px 20px; cursor:pointer; border-radius:5px; font-size:1em; margin:8px 0;}
+        button:hover {background:#0055aa;}
+        .answer-box {margin:20px 0; padding:18px; background:#f8f9fa; border:2px dashed #0066cc; border-radius:8px;}
+        .hidden {display:none;}
+        .note {color:#d00; font-weight:bold;}
+    </style>
+    <script>
+        function toggle(id){
+            var e = document.getElementById(id);
+            e.classList.toggle('hidden');
+        }
+    </script>
+</head>
+<body>
+
+<div class="question">
+    <h1>New Practice Question – Uncompressed vs Compressed File Size</h1>
+    <p>Sam continues to use <strong>Video Camera A</strong> with the following specifications:</p>
+
+    <table>
+        <tr><th colspan="3">Video Camera A Specifications</th></tr>
+        <tr><th>Item</th><th></th><th>Value</th></tr>
+        <tr><td rowspan="3">Visual</td><td>Resolution</td><td>1920 × 1080 pixels</td></tr>
+        <tr><td>Colour Depth</td><td>32 bits</td></tr>
+        <tr><td>Frame Rate</td><td>30 fps</td></tr>
+        <tr><td rowspan="3">Audio</td><td>Sampling Frequency</td><td>96 kHz</td></tr>
+        <tr><td>Sample Size</td><td>24 bits</td></tr>
+        <tr><td>Audio Tracks</td><td>2 (stereo)</td></tr>
+    </table>
+
+    <h3>(a) Sam takes one single still image (no audio) in uncompressed RAW format.</h3>
+    <p>(i) Expression for file size (bits): _______________________________<br>
+       (ii) Calculate the size in <strong>MB</strong> (1 decimal place).</p>
+
+    <h3>(b) Sam records a 15-second video clip with audio, without compression.</h3>
+    <p>(i) Expression for total file size (bits): _______________________________<br>
+       (ii) Calculate the total size in <strong>GB</strong> (3 significant figures).</p>
+
+    <h3 class="note">(c) New! MP4 Compression</h3>
+    <p>Sam exports the same 15-second video clip as an <strong>MP4 file</strong> using H.264 compression.<br>
+    The resulting MP4 file is only <strong>42.0 MB</strong>.</p>
+    <p>Calculate how many times smaller the MP4 file is compared to the uncompressed version in (b).<br>
+    Give your answer to the nearest whole number.</p>
+
+    <hr style="margin:40px 0;">
+
+    <h2>Click buttons to reveal model answers & full working</h2>
+
+    <!-- (a)(i) -->
+    <button onclick="toggle('ai')">Show (a)(i)</button>
+    <div id="ai" class="answer-box hidden">
+        <strong>1920 × 1080 × 32</strong><br>
+        Only one frame → no frame rate or time needed.
+    </div>
+
+    <!-- (a)(ii) -->
+    <button onclick="toggle('aii')">Show (a)(ii) Calculation</button>
+    <div id="aii" class="answer-box hidden">
+        1920 × 1080 × 32 = 66 355 200 bits<br>
+        ÷ 8 = 8 294 400 bytes<br>
+        ÷ (1024 × 1024) ≈ 7.91 MB → <strong>7.9 MB</strong>
+    </div>
+
+    <!-- (b)(i) -->
+    <button onclick="toggle('bi')">Show (b)(i)</button>
+    <div id="bi" class="answer-box hidden">
+        <strong>(1920 × 1080 × 32 × 30 + 2 × 96 000 × 24) × 15</strong>
+    </div>
+
+    <!-- (b)(ii) -->
+    <button onclick="toggle('bii')">Show (b)(ii) Calculation</button>
+    <div id="bii" class="answer-box hidden">
+        Uncompressed = 3.492 GB (from earlier exact calc)<br>
+        → <strong>3.49 GB</strong> (3 sig. fig.)
+    </div>
+
+    <!-- (c) MP4 Compression Ratio -->
+    <button onclick="toggle('c')">Show (c) – MP4 Compression Answer</button>
+    <div id="c" class="answer-box hidden">
+        <p>Uncompressed size from (b)(ii) = 3.49 GB = 3.49 × 1024 = <strong>3573.76 MB</strong></p>
+        <p>MP4 size = 42.0 MB</p>
+        <p>Compression ratio = 3573.76 ÷ 42.0 ≈ <strong>85.09</strong></p>
+        <p><strong>Answer: 85 times smaller</strong> (nearest whole number)</p>
+        <p><em>Note: In real exams, 83–87 are usually accepted depending on rounding of 3.49 GB.</em></p>
+    </div>
+
+</div>
+
+<p style="margin-top:50px; color:#666; font-size:0.9em;">
+    This question trains: image size, video + audio size, and real-world compression ratio — exactly the style of HKDSE ICT elective questions!
+</p>
+
+</body>
+</html>

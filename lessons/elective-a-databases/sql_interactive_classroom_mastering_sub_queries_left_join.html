@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Interactive Classroom: Mastering Sub-queries &amp; LEFT JOIN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       BRIGHT DAYLIGHT CLASSROOM PALETTES (NO DARK MODE / NO DARK CODE BLOCKS!)
+       ========================================================================= */
+    :root,
+    html[data-tone="cream"] {
+      --bg-app: #FAF7F2;
+      --bg-header: rgba(255, 253, 249, 0.94);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F4EFE6;
+      --bg-table-head: #F1ECE1;
+      --border-card: #E6E1D6;
+      --border-strong: #D4CCB8;
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: #EEF2FF;
+      --accent-border: #C7D2FE;
+      --accent-text: #3730A3;
+      --sub-bg: #FEF3C7;
+      --sub-border: #D97706;
+      --sub-text: #92400E;
+      --dot-color: rgba(217, 119, 6, 0.10);
+    }
+
+    html[data-tone="mint"] {
+      --bg-app: #F2FAF6;
+      --bg-header: rgba(247, 253, 250, 0.94);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E6F5EE;
+      --bg-table-head: #DCF0E6;
+      --border-card: #CBE7D8;
+      --border-strong: #A7D7BE;
+      --accent: #0D9488;
+      --accent-hover: #0F766E;
+      --accent-soft: #CCFBF1;
+      --accent-border: #99F6E4;
+      --accent-text: #115E59;
+      --sub-bg: #FEF3C7;
+      --sub-border: #D97706;
+      --sub-text: #92400E;
+      --dot-color: rgba(13, 148, 136, 0.10);
+    }
+
+    html[data-tone="sky"] {
+      --bg-app: #F0F6FF;
+      --bg-header: rgba(246, 250, 255, 0.94);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E5EFFD;
+      --bg-table-head: #DCEAFB;
+      --border-card: #CFE0F5;
+      --border-strong: #B0CCF0;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: #DBEAFE;
+      --accent-border: #BFDBFE;
+      --accent-text: #1E40AF;
+      --sub-bg: #F3E8FF;
+      --sub-border: #7C3AED;
+      --sub-text: #5B21B6;
+      --dot-color: rgba(37, 99, 235, 0.10);
+    }
+
+    html.projector-zoom {
+      font-size: 17.5px;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+      color: #1E293B;
+      transition: background-color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .handwritten {
+      font-family: 'Caveat', cursive;
+    }
+
+    .classroom-header {
+      background-color: var(--bg-header);
+      border-bottom: 1.5px solid var(--border-card);
+    }
+
+    .classroom-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .classroom-subpanel {
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+    }
+
+    .table-header-bar {
+      background-color: var(--bg-table-head);
+      border-bottom: 1.5px solid var(--border-card);
+      color: #1E293B;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      transition: all 0.18s ease;
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+    }
+
+    /* LIGHT PASTEL SQL IDE CODE BLOCK (NO DARK BOXES!) */
+    .sql-light-box {
+      background-color: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      color: #1E293B;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .subquery-pill-highlight {
+      background-color: var(--sub-bg);
+      border-bottom: 3px solid var(--sub-border);
+      color: var(--sub-text);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px -2px rgba(217, 119, 6, 0.25);
+    }
+
+    /* =========================================================================
+       SMOOTH EDUCATIONAL ANIMATIONS
+       ========================================================================= */
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeGentle 0.45s ease-in-out both;
+    }
+
+    @keyframes pillPop {
+      0% { opacity: 0; transform: scale(0.6) translateY(8px); }
+      70% { opacity: 1; transform: scale(1.07) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pill {
+      animation: pillPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes morphSlot {
+      0% { opacity: 0.25; transform: scaleX(0.72); background-color: #FDE68A; }
+      65% { opacity: 1; transform: scaleX(1.03); }
+      100% { opacity: 1; transform: scaleX(1); }
+    }
+    .animate-morph {
+      display: inline-block;
+      transform-origin: left center;
+      animation: morphSlot 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUpSoft {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: slideUpSoft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseCoralNull {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.08); }
+    }
+    .null-pill {
+      background-color: #FFF1F2;
+      color: #E11D48;
+      border: 1.5px solid #FDA4AF;
+      animation: pulseCoralNull 1.8s infinite;
+    }
+
+    @keyframes dashDraw {
+      to { stroke-dashoffset: -24; }
+    }
+    .svg-animated-arrow {
+      stroke-dasharray: 7 5;
+      animation: dashDraw 1s linear infinite;
+    }
+
+    /* Table Row Visual States */
+    .row-scanning-amber {
+      background-color: #FEF3C7 !important;
+      outline: 2px solid #F59E0B;
+      transform: scale(1.008);
+      transition: all 0.16s ease;
+    }
+    .row-match-emerald {
+      background-color: #ECFDF5 !important;
+      border-left: 4px solid #059669 !important;
+    }
+    .row-crossed-out {
+      opacity: 0.42;
+      text-decoration: line-through;
+      background-color: #F8FAFC;
+    }
+    .row-trap-coral {
+      background-color: #FFF1F2 !important;
+      border-left: 4px solid #E11D48 !important;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.7); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Friendly Floating Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl bg-white text-slate-800 text-xs sm:text-sm font-bold shadow-xl border-2 border-emerald-400 flex items-center gap-2">
+    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold">✓</span>
+    <span id="toast-text">Copied!</span>
+  </div>
+
+  <!-- =========================================================================
+       STICKY BRIGHT HEADER WITH TONE SWITCHER, ZOOM & 4 MODULE TABS
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-md classroom-header shadow-xs">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
+      <!-- Row 1: Title + Tone Pills + Font Zoom -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl btn-accent flex items-center justify-center font-mono font-black text-base shadow-sm shrink-0">
+            SQL
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-900">
+                SQL Interactive Classroom: <span style="color: var(--accent)">Mastering Sub-queries &amp; LEFT JOIN</span>
+              </h1>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-accent">
+                ICT S5 / HKDSE M3B(11)
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 hidden sm:block">
+              Step-by-Step Visual Guide: From Simple Sub-queries to <code class="font-mono font-semibold text-slate-800">LEFT JOIN</code> Equivalence ("Same Results!")
+            </p>
+          </div>
+        </div>
+
+        <!-- Classroom Controls: 3 Bright Tones + A/A+ Zoom -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Tone Switcher Pills -->
+          <div class="inline-flex items-center bg-white/90 p-1 rounded-xl border border-slate-200 shadow-2xs gap-1" role="group" aria-label="Classroom Color Tone">
+            <button
+              id="tone-cream"
+              onclick="setClassroomTone('cream')"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"
+            >
+              <span>☀️</span><span class="hidden md:inline">Warm Cream</span>
+            </button>
+            <button
+              id="tone-mint"
+              onclick="setClassroomTone('mint')"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"
+            >
+              <span>🌿</span><span class="hidden md:inline">Fresh Mint</span>
+            </button>
+            <button
+              id="tone-sky"
+              onclick="setClassroomTone('sky')"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1"
+            >
+              <span>🌤️</span><span class="hidden md:inline">Sky Academic</span>
+            </button>
+          </div>
+
+          <!-- Projector Font Size Toggle -->
+          <button
+            id="zoom-btn"
+            onclick="toggleProjectorZoom()"
+            title="Toggle Larger Projector Text Size"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-2xs transition flex items-center gap-1"
+          >
+            <span>🔍</span>
+            <span id="zoom-label">A / A+</span>
+          </button>
+
+          <!-- Keyboard Shortcut Hint -->
+          <div class="hidden 2xl:flex items-center gap-1.5 text-[11px] text-slate-600 bg-white/80 px-3 py-1.5 rounded-xl border border-slate-200">
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[10px] font-bold">Space</kbd>
+            <span>Next Step</span>
+            <span class="text-slate-300">|</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[10px] font-bold">← / →</kbd>
+            <span>Module</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 4 Clear Module Navigation Tabs -->
+      <nav class="mt-3 pt-2.5 border-t border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-2" aria-label="Course Modules">
+        <button id="tab-mod-1" onclick="switchModule(1)" class="text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center gap-2.5">
+          <span class="text-base shrink-0">1️⃣</span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold truncate">Why Sub-query?</div>
+            <div class="text-[11px] text-slate-500 truncate"><code class="font-mono">MAX</code> &amp; <code class="font-mono">AVG</code> Step-by-Step</div>
+          </div>
+        </button>
+
+        <button id="tab-mod-2" onclick="switchModule(2)" class="text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center gap-2.5">
+          <span class="text-base shrink-0">2️⃣</span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold truncate">Multi-Value &amp; Exam Trap</div>
+            <div class="text-[11px] text-slate-500 truncate"><code class="font-mono">IN</code>, <code class="font-mono">NOT IN</code>, <code class="font-mono">ALL</code>, <code class="font-mono">EXISTS</code></div>
+          </div>
+        </button>
+
+        <button id="tab-mod-3" onclick="switchModule(3)" class="text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center gap-2.5">
+          <span class="text-base shrink-0">3️⃣</span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold truncate">Sub-query vs LEFT JOIN</div>
+            <div class="text-[11px] text-rose-600 font-semibold truncate">"Same Results!" Arena</div>
+          </div>
+        </button>
+
+        <button id="tab-mod-4" onclick="switchModule(4)" class="text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center gap-2.5">
+          <span class="text-base shrink-0">4️⃣</span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold truncate">Step-by-Step Practice Quiz</div>
+            <div class="text-[11px] text-slate-500 truncate">5 Questions &bull; 2-Click Reveal</div>
+          </div>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN DAYLIGHT WORKSPACE
+       ========================================================================= -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    <div id="module-container"></div>
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white/60 py-3.5 px-4 text-center text-xs text-slate-500">
+    SQL Interactive Classroom &bull; M3B: Relational Databases and Working with SQL (11) &amp; HKDSE Paper 2A Visual Guide &bull; All SQL Results Computed Live from Sample Tables
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT CLASSROOM DATASETS FROM M3B(11), SUBQUERY.HTML & HKDSE 2020
+    // =========================================================================
+    const M3B_SCORE_BASE = [
+      { cls: '1A', clsno: 1,  name: 'John',  sex: 'M', test: 70, exam: 88 },
+      { cls: '1B', clsno: 13, name: 'Peter', sex: 'M', test: 68, exam: 59 },
+      { cls: '2A', clsno: 24, name: 'Mary',  sex: 'F', test: 82, exam: 90 },
+      { cls: '1C', clsno: 15, name: 'Susan', sex: 'F', test: 91, exam: 80 },
+      { cls: '2B', clsno: 3,  name: 'Judy',  sex: 'F', test: 68, exam: 47 },
+      { cls: '1A', clsno: 6,  name: 'Ken',   sex: 'M', test: 82, exam: 66 },
+      { cls: '2C', clsno: 9,  name: 'June',  sex: 'F', test: 79, exam: 74 }
+    ];
+
+    const M3B_TEACHER = [
+      { tid: '001', name: 'Phillip Chan',    phone: '87445267' },
+      { tid: '002', name: 'Simon Wong',      phone: '98641029' },
+      { tid: '003', name: 'Amy Lee',         phone: '60981269' },
+      { tid: '004', name: 'Catherine Leung', phone: '22443198' },
+      { tid: '005', name: 'Peter Cheung',    phone: '76435627' },
+      { tid: '006', name: 'Alan Tam',        phone: '63476365' },
+      { tid: '007', name: 'James Bond',      phone: '12345678' }
+    ];
+
+    const M3B_SUBJECT = [
+      { name: 'Chinese',     class: '1A', tid: '001' },
+      { name: 'Chinese',     class: '1B', tid: '001' },
+      { name: 'Chinese',     class: '1C', tid: '003' },
+      { name: 'Mathematics', class: '1A', tid: '002' },
+      { name: 'Mathematics', class: '1B', tid: '004' },
+      { name: 'Mathematics', class: '1C', tid: '002' },
+      { name: 'English',     class: '1A', tid: '007' },
+      { name: 'English',     class: '1B', tid: '003' },
+      { name: 'English',     class: '1C', tid: '006' },
+      { name: 'Chinese',     class: '2A', tid: '003' },
+      { name: 'Chinese',     class: '2B', tid: '002' },
+      { name: 'Chinese',     class: '2C', tid: '005' },
+      { name: 'Mathematics', class: '2A', tid: '004' },
+      { name: 'Mathematics', class: '2B', tid: '007' },
+      { name: 'Mathematics', class: '2C', tid: '006' },
+      { name: 'English',     class: '2A', tid: '007' },
+      { name: 'English',     class: '2B', tid: '001' },
+      { name: 'English',     class: '2C', tid: '002' }
+    ];
+
+    // Module 3: 3 Real Classroom Scenarios
+    const SCENARIOS_MOD3 = {
+      fashion: {
+        id: 'fashion',
+        tag: 'Scenario 1 • M3B(11) Q8(a) / subquery.html',
+        title: 'Fashion Stock (DESIGNER & STOCK)',
+        question: 'List the designer who has not designed any product yet.',
+        leftName: 'DESIGNER',
+        leftAlias: 'D',
+        rightName: 'STOCK',
+        rightAlias: 'S',
+        joinKey: 'DID',
+        selectCol: 'NAME',
+        leftFields: [
+          { key: 'DID', placeholder: 'D005' },
+          { key: 'NAME', placeholder: 'Designer Five' },
+          { key: 'TEL', placeholder: '56789012' }
+        ],
+        rightFields: [
+          { key: 'PID', placeholder: 'P006' },
+          { key: 'DID', placeholder: 'D004' },
+          { key: 'SIZE', placeholder: 'M' },
+          { key: 'COLOR', placeholder: 'Pink' },
+          { key: 'QTY', placeholder: '80', isNum: true }
+        ],
+        defaultLeft: [
+          { DID: 'D001', NAME: 'Designer One',   TEL: '12345678' },
+          { DID: 'D002', NAME: 'Designer Two',   TEL: '23456789' },
+          { DID: 'D003', NAME: 'Designer Three', TEL: '34567890' },
+          { DID: 'D004', NAME: 'Designer Four',  TEL: '45678901' }
+        ],
+        defaultRight: [
+          { PID: 'P001', DID: 'D001', SIZE: 'S', COLOR: 'Black', QTY: 100 },
+          { PID: 'P002', DID: 'D002', SIZE: 'M', COLOR: 'White', QTY: 200 },
+          { PID: 'P003', DID: 'D003', SIZE: 'L', COLOR: 'Red',   QTY: 200 },
+          { PID: 'P004', DID: 'D002', SIZE: 'S', COLOR: 'Blue',  QTY: 50  },
+          { PID: 'P005', DID: 'D001', SIZE: 'M', COLOR: 'Black', QTY: 120 }
+        ]
+      },
+      dse2020: {
+        id: 'dse2020',
+        tag: 'Scenario 2 • HKDSE 2020 Paper 2A Q1(d)',
+        title: 'Video Rental Shop (VIDEO & RENTAL)',
+        question: 'List the titles of the videos which have never been rented.',
+        leftName: 'VIDEO',
+        leftAlias: 'v',
+        rightName: 'RENTAL',
+        rightAlias: 'r',
+        joinKey: 'VID',
+        selectCol: 'VTITLE',
+        leftFields: [
+          { key: 'VID', placeholder: 'V05' },
+          { key: 'VTITLE', placeholder: 'Sci-Fi Star' },
+          { key: 'RFEE', placeholder: '25', isNum: true }
+        ],
+        rightFields: [
+          { key: 'MID', placeholder: 'M004' },
+          { key: 'VID', placeholder: 'V02' },
+          { key: 'RDATE', placeholder: '15/03/2020' }
+        ],
+        defaultLeft: [
+          { VID: 'V01', VTITLE: 'Action Hero',  RFEE: 15 },
+          { VID: 'V02', VTITLE: 'Comedy Night', RFEE: 10 },
+          { VID: 'V03', VTITLE: 'Drama Queen',  RFEE: 20 },
+          { VID: 'V04', VTITLE: 'Nice Face',    RFEE: 20 }
+        ],
+        defaultRight: [
+          { MID: 'M001', VID: 'V01', RDATE: '01/01/2020' },
+          { MID: 'M002', VID: 'V04', RDATE: '18/10/2019' },
+          { MID: 'M003', VID: 'V01', RDATE: '02/02/2020' }
+        ]
+      },
+      duty: {
+        id: 'duty',
+        tag: 'Scenario 3 • School Duty (teachersubject.html)',
+        title: 'Teaching Duty (TEACHER & SUBJECT)',
+        question: 'Who has NO teaching duty?',
+        leftName: 'TEACHER',
+        leftAlias: 't',
+        rightName: 'SUBJECT',
+        rightAlias: 's',
+        joinKey: 'TID',
+        selectCol: 'Name',
+        leftFields: [
+          { key: 'TID', placeholder: '005' },
+          { key: 'Name', placeholder: 'Miss Ho' },
+          { key: 'Phone', placeholder: '61234567' }
+        ],
+        rightFields: [
+          { key: 'Name', placeholder: 'Music' },
+          { key: 'Class', placeholder: '1A' },
+          { key: 'TID', placeholder: '002' }
+        ],
+        defaultLeft: [
+          { TID: '001', Name: 'Peter Wong',  Phone: '89127563' },
+          { TID: '002', Name: 'May Chan',    Phone: '77337789' },
+          { TID: '004', Name: 'Jacky Leung', Phone: '23436113' }
+        ],
+        defaultRight: [
+          { Name: 'Chinese', Class: '1A', TID: '001' },
+          { Name: 'English', Class: '1A', TID: '004' },
+          { Name: 'Chinese', Class: '1B', TID: '001' },
+          { Name: 'English', Class: '1B', TID: '003' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. CENTRAL APPLICATION STATE
+    // =========================================================================
+    const state = {
+      tone: 'cream',          // 'cream' | 'mint' | 'sky'
+      zoom: false,
+      activeModule: 1,
+
+      // Module 1: MAX & AVG Step-by-Step
+      mod1: {
+        caseType: 'max',      // 'max' | 'avg'
+        step: 0,              // 0: Single query fails, 1: Part i, 2: Part ii, 3: Part c Combined
+        tieAdded: false,
+        scanningIdx: -1,
+        runningStat: null,
+        isScanning: false,
+        shakeCount: 0
+      },
+
+      // Module 2: Multi-Valued IN / NOT IN + Trap + Extra Tabs
+      mod2: {
+        step: 0,              // 0: Intro, 1: Step i (Inner Math TIDs), 2: Step ii (Outer NOT IN)
+        showMistake: false,   // Interactive Exam Trap spotlight
+        extraTab: 'quant'     // 'quant' | 'exists' | 'scalar'
+      },
+
+      // Module 3: Sub-query vs LEFT JOIN ("Same Results!")
+      mod3: {
+        scenario: 'fashion',
+        subStep: 0,           // 0, 1, 2
+        joinStep: 0,          // 0, 1, 2
+        bannerOpen: false,
+        editorOpen: false,
+        tables: {
+          fashion: {
+            left: JSON.parse(JSON.stringify(SCENARIOS_MOD3.fashion.defaultLeft)),
+            right: JSON.parse(JSON.stringify(SCENARIOS_MOD3.fashion.defaultRight))
+          },
+          dse2020: {
+            left: JSON.parse(JSON.stringify(SCENARIOS_MOD3.dse2020.defaultLeft)),
+            right: JSON.parse(JSON.stringify(SCENARIOS_MOD3.dse2020.defaultRight))
+          },
+          duty: {
+            left: JSON.parse(JSON.stringify(SCENARIOS_MOD3.duty.defaultLeft)),
+            right: JSON.parse(JSON.stringify(SCENARIOS_MOD3.duty.defaultRight))
+          }
+        }
+      },
+
+      // Module 4: 5-Question Practice Quiz (2-Click Progressive Reveal)
+      mod4: {
+        activeQ: 0,
+        viewAll: false,
+        revealStage: { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 },
+        sqlVariant: { q2: 'sub', q3: 'sub', q5: 'distinct' }
+      }
+    };
+
+    let activeScanInterval = null;
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS: LIGHT-THEME SQL HIGHLIGHTER, CLIPBOARD, TONES
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Bright Light-IDE Syntax Highlighter (bold #2563EB keywords, #059669 strings, #7C3AED functions)
+    function highlightLightSQL(sql) {
+      const escaped = esc(sql);
+      const tokenRx = /(--[^\n]*)|('[^']*')|\b(SELECT|DISTINCT|FROM|WHERE|GROUP\s+BY|HAVING|ORDER\s+BY|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|JOIN|ON|NOT\s+IN|IN|IS\s+NULL|IS\s+NOT\s+NULL|NOT\s+EXISTS|EXISTS|ALL|ANY|AS|AND|OR)\b|\b(MAX|MIN|AVG|SUM|COUNT)\b|\b(\d+(?:\.\d+)?)\b/gi;
+      return escaped.replace(tokenRx, (match, comment, strLit, kw, fn, num) => {
+        if (comment) return `<span class="text-slate-400 italic font-normal">${comment}</span>`;
+        if (strLit)  return `<span class="text-emerald-700 font-semibold">${strLit}</span>`;
+        if (kw)      return `<span class="text-blue-600 font-extrabold">${kw.toUpperCase()}</span>`;
+        if (fn)      return `<span class="text-violet-700 font-extrabold">${fn.toUpperCase()}</span>`;
+        if (num)     return `<span class="text-amber-700 font-bold">${num}</span>`;
+        return match;
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function copySQLText(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('SQL copied to clipboard!');
+      } catch (e) {
+        showToast('Copy unavailable in preview');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function stopScanner() {
+      if (activeScanInterval) {
+        clearInterval(activeScanInterval);
+        activeScanInterval = null;
+      }
+      state.mod1.isScanning = false;
+      state.mod1.scanningIdx = -1;
+    }
+
+    function setClassroomTone(tone) {
+      state.tone = tone;
+      document.documentElement.setAttribute('data-tone', tone);
+      renderHeaderControls();
+    }
+
+    function toggleProjectorZoom() {
+      state.zoom = !state.zoom;
+      document.documentElement.classList.toggle('projector-zoom', state.zoom);
+      document.getElementById('zoom-label').textContent = state.zoom ? 'A+ Zoom ON' : 'A / A+';
+      document.getElementById('zoom-btn').className = state.zoom
+        ? 'px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-2 border-amber-400 text-xs font-extrabold shadow-xs transition flex items-center gap-1'
+        : 'px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-2xs transition flex items-center gap-1';
+    }
+
+    function switchModule(modId) {
+      stopScanner();
+      state.activeModule = modId;
+      renderHeaderControls();
+      renderCurrentModule();
+    }
+
+    function renderHeaderControls() {
+      // Tone buttons
+      const tones = [
+        { id: 'cream', activeCls: 'bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs' },
+        { id: 'mint',  activeCls: 'bg-teal-100 text-teal-950 border border-teal-300 shadow-2xs' },
+        { id: 'sky',   activeCls: 'bg-blue-100 text-blue-950 border border-blue-300 shadow-2xs' }
+      ];
+      tones.forEach(t => {
+        const btn = document.getElementById(`tone-${t.id}`);
+        if (state.tone === t.id) {
+          btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1 ${t.activeCls}`;
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1';
+        }
+      });
+
+      // Module tabs
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`tab-mod-${i}`);
+        if (state.activeModule === i) {
+          tab.className = 'text-left px-3.5 py-2.5 rounded-xl border-2 bg-white shadow-sm transition-all flex items-center gap-2.5';
+          tab.style.borderColor = 'var(--accent)';
+        } else {
+          tab.className = 'text-left px-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-white/65 hover:bg-white text-slate-700 transition-all flex items-center gap-2.5';
+          tab.style.borderColor = '';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. MODULE 1: WHY SUB-QUERY? (MAX & AVG STEP-BY-STEP WALKTHROUGH)
+    // =========================================================================
+    function getScoreRows() {
+      const list = M3B_SCORE_BASE.map(r => ({ ...r }));
+      if (state.mod1.tieAdded) {
+        list.push({ cls: '1B', clsno: 28, name: 'Tom', sex: 'M', test: 84, exam: 90 });
+      }
+      return list;
+    }
+
+    function calcScoreMetrics(rows) {
+      const maxExam = rows.reduce((m, r) => Math.max(m, r.exam), -Infinity);
+      const sumExam = rows.reduce((s, r) => s + r.exam, 0);
+      const avgRaw = sumExam / rows.length;
+      const avgExam = Number.isInteger(avgRaw) ? avgRaw : Number(avgRaw.toFixed(1));
+      return { maxExam, sumExam, count: rows.length, avgExam };
+    }
+
+    function setMod1Case(caseType) {
+      stopScanner();
+      state.mod1.caseType = caseType;
+      state.mod1.step = 0;
+      state.mod1.runningStat = null;
+      renderCurrentModule();
+    }
+
+    function toggleMod1Tie() {
+      stopScanner();
+      state.mod1.tieAdded = !state.mod1.tieAdded;
+      renderCurrentModule();
+      showToast(state.mod1.tieAdded
+        ? 'Added Tom (1B, exam = 90) — see how the Sub-query finds ALL tied winners!'
+        : 'Removed tie scorer Tom (restored original 7 rows)');
+    }
+
+    function shakeWrongSingleQuery() {
+      state.mod1.shakeCount++;
+      const el = document.getElementById('mod1-wrong-card');
+      if (el) {
+        el.classList.remove('animate-shake');
+        void el.offsetWidth;
+        el.classList.add('animate-shake');
+      }
+    }
+
+    function goToMod1Step(stepNum) {
+      stopScanner();
+      const rows = getScoreRows();
+      state.mod1.step = stepNum;
+
+      if (stepNum === 1) {
+        state.mod1.isScanning = true;
+        state.mod1.scanningIdx = 0;
+        let runMax = -Infinity;
+        let runSum = 0;
+
+        const stepTick = (idx) => {
+          const r = rows[idx];
+          if (state.mod1.caseType === 'max') {
+            runMax = Math.max(runMax, r.exam);
+            state.mod1.runningStat = `Running MAX = ${runMax}`;
+          } else {
+            runSum += r.exam;
+            state.mod1.runningStat = `Running Sum = ${runSum} (${idx + 1} rows)`;
+          }
+        };
+
+        stepTick(0);
+        renderCurrentModule();
+
+        let idx = 0;
+        activeScanInterval = setInterval(() => {
+          idx++;
+          if (idx < rows.length) {
+            state.mod1.scanningIdx = idx;
+            stepTick(idx);
+            renderCurrentModule();
+          } else {
+            stopScanner();
+            renderCurrentModule();
+          }
+        }, 230);
+      } else {
+        renderCurrentModule();
+      }
+    }
+
+    function nextMod1Step() {
+      const next = state.mod1.step < 3 ? state.mod1.step + 1 : 0;
+      goToMod1Step(next);
+    }
+
+    function renderModule1() {
+      const rows = getScoreRows();
+      const stats = calcScoreMetrics(rows);
+      const isMax = state.mod1.caseType === 'max';
+      const step = state.mod1.step;
+      const targetNum = isMax ? stats.maxExam : stats.avgExam;
+      const op = isMax ? '=' : '>';
+      const fnLabel = isMax ? 'MAX(exam)' : 'AVG(exam)';
+
+      const winners = rows.filter(r => isMax ? r.exam === stats.maxExam : r.exam > stats.avgExam);
+
+      // Left Table Rows
+      const tableRowsHTML = rows.map((r, idx) => {
+        const scanning = state.mod1.isScanning && state.mod1.scanningIdx === idx;
+        const isStep1Max = step === 1 && !state.mod1.isScanning && isMax && r.exam === stats.maxExam;
+        const isMatched = step >= 2 && (isMax ? r.exam === stats.maxExam : r.exam > stats.avgExam);
+
+        let cls = 'border-b border-slate-100 transition-all';
+        if (scanning) cls += ' row-scanning-amber font-bold';
+        else if (isMatched || isStep1Max) cls += ' row-match-emerald font-bold';
+        else if (step >= 2) cls += ' opacity-45';
+
+        return `
+          <tr class="${cls}">
+            <td class="py-2 px-3 font-mono text-xs">${esc(r.cls)}</td>
+            <td class="py-2 px-2.5 font-mono text-xs">${esc(r.clsno)}</td>
+            <td class="py-2 px-3 text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+              <span>${esc(r.name)}</span>
+              ${r.name === 'Tom' ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold">TIE</span>` : ''}
+            </td>
+            <td class="py-2 px-2 font-mono text-xs">${esc(r.sex)}</td>
+            <td class="py-2 px-2.5 font-mono text-xs text-slate-500">${esc(r.test)}</td>
+            <td class="py-2 px-3 font-mono text-xs sm:text-sm font-extrabold ${isMatched || isStep1Max ? 'text-emerald-700' : 'text-indigo-700'}">
+              ${esc(r.exam)}
+              ${isMatched ? '<span class="ml-1 text-emerald-600">✓</span>' : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Step Pill Style Helper
+      const pillCls = (s) => {
+        if (step === s) return 'btn-accent shadow-sm font-extrabold';
+        if (step > s) return 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold';
+        return 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 font-semibold';
+      };
+
+      // Stage View Builder
+      let stageHTML = '';
+      if (step === 0) {
+        const badSQL = `SELECT name FROM score WHERE exam ${op} ${fnLabel};`;
+        stageHTML = `
+          <div class="space-y-4 animate-fade-up">
+            <div id="mod1-wrong-card" class="rounded-2xl bg-rose-50/80 border-2 border-rose-200 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+                  Step 0 — Why a Normal Single Query Fails!
+                </span>
+                <button onclick="shakeWrongSingleQuery()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition">
+                  ⚡ Test Running This Single Query
+                </button>
+              </div>
+
+              <div class="sql-light-box p-3.5 font-mono text-xs sm:text-sm border-rose-300 bg-white flex items-center justify-between gap-2">
+                <span>${highlightLightSQL(badSQL)}</span>
+                <span class="text-xs font-extrabold text-rose-600 shrink-0">❌ INVALID SQL</span>
+              </div>
+
+              <div class="bg-white rounded-xl p-3.5 border border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong class="text-rose-700">Friendly Reason:</strong> SQL does <strong>not</strong> allow aggregate functions (<code class="font-mono font-bold text-violet-700">MAX</code>, <code class="font-mono font-bold text-violet-700">AVG</code>, <code class="font-mono font-bold text-violet-700">SUM</code>) directly inside a <code class="font-mono font-bold text-blue-600">WHERE</code> clause! Why? Because <code class="font-mono">WHERE</code> checks <em>one row at a time</em>—when it is looking at Row 1 (John, 88), it hasn't read Mary's 90 or Judy's 47 yet!
+              </div>
+            </div>
+
+            <!-- Teacher's 2-Part Decomposition Box -->
+            <div class="classroom-subpanel p-4 sm:p-5 space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent)">
+                📘 M3B(11) Note Strategy — Divide the Hard Task into 2 Easy Questions:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-white rounded-xl p-3.5 border border-amber-300 shadow-2xs">
+                  <div class="text-[11px] font-extrabold uppercase text-amber-700 mb-1">Part i (Inner Query)</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">
+                    ${isMax ? 'i. What is the highest exam mark?' : 'i. What is the average exam mark?'}
+                  </div>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-emerald-300 shadow-2xs">
+                  <div class="text-[11px] font-extrabold uppercase text-emerald-700 mb-1">Part ii (Outer Query)</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">
+                    ${isMax ? 'ii. Whose exam mark is equal to that highest number?' : 'ii. Whose exam mark is greater than that average number?'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step === 1) {
+        const sql1 = `SELECT ${fnLabel} FROM score`;
+        stageHTML = `
+          <div class="space-y-4 animate-fade-up">
+            <div class="rounded-2xl bg-amber-50/70 border-2 border-amber-300 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                  Step 1 (Note Part i) — First, Find the Number!
+                </span>
+                <button onclick="goToMod1Step(1)" class="text-xs font-bold px-3 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 transition">
+                  ↺ Replay Column Scanner
+                </button>
+              </div>
+
+              <div class="sql-light-box p-3.5 font-mono text-xs sm:text-base flex items-center justify-between">
+                <div><span class="text-slate-400 font-bold mr-2">i.</span>${highlightLightSQL(sql1)}</div>
+                <button onclick="copySQLText('${sql1}')" class="text-xs font-sans font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Copy</button>
+              </div>
+
+              <!-- Animated Result Badge matching teacher's exact phrasing -->
+              <div class="bg-white rounded-2xl p-4 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-xs sm:text-sm text-slate-700">
+                  ${state.mod1.isScanning ? `
+                    <div class="font-extrabold text-amber-800 flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                      <span>Scanning Row ${state.mod1.scanningIdx + 1} of ${rows.length} (${esc(rows[state.mod1.scanningIdx]?.name)})...</span>
+                    </div>
+                    <div class="font-mono text-xs text-slate-500 mt-1">${esc(state.mod1.runningStat)}</div>
+                  ` : `
+                    <div class="font-extrabold text-emerald-700">✓ Finished scanning all ${rows.length} rows in <code class="font-mono">score</code>!</div>
+                    <div class="text-xs text-slate-600 mt-0.5">
+                      ${isMax
+                        ? `Highest mark found in the <code class="font-mono font-bold">exam</code> column is <strong>${targetNum}</strong>.`
+                        : `Total exam marks = <code class="font-mono">${stats.sumExam} ÷ ${stats.count}</code> = <strong>${targetNum}</strong>.`}
+                    </div>
+                  `}
+                </div>
+
+                ${!state.mod1.isScanning ? `
+                  <div class="animate-pill px-5 py-3 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 font-extrabold text-sm sm:text-base shadow-sm shrink-0 flex items-center gap-2">
+                    <span>➜ This gives you a number:</span>
+                    <span class="px-3 py-0.5 rounded-xl bg-amber-500 text-white font-mono text-lg font-black">${targetNum}</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step === 2) {
+        stageHTML = `
+          <div class="space-y-4 animate-fade-up">
+            <div class="rounded-2xl bg-emerald-50/70 border-2 border-emerald-300 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
+                  Step 2 (Note Part ii) — Second, Use That Number in WHERE!
+                </span>
+                <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                  Plugged in: ${targetNum}
+                </span>
+              </div>
+
+              <div class="sql-light-box p-3.5 font-mono text-xs sm:text-base">
+                <span class="text-slate-400 font-bold mr-2">ii.</span>${highlightLightSQL(`SELECT name FROM score WHERE exam ${op} `)}<span class="animate-pill inline-block px-2.5 py-0.5 rounded-lg bg-amber-200 border-b-2 border-amber-600 text-amber-950 font-black">${targetNum}</span>
+              </div>
+
+              <!-- Live SQL Result Table -->
+              <div class="bg-white rounded-xl border border-emerald-300 overflow-hidden shadow-2xs">
+                <div class="px-4 py-2 bg-emerald-100/80 border-b border-emerald-200 flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-emerald-900">Live SQL Result Table</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">${winners.length} row(s)</span>
+                </div>
+                <table class="w-full text-left text-xs sm:text-sm font-mono">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <tr>
+                      <th class="py-2 px-4 font-bold">name</th>
+                      <th class="py-2 px-4 font-sans text-xs text-slate-500">Condition Checked</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${winners.map(w => `
+                      <tr class="bg-emerald-50/40">
+                        <td class="py-2 px-4 font-extrabold text-emerald-800">${esc(w.name)}</td>
+                        <td class="py-2 px-4 text-xs text-slate-600">exam (${w.exam}) ${op} ${targetNum} ✓</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="text-xs text-slate-600 bg-white/90 p-3 rounded-xl border border-slate-200">
+                💡 <strong>Why not stop here?</strong> Because in a real database, marks change! We shouldn't hardcode <code class="font-mono font-bold">${targetNum}</code>. Let's click <strong>Next Step</strong> to replace <code class="font-mono font-bold">${targetNum}</code> with our query from Step 1!
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const innerSQL = `SELECT ${fnLabel} FROM score`;
+        const fullCombinedSQL = `SELECT name FROM score WHERE exam ${op} (${innerSQL});`;
+
+        stageHTML = `
+          <div class="space-y-4 animate-fade-up">
+            <div class="classroom-card p-4 sm:p-5 border-2 space-y-4" style="border-color: var(--accent)">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-accent">
+                  Step 3 (Note Part c) — Combine Into ONE Sub-query!
+                </span>
+                <button onclick="copySQLText('${fullCombinedSQL}')" class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                  Copy Full SQL
+                </button>
+              </div>
+
+              <!-- Light Pastel SQL Box with Glowing Underlined Sub-query Pill -->
+              <div class="sql-light-box p-4 font-mono text-xs sm:text-base leading-loose overflow-x-auto">
+                ${highlightLightSQL(`SELECT name FROM score WHERE exam ${op} `)}<span class="animate-morph subquery-pill-highlight">(${highlightLightSQL(innerSQL)})</span>;
+              </div>
+
+              <!-- Inside-Out Flow Diagram -->
+              <div class="grid grid-cols-1 md:grid-cols-11 gap-2.5 items-center bg-amber-50/60 p-3.5 rounded-xl border border-amber-200">
+                <div class="md:col-span-5 bg-white p-3 rounded-xl border border-amber-300">
+                  <div class="text-[11px] font-extrabold uppercase text-amber-800">1st: Inner Sub-query (Underlined)</div>
+                  <div class="font-mono text-xs text-slate-700 mt-0.5">(${innerSQL})</div>
+                  <div class="mt-1.5 inline-block px-2.5 py-0.5 rounded-lg bg-amber-200 text-amber-950 font-mono font-extrabold text-xs">
+                    Evaluates to: ${targetNum}
+                  </div>
+                </div>
+                <div class="md:col-span-1 text-center text-2xl font-black text-amber-600">➜</div>
+                <div class="md:col-span-5 bg-white p-3 rounded-xl border border-emerald-300">
+                  <div class="text-[11px] font-extrabold uppercase text-emerald-800">2nd: Outer Main Query</div>
+                  <div class="font-mono text-xs text-slate-700 mt-0.5">SELECT name ... WHERE exam ${op} ${targetNum}</div>
+                  <div class="mt-1.5 text-xs font-extrabold text-emerald-700">
+                    Final Answer: ${winners.map(w => w.name).join(', ')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Final Result + Inside-Out Golden Rule Card -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="bg-white rounded-xl border border-emerald-300 overflow-hidden">
+                  <div class="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-emerald-900">Live Combined SQL Output</span>
+                    <span class="text-[11px] font-mono font-bold text-emerald-700">${winners.length} row(s)</span>
+                  </div>
+                  <table class="w-full text-left text-xs sm:text-sm font-mono">
+                    <thead class="bg-slate-50 border-b border-slate-100"><tr><th class="py-1.5 px-3.5">name</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${winners.map(w => `<tr><td class="py-1.5 px-3.5 font-extrabold text-emerald-700">${esc(w.name)}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="classroom-subpanel p-3.5 text-xs space-y-2">
+                  <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <span>🌟 Inside-Out Golden Rule (M3B Note 4b)</span>
+                  </div>
+                  <p class="text-slate-700 leading-relaxed">
+                    SQL always runs the <strong>inner parentheses <code class="font-mono">(SELECT ...)</code> first</strong>! When it returns <strong>1 single value</strong>, compare using standard operators:
+                  </p>
+                  <div class="flex flex-wrap gap-1.5 font-mono font-bold pt-0.5">
+                    ${['=', '>', '<', '>=', '<=', '<>'].map(sym => `
+                      <span class="px-2 py-0.5 rounded-lg border ${sym === op ? 'bg-amber-200 border-amber-500 text-amber-950' : 'bg-white border-slate-200 text-slate-700'}">${esc(sym)}</span>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <!-- Top Control Bar: Case A / Case B + Tie Scorer Switch -->
+          <div class="classroom-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                onclick="setMod1Case('max')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${isMax ? 'btn-accent shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"
+              >
+                <span>🏆 Case A: Highest Exam Mark (<code class="font-mono">MAX</code>)</span>
+              </button>
+              <button
+                onclick="setMod1Case('avg')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${!isMax ? 'btn-accent shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"
+              >
+                <span>📊 Case B: Exam Mark Above Average (<code class="font-mono">AVG</code>)</span>
+              </button>
+            </div>
+
+            <button
+              onclick="toggleMod1Tie()"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${state.mod1.tieAdded ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-white border-slate-300 text-slate-700 hover:bg-amber-50'}"
+            >
+              <span>${state.mod1.tieAdded ? '✓ Tie Scorer Added (Tom, 1B, exam = 90)' : '+ Add Tie Highest Scorer (Tom, 1B, exam = 90)'}</span>
+            </button>
+          </div>
+
+          <!-- Split Workspace: Left Table (5 cols) | Right 4-Step Walkthrough (7 cols) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Live score Table -->
+            <div class="lg:col-span-5 classroom-card overflow-hidden">
+              <div class="px-4 py-3 table-header-bar flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="font-mono text-xs sm:text-sm font-extrabold text-slate-900">TABLE: score</span>
+                  <span class="text-[11px] text-slate-500">(M3B-11 Page 1)</span>
+                </div>
+                <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">${rows.length} rows</span>
+              </div>
+              <div class="p-3 overflow-x-auto">
+                <table class="w-full text-left">
+                  <thead>
+                    <tr class="border-b-2 border-slate-200 text-xs font-mono text-slate-600 bg-slate-50">
+                      <th class="py-2 px-3">cls</th>
+                      <th class="py-2 px-2.5">clsno</th>
+                      <th class="py-2 px-3">name</th>
+                      <th class="py-2 px-2">sex</th>
+                      <th class="py-2 px-2.5">test</th>
+                      <th class="py-2 px-3 text-indigo-700 font-extrabold">exam</th>
+                    </tr>
+                  </thead>
+                  <tbody>${tableRowsHTML}</tbody>
+                </table>
+              </div>
+              <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+                <span>Live Table Summary:</span>
+                <span class="font-mono font-bold text-slate-800">MAX(exam) = ${stats.maxExam} &bull; AVG(exam) = ${stats.avgExam}</span>
+              </div>
+            </div>
+
+            <!-- Right: Interactive 4-Step Walkthrough -->
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Step Navigation Bar with Next Step & Replay -->
+              <div class="classroom-card p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    Interactive 4-Step Walkthrough (${isMax ? 'Case A: MAX' : 'Case B: AVG'})
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <button
+                      onclick="goToMod1Step(0)"
+                      class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                    >
+                      ↺ Replay
+                    </button>
+                    <button
+                      onclick="nextMod1Step()"
+                      class="px-4 py-1.5 rounded-xl btn-accent text-xs font-extrabold shadow-xs flex items-center gap-1.5"
+                    >
+                      <span>▶ ${step < 3 ? 'Next Step' : 'Restart Steps'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button onclick="goToMod1Step(0)" class="py-2 px-2.5 rounded-xl text-xs transition ${pillCls(0)}">
+                    Step 0: Why It Fails
+                  </button>
+                  <button onclick="goToMod1Step(1)" class="py-2 px-2.5 rounded-xl text-xs transition ${pillCls(1)}">
+                    Step 1: Find Number
+                  </button>
+                  <button onclick="goToMod1Step(2)" class="py-2 px-2.5 rounded-xl text-xs transition ${pillCls(2)}">
+                    Step 2: Use in WHERE
+                  </button>
+                  <button onclick="goToMod1Step(3)" class="py-2 px-2.5 rounded-xl text-xs transition ${pillCls(3)}">
+                    Step 3: Combine!
+                  </button>
+                </div>
+              </div>
+
+              ${stageHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MODULE 2: MULTI-VALUED SUB-QUERIES (IN / NOT IN) & FAMOUS EXAM TRAP
+    // =========================================================================
+    function setMod2Step(s) {
+      state.mod2.step = s;
+      state.mod2.showMistake = false;
+      renderCurrentModule();
+    }
+
+    function toggleMod2Mistake() {
+      state.mod2.showMistake = !state.mod2.showMistake;
+      renderCurrentModule();
+    }
+
+    function setMod2ExtraTab(tab) {
+      state.mod2.extraTab = tab;
+      renderCurrentModule();
+    }
+
+    function renderModule2() {
+      const step = state.mod2.step;
+      const mistake = state.mod2.showMistake;
+
+      // Exact relational evaluations on 7-row teacher & 18-row subject
+      const mathRows = M3B_SUBJECT.filter(s => s.name === 'Mathematics');
+      const uniqueMathTids = [...new Set(mathRows.map(s => s.tid))].sort(); // ['002','004','006','007']
+      const mathSet = new Set(uniqueMathTids);
+
+      const nonMathRows = M3B_SUBJECT.filter(s => s.name !== 'Mathematics');
+      const nonMathSet = new Set(nonMathRows.map(s => s.tid));
+
+      const correctNotInTeachers = M3B_TEACHER.filter(t => !mathSet.has(t.tid)); // 001, 003, 005
+      const mistakeTeachers = M3B_TEACHER.filter(t => nonMathSet.has(t.tid));     // 001, 002, 003, 005, 006, 007
+      const trapOverlapSet = new Set(
+        M3B_TEACHER.filter(t => mathSet.has(t.tid) && nonMathSet.has(t.tid)).map(t => t.tid)
+      ); // 002, 006, 007
+
+      // Teacher Table Rows
+      const teacherRowsHTML = M3B_TEACHER.map(t => {
+        const teachesMath = mathSet.has(t.tid);
+        const isOverlapCulprit = trapOverlapSet.has(t.tid);
+        const subjectsTaught = [...new Set(M3B_SUBJECT.filter(s => s.tid === t.tid).map(s => s.name))];
+
+        let cls = 'border-b border-slate-100 transition-all';
+        let badge = '';
+
+        if (mistake) {
+          if (isOverlapCulprit) {
+            cls += ' row-trap-coral font-bold';
+            badge = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold">TRAP! Teaches Math + Other</span>`;
+          } else if (nonMathSet.has(t.tid)) {
+            cls += ' bg-amber-50/60';
+            badge = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">No Math</span>`;
+          } else {
+            cls += ' opacity-45';
+          }
+        } else if (step >= 2) {
+          if (teachesMath) {
+            cls += ' row-crossed-out';
+            badge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-mono">IN Math list ✗</span>`;
+          } else {
+            cls += ' row-match-emerald font-bold';
+            badge = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold">NOT IN ✓</span>`;
+          }
+        }
+
+        const subjectChips = subjectsTaught.map(sub => {
+          const isM = sub === 'Mathematics';
+          return `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${isM ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-600'}">${esc(isM ? 'Math' : sub)}</span>`;
+        }).join(' ');
+
+        return `
+          <tr class="${cls}">
+            <td class="py-2 px-3 font-mono text-xs font-extrabold text-indigo-700">${esc(t.tid)}</td>
+            <td class="py-2 px-3 text-xs sm:text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-slate-900">${esc(t.name)}</span>
+                ${badge}
+              </div>
+              <div class="mt-1 flex flex-wrap gap-1">${subjectChips}</div>
+            </td>
+            <td class="py-2 px-2.5 font-mono text-xs text-slate-500 hidden sm:table-cell">${esc(t.phone)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Subject 18-row Table
+      const subjectRowsHTML = M3B_SUBJECT.map(s => {
+        const isM = s.name === 'Mathematics';
+        let cls = 'border-b border-slate-100 text-xs transition-all';
+        if (mistake) {
+          cls += !isM ? ' bg-rose-50 font-bold text-rose-900 border-l-4 border-l-rose-500' : ' opacity-35';
+        } else if (step >= 1) {
+          cls += isM ? ' bg-amber-100/80 font-bold text-amber-950 border-l-4 border-l-amber-500' : ' opacity-45';
+        }
+        return `
+          <tr class="${cls}">
+            <td class="py-1.5 px-3">${esc(s.name)}</td>
+            <td class="py-1.5 px-2 font-mono">${esc(s.class)}</td>
+            <td class="py-1.5 px-3 font-mono font-bold text-indigo-700">${esc(s.tid)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Extra Concept Mini-Tabs Content (M3B Sections 6, 7, 9)
+      let extraConceptHTML = '';
+      if (state.mod2.extraTab === 'quant') {
+        const anyTeachers = M3B_TEACHER.filter(t => mathSet.has(t.tid));
+        extraConceptHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 animate-fade-up">
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-indigo-800"><code class="font-mono">&lt;&gt; ALL</code> (Same as <code class="font-mono">NOT IN</code>)</div>
+              <pre class="sql-light-box p-2.5 font-mono text-xs overflow-x-auto">${highlightLightSQL(`SELECT name FROM teacher\nWHERE tid <> ALL (\n  SELECT tid FROM subject WHERE name = 'Mathematics'\n);`)}</pre>
+              <div class="text-xs text-emerald-800 font-semibold">Output (${correctNotInTeachers.length}): ${correctNotInTeachers.map(t => t.name).join(', ')}</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-amber-800"><code class="font-mono">= ANY</code> (Same as <code class="font-mono">IN</code> — Teaches Math)</div>
+              <pre class="sql-light-box p-2.5 font-mono text-xs overflow-x-auto">${highlightLightSQL(`SELECT name FROM teacher\nWHERE tid = ANY (\n  SELECT tid FROM subject WHERE name = 'Mathematics'\n);`)}</pre>
+              <div class="text-xs text-amber-900 font-semibold">Output (${anyTeachers.length}): ${anyTeachers.map(t => t.name).join(', ')}</div>
+            </div>
+          </div>
+        `;
+      } else if (state.mod2.extraTab === 'exists') {
+        const existsList = M3B_TEACHER.filter(t => M3B_SUBJECT.some(s => s.tid === t.tid && s.name === 'Mathematics'));
+        extraConceptHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2.5 animate-fade-up">
+            <div class="text-xs text-slate-700">
+              <strong>M3B(11) Section 7(d) — Correlated <code class="font-mono">EXISTS</code>:</strong> Checks row-by-row whether a matching Mathematics class exists for teacher <code class="font-mono">t</code> (gives the exact same result as <code class="font-mono">INNER JOIN</code> with <code class="font-mono">DISTINCT</code>):
+            </div>
+            <pre class="sql-light-box p-3 font-mono text-xs overflow-x-auto">${highlightLightSQL(`SELECT DISTINCT * FROM teacher AS t\nWHERE EXISTS (\n  SELECT * FROM subject AS s\n  WHERE t.tid = s.tid AND s.name = 'Mathematics'\n);`)}</pre>
+            <div class="text-xs font-bold text-emerald-800">
+              Live Result (${existsList.length} Math teachers): ${existsList.map(t => `${t.tid} ${t.name}`).join(' • ')}
+            </div>
+          </div>
+        `;
+      } else {
+        const scalarRows = M3B_SUBJECT.slice(0, 6).map(s => {
+          const teacher = M3B_TEACHER.find(t => t.tid === s.tid);
+          return { class: s.class, subject: s.name, teacher_name: teacher ? teacher.name : 'NULL' };
+        });
+        extraConceptHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2.5 animate-fade-up">
+            <div class="text-xs text-slate-700">
+              <strong>M3B(11) Section 9(c) — Scalar Sub-query inside <code class="font-mono">SELECT</code>:</strong> Placed directly in the field list after <code class="font-mono">SELECT</code> to look up 1 column &amp; 1 row per subject:
+            </div>
+            <pre class="sql-light-box p-3 font-mono text-xs overflow-x-auto">${highlightLightSQL(`SELECT class, name,\n  (SELECT name FROM teacher AS t WHERE t.tid = s.tid) AS teacher_name\nFROM subject AS s;`)}</pre>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table class="w-full text-left font-mono text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200"><tr><th class="py-1 px-3">class</th><th class="py-1 px-3">name</th><th class="py-1 px-3">teacher_name</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${scalarRows.map(r => `<tr><td class="py-1 px-3">${esc(r.class)}</td><td class="py-1 px-3">${esc(r.subject)}</td><td class="py-1 px-3 font-semibold text-indigo-700">${esc(r.teacher_name)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <!-- Goal & Interactive Stepper Bar -->
+          <div class="classroom-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-accent">
+                M3B(11) Section 5 — Multi-Valued Sub-queries (<code class="font-mono">IN</code> / <code class="font-mono">NOT IN</code>)
+              </span>
+              <h2 class="text-base sm:text-xl font-black text-slate-900 mt-1.5">
+                Goal: "List the teachers that are <span class="text-rose-600 underline decoration-2">NOT</span> teaching any Mathematics classes."
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="setMod2Step(1)" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${!mistake && step === 1 ? 'btn-accent shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Step i: Find Math TIDs
+              </button>
+              <button onclick="setMod2Step(2)" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${!mistake && step === 2 ? 'btn-accent shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Step ii: Filter NOT IN
+              </button>
+              <button
+                onclick="toggleMod2Mistake()"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 ${mistake ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100'}"
+              >
+                <span>⚠️ Test Common Student Mistake (<code class="font-mono">&lt;&gt; 'Mathematics'</code>)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Split: Left 2 Tables (6 cols) | Right Execution & Trap Spotlight (6 cols) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Exact 7-row teacher & 18-row subject tables -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-7 classroom-card overflow-hidden">
+                <div class="px-3.5 py-2.5 table-header-bar flex items-center justify-between">
+                  <span class="font-mono text-xs font-extrabold">TABLE: teacher</span>
+                  <span class="text-[11px] font-mono font-bold text-slate-600">7 rows</span>
+                </div>
+                <div class="p-2.5 overflow-x-auto">
+                  <table class="w-full text-left">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-xs font-mono text-slate-600">
+                        <th class="py-1.5 px-3">tid</th>
+                        <th class="py-1.5 px-3">name</th>
+                        <th class="py-1.5 px-2.5 hidden sm:table-cell">phone</th>
+                      </tr>
+                    </thead>
+                    <tbody>${teacherRowsHTML}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="sm:col-span-5 classroom-card overflow-hidden">
+                <div class="px-3.5 py-2.5 table-header-bar flex items-center justify-between">
+                  <span class="font-mono text-xs font-extrabold">TABLE: subject</span>
+                  <span class="text-[11px] font-mono font-bold text-slate-600">18 rows</span>
+                </div>
+                <div class="p-2 max-h-[450px] overflow-y-auto">
+                  <table class="w-full text-left">
+                    <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-xs font-mono text-slate-600">
+                      <tr>
+                        <th class="py-1.5 px-3">name</th>
+                        <th class="py-1.5 px-2">class</th>
+                        <th class="py-1.5 px-3">tid</th>
+                      </tr>
+                    </thead>
+                    <tbody>${subjectRowsHTML}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Step-by-Step Multi-Valued Pipeline OR Exam Trap Spotlight -->
+            <div class="lg:col-span-6 space-y-4">
+              ${mistake ? `
+                <!-- FAMOUS EXAM TRAP SPOTLIGHT -->
+                <div class="classroom-card p-5 border-2 border-rose-400 bg-rose-50/40 space-y-4 animate-fade-up">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-600 text-white">
+                      🚨 Exam Trap Spotlight (M3B-11 Note 5b)
+                    </span>
+                    <button onclick="toggleMod2Mistake()" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                      ✕ Back to Correct Steps
+                    </button>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-extrabold text-rose-800">What happens if a student writes <code class="font-mono">IN (... WHERE name &lt;&gt; 'Mathematics')</code>?</div>
+                    <pre class="sql-light-box p-3.5 font-mono text-xs sm:text-sm border-rose-300 bg-white overflow-x-auto">${highlightLightSQL(`SELECT name FROM teacher\nWHERE tid IN (\n  SELECT tid FROM subject WHERE name <> 'Mathematics'\n);`)}</pre>
+                  </div>
+
+                  <div class="bg-white rounded-xl p-4 border border-rose-200 space-y-2.5 text-xs sm:text-sm">
+                    <div class="font-extrabold text-rose-700">
+                      Why is this WRONG? Look at the 3 coral-highlighted teachers in <code class="font-mono">teacher</code>:
+                    </div>
+                    <ul class="space-y-1.5 text-xs">
+                      <li class="p-2 rounded-lg bg-rose-50 border border-rose-200">
+                        <strong>Simon Wong (<code class="font-mono">002</code>)</strong> teaches <em>Mathematics (1A, 1C)</em>, <strong>AND also</strong> teaches <em>Chinese (2B)</em> &amp; <em>English (2C)</em>!
+                      </li>
+                      <li class="p-2 rounded-lg bg-rose-50 border border-rose-200">
+                        <strong>Alan Tam (<code class="font-mono">006</code>)</strong> teaches <em>Mathematics (2C)</em>, <strong>AND also</strong> teaches <em>English (1C)</em>!
+                      </li>
+                      <li class="p-2 rounded-lg bg-rose-50 border border-rose-200">
+                        <strong>James Bond (<code class="font-mono">007</code>)</strong> teaches <em>Mathematics (2B)</em>, <strong>AND also</strong> teaches <em>English (1A, 2A)</em>!
+                      </li>
+                    </ul>
+                    <p class="text-slate-700 leading-relaxed pt-1">
+                      📘 <strong>M3B(11) Takeaway:</strong> <em>"This query lists the teachers who are teaching subjects other than Mathematics"</em> (${mistakeTeachers.length} teachers)—it fails to exclude teachers who teach <strong>both</strong> Math and another subject! Always find the Math teachers first (<code class="font-mono">name = 'Mathematics'</code>) and exclude them with <code class="font-mono font-bold text-emerald-700">NOT IN</code>!
+                    </p>
+                  </div>
+                </div>
+              ` : `
+                <!-- CORRECT 2-STEP ANIMATED MULTI-VALUED EXECUTION -->
+                <div class="classroom-card p-5 space-y-4">
+                  <!-- Step i Card -->
+                  <div class="rounded-xl p-4 border-2 ${step >= 1 ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-2.5 transition-all">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold uppercase text-amber-900">Step i — Inner Query Extracts ALL Math Teacher IDs</span>
+                      <button onclick="setMod2Step(1)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">
+                        ▶ Run Step i
+                      </button>
+                    </div>
+                    <pre class="sql-light-box p-3 font-mono text-xs sm:text-sm overflow-x-auto">${highlightLightSQL(`SELECT tid FROM subject WHERE name = 'Mathematics'`)}</pre>
+                    ${step >= 1 ? `
+                      <div class="pt-1 animate-fade-up">
+                        <div class="text-xs text-amber-900 mb-1.5 font-medium">Scans <code class="font-mono">subject</code> (6 Math rows highlighted) &rarr; returns pill list:</div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="font-mono font-black text-amber-700">(</span>
+                          ${uniqueMathTids.map(id => `<span class="animate-pill px-3 py-1 rounded-full bg-amber-200 border border-amber-400 text-amber-950 font-mono text-xs font-extrabold">'${esc(id)}'</span>`).join('')}
+                          <span class="font-mono font-black text-amber-700">)</span>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- Step ii Card -->
+                  <div class="rounded-xl p-4 border-2 ${step >= 2 ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'} space-y-3 transition-all">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold uppercase text-emerald-900">Step ii — Outer Query Excludes That List with <code class="font-mono">NOT IN</code></span>
+                      <button onclick="setMod2Step(2)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100">
+                        ▶ Run Step ii
+                      </button>
+                    </div>
+
+                    <div class="sql-light-box p-3.5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">
+                      ${highlightLightSQL(`SELECT name FROM teacher\nWHERE tid NOT IN `)}<span class="subquery-pill-highlight">(${highlightLightSQL(`SELECT tid FROM subject WHERE name = 'Mathematics'`)})</span>;
+                    </div>
+
+                    ${step >= 2 ? `
+                      <div class="bg-white rounded-xl border border-emerald-300 overflow-hidden animate-fade-up">
+                        <div class="px-3.5 py-2 bg-emerald-100/70 border-b border-emerald-200 flex items-center justify-between">
+                          <span class="text-xs font-extrabold text-emerald-900">Live SQL Result (Teachers with ZERO Math classes)</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">${correctNotInTeachers.length} rows</span>
+                        </div>
+                        <table class="w-full text-left text-xs sm:text-sm font-mono">
+                          <thead class="bg-slate-50 border-b border-slate-100"><tr><th class="py-1.5 px-4">name</th></tr></thead>
+                          <tbody class="divide-y divide-slate-100">
+                            ${correctNotInTeachers.map(t => `<tr><td class="py-2 px-4 font-extrabold text-emerald-800">${esc(t.name)}</td></tr>`).join('')}
+                          </tbody>
+                        </table>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `}
+
+              <!-- Extra Concept Mini-Tabs (Sections 6, 7, 9) -->
+              <div class="classroom-subpanel p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    📚 Extra Note Concepts (Sections 6, 7 &amp; 9)
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="setMod2ExtraTab('quant')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.mod2.extraTab === 'quant' ? 'btn-accent' : 'bg-white text-slate-700 border border-slate-200'}">
+                      6. &lt;&gt; ALL vs = ANY
+                    </button>
+                    <button onclick="setMod2ExtraTab('exists')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.mod2.extraTab === 'exists' ? 'btn-accent' : 'bg-white text-slate-700 border border-slate-200'}">
+                      7. Correlated EXISTS
+                    </button>
+                    <button onclick="setMod2ExtraTab('scalar')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.mod2.extraTab === 'scalar' ? 'btn-accent' : 'bg-white text-slate-700 border border-slate-200'}">
+                      9. Scalar in SELECT
+                    </button>
+                  </div>
+                </div>
+                ${extraConceptHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. MODULE 3: "SAME RESULTS!" — SUB-QUERY (NOT IN) vs LEFT JOIN ARENA
+    // =========================================================================
+    function setMod3Scenario(scKey) {
+      state.mod3.scenario = scKey;
+      state.mod3.subStep = 0;
+      state.mod3.joinStep = 0;
+      state.mod3.bannerOpen = false;
+      renderCurrentModule();
+    }
+
+    function stepMod3Sub(s) {
+      state.mod3.subStep = s;
+      if (state.mod3.subStep === 2 && state.mod3.joinStep === 2) state.mod3.bannerOpen = true;
+      renderCurrentModule();
+    }
+
+    function stepMod3Join(s) {
+      state.mod3.joinStep = s;
+      if (state.mod3.subStep === 2 && state.mod3.joinStep === 2) state.mod3.bannerOpen = true;
+      renderCurrentModule();
+    }
+
+    function runBothTogetherMod3() {
+      state.mod3.subStep = 1;
+      state.mod3.joinStep = 1;
+      state.mod3.bannerOpen = false;
+      renderCurrentModule();
+      setTimeout(() => {
+        if (state.activeModule === 3) {
+          state.mod3.subStep = 2;
+          state.mod3.joinStep = 2;
+          state.mod3.bannerOpen = true;
+          renderCurrentModule();
+        }
+      }, 850);
+    }
+
+    function toggleMod3Editor() {
+      state.mod3.editorOpen = !state.mod3.editorOpen;
+      renderCurrentModule();
+    }
+
+    function addMod3Row(side, event) {
+      event.preventDefault();
+      const scKey = state.mod3.scenario;
+      const sc = SCENARIOS_MOD3[scKey];
+      const fields = side === 'left' ? sc.leftFields : sc.rightFields;
+      const fd = new FormData(event.target);
+      const row = {};
+      fields.forEach(f => {
+        const raw = (fd.get(f.key) ?? '').toString().trim();
+        row[f.key] = f.isNum ? Number(raw) : raw;
+      });
+      state.mod3.tables[scKey][side].push(row);
+      renderCurrentModule();
+      showToast(`Added sample row to ${side === 'left' ? sc.leftName : sc.rightName}!`);
+    }
+
+    function deleteMod3Row(side, idx) {
+      const scKey = state.mod3.scenario;
+      const list = state.mod3.tables[scKey][side];
+      if (list.length > 1) {
+        list.splice(idx, 1);
+        renderCurrentModule();
+      } else {
+        showToast('Keep at least 1 row in each sample table');
+      }
+    }
+
+    function resetMod3ScenarioData() {
+      const scKey = state.mod3.scenario;
+      const sc = SCENARIOS_MOD3[scKey];
+      state.mod3.tables[scKey] = {
+        left: JSON.parse(JSON.stringify(sc.defaultLeft)),
+        right: JSON.parse(JSON.stringify(sc.defaultRight))
+      };
+      renderCurrentModule();
+      showToast('Restored default sample rows');
+    }
+
+    function computeMod3(sc, leftRows, rightRows) {
+      const k = sc.joinKey;
+      const col = sc.selectCol;
+
+      const rightKeyList = rightRows.map(r => r[k]);
+      const rightKeySet = new Set(rightKeyList);
+      const subOut = leftRows.filter(l => !rightKeySet.has(l[k])).map(l => l[col]);
+
+      const leftJoined = [];
+      leftRows.forEach(l => {
+        const matches = rightRows.filter(r => r[k] === l[k]);
+        if (matches.length > 0) {
+          matches.forEach(m => {
+            leftJoined.push({ leftVal: l[col], leftKey: l[k], rightKey: m[k], isNull: false });
+          });
+        } else {
+          leftJoined.push({ leftVal: l[col], leftKey: l[k], rightKey: null, isNull: true });
+        }
+      });
+
+      const joinOut = leftJoined.filter(j => j.isNull).map(j => j.leftVal);
+      return { rightKeyList, rightKeySet, subOut, leftJoined, joinOut };
+    }
+
+    function renderModule3() {
+      const scKey = state.mod3.scenario;
+      const sc = SCENARIOS_MOD3[scKey];
+      const live = state.mod3.tables[scKey];
+      const res = computeMod3(sc, live.left, live.right);
+      const sStep = state.mod3.subStep;
+      const jStep = state.mod3.joinStep;
+
+      const sqlSubStep1 = `SELECT ${sc.joinKey} FROM ${sc.rightName};`;
+      const sqlSubFull  = `SELECT ${sc.selectCol} FROM ${sc.leftName} WHERE ${sc.joinKey} NOT IN (SELECT ${sc.joinKey} FROM ${sc.rightName});`;
+      const sqlJoinStep1 = `SELECT ${sc.leftAlias}.${sc.selectCol}, ${sc.rightAlias}.${sc.joinKey}\nFROM ${sc.leftName} ${sc.leftAlias}\nLEFT JOIN ${sc.rightName} ${sc.rightAlias} ON ${sc.leftAlias}.${sc.joinKey} = ${sc.rightAlias}.${sc.joinKey};`;
+      const sqlJoinFull  = `SELECT ${sc.leftAlias}.${sc.selectCol}\nFROM ${sc.leftName} ${sc.leftAlias}\nLEFT JOIN ${sc.rightName} ${sc.rightAlias} ON ${sc.leftAlias}.${sc.joinKey} = ${sc.rightAlias}.${sc.joinKey}\nWHERE ${sc.rightAlias}.${sc.joinKey} IS NULL;`;
+
+      return `
+        <div class="space-y-5">
+          <!-- Top Scenario Picker & Master Action Buttons -->
+          <div class="classroom-card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+                  Sub-query vs LEFT JOIN Equivalence Arena
+                </span>
+                <h2 class="text-lg sm:text-2xl font-black text-slate-900 mt-1">
+                  Two Different SQL Paths &rarr; <span class="text-rose-600">100% Same Results!</span>
+                </h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  onclick="toggleMod3Editor()"
+                  class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-2xs transition"
+                >
+                  ${state.mod3.editorOpen ? '✕ Close Sample Row Editor' : '✏️ + Add / Delete Sample Rows'}
+                </button>
+                <button
+                  onclick="runBothTogetherMod3()"
+                  class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black shadow-sm transition flex items-center gap-1.5"
+                >
+                  <span>▶ Run Both Together &amp; Compare!</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Real Classroom Scenario Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${Object.values(SCENARIOS_MOD3).map(item => {
+                const active = item.id === scKey;
+                return `
+                  <button
+                    onclick="setMod3Scenario('${item.id}')"
+                    class="text-left p-3.5 rounded-xl border-2 transition-all ${active ? 'bg-amber-50/70 border-amber-400 shadow-xs' : 'bg-slate-50/70 border-slate-200 hover:bg-white'}"
+                  >
+                    <div class="text-[11px] font-extrabold text-amber-800">${esc(item.tag)}</div>
+                    <div class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">${esc(item.title)}</div>
+                    <div class="text-xs text-slate-600 truncate mt-0.5">"${esc(item.question)}"</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Optional Collapsible Live Row Editor + Live Source Tables -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Left Table Card -->
+            <div class="classroom-card overflow-hidden">
+              <div class="px-4 py-2.5 table-header-bar flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">LEFT TABLE</span>
+                  <span class="font-mono text-xs sm:text-sm font-extrabold">${esc(sc.leftName)}</span>
+                </div>
+                <button onclick="resetMod3ScenarioData()" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline">Reset Data</button>
+              </div>
+              <div class="p-3 space-y-3">
+                ${state.mod3.editorOpen ? `
+                  <form onsubmit="addMod3Row('left', event)" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-end gap-2">
+                    ${sc.leftFields.map(f => `
+                      <div class="flex-1 min-w-[80px]">
+                        <label class="block text-[10px] font-mono font-bold text-slate-600">${esc(f.key)}</label>
+                        <input name="${esc(f.key)}" type="${f.isNum ? 'number' : 'text'}" required placeholder="${esc(f.placeholder)}" class="w-full px-2 py-1 text-xs font-mono bg-white border border-slate-300 rounded-lg" />
+                      </div>
+                    `).join('')}
+                    <button type="submit" class="px-3 py-1.5 rounded-lg btn-accent text-xs font-bold">+ Add</button>
+                  </form>
+                ` : ''}
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        ${sc.leftFields.map(f => `<th class="py-1.5 px-3 ${f.key === sc.joinKey ? 'text-indigo-700 font-extrabold' : ''}">${esc(f.key)}</th>`).join('')}
+                        ${state.mod3.editorOpen ? '<th class="py-1.5 px-2 text-right">Del</th>' : ''}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${live.left.map((r, idx) => {
+                        const isUnmatched = !res.rightKeySet.has(r[sc.joinKey]);
+                        const highlight = (sStep === 2 || jStep === 2) ? (isUnmatched ? 'row-match-emerald font-bold' : 'opacity-45') : '';
+                        return `
+                          <tr class="${highlight}">
+                            ${sc.leftFields.map(f => `<td class="py-1.5 px-3">${esc(r[f.key])}</td>`).join('')}
+                            ${state.mod3.editorOpen ? `<td class="py-1.5 px-2 text-right"><button onclick="deleteMod3Row('left', ${idx})" class="text-rose-600 font-bold px-1">✕</button></td>` : ''}
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Table Card -->
+            <div class="classroom-card overflow-hidden">
+              <div class="px-4 py-2.5 table-header-bar flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">RIGHT TABLE</span>
+                  <span class="font-mono text-xs sm:text-sm font-extrabold">${esc(sc.rightName)}</span>
+                </div>
+                <span class="text-xs font-mono text-slate-600">${live.right.length} rows</span>
+              </div>
+              <div class="p-3 space-y-3">
+                ${state.mod3.editorOpen ? `
+                  <form onsubmit="addMod3Row('right', event)" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-end gap-2">
+                    ${sc.rightFields.map(f => `
+                      <div class="flex-1 min-w-[72px]">
+                        <label class="block text-[10px] font-mono font-bold text-slate-600">${esc(f.key)}</label>
+                        <input name="${esc(f.key)}" type="${f.isNum ? 'number' : 'text'}" required placeholder="${esc(f.placeholder)}" class="w-full px-2 py-1 text-xs font-mono bg-white border border-slate-300 rounded-lg" />
+                      </div>
+                    `).join('')}
+                    <button type="submit" class="px-3 py-1.5 rounded-lg btn-accent text-xs font-bold">+ Add</button>
+                  </form>
+                ` : ''}
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs font-mono">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        ${sc.rightFields.map(f => `<th class="py-1.5 px-3 ${f.key === sc.joinKey ? 'text-amber-800 font-extrabold' : ''}">${esc(f.key)}</th>`).join('')}
+                        ${state.mod3.editorOpen ? '<th class="py-1.5 px-2 text-right">Del</th>' : ''}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${live.right.map((r, idx) => `
+                        <tr class="${sStep >= 1 ? 'bg-amber-50/70' : ''}">
+                          ${sc.rightFields.map(f => `<td class="py-1.5 px-3 ${f.key === sc.joinKey ? 'font-bold text-amber-900' : ''}">${esc(r[f.key])}</td>`).join('')}
+                          ${state.mod3.editorOpen ? `<td class="py-1.5 px-2 text-right"><button onclick="deleteMod3Row('right', ${idx})" class="text-rose-600 font-bold px-1">✕</button></td>` : ''}
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CELEBRATORY "SAME RESULTS!" VISUAL EQUIVALENCE BANNER (Recreating leftsub.jpg!) -->
+          ${state.mod3.bannerOpen ? `
+            <div class="classroom-card p-5 border-2 border-rose-400 bg-gradient-to-r from-rose-50/80 via-white to-amber-50/80 shadow-md animate-fade-up">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <!-- Hand-drawn style "Same results!" + Warm Coral SVG Arrows -->
+                <div class="lg:col-span-4 flex items-center justify-center gap-3">
+                  <div class="text-center">
+                    <div class="handwritten text-4xl sm:text-5xl font-bold text-rose-600 leading-none">
+                      Same results!
+                    </div>
+                    <span class="inline-block mt-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      ✓ Both Earn Full Marks in HKDSE!
+                    </span>
+                  </div>
+                  <svg class="w-24 h-20 shrink-0" viewBox="0 0 110 86" fill="none">
+                    <path d="M8 42 C38 14, 70 14, 98 20" stroke="#E11D48" stroke-width="3.2" stroke-linecap="round" class="svg-animated-arrow"/>
+                    <polygon points="103,21 93,14 95,26" fill="#E11D48"/>
+                    <path d="M8 46 C38 72, 70 72, 98 66" stroke="#E11D48" stroke-width="3.2" stroke-linecap="round" class="svg-animated-arrow"/>
+                    <polygon points="103,65 95,60 93,72" fill="#E11D48"/>
+                  </svg>
+                </div>
+
+                <!-- Both SQL Queries Side-by-Side Connected by Double Arrow -->
+                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-11 gap-2.5 items-center">
+                  <div class="md:col-span-5 sql-light-box p-3 font-mono text-xs bg-white border-amber-300">
+                    <div class="text-[10px] font-sans font-extrabold uppercase text-amber-800 mb-1">Method A: Sub-query (NOT IN)</div>
+                    ${highlightLightSQL(`SELECT ${sc.selectCol}\nFROM ${sc.leftName}\nWHERE ${sc.joinKey} NOT IN `)}<span class="subquery-pill-highlight">(${highlightLightSQL(`SELECT ${sc.joinKey} FROM ${sc.rightName}`)})</span>;
+                  </div>
+                  <div class="md:col-span-1 text-center text-3xl font-black text-rose-500">⇔</div>
+                  <div class="md:col-span-5 sql-light-box p-3 font-mono text-xs bg-white border-indigo-300">
+                    <div class="text-[10px] font-sans font-extrabold uppercase text-indigo-800 mb-1">Method B: LEFT JOIN + IS NULL</div>
+                    <pre class="whitespace-pre-wrap">${highlightLightSQL(sqlJoinFull)}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- SIDE-BY-SIDE STEPPER ARENA -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+            <!-- LEFT COLUMN: METHOD A — SUB-QUERY (NOT IN) -->
+            <div class="classroom-card p-5 border-t-4 border-t-amber-500 flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase text-amber-800">Method A • Inside-Out Exclusion</span>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900">Sub-query (<code class="font-mono text-amber-700">NOT IN</code>)</h3>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="stepMod3Sub(1)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${sStep === 1 ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100'}">
+                      Step 1
+                    </button>
+                    <button onclick="stepMod3Sub(2)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${sStep === 2 ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100'}">
+                      Step 2
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 1: Extract Active IDs -->
+                <div class="rounded-xl p-3.5 border ${sStep >= 1 ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-2">
+                  <div class="text-xs font-extrabold text-amber-900">Step 1: Get list of active <code class="font-mono">${esc(sc.joinKey)}</code> from <code class="font-mono">${esc(sc.rightName)}</code></div>
+                  <div class="sql-light-box p-2.5 font-mono text-xs">${highlightLightSQL(sqlSubStep1)}</div>
+                  ${sStep >= 1 ? `
+                    <div class="pt-1 animate-fade-up">
+                      <div class="text-[11px] text-slate-600 mb-1">Active IDs Pill List:</div>
+                      <div class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-white border border-amber-200">
+                        ${res.rightKeyList.map(id => `<span class="animate-pill px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-950 font-mono text-xs font-extrabold">'${esc(id)}'</span>`).join('')}
+                      </div>
+                    </div>
+                  ` : `<div class="text-xs text-slate-400 italic">Click "Step 1" to extract active IDs...</div>`}
+                </div>
+
+                <!-- Step 2: Filter NOT IN -->
+                <div class="rounded-xl p-3.5 border ${sStep >= 2 ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200'} space-y-2.5">
+                  <div class="text-xs font-extrabold text-emerald-900">Step 2: Exclude active IDs using <code class="font-mono">NOT IN (...)</code></div>
+                  <div class="sql-light-box p-3 font-mono text-xs leading-relaxed overflow-x-auto">
+                    ${highlightLightSQL(`SELECT ${sc.selectCol} FROM ${sc.leftName}\nWHERE ${sc.joinKey} NOT IN `)}<span class="subquery-pill-highlight">(${highlightLightSQL(`SELECT ${sc.joinKey} FROM ${sc.rightName}`)})</span>;
+                  </div>
+                  ${sStep >= 2 ? `
+                    <div class="space-y-1 text-xs font-mono animate-fade-up">
+                      ${live.left.map(l => {
+                        const inList = res.rightKeySet.has(l[sc.joinKey]);
+                        return `
+                          <div class="px-3 py-1.5 rounded-lg flex items-center justify-between ${inList ? 'bg-slate-100 text-slate-400 line-through' : 'bg-emerald-100/80 border border-emerald-300 text-emerald-950 font-extrabold'}">
+                            <span>${esc(l[sc.joinKey])} (${esc(l[sc.selectCol])})</span>
+                            <span>${inList ? 'IN list ✗' : 'NOT IN list ✓'}</span>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Method A Result Table -->
+              <div class="bg-white rounded-xl border-2 ${sStep >= 2 ? 'border-emerald-400' : 'border-slate-200'} overflow-hidden">
+                <div class="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-emerald-900">Method A Final Result</span>
+                  <span class="text-[11px] font-mono font-bold text-emerald-800">${sStep >= 2 ? `${res.subOut.length} row(s)` : 'Click Step 2'}</span>
+                </div>
+                ${sStep >= 2 ? `
+                  <table class="w-full text-left text-xs sm:text-sm font-mono">
+                    <thead class="bg-slate-50 border-b border-slate-100"><tr><th class="py-1.5 px-4">${esc(sc.selectCol)}</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${res.subOut.length ? res.subOut.map(v => `<tr><td class="py-2 px-4 font-extrabold text-emerald-800">${esc(v)}</td></tr>`).join('') : `<tr><td class="py-2 px-4 italic text-slate-400">(0 unmatched rows)</td></tr>`}
+                    </tbody>
+                  </table>
+                ` : `<div class="p-3 text-xs text-slate-400 italic">Waiting for Step 2...</div>`}
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: METHOD B — LEFT JOIN + IS NULL -->
+            <div class="classroom-card p-5 border-t-4 flex flex-col justify-between space-y-4" style="border-top-color: var(--accent)">
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase" style="color: var(--accent)">Method B • Keep Left &amp; Filter Coral NULLs</span>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900"><code class="font-mono text-blue-600">LEFT JOIN</code> + <code class="font-mono text-rose-600">IS NULL</code></h3>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="stepMod3Join(1)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${jStep === 1 ? 'btn-accent shadow-xs' : 'bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100'}">
+                      Step 1
+                    </button>
+                    <button onclick="stepMod3Join(2)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${jStep === 2 ? 'btn-accent shadow-xs' : 'bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100'}">
+                      Step 2
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 1: Intermediate LEFT JOIN Table with Coral NULL Badges -->
+                <div class="rounded-xl p-3.5 border ${jStep >= 1 ? 'bg-indigo-50/50 border-indigo-200' : 'bg-slate-50 border-slate-200'} space-y-2">
+                  <div class="text-xs font-extrabold text-slate-800">Step 1: <code class="font-mono text-blue-600">LEFT JOIN</code> keeps ALL <code class="font-mono">${esc(sc.leftName)}</code> rows; unmatched right side becomes <code class="font-mono text-rose-600">NULL</code></div>
+                  <pre class="sql-light-box p-2.5 font-mono text-xs overflow-x-auto">${highlightLightSQL(sqlJoinStep1)}</pre>
+                  ${jStep >= 1 ? `
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white animate-fade-up">
+                      <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                          <tr>
+                            <th class="py-1.5 px-3">${esc(sc.leftAlias)}.${esc(sc.selectCol)}</th>
+                            <th class="py-1.5 px-3">${esc(sc.rightAlias)}.${esc(sc.joinKey)}</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          ${res.leftJoined.map(jr => {
+                            const fadeOut = jStep >= 2 && !jr.isNull;
+                            return `
+                              <tr class="transition-all ${fadeOut ? 'row-crossed-out' : (jr.isNull ? 'bg-rose-50/60 font-bold' : '')}">
+                                <td class="py-1.5 px-3">${esc(jr.leftVal)} <span class="text-[10px] text-slate-400">(${esc(jr.leftKey)})</span></td>
+                                <td class="py-1.5 px-3">
+                                  ${jr.isNull
+                                    ? `<span class="null-pill inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">NULL</span>`
+                                    : `<span class="text-slate-700">${esc(jr.rightKey)}</span>`}
+                                </td>
+                              </tr>
+                            `;
+                          }).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : `<div class="text-xs text-slate-400 italic">Click "Step 1" to generate intermediate LEFT JOIN table...</div>`}
+                </div>
+
+                <!-- Step 2: Filter WHERE S.DID IS NULL -->
+                <div class="rounded-xl p-3.5 border ${jStep >= 2 ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200'} space-y-2">
+                  <div class="text-xs font-extrabold text-emerald-900">Step 2: Add <code class="font-mono">WHERE ${esc(sc.rightAlias)}.${esc(sc.joinKey)} IS NULL</code> to keep only <code class="font-mono text-rose-600">NULL</code> rows!</div>
+                  <pre class="sql-light-box p-2.5 font-mono text-xs overflow-x-auto">${highlightLightSQL(sqlJoinFull)}</pre>
+                </div>
+              </div>
+
+              <!-- Method B Result Table -->
+              <div class="bg-white rounded-xl border-2 ${jStep >= 2 ? 'border-emerald-400' : 'border-slate-200'} overflow-hidden">
+                <div class="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-emerald-900">Method B Final Result</span>
+                  <span class="text-[11px] font-mono font-bold text-emerald-800">${jStep >= 2 ? `${res.joinOut.length} row(s)` : 'Click Step 2'}</span>
+                </div>
+                ${jStep >= 2 ? `
+                  <table class="w-full text-left text-xs sm:text-sm font-mono">
+                    <thead class="bg-slate-50 border-b border-slate-100"><tr><th class="py-1.5 px-4">${esc(sc.selectCol)}</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${res.joinOut.length ? res.joinOut.map(v => `<tr><td class="py-2 px-4 font-extrabold text-emerald-800">${esc(v)}</td></tr>`).join('') : `<tr><td class="py-2 px-4 italic text-slate-400">(0 unmatched rows)</td></tr>`}
+                    </tbody>
+                  </table>
+                ` : `<div class="p-3 text-xs text-slate-400 italic">Waiting for Step 2...</div>`}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODULE 4: STEP-BY-STEP PRACTICE QUIZ (5 QUESTIONS, 2-CLICK REVEAL)
+    // =========================================================================
+    const PRACTICE_QUIZ = [
+      {
+        id: 'q1',
+        num: 'Q1',
+        tag: 'Single-Value Sub-query (AVG)',
+        prompt: 'Using the score table, list the names and test marks of students whose test mark is lower than the average test mark.',
+        variants: null,
+        evaluate: () => {
+          const sum = M3B_SCORE_BASE.reduce((a, r) => a + r.test, 0);
+          const avg = Number((sum / M3B_SCORE_BASE.length).toFixed(2));
+          const matchedIdx = [];
+          const out = [];
+          M3B_SCORE_BASE.forEach((r, idx) => {
+            if (r.test < avg) {
+              matchedIdx.push(idx);
+              out.push({ name: r.name, test: r.test });
+            }
+          });
+          return {
+            sqlHtml: `${highlightLightSQL('SELECT name, test\nFROM score\nWHERE test < ')}<span class="subquery-pill-highlight">(${highlightLightSQL('SELECT AVG(test) FROM score')})</span>;`,
+            rawSql: `SELECT name, test\nFROM score\nWHERE test < (SELECT AVG(test) FROM score);`,
+            sampleTables: [
+              {
+                title: 'TABLE: score',
+                cols: ['cls', 'name', 'test', 'exam'],
+                rows: M3B_SCORE_BASE,
+                highlightIndices: matchedIdx
+              }
+            ],
+            resultCols: ['name', 'test'],
+            resultRows: out,
+            stepI: `SELECT AVG(test) FROM score  ➜  (${sum} ÷ ${M3B_SCORE_BASE.length}) = ${avg}`,
+            stepII: `SELECT name, test FROM score WHERE test < ${avg}  ➜  Matches John (70), Peter (68), and Judy (68).`,
+            reason: `Because AVG(test) is an aggregate function across the whole table, we compute it inside the inner sub-query first (${avg}), then compare each student's test mark against ${avg} in the outer WHERE clause.`,
+            trap: `Never write WHERE test < AVG(test) directly! Also note "lower than" means strictly < (not <=).`
+          };
+        }
+      },
+      {
+        id: 'q2',
+        num: 'Q2',
+        tag: 'Missing Foreign Key • Sub-query vs JOIN',
+        prompt: 'Look at SUBJECT (English 1B has TID = 003, which is missing from the 3-row TEACHER table). Write SQL to find which subject & class has NO valid teacher!',
+        variants: [
+          { key: 'sub', label: 'Method A: NOT IN Sub-query' },
+          { key: 'left', label: 'Method B: LEFT / RIGHT JOIN' }
+        ],
+        evaluate: (variant) => {
+          const tRows = SCENARIOS_MOD3.duty.defaultLeft;
+          const sRows = SCENARIOS_MOD3.duty.defaultRight;
+          const validTids = new Set(tRows.map(t => t.TID));
+          const matchedSubjIdx = [];
+          const out = [];
+          sRows.forEach((s, idx) => {
+            if (!validTids.has(s.TID)) {
+              matchedSubjIdx.push(idx);
+              out.push({ Name: s.Name, Class: s.Class, TID: s.TID });
+            }
+          });
+
+          const isSub = variant !== 'left';
+          const rawSql = isSub
+            ? `SELECT Name, Class, TID\nFROM SUBJECT\nWHERE TID NOT IN (SELECT TID FROM TEACHER);`
+            : `SELECT s.Name, s.Class, s.TID\nFROM SUBJECT s\nLEFT JOIN TEACHER t ON s.TID = t.TID\nWHERE t.TID IS NULL;\n-- Or using RIGHT JOIN:\n-- SELECT s.Name, s.Class, s.TID FROM TEACHER t RIGHT JOIN SUBJECT s ON t.TID = s.TID WHERE t.TID IS NULL;`;
+
+          const sqlHtml = isSub
+            ? `${highlightLightSQL('SELECT Name, Class, TID\nFROM SUBJECT\nWHERE TID NOT IN ')}<span class="subquery-pill-highlight">(${highlightLightSQL('SELECT TID FROM TEACHER')})</span>;`
+            : highlightLightSQL(rawSql);
+
+          return {
+            sqlHtml,
+            rawSql,
+            sampleTables: [
+              { title: 'TABLE: TEACHER (3 rows)', cols: ['TID', 'Name'], rows: tRows, highlightIndices: [] },
+              { title: 'TABLE: SUBJECT (4 rows)', cols: ['Name', 'Class', 'TID'], rows: sRows, highlightIndices: matchedSubjIdx }
+            ],
+            resultCols: ['Name', 'Class', 'TID'],
+            resultRows: out,
+            stepI: `Inner query SELECT TID FROM TEACHER gives valid teacher IDs: ('001', '002', '004').`,
+            stepII: `Outer query checks SUBJECT rows whose TID is NOT IN ('001', '002', '004') — catching English 1B (TID '003')!`,
+            reason: `Both NOT IN and OUTER JOIN solve orphan/unmatched record checks identically! When using LEFT JOIN, put SUBJECT on the LEFT side (so all subjects are preserved) and filter WHERE t.TID IS NULL.`,
+            trap: `If you put TEACHER on the left of a LEFT JOIN, you must use RIGHT JOIN SUBJECT instead—otherwise unmatched subjects are dropped!`
+          };
+        }
+      },
+      {
+        id: 'q3',
+        num: 'Q3',
+        tag: 'Filtered Exclusion • Crucial LEFT JOIN ON vs WHERE Rule!',
+        prompt: "Using M3B(11) teacher (7 rows) & subject (18 rows), list the names of teachers who have NEVER taught any 'Chinese' class.",
+        variants: [
+          { key: 'sub', label: 'Method A: NOT IN Sub-query' },
+          { key: 'left', label: 'Method B: LEFT JOIN (Watch ON clause!)' }
+        ],
+        evaluate: (variant) => {
+          const chineseTids = new Set(M3B_SUBJECT.filter(s => s.name === 'Chinese').map(s => s.tid));
+          const matchedTIdx = [];
+          const out = [];
+          M3B_TEACHER.forEach((t, idx) => {
+            if (!chineseTids.has(t.tid)) {
+              matchedTIdx.push(idx);
+              out.push({ name: t.name });
+            }
+          });
+          const chineseSubIdx = M3B_SUBJECT.map((s, i) => s.name === 'Chinese' ? i : -1).filter(i => i !== -1);
+
+          const isSub = variant !== 'left';
+          const rawSql = isSub
+            ? `SELECT name\nFROM teacher\nWHERE tid NOT IN (\n  SELECT tid FROM subject WHERE name = 'Chinese'\n);`
+            : `SELECT t.name\nFROM teacher t\nLEFT JOIN subject s\n  ON t.tid = s.tid AND s.name = 'Chinese'\nWHERE s.tid IS NULL;`;
+
+          const sqlHtml = isSub
+            ? `${highlightLightSQL('SELECT name\nFROM teacher\nWHERE tid NOT IN ')}<span class="subquery-pill-highlight">(${highlightLightSQL("SELECT tid FROM subject WHERE name = 'Chinese'")})</span>;`
+            : highlightLightSQL(rawSql);
+
+          return {
+            sqlHtml,
+            rawSql,
+            sampleTables: [
+              { title: 'TABLE: teacher (7 rows)', cols: ['tid', 'name'], rows: M3B_TEACHER, highlightIndices: matchedTIdx },
+              { title: 'TABLE: subject (18 rows)', cols: ['name', 'class', 'tid'], rows: M3B_SUBJECT, highlightIndices: chineseSubIdx }
+            ],
+            resultCols: ['name'],
+            resultRows: out,
+            stepI: `SELECT tid FROM subject WHERE name = 'Chinese'  ➜  ('001', '003', '002', '005').`,
+            stepII: `SELECT name FROM teacher WHERE tid NOT IN ('001','002','003','005')  ➜  Catherine Leung (004), Alan Tam (006), James Bond (007).`,
+            reason: `For conditional exclusions ("never taught Chinese"), Sub-query NOT IN is super clean and natural. In LEFT JOIN, the condition AND s.name = 'Chinese' MUST be placed inside the ON clause so non-Chinese teachers get NULL on the right side!`,
+            trap: `Crucial LEFT JOIN Trap: If you put s.name = 'Chinese' inside WHERE instead of ON (WHERE s.name = 'Chinese' AND s.tid IS NULL), you will get 0 rows because s.name is NULL for unmatched rows!`
+          };
+        }
+      },
+      {
+        id: 'q4',
+        num: 'Q4',
+        tag: 'HKDSE Tie-Safe MAX Sub-query',
+        prompt: 'In the HKDSE VIDEO table, list the titles and rental fees (RFEE) of the video(s) with the highest rental fee.',
+        variants: null,
+        evaluate: () => {
+          const videos = SCENARIOS_MOD3.dse2020.defaultLeft;
+          const maxFee = videos.reduce((m, v) => Math.max(m, v.RFEE), -Infinity);
+          const matchedIdx = [];
+          const out = [];
+          videos.forEach((v, idx) => {
+            if (v.RFEE === maxFee) {
+              matchedIdx.push(idx);
+              out.push({ VTITLE: v.VTITLE, RFEE: v.RFEE });
+            }
+          });
+
+          const rawSql = `SELECT VTITLE, RFEE\nFROM VIDEO\nWHERE RFEE = (SELECT MAX(RFEE) FROM VIDEO);`;
+          return {
+            sqlHtml: `${highlightLightSQL('SELECT VTITLE, RFEE\nFROM VIDEO\nWHERE RFEE = ')}<span class="subquery-pill-highlight">(${highlightLightSQL('SELECT MAX(RFEE) FROM VIDEO')})</span>;`,
+            rawSql,
+            sampleTables: [
+              { title: 'TABLE: VIDEO', cols: ['VID', 'VTITLE', 'RFEE'], rows: videos, highlightIndices: matchedIdx }
+            ],
+            resultCols: ['VTITLE', 'RFEE'],
+            resultRows: out,
+            stepI: `SELECT MAX(RFEE) FROM VIDEO  ➜  Returns single number: ${maxFee}.`,
+            stepII: `SELECT VTITLE, RFEE FROM VIDEO WHERE RFEE = ${maxFee}  ➜  Returns BOTH Drama Queen (20) and Nice Face (20)!`,
+            reason: `Notice there is a tie at RFEE = 20 ('Drama Queen' and 'Nice Face'). Using WHERE RFEE = (SELECT MAX(RFEE) FROM VIDEO) automatically returns ALL tied highest-fee videos!`,
+            trap: `Never use ORDER BY RFEE DESC LIMIT 1 (or TOP 1) in HKDSE SQL—first, LIMIT is not standard SQL-92, and second, it misses tied winners like Nice Face!`
+          };
+        }
+      },
+      {
+        id: 'q5',
+        num: 'Q5',
+        tag: 'M3B(11) Q8(b) Boss Challenge • 2NF & HAVING',
+        prompt: 'List the designer NAME who has designed MORE THAN THREE distinct products (PID) in STOCK.',
+        variants: [
+          { key: 'distinct', label: 'Clean Form: COUNT(DISTINCT PID)' },
+          { key: 'fromsub', label: 'M3B Note p.4 Form: Nested FROM Sub-query' }
+        ],
+        evaluate: (variant) => {
+          const designers = [
+            { DID: 'D001', NAME: 'Vivian Li' },
+            { DID: 'D002', NAME: 'Calvin Chan' },
+            { DID: 'D003', NAME: 'Amy Wong' }
+          ];
+          const stockRows = [
+            { PID: 'P01', DID: 'D001', SIZE: 'S', COLOR: 'R',  QTY: 10 },
+            { PID: 'P02', DID: 'D001', SIZE: 'M', COLOR: 'Br', QTY: 15 },
+            { PID: 'P03', DID: 'D001', SIZE: 'L', COLOR: 'Pk', QTY: 8  },
+            { PID: 'P04', DID: 'D001', SIZE: 'M', COLOR: 'R',  QTY: 20 },
+            { PID: 'P05', DID: 'D002', SIZE: 'S', COLOR: 'R',  QTY: 12 },
+            { PID: 'P05', DID: 'D002', SIZE: 'M', COLOR: 'R',  QTY: 18 },
+            { PID: 'P05', DID: 'D002', SIZE: 'L', COLOR: 'Pk', QTY: 9  },
+            { PID: 'P06', DID: 'D002', SIZE: 'M', COLOR: 'Br', QTY: 14 }
+          ];
+
+          const distinctMap = {};
+          stockRows.forEach(s => {
+            if (!distinctMap[s.DID]) distinctMap[s.DID] = new Set();
+            distinctMap[s.DID].add(s.PID);
+          });
+
+          const matchedDIdx = [];
+          const out = [];
+          designers.forEach((d, idx) => {
+            if ((distinctMap[d.DID]?.size || 0) > 3) {
+              matchedDIdx.push(idx);
+              out.push({ NAME: d.NAME });
+            }
+          });
+          const matchedSIdx = stockRows.map((s, i) => (distinctMap[s.DID]?.size || 0) > 3 ? i : -1).filter(i => i !== -1);
+
+          const isDistinct = variant !== 'fromsub';
+          const rawSql = isDistinct
+            ? `SELECT NAME\nFROM DESIGNER\nWHERE DID IN (\n  SELECT DID\n  FROM STOCK\n  GROUP BY DID\n  HAVING COUNT(DISTINCT PID) > 3\n);`
+            : `SELECT NAME\nFROM DESIGNER\nWHERE DID IN (\n  SELECT d\n  FROM (SELECT DISTINCT PID AS p, DID AS d FROM STOCK) AS temp\n  GROUP BY d\n  HAVING COUNT(*) > 3\n);`;
+
+          const sqlHtml = isDistinct
+            ? `${highlightLightSQL('SELECT NAME\nFROM DESIGNER\nWHERE DID IN ')}<span class="subquery-pill-highlight">(${highlightLightSQL('SELECT DID FROM STOCK GROUP BY DID HAVING COUNT(DISTINCT PID) > 3')})</span>;`
+            : highlightLightSQL(rawSql);
+
+          return {
+            sqlHtml,
+            rawSql,
+            sampleTables: [
+              { title: 'TABLE: DESIGNER', cols: ['DID', 'NAME'], rows: designers, highlightIndices: matchedDIdx },
+              { title: 'TABLE: STOCK (Note D002 has 4 rows, but only 2 PIDs!)', cols: ['PID', 'DID', 'SIZE', 'COLOR'], rows: stockRows, highlightIndices: matchedSIdx }
+            ],
+            resultCols: ['NAME'],
+            resultRows: out,
+            stepI: `Group STOCK by DID & count DISTINCT PIDs: D001 has 4 distinct PIDs (P01..P04); D002 has 4 rows, but 3 are sizes of P05 (only 2 distinct PIDs: P05, P06)!`,
+            stepII: `HAVING COUNT(DISTINCT PID) > 3 returns ('D001')  ➜  Outer query outputs 'Vivian Li'.`,
+            reason: `As explained on M3B(11) page 4–5: STOCK is not in 2NF because the same PID repeats across different SIZE and COLOR rows! We must deduplicate PIDs (using COUNT(DISTINCT PID) or an inner SELECT DISTINCT PID, DID subquery) before checking > 3.`,
+            trap: `Writing HAVING COUNT(*) > 3 without DISTINCT would falsely include Calvin Chan (D002), who only designed 2 products in multiple sizes!`
+          };
+        }
+      }
+    ];
+
+    function selectQuizQuestion(idx) {
+      state.mod4.activeQ = idx;
+      renderCurrentModule();
+    }
+
+    function setQuizReveal(qId, stage) {
+      state.mod4.revealStage[qId] = stage;
+      renderCurrentModule();
+    }
+
+    function setQuizVariant(qId, vKey) {
+      state.mod4.sqlVariant[qId] = vKey;
+      renderCurrentModule();
+    }
+
+    function resetQuizQuestion(qId) {
+      state.mod4.revealStage[qId] = 0;
+      renderCurrentModule();
+    }
+
+    function resetAllQuizQuestions() {
+      Object.keys(state.mod4.revealStage).forEach(k => { state.mod4.revealStage[k] = 0; });
+      renderCurrentModule();
+      showToast('Reset all 5 practice quiz questions');
+    }
+
+    function toggleQuizViewMode() {
+      state.mod4.viewAll = !state.mod4.viewAll;
+      renderCurrentModule();
+    }
+
+    function buildQuizCardHTML(qObj, qIdx) {
+      const stage = state.mod4.revealStage[qObj.id] || 0;
+      const vKey = state.mod4.sqlVariant[qObj.id];
+      const ev = qObj.evaluate(vKey);
+
+      return `
+        <article class="classroom-card p-5 sm:p-6 space-y-5 animate-fade-up">
+          <!-- Card Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-xl btn-accent font-mono font-black text-xs sm:text-sm">${esc(qObj.num)}</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full badge-accent">${esc(qObj.tag)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${stage === 0 ? 'bg-slate-100 text-slate-600' : stage === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                ${stage === 0 ? 'Ready for Click 1' : stage === 1 ? 'Click 1 Revealed' : 'Full Answer + Reason Revealed'}
+              </span>
+              ${stage > 0 ? `
+                <button onclick="resetQuizQuestion('${qObj.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 transition">
+                  ↺ Reset Question
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Split Layout Inside Each Quiz Card: Left Live Sample Data | Right Question & 2-Click Reveal -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Live Sample Tables for this Question -->
+            <div class="lg:col-span-5 space-y-3">
+              ${ev.sampleTables.map(st => {
+                const hlSet = new Set(stage >= 1 ? st.highlightIndices : []);
+                return `
+                  <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <div class="px-3.5 py-2 table-header-bar flex items-center justify-between">
+                      <span class="font-mono text-xs font-extrabold">${esc(st.title)}</span>
+                      ${stage >= 1 && hlSet.size > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${hlSet.size} highlighted</span>` : ''}
+                    </div>
+                    <div class="p-2 max-h-52 overflow-y-auto">
+                      <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
+                          <tr>${st.cols.map(c => `<th class="py-1.5 px-2.5">${esc(c)}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          ${st.rows.map((r, rIdx) => `
+                            <tr class="${hlSet.has(rIdx) ? 'row-match-emerald font-bold' : ''}">
+                              ${st.cols.map(c => `<td class="py-1.5 px-2.5">${esc(r[c])}</td>`).join('')}
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Right: Question Prompt + 2-Click Progressive Reveal -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Question Prompt</div>
+                <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+                  ${esc(qObj.prompt)}
+                </p>
+              </div>
+
+              <!-- 2-Click Buttons -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                ${stage === 0 ? `
+                  <button onclick="setQuizReveal('${qObj.id}', 1)" class="px-4 py-2.5 rounded-xl btn-accent text-xs sm:text-sm font-extrabold shadow-xs flex items-center gap-2">
+                    <span>1️⃣ Show SQL Answer &amp; Live Result</span>
+                  </button>
+                ` : `
+                  <button onclick="setQuizReveal('${qObj.id}', 0)" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold">
+                    ✓ 1️⃣ SQL &amp; Result Shown (Hide)
+                  </button>
+                `}
+
+                ${stage === 0 ? `
+                  <button disabled class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs sm:text-sm font-bold cursor-not-allowed">
+                    2️⃣ Show Reason &amp; Step-by-Step Explanation
+                  </button>
+                ` : stage === 1 ? `
+                  <button onclick="setQuizReveal('${qObj.id}', 2)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition flex items-center gap-2">
+                    <span>2️⃣ Show Reason &amp; Step-by-Step Explanation</span>
+                  </button>
+                ` : `
+                  <button onclick="setQuizReveal('${qObj.id}', 1)" class="px-3.5 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold">
+                    ✓ 2️⃣ Reason &amp; Explanation Shown (Collapse)
+                  </button>
+                `}
+              </div>
+
+              <!-- CLICK 1 REVEAL: Clean Light SQL + Live Result Table -->
+              ${stage >= 1 ? `
+                <div class="space-y-3.5 animate-fade-up">
+                  <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-slate-700">Model SQL Statement:</span>
+                        ${qObj.variants ? qObj.variants.map(v => `
+                          <button
+                            onclick="setQuizVariant('${qObj.id}', '${v.key}')"
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${vKey === v.key ? 'btn-accent' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"
+                          >
+                            ${esc(v.label)}
+                          </button>
+                        `).join('') : ''}
+                      </div>
+                      <button onclick="copySQLText(${JSON.stringify(ev.rawSql).replace(/"/g, '&quot;')})" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                        Copy SQL
+                      </button>
+                    </div>
+                    <pre class="sql-light-box p-3.5 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed whitespace-pre-wrap">${ev.sqlHtml}</pre>
+                  </div>
+
+                  <!-- Live Computed SQL Result Table -->
+                  <div class="rounded-xl border-2 border-emerald-300 bg-white overflow-hidden">
+                    <div class="px-4 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-emerald-900">Live SQL Result Table</span>
+                      <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">${ev.resultRows.length} row(s)</span>
+                    </div>
+                    <table class="w-full text-left text-xs sm:text-sm font-mono">
+                      <thead class="bg-slate-50 border-b border-slate-100 text-slate-600">
+                        <tr>${ev.resultCols.map(c => `<th class="py-1.5 px-4">${esc(c)}</th>`).join('')}</tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${ev.resultRows.map(r => `
+                          <tr class="bg-emerald-50/30">
+                            ${ev.resultCols.map(c => `<td class="py-2 px-4 font-extrabold text-emerald-800">${esc(r[c])}</td>`).join('')}
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- CLICK 2 REVEAL: Decomposition (i -> ii), Reason & Exam Trap -->
+              ${stage >= 2 ? `
+                <div class="rounded-2xl bg-amber-50/70 border-2 border-amber-300 p-4 space-y-3 text-xs sm:text-sm animate-fade-up">
+                  <div class="font-extrabold text-amber-950">📘 Step-by-Step Decomposition &amp; Explanation</div>
+                  <div class="grid grid-cols-1 gap-2">
+                    <div class="bg-white p-2.5 rounded-xl border border-amber-200">
+                      <span class="font-mono font-extrabold text-amber-800">i. Inner Step:</span>
+                      <span class="text-slate-700 ml-1">${esc(ev.stepI)}</span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+                      <span class="font-mono font-extrabold text-emerald-800">ii. Outer Step:</span>
+                      <span class="text-slate-700 ml-1">${esc(ev.stepII)}</span>
+                    </div>
+                  </div>
+                  <p class="text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200">
+                    <strong>Why it works:</strong> ${esc(ev.reason)}
+                  </p>
+                  <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                    <strong>⚠️ Exam Trap to Avoid:</strong> ${esc(ev.trap)}
+                  </div>
+
+                  ${!state.mod4.viewAll && qIdx < PRACTICE_QUIZ.length - 1 ? `
+                    <div class="pt-1 flex justify-end">
+                      <button onclick="selectQuizQuestion(${qIdx + 1})" class="px-4 py-2 rounded-xl btn-accent text-xs font-extrabold">
+                        Next Practice Question (${esc(PRACTICE_QUIZ[qIdx + 1].num)}) →
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderModule4() {
+      const curr = state.mod4.activeQ;
+      const solvedCount = Object.values(state.mod4.revealStage).filter(s => s >= 1).length;
+
+      return `
+        <div class="space-y-5">
+          <!-- Quiz Navigation Bar -->
+          <div class="classroom-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              ${PRACTICE_QUIZ.map((q, idx) => {
+                const st = state.mod4.revealStage[q.id] || 0;
+                const isCurr = !state.mod4.viewAll && idx === curr;
+                let cls = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+                if (isCurr) cls = 'btn-accent shadow-xs';
+                else if (st >= 2) cls = 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+                else if (st === 1) cls = 'bg-amber-100 text-amber-900 border border-amber-300';
+                return `
+                  <button
+                    onclick="state.mod4.viewAll=false; selectQuizQuestion(${idx})"
+                    class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${cls}"
+                  >
+                    <span>${esc(q.num)}</span>
+                    ${st > 0 ? '<span>✓</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+              <span class="text-xs font-bold text-slate-500 ml-1">(${solvedCount} / ${PRACTICE_QUIZ.length} Answered)</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                onclick="toggleQuizViewMode()"
+                class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition"
+              >
+                ${state.mod4.viewAll ? 'Show One-by-One' : 'Show All 5 Questions'}
+              </button>
+              <button
+                onclick="resetAllQuizQuestions()"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition"
+              >
+                ↺ Reset All
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Card(s) -->
+          <div class="space-y-5">
+            ${state.mod4.viewAll
+              ? PRACTICE_QUIZ.map((q, i) => buildQuizCardHTML(q, i)).join('')
+              : buildQuizCardHTML(PRACTICE_QUIZ[curr], curr)}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MASTER RENDERER & CLASSROOM KEYBOARD SHORTCUTS
+    // =========================================================================
+    function renderCurrentModule() {
+      const el = document.getElementById('module-container');
+      if (state.activeModule === 1) el.innerHTML = renderModule1();
+      else if (state.activeModule === 2) el.innerHTML = renderModule2();
+      else if (state.activeModule === 3) el.innerHTML = renderModule3();
+      else el.innerHTML = renderModule4();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (state.activeModule === 1) {
+          nextMod1Step();
+        } else if (state.activeModule === 2) {
+          state.mod2.showMistake = false;
+          state.mod2.step = state.mod2.step < 2 ? state.mod2.step + 1 : 1;
+          renderCurrentModule();
+        } else if (state.activeModule === 3) {
+          runBothTogetherMod3();
+        } else if (state.activeModule === 4) {
+          const q = PRACTICE_QUIZ[state.mod4.activeQ];
+          const currStage = state.mod4.revealStage[q.id] || 0;
+          if (currStage < 2) setQuizReveal(q.id, currStage + 1);
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (state.activeModule < 4) switchModule(state.activeModule + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (state.activeModule > 1) switchModule(state.activeModule - 1);
+      }
+    });
+
+    window.onload = function () {
+      renderHeaderControls();
+      renderCurrentModule();
+    };
+  </script>
+</body>
+</html>

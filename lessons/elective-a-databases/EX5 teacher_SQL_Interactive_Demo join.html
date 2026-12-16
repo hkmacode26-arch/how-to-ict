@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Table Joins &amp; Exercise 5 Interactive Explainer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sql-box {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 1rem 1.25rem;
+            border-radius: 0.5rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+        .sql-kw { color: #38bdf8; font-weight: bold; }
+        .sql-str { color: #fde047; }
+        .sql-alias { color: #a7f3d0; }
+        .sql-comment { color: #94a3b8; font-style: italic; }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-4 md:p-8 font-sans">
+
+    <div class="max-w-6xl mx-auto space-y-10">
+
+        <!-- Header -->
+        <header class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">M3B: Relational Databases &amp; SQL</span>
+                    <h1 class="text-3xl font-extrabold text-slate-900">SQL Table Joins: Step-by-Step Interactive Lab</h1>
+                    <p class="text-slate-600 mt-1">Compare queries <strong>without</strong> vs. <strong>with</strong> the linking key (<code>TID</code>), then practice Exercise 5 (a)–(h).</p>
+                </div>
+                <div class="flex gap-2">
+                    <a href="#part1" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">Part 1: Join Lab</a>
+                    <a href="#part2" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition">Part 2: Exercise 5</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- PART 1: STEP-BY-STEP JOIN COMPARISON (teacher & subject)              -->
+        <!-- ===================================================================== -->
+        <section id="part1" class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-200 pb-4 mb-6 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Part 1: How Table Joins Work (<code>teacher</code> &amp; <code>subject</code>)</h2>
+                        <p class="text-slate-600 text-sm mt-1">Examine the two base tables below, then reveal each SQL step one by one to compare the outputs.</p>
+                    </div>
+                    <button onclick="resetJoinSteps()" class="bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-slate-300 transition">
+                        ↺ Reset Steps
+                    </button>
+                </div>
+
+                <!-- Base Tables Side-by-Side -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- teacher table -->
+                    <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-blue-900 text-base">Table 1: <code>teacher</code> (3 rows)</span>
+                            <span class="text-xs bg-blue-200 text-blue-900 px-2 py-0.5 rounded font-semibold">Primary Key: TID</span>
+                        </div>
+                        <table class="w-full text-left border-collapse text-sm bg-white rounded-lg overflow-hidden shadow-sm">
+                            <thead>
+                                <tr class="bg-blue-600 text-white">
+                                    <th class="p-2.5">TID</th>
+                                    <th class="p-2.5">name</th>
+                                    <th class="p-2.5">phone</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono">
+                                <tr><td class="p-2.5 font-bold text-blue-700">T01</td><td class="p-2.5">Mr. Wong</td><td class="p-2.5">91112222</td></tr>
+                                <tr><td class="p-2.5 font-bold text-blue-700">T02</td><td class="p-2.5">Ms. Cheung</td><td class="p-2.5">93334444</td></tr>
+                                <tr><td class="p-2.5 font-bold text-blue-700">T03</td><td class="p-2.5">Mr. Lau</td><td class="p-2.5">95556666</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- subject table -->
+                    <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-amber-900 text-base">Table 2: <code>subject</code> (4 rows)</span>
+                            <span class="text-xs bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-semibold">Foreign Key: TID</span>
+                        </div>
+                        <table class="w-full text-left border-collapse text-sm bg-white rounded-lg overflow-hidden shadow-sm">
+                            <thead>
+                                <tr class="bg-amber-600 text-white">
+                                    <th class="p-2.5">name</th>
+                                    <th class="p-2.5">class</th>
+                                    <th class="p-2.5">TID</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono">
+                                <tr><td class="p-2.5">Chinese</td><td class="p-2.5">1A</td><td class="p-2.5 font-bold text-amber-700">T01</td></tr>
+                                <tr><td class="p-2.5">English</td><td class="p-2.5">1A</td><td class="p-2.5 font-bold text-amber-700">T02</td></tr>
+                                <tr><td class="p-2.5">Chinese</td><td class="p-2.5">2B</td><td class="p-2.5 font-bold text-amber-700">T01</td></tr>
+                                <tr><td class="p-2.5">Mathematics</td><td class="p-2.5">1B</td><td class="p-2.5 font-bold text-amber-700">T03</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- STEP 1: ALWAYS SHOWN FIRST -->
+                <div id="join-step-1" class="border-2 border-red-200 bg-red-50/30 rounded-xl p-5 mb-6">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Step 1: Without Linking Key (Cross Join)</span>
+                        <span class="text-xs font-semibold text-red-700">3 rows &times; 4 rows = 12 rows!</span>
+                    </div>
+
+                    <div class="sql-box mb-4">
+                        <span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> teacher, subject;
+                    </div>
+
+                    <p class="text-sm text-slate-700 mb-4">
+                        <strong>What happens without <code>WHERE teacher.TID = subject.TID</code>?</strong><br>
+                        Every row in <code>teacher</code> is blindly paired with <strong>all</strong> rows in <code>subject</code>. Look at the output below: rows highlighted in <span class="bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-semibold">red</span> are false combinations where <code>teacher.TID &ne; subject.TID</code>!
+                    </p>
+
+                    <div class="overflow-x-auto bg-white rounded-lg border border-slate-300 shadow-sm">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm font-mono">
+                            <thead>
+                                <tr class="bg-slate-800 text-white">
+                                    <th class="p-2">teacher.TID</th>
+                                    <th class="p-2">teacher.name</th>
+                                    <th class="p-2">phone</th>
+                                    <th class="p-2">subject.name</th>
+                                    <th class="p-2">class</th>
+                                    <th class="p-2">subject.TID</th>
+                                    <th class="p-2">ID Match?</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="bg-emerald-50 font-semibold"><td class="p-2 text-blue-700">T01</td><td class="p-2">Mr. Wong</td><td class="p-2">91112222</td><td class="p-2">Chinese</td><td class="p-2">1A</td><td class="p-2 text-amber-700">T01</td><td class="p-2 text-emerald-700">&#10004; Match (T01 = T01)</td></tr>
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T01</td><td class="p-2">Mr. Wong</td><td class="p-2">91112222</td><td class="p-2">English</td><td class="p-2">1A</td><td class="p-2">T02</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+                                <tr class="bg-emerald-50 font-semibold"><td class="p-2 text-blue-700">T01</td><td class="p-2">Mr. Wong</td><td class="p-2">91112222</td><td class="p-2">Chinese</td><td class="p-2">2B</td><td class="p-2 text-amber-700">T01</td><td class="p-2 text-emerald-700">&#10004; Match (T01 = T01)</td></tr>
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T01</td><td class="p-2">Mr. Wong</td><td class="p-2">91112222</td><td class="p-2">Mathematics</td><td class="p-2">1B</td><td class="p-2">T03</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T02</td><td class="p-2">Ms. Cheung</td><td class="p-2">93334444</td><td class="p-2">Chinese</td><td class="p-2">1A</td><td class="p-2">T01</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+                                <tr class="bg-emerald-50 font-semibold"><td class="p-2 text-blue-700">T02</td><td class="p-2">Ms. Cheung</td><td class="p-2">93334444</td><td class="p-2">English</td><td class="p-2">1A</td><td class="p-2 text-amber-700">T02</td><td class="p-2 text-emerald-700">&#10004; Match (T02 = T02)</td></tr>
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T02</td><td class="p-2">Ms. Cheung</td><td class="p-2">93334444</td><td class="p-2">Chinese</td><td class="p-2">2B</td><td class="p-2">T01</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T02</td><td class="p-2">Ms. Cheung</td><td class="p-2">93334444</td><td class="p-2">Mathematics</td><td class="p-2">1B</td><td class="p-2">T03</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T03</td><td class="p-2">Mr. Lau</td><td class="p-2">95556666</td><td class="p-2">Chinese</td><td class="p-2">1A</td><td class="p-2">T01</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T03</td><td class="p-2">Mr. Lau</td><td class="p-2">95556666</td><td class="p-2">English</td><td class="p-2">1A</td><td class="p-2">T02</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+                                <tr class="bg-red-50/70 text-slate-500"><td class="p-2">T03</td><td class="p-2">Mr. Lau</td><td class="p-2">95556666</td><td class="p-2">Chinese</td><td class="p-2">2B</td><td class="p-2">T01</td><td class="p-2 text-red-600">&#10008; Mismatch</td></tr>
+                                <tr class="bg-emerald-50 font-semibold"><td class="p-2 text-blue-700">T03</td><td class="p-2">Mr. Lau</td><td class="p-2">95556666</td><td class="p-2">Mathematics</td><td class="p-2">1B</td><td class="p-2 text-amber-700">T03</td><td class="p-2 text-emerald-700">&#10004; Match (T03 = T03)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="btn-to-step-2" class="mt-5 flex justify-end">
+                        <button onclick="showJoinStep(2)" class="bg-emerald-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-emerald-700 transition shadow">
+                            Next Step: Add Linking Key (WHERE teacher.TID = subject.TID) &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: HIDDEN INITIALLY (INNER JOIN WITH LINKING KEY) -->
+                <div id="join-step-2" class="hidden fade-in border-2 border-emerald-300 bg-emerald-50/40 rounded-xl p-5 mb-6">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Step 2: With Linking Key (Inner Join — Example 4b)</span>
+                        <span class="text-xs font-semibold text-emerald-800">Filtered down to 4 valid rows!</span>
+                    </div>
+
+                    <div class="sql-box mb-4">
+                        <span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> teacher, subject <span class="sql-kw">WHERE</span> teacher.TID = subject.TID;<br>
+                        <span class="sql-comment">-- OR using JOIN ... ON syntax:</span><br>
+                        <span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> teacher <span class="sql-kw">JOIN</span> subject <span class="sql-kw">ON</span> teacher.TID = subject.TID;
+                    </div>
+
+                    <p class="text-sm text-slate-700 mb-4">
+                        <strong>Compare with Step 1:</strong> Adding the join condition <code>teacher.TID = subject.TID</code> removes all 8 mismatched rows and keeps <strong>only the 4 rows</strong> where the Teacher IDs match!
+                    </p>
+
+                    <div class="overflow-x-auto bg-white rounded-lg border border-emerald-300 shadow-sm">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm font-mono">
+                            <thead>
+                                <tr class="bg-emerald-800 text-white">
+                                    <th class="p-2">teacher.TID</th>
+                                    <th class="p-2">teacher.name</th>
+                                    <th class="p-2">phone</th>
+                                    <th class="p-2">subject.name</th>
+                                    <th class="p-2">class</th>
+                                    <th class="p-2">subject.TID</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="bg-yellow-50"><td class="p-2 font-bold text-blue-700">T01</td><td class="p-2 font-bold">Mr. Wong</td><td class="p-2">91112222</td><td class="p-2 font-bold text-rose-700">Chinese</td><td class="p-2">1A</td><td class="p-2 font-bold text-amber-700">T01</td></tr>
+                                <tr><td class="p-2 font-bold text-blue-700">T02</td><td class="p-2">Ms. Cheung</td><td class="p-2">93334444</td><td class="p-2">English</td><td class="p-2">1A</td><td class="p-2 font-bold text-amber-700">T02</td></tr>
+                                <tr class="bg-yellow-50"><td class="p-2 font-bold text-blue-700">T01</td><td class="p-2 font-bold">Mr. Wong</td><td class="p-2">91112222</td><td class="p-2 font-bold text-rose-700">Chinese</td><td class="p-2">2B</td><td class="p-2 font-bold text-amber-700">T01</td></tr>
+                                <tr><td class="p-2 font-bold text-blue-700">T03</td><td class="p-2">Mr. Lau</td><td class="p-2">95556666</td><td class="p-2">Mathematics</td><td class="p-2">1B</td><td class="p-2 font-bold text-amber-700">T03</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="btn-to-step-3" class="mt-5 flex justify-end">
+                        <button onclick="showJoinStep(3)" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-blue-700 transition shadow">
+                            Next Step: Filter "Chinese" &amp; Select Teacher Name (Example 4c &amp; 4d) &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: HIDDEN INITIALLY (FILTERING + ALIAS + DISTINCT) -->
+                <div id="join-step-3" class="hidden fade-in border-2 border-blue-300 bg-blue-50/40 rounded-xl p-5">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Step 3: Filter Specific Subject &amp; Table Alias (Example 4c &amp; 4d)</span>
+                        <span class="text-xs font-semibold text-blue-800">Final Target Output</span>
+                    </div>
+
+                    <p class="text-sm font-semibold text-slate-800 mb-2">Question: "Who are teaching Chinese?"</p>
+
+                    <div class="sql-box mb-4">
+                        <span class="sql-kw">SELECT</span> <span class="sql-alias">t</span>.name<br>
+                        <span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br>
+                        <span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>
+                        &nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.name = <span class="sql-str">"Chinese"</span>);
+                    </div>
+
+                    <!-- 4-Step Breakdown -->
+                    <div class="bg-white p-4 rounded-lg border border-blue-200 mb-4 font-mono text-sm space-y-1.5">
+                        <div class="text-xs font-sans font-bold text-slate-500 uppercase mb-1">4-Step Breakdown:</div>
+                        <p><span class="font-bold">1.</span> <span class="text-red-600 font-bold">select t.name</span> <span class="text-blue-600 font-bold">(FIELD SELECTION)</span></p>
+                        <p><span class="font-bold">2.</span> <span class="text-red-600 font-bold">from teacher AS t, subject AS s</span> <span class="text-blue-600 font-bold">(FROM WHICH TABLE)</span></p>
+                        <p><span class="font-bold">3.</span> <span class="text-red-600 font-bold">where (t.TID = s.TID) AND (s.name = "Chinese")</span> <span class="text-blue-600 font-bold">(CONDITION)</span></p>
+                        <p><span class="font-bold">4.</span> <span class="text-slate-400 italic">None</span> <span class="text-blue-600 font-bold">(ARRANGEMENT / GROUPING)</span></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-lg border border-slate-300">
+                            <h4 class="font-bold text-slate-800 text-sm mb-2">Output without <code>DISTINCT</code>:</h4>
+                            <table class="w-full text-left border-collapse text-sm font-mono border">
+                                <thead><tr class="bg-slate-200"><th class="p-2">name</th></tr></thead>
+                                <tbody class="divide-y">
+                                    <tr><td class="p-2">Mr. Wong</td></tr>
+                                    <tr><td class="p-2">Mr. Wong</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="text-xs text-slate-600 mt-2">Mr. Wong appears twice because he teaches Chinese in both <code>1A</code> and <code>2B</code>.</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-lg border border-blue-300">
+                            <h4 class="font-bold text-blue-900 text-sm mb-2">Output with <code>SELECT DISTINCT t.name</code>:</h4>
+                            <table class="w-full text-left border-collapse text-sm font-mono border">
+                                <thead><tr class="bg-blue-600 text-white"><th class="p-2">name</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="p-2 font-bold">Mr. Wong</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="text-xs text-slate-600 mt-2">Using <code>DISTINCT</code> removes duplicate teacher names from the final list.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PART 2: EXERCISE 5 (a) - (h) WITH DIFFERENT SAMPLE DATA               -->
+        <!-- ===================================================================== -->
+        <section id="part2" class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4 mb-6">
+                    <div>
+                        <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase mb-1">Practice Set</span>
+                        <h2 class="text-2xl font-bold text-slate-900">Part 2: Exercise 5 (a) &ndash; (h) Answers &amp; Sample Data</h2>
+                        <p class="text-slate-600 text-sm mt-1">New sample dataset designed to test every query from Exercise 5.</p>
+                    </div>
+                    <button onclick="toggleAllEx5()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition">
+                        Toggle All Answers &amp; Previews
+                    </button>
+                </div>
+
+                <!-- New Sample Data for Exercise 5 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                    <!-- Ex 5 teacher table -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-300">
+                        <span class="font-bold text-indigo-800 block text-sm mb-2">Sample Table: <code>teacher</code> (4 rows)</span>
+                        <table class="w-full text-left border-collapse text-xs md:text-sm bg-white rounded-lg overflow-hidden border">
+                            <thead>
+                                <tr class="bg-indigo-700 text-white">
+                                    <th class="p-2">TID</th>
+                                    <th class="p-2">name</th>
+                                    <th class="p-2">phone</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono">
+                                <tr><td class="p-2 font-bold text-indigo-700">T11</td><td class="p-2 font-semibold">Amy Lee</td><td class="p-2">61110001</td></tr>
+                                <tr><td class="p-2 font-bold text-indigo-700">T12</td><td class="p-2 font-semibold">Phillip Chan</td><td class="p-2">62220002</td></tr>
+                                <tr><td class="p-2 font-bold text-indigo-700">T13</td><td class="p-2 font-semibold">Grace Ng</td><td class="p-2">63330003</td></tr>
+                                <tr><td class="p-2 font-bold text-indigo-700">T14</td><td class="p-2 font-semibold">Kevin Ho</td><td class="p-2">64440004</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Ex 5 subject table -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-300">
+                        <span class="font-bold text-indigo-800 block text-sm mb-2">Sample Table: <code>subject</code> (7 rows)</span>
+                        <table class="w-full text-left border-collapse text-xs md:text-sm bg-white rounded-lg overflow-hidden border">
+                            <thead>
+                                <tr class="bg-indigo-700 text-white">
+                                    <th class="p-2">name</th>
+                                    <th class="p-2">class</th>
+                                    <th class="p-2">TID</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono">
+                                <tr><td class="p-2">English</td><td class="p-2">1A</td><td class="p-2 font-bold text-indigo-700">T11</td></tr>
+                                <tr><td class="p-2">Chinese</td><td class="p-2">2A</td><td class="p-2 font-bold text-indigo-700">T11</td></tr>
+                                <tr><td class="p-2">Mathematics</td><td class="p-2">1A</td><td class="p-2 font-bold text-indigo-700">T12</td></tr>
+                                <tr><td class="p-2">Science</td><td class="p-2">2B</td><td class="p-2 font-bold text-indigo-700">T12</td></tr>
+                                <tr><td class="p-2">English</td><td class="p-2">2A</td><td class="p-2 font-bold text-indigo-700">T13</td></tr>
+                                <tr><td class="p-2">Mathematics</td><td class="p-2">1B</td><td class="p-2 font-bold text-indigo-700">T14</td></tr>
+                                <tr><td class="p-2">English</td><td class="p-2">2B</td><td class="p-2 font-bold text-indigo-700">T13</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Container for Exercise 5 Cards (Rendered via JS for clean consistency) -->
+            <div id="ex5-container" class="space-y-6"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // Step-by-Step Join Reveal Logic
+        function showJoinStep(stepNum) {
+            if (stepNum === 2) {
+                document.getElementById('join-step-2').classList.remove('hidden');
+                document.getElementById('btn-to-step-2').classList.add('hidden');
+                document.getElementById('join-step-2').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else if (stepNum === 3) {
+                document.getElementById('join-step-3').classList.remove('hidden');
+                document.getElementById('btn-to-step-3').classList.add('hidden');
+                document.getElementById('join-step-3').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function resetJoinSteps() {
+            document.getElementById('join-step-2').classList.add('hidden');
+            document.getElementById('join-step-3').classList.add('hidden');
+            document.getElementById('btn-to-step-2').classList.remove('hidden');
+            document.getElementById('btn-to-step-3').classList.remove('hidden');
+        }
+
+        // Exercise 5 Data Structure
+        const ex5Questions = [
+            {
+                id: '5a',
+                label: 'Exercise 5(a)',
+                questionHTML: 'What are the <span class="text-red-600 font-bold">subjects</span> that <span class="text-red-600 font-bold">Amy Lee</span> is teaching?',
+                sqlHTML: `<span class="sql-kw">SELECT DISTINCT</span> <span class="sql-alias">s</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">t</span>.name = <span class="sql-str">"Amy Lee"</span>);`,
+                steps: [
+                    'select DISTINCT s.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (t.name = "Amy Lee")',
+                    'None'
+                ],
+                headers: ['name'],
+                rows: [['English'], ['Chinese']],
+                note: 'Amy Lee (T11) teaches English (1A) and Chinese (2A).'
+            },
+            {
+                id: '5b',
+                label: 'Exercise 5(b)',
+                questionHTML: '<span class="text-red-600 font-bold">Who</span> are teaching <span class="text-red-600 font-bold">Form 1 classes</span>?',
+                sqlHTML: `<span class="sql-kw">SELECT DISTINCT</span> <span class="sql-alias">t</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.class <span class="sql-kw">LIKE</span> <span class="sql-str">"1%"</span>);`,
+                steps: [
+                    'select DISTINCT t.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (s.class LIKE "1%")',
+                    'None'
+                ],
+                headers: ['name'],
+                rows: [['Amy Lee'], ['Phillip Chan'], ['Kevin Ho']],
+                note: 'Wildcard "1%" matches all Form 1 classes such as 1A and 1B.'
+            },
+            {
+                id: '5c',
+                label: 'Exercise 5(c)',
+                questionHTML: 'List the <span class="text-red-600 font-bold">teachers</span> and the corresponding <span class="text-red-600 font-bold">subject</span> of <span class="text-red-600 font-bold">class 1A</span>.',
+                sqlHTML: `<span class="sql-kw">SELECT</span> <span class="sql-alias">t</span>.name, <span class="sql-alias">s</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.class = <span class="sql-str">"1A"</span>);`,
+                steps: [
+                    'select t.name, s.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (s.class = "1A")',
+                    'None'
+                ],
+                headers: ['t.name', 's.name'],
+                rows: [['Amy Lee', 'English'], ['Phillip Chan', 'Mathematics']],
+                note: 'Both fields are named "name", so table aliases t.name and s.name distinguish Teacher Name from Subject Name.'
+            },
+            {
+                id: '5d',
+                label: 'Exercise 5(d)',
+                questionHTML: '<span class="text-red-600 font-bold">Who</span> are teaching <span class="text-red-600 font-bold">English</span>?',
+                sqlHTML: `<span class="sql-kw">SELECT DISTINCT</span> <span class="sql-alias">t</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.name = <span class="sql-str">"English"</span>);`,
+                steps: [
+                    'select DISTINCT t.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (s.name = "English")',
+                    'None'
+                ],
+                headers: ['name'],
+                rows: [['Amy Lee'], ['Grace Ng']],
+                note: 'Grace Ng teaches English in both 2A and 2B; DISTINCT ensures her name appears only once.'
+            },
+            {
+                id: '5e',
+                label: 'Exercise 5(e)',
+                questionHTML: '<span class="text-red-600 font-bold">Who</span> are teaching <span class="text-red-600 font-bold">Form 2</span> <span class="text-red-600 font-bold">English</span>?',
+                sqlHTML: `<span class="sql-kw">SELECT DISTINCT</span> <span class="sql-alias">t</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.class <span class="sql-kw">LIKE</span> <span class="sql-str">"2%"</span>)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.name = <span class="sql-str">"English"</span>);`,
+                steps: [
+                    'select DISTINCT t.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (s.class LIKE "2%") AND (s.name = "English")',
+                    'None'
+                ],
+                headers: ['name'],
+                rows: [['Grace Ng']],
+                note: 'Amy Lee teaches 1A English (excluded because of class LIKE "2%"), leaving only Grace Ng (2A & 2B English).'
+            },
+            {
+                id: '5f',
+                label: 'Exercise 5(f)',
+                questionHTML: 'List the <span class="text-red-600 font-bold">classes</span> and the <span class="text-red-600 font-bold">teachers</span> of <span class="text-red-600 font-bold">Form 1</span> <span class="text-red-600 font-bold">Mathematics</span>.',
+                sqlHTML: `<span class="sql-kw">SELECT</span> <span class="sql-alias">s</span>.class, <span class="sql-alias">t</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.class <span class="sql-kw">LIKE</span> <span class="sql-str">"1%"</span>)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">s</span>.name = <span class="sql-str">"Mathematics"</span>);`,
+                steps: [
+                    'select s.class, t.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (s.class LIKE "1%") AND (s.name = "Mathematics")',
+                    'None'
+                ],
+                headers: ['class', 'name'],
+                rows: [['1A', 'Phillip Chan'], ['1B', 'Kevin Ho']],
+                note: 'Matches Form 1 classes ("1%") where subject name is "Mathematics".'
+            },
+            {
+                id: '5g',
+                label: 'Exercise 5(g)',
+                questionHTML: 'List the <span class="text-red-600 font-bold">classes</span> that <span class="text-red-600 font-bold">Phillip Chan</span> is teacher.',
+                sqlHTML: `<span class="sql-kw">SELECT DISTINCT</span> <span class="sql-alias">s</span>.class<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">t</span>.name = <span class="sql-str">"Phillip Chan"</span>);`,
+                steps: [
+                    'select DISTINCT s.class',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (t.name = "Phillip Chan")',
+                    'None'
+                ],
+                headers: ['class'],
+                rows: [['1A'], ['2B']],
+                note: 'Phillip Chan (T12) teaches 1A Mathematics and 2B Science, so his classes are 1A and 2B.'
+            },
+            {
+                id: '5h',
+                label: 'Exercise 5(h)',
+                questionHTML: 'List the <span class="text-red-600 font-bold">classes</span> and <span class="text-red-600 font-bold">subjects</span> that <span class="text-red-600 font-bold">Phillip Chan</span> is teaching.',
+                sqlHTML: `<span class="sql-kw">SELECT</span> <span class="sql-alias">s</span>.class, <span class="sql-alias">s</span>.name<br><span class="sql-kw">FROM</span> teacher <span class="sql-kw">AS</span> <span class="sql-alias">t</span>, subject <span class="sql-kw">AS</span> <span class="sql-alias">s</span><br><span class="sql-kw">WHERE</span> (<span class="sql-alias">t</span>.TID = <span class="sql-alias">s</span>.TID)<br>&nbsp;&nbsp;<span class="sql-kw">AND</span> (<span class="sql-alias">t</span>.name = <span class="sql-str">"Phillip Chan"</span>);`,
+                steps: [
+                    'select s.class, s.name',
+                    'from teacher AS t, subject AS s',
+                    'where (t.TID = s.TID) AND (t.name = "Phillip Chan")',
+                    'None'
+                ],
+                headers: ['class', 'name'],
+                rows: [['1A', 'Mathematics'], ['2B', 'Science']],
+                note: 'Displays both the class and the subject taught by Phillip Chan (T12).'
+            }
+        ];
+
+        const stepLabels = [
+            '(FIELD SELECTION)',
+            '(FROM WHICH TABLE)',
+            '(CONDITION)',
+            '(ARRANGEMENT / GROUPING)'
+        ];
+
+        function renderEx5() {
+            const container = document.getElementById('ex5-container');
+            container.innerHTML = ex5Questions.map(q => {
+                const headerCells = q.headers.map(h => `<th class="p-2">${h}</th>`).join('');
+                const bodyRows = q.rows.map(r => `<tr class="border-b">${r.map(c => `<td class="p-2">${c}</td>`).join('')}</tr>`).join('');
+                const stepRows = q.steps.map((st, idx) => {
+                    const isNone = st === 'None';
+                    return `<p><span class="font-bold">${idx + 1}.</span> <span class="${isNone ? 'text-slate-400 italic' : 'text-red-600 font-bold'}">${st}</span> <span class="text-blue-600 font-bold">${stepLabels[idx]}</span></p>`;
+                }).join('');
+
+                return `
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-lg font-bold text-indigo-900">${q.label}</h3>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded font-semibold">Inner Join</span>
+                    </div>
+                    <p class="text-slate-800 font-medium mb-4">Question: ${q.questionHTML}</p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="toggleEl('sql-${q.id}')" class="bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-900 transition">
+                            Show SQL Answer
+                        </button>
+                        <button onclick="toggleEl('step-${q.id}')" class="bg-blue-600 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+                            Show 4-Step Breakdown
+                        </button>
+                        <button onclick="toggleEl('prev-${q.id}')" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-emerald-700 transition">
+                            Preview Output Table
+                        </button>
+                    </div>
+
+                    <!-- SQL Answer Box -->
+                    <div id="sql-${q.id}" class="hidden fade-in mt-4">
+                        <div class="sql-box">${q.sqlHTML}</div>
+                    </div>
+
+                    <!-- 4-Step Breakdown Box -->
+                    <div id="step-${q.id}" class="hidden fade-in mt-4 bg-blue-50/60 border border-blue-200 p-4 rounded-xl font-mono text-sm space-y-1.5">
+                        <div class="text-xs font-sans font-bold text-slate-600 uppercase mb-1">4-Step Breakdown:</div>
+                        ${stepRows}
+                    </div>
+
+                    <!-- Output Preview Box -->
+                    <div id="prev-${q.id}" class="hidden fade-in mt-4 bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl">
+                        <div class="text-xs font-bold text-emerald-900 uppercase mb-2">Query Output Preview (Based on Ex 5 Sample Data):</div>
+                        <table class="w-full max-w-md text-left border-collapse text-sm bg-white rounded border font-mono">
+                            <thead><tr class="bg-emerald-700 text-white">${headerCells}</tr></thead>
+                            <tbody>${bodyRows}</tbody>
+                        </table>
+                        <p class="text-xs text-slate-600 mt-2">${q.note}</p>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleEl(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        let allEx5Open = false;
+        function toggleAllEx5() {
+            allEx5Open = !allEx5Open;
+            ex5Questions.forEach(q => {
+                ['sql-', 'step-', 'prev-'].forEach(prefix => {
+                    const el = document.getElementById(prefix + q.id);
+                    if (allEx5Open) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                });
+            });
+        }
+
+        renderEx5();
+    </script>
+</body>
+</html>

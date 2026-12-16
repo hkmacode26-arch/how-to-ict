@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PK, FK and Redundancy — Interactive Demo</title>
+<style>
+  :root {
+    --ink:#1a2332; --muted:#5c6b7a; --line:#e3e8ee; --bg:#f3f6f8;
+    --blue:#1d4e89; --soft:#e8f1fb; --green:#146c43; --gsoft:#e7f6ee;
+    --amber:#8a5a00; --asoft:#fff6e5; --red:#b42318; --rsoft:#fdecea;
+    --pk:#0f6e56; --fk:#1d4e89;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","PingFang HK","Noto Sans HK",sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+  header { background:linear-gradient(110deg,#12355b,#1d4e89 55%,#0f6e56); color:#fff; padding:18px 22px 16px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; font-size:14px; opacity:.92; }
+  .wrap { max-width:1080px; margin:0 auto; padding:16px 14px 40px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .tab { border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; cursor:pointer; font-size:14px; }
+  .tab.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  h3 { font-size:14px; margin:0 0 6px; color:var(--blue); }
+  .mini { font-size:12px; color:var(--muted); margin:0 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; margin:6px 0 10px; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+  th { background:#f7f9fc; font-weight:650; }
+  .pk { background:#e7f6ee; font-weight:650; color:var(--pk); }
+  .fk { background:#e8f1fb; font-weight:650; color:var(--fk); }
+  .bad { background:#fdecea; }
+  .tag { display:inline-block; font-size:11px; padding:2px 6px; border-radius:6px; margin-left:4px; }
+  .tag.pk { background:var(--gsoft); color:var(--pk); }
+  .tag.fk { background:var(--soft); color:var(--fk); }
+  .hidden-tag { visibility:hidden; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font-size:14px; margin:4px 6px 4px 0; }
+  button.ghost { background:#fff; color:var(--blue); border:1px solid var(--blue); }
+  button.go { background:var(--green); }
+  .problem { border-left:4px solid var(--red); background:var(--rsoft); padding:10px 12px; border-radius:0 10px 10px 0; margin:8px 0; font-size:14px; }
+  .good { border-left:4px solid var(--green); background:var(--gsoft); padding:10px 12px; border-radius:0 10px 10px 0; margin:8px 0; font-size:14px; }
+  .q { background:#fffdf6; border:1px solid #f0e2c0; border-radius:12px; padding:12px 14px; }
+  .kw { background:#fff3bf; padding:0 3px; border-radius:3px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:800px) { .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Primary Key, Foreign Key and Redundancy</h1>
+  <p>Poor design first · Then improve it · Spot the keys yourself</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" id="t1" onclick="show(1)">1 · Poor design — one table</button>
+    <button class="tab" id="t2" onclick="show(2)">2 · What problems appear?</button>
+    <button class="tab" id="t3" onclick="show(3)">3 · Good design — two tables</button>
+    <button class="tab" id="t4" onclick="show(4)">4 · FK must be the other table’s PK</button>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+let keysRevealed = false;
+
+function show(n) {
+  for (let i=1;i<=4;i++) document.getElementById("t"+i).classList.toggle("on", n===i);
+  document.getElementById("app").innerHTML = n===1 ? page1() : n===2 ? page2() : n===3 ? page3() : page4();
+  if (n===2) setTimeout(renderBad, 0);
+  if (n===3) setTimeout(() => renderKeys(), 0);
+}
+
+function page1() {
+  return `
+  <div class="card q">
+    <strong>Poor design.</strong> All information is stored in <span class="kw">one table</span>. Customer details are repeated on every rental row.
+  </div>
+  <div class="card">
+    <h2>RentalShop (everything in one table)</h2>
+    <p class="mini">Look at Chan Tai Man. His name, address and phone appear three times.</p>
+    <table>
+      <tr><th>RentID</th><th>Name</th><th>Address</th><th>Phone</th><th>DVD</th><th>Date</th></tr>
+      <tr><td>R001</td><td>Chan Tai Man</td><td class="bad">Mong Kok</td><td>9123 4567</td><td>Inception</td><td>3 Oct</td></tr>
+      <tr><td>R002</td><td>Chan Tai Man</td><td class="bad">Mong Kok</td><td>9123 4567</td><td>Dune</td><td>5 Oct</td></tr>
+      <tr><td>R003</td><td>Lee Mei Ling</td><td class="bad">Sha Tin</td><td>9234 5678</td><td>Oppenheimer</td><td>4 Oct</td></tr>
+      <tr><td>R004</td><td>Chan Tai Man</td><td class="bad">Mong Kok</td><td>9123 4567</td><td>Barbie</td><td>8 Oct</td></tr>
+      <tr><td>R005</td><td>Wong Ka Ho</td><td class="bad">Tsuen Wan</td><td>9345 6789</td><td>Dune</td><td>6 Oct</td></tr>
+    </table>
+    <div class="problem">Redundancy: the same name, address and phone are stored again and again.</div>
+    <button class="go" onclick="show(2)">Next: What problems appear?</button>
+  </div>`;
+}
+
+function page2() {
+  return `
+  <div class="card q">
+    <strong>Question.</strong> What problems appear if the customer address is stored in every rental record?
+  </div>
+  <div class="card">
+    <h2>Try changing Chan’s address from Mong Kok to Tai Po</h2>
+    <p class="mini">In this single table you must edit every row that belongs to Chan.</p>
+    <div>
+      <button onclick="updateBad(true)">Update all of Chan’s rows</button>
+      <button class="ghost" onclick="updateBad(false)">Update only some rows (mistake)</button>
+      <button class="ghost" onclick="resetBad()">Reset</button>
+    </div>
+    <div id="badTable"></div>
+    <div id="msg"></div>
+  </div>
+  <div class="card">
+    <h2>Problems caused by data redundancy</h2>
+    <div class="problem"><b>Same data stored many times.</b> Chan’s name, address and phone are repeated on every rental row. The more rentals he makes, the more copies of the same information appear.</div>
+    <div class="problem"><b>Wasted storage.</b> The identical address is kept again and again instead of being stored once.</div>
+    <div class="problem"><b>Harder to keep data correct.</b> If Chan moves house, every copy of the address must be changed. Missing even one copy leaves the table inconsistent.</div>
+    <div class="good"><b>Better approach.</b> Store the customer details only once. The rental rows keep only a linking code. This removes the repeated data.</div>
+    <button class="go" onclick="show(3)">Next: Improve the design</button>
+  </div>`;
+}
+
+let badRows = [
+  {id:"R001", name:"Chan Tai Man", addr:"Mong Kok", phone:"9123 4567", dvd:"Inception"},
+  {id:"R002", name:"Chan Tai Man", addr:"Mong Kok", phone:"9123 4567", dvd:"Dune"},
+  {id:"R003", name:"Lee Mei Ling", addr:"Sha Tin", phone:"9234 5678", dvd:"Oppenheimer"},
+  {id:"R004", name:"Chan Tai Man", addr:"Mong Kok", phone:"9123 4567", dvd:"Barbie"},
+  {id:"R005", name:"Wong Ka Ho", addr:"Tsuen Wan", phone:"9345 6789", dvd:"Dune"}
+];
+
+function renderBad() {
+  const el = document.getElementById("badTable");
+  if (!el) return;
+  el.innerHTML = `<table>
+    <tr><th>RentID</th><th>Name</th><th>Address</th><th>Phone</th><th>DVD</th></tr>
+    ${badRows.map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td class="${r.addr==='Tai Po'?'':'bad'}">${r.addr}</td><td>${r.phone}</td><td>${r.dvd}</td></tr>`).join("")}
+  </table>`;
+}
+function updateBad(all) {
+  badRows.forEach(r => {
+    if (r.name === "Chan Tai Man") {
+      if (all || r.id !== "R004") r.addr = "Tai Po";
+    }
+  });
+  renderBad();
+  const chan = badRows.filter(r=>r.name==="Chan Tai Man");
+  const same = chan.every(r=>r.addr===chan[0].addr);
+  document.getElementById("msg").innerHTML = same
+    ? `<div class="good">All of Chan’s rows updated. This needed three changes. In a good design it needs only one.</div>`
+    : `<div class="problem">Inconsistent! One row still says Mong Kok. The database now has two addresses for Chan Tai Man.</div>`;
+}
+function resetBad() {
+  badRows.forEach(r => { if (r.name==="Chan Tai Man") r.addr = "Mong Kok"; });
+  renderBad();
+  document.getElementById("msg").innerHTML = "";
+}
+
+function page3() {
+  return `
+  <div class="card q">
+    <strong>Good design.</strong> Split into two tables. Address is stored only once.  
+    <span class="kw">Ask students: which fields should be the keys? Which field links the tables?</span>
+  </div>
+  <div class="card">
+    <h2>Customer</h2>
+    <table id="custTable">
+      <tr><th>CustID <span class="tag pk hidden-tag" id="pk1">PK</span></th><th>Name</th><th>Address</th><th>Phone</th></tr>
+      <tr><td id="c1">C01</td><td>Chan Tai Man</td><td>Mong Kok</td><td>9123 4567</td></tr>
+      <tr><td>C02</td><td>Lee Mei Ling</td><td>Sha Tin</td><td>9234 5678</td></tr>
+      <tr><td>C03</td><td>Wong Ka Ho</td><td>Tsuen Wan</td><td>9345 6789</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Rental</h2>
+    <table id="rentTable">
+      <tr><th>RentID <span class="tag pk hidden-tag" id="pk2">PK</span></th><th>CustID <span class="tag fk hidden-tag" id="fk1">FK</span></th><th>DVD</th><th>Date</th></tr>
+      <tr><td id="r1">R001</td><td id="f1">C01</td><td>Inception</td><td>3 Oct</td></tr>
+      <tr><td>R002</td><td>C01</td><td>Dune</td><td>5 Oct</td></tr>
+      <tr><td>R003</td><td>C02</td><td>Oppenheimer</td><td>4 Oct</td></tr>
+      <tr><td>R004</td><td>C01</td><td>Barbie</td><td>8 Oct</td></tr>
+    </table>
+    <div>
+      <button id="revealBtn" onclick="toggleKeys()">Show PK and FK</button>
+      <button class="ghost" onclick="show(1)">Back to poor design</button>
+      <button class="go" onclick="show(4)">Next: FK must match the other PK</button>
+    </div>
+    <div id="keyMsg"></div>
+  </div>`;
+}
+
+function toggleKeys() {
+  keysRevealed = !keysRevealed;
+  renderKeys();
+}
+function renderKeys() {
+  const show = keysRevealed;
+  ["pk1","pk2","fk1"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden-tag", !show);
+  });
+  const cells = [
+    ["c1", show], ["r1", show],
+    ["f1", show]
+  ];
+  document.querySelectorAll("#custTable td:first-child").forEach(td => td.classList.toggle("pk", show));
+  document.querySelectorAll("#rentTable td:first-child").forEach(td => td.classList.toggle("pk", show));
+  document.querySelectorAll("#rentTable td:nth-child(2)").forEach(td => td.classList.toggle("fk", show));
+  const btn = document.getElementById("revealBtn");
+  if (btn) btn.textContent = show ? "Hide PK and FK" : "Show PK and FK";
+  const msg = document.getElementById("keyMsg");
+  if (msg) {
+    msg.innerHTML = show
+      ? `<div class="good">CustID in Customer is the Primary Key. RentID in Rental is the Primary Key. CustID in Rental is the Foreign Key — the linking field.</div>`
+      : `<div class="mini">Keys are hidden. Ask students to spot which field uniquely identifies each row and which field links the two tables.</div>`;
+  }
+}
+
+function page4() {
+  return `
+  <div class="card q">
+    <strong>Rule.</strong> A Foreign Key must be the Primary Key of the other table.<br>
+    Rental.CustID must match a real Customer.CustID.
+  </div>
+  <div class="card">
+    <h2>Definition</h2>
+    <div class="good"><b>Primary Key (PK).</b> A field (or set of fields) that uniquely identifies each record in a table. No two rows can have the same PK value, and the PK cannot be empty.</div>
+    <div class="good" style="margin-top:8px;"><b>Foreign Key (FK).</b> A field in one table that stores the Primary Key value from another table. It creates the link between the two tables.</div>
+    <p class="mini" style="margin-top:8px;">Therefore: the FK value must already exist as a PK in the other table.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Correct — FK is the other table’s PK</h3>
+      <table>
+        <tr><th>CustID <span class="tag pk">PK</span></th><th>Name</th></tr>
+        <tr><td class="pk">C01</td><td>Chan Tai Man</td></tr>
+        <tr><td class="pk">C02</td><td>Lee Mei Ling</td></tr>
+      </table>
+      <table>
+        <tr><th>RentID</th><th>CustID <span class="tag fk">FK</span></th><th>DVD</th></tr>
+        <tr><td>R001</td><td class="fk">C01</td><td>Inception</td></tr>
+        <tr><td>R003</td><td class="fk">C02</td><td>Oppenheimer</td></tr>
+      </table>
+      <div class="good">Every CustID in Rental exists in Customer. The link is valid.</div>
+    </div>
+    <div class="card">
+      <h3>Problem — FK is not the other table’s PK</h3>
+      <table>
+        <tr><th>CustID <span class="tag pk">PK</span></th><th>Name</th></tr>
+        <tr><td class="pk">C01</td><td>Chan Tai Man</td></tr>
+        <tr><td class="pk">C02</td><td>Lee Mei Ling</td></tr>
+      </table>
+      <table>
+        <tr><th>RentID</th><th>CustID</th><th>DVD</th></tr>
+        <tr><td>R001</td><td class="fk">C01</td><td>Inception</td></tr>
+        <tr><td>R006</td><td class="bad">C99</td><td>Barbie</td></tr>
+      </table>
+      <div class="problem">C99 does not exist in Customer. This rental has no real customer.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>What problems occur when the FK is not the other table’s PK?</h2>
+    <div class="problem"><b>Orphan record.</b> The rental points to a customer who does not exist. You cannot find the name, address or phone.</div>
+    <div class="problem"><b>Broken link.</b> Queries that join the two tables will miss this rental or show blank customer details.</div>
+    <div class="problem"><b>Data integrity problem.</b> The database allows impossible data. A rental cannot belong to a customer who is not in the system.</div>
+    <div class="good"><b>Correct rule.</b> The Foreign Key value must already exist as a Primary Key in the other table. This is called referential integrity.</div>
+  </div>`;
+}
+
+show(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aggregate Functions & GROUP BY / HAVING – Interactive Demo</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --step: #e0f2fe;
+    --border: #e5e7eb;
+    --text: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 6px; color: var(--primary); font-size: 1.5rem; }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 6px 10px;
+    text-align: center;
+  }
+  th { background: #f1f5f9; }
+  .code-block {
+    background: #1e2937;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.88rem;
+    overflow-x: auto;
+    margin: 10px 0;
+    white-space: pre-wrap;
+  }
+  .step {
+    background: var(--step);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 6px;
+  }
+  .step h4 { margin: 0 0 8px; color: var(--primary); }
+  .highlight { background: #fef08a; padding: 1px 4px; border-radius: 3px; font-weight: 600; }
+  .result-table { margin-top: 8px; }
+  button.show-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 8px 0;
+  }
+  button.show-btn:hover { background: #1d4ed8; }
+  .hidden { display: none; }
+  footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Aggregate Functions & GROUP BY / HAVING</h1>
+    <p>Interactive Demo – See how SQL thinks step by step</p>
+  </header>
+
+  <div class="section">
+    <h2>Sample Table: score</h2>
+    <table>
+      <tr><th>sid</th><th>name</th><th>class</th><th>sex</th><th>test</th><th>exam</th></tr>
+      <tr><td>001</td><td>Alice</td><td>1A</td><td>F</td><td>80</td><td>75</td></tr>
+      <tr><td>002</td><td>Bob</td><td>1A</td><td>M</td><td>60</td><td>70</td></tr>
+      <tr><td>003</td><td>Charlie</td><td>1A</td><td>M</td><td>45</td><td>55</td></tr>
+      <tr><td>004</td><td>Diana</td><td>1B</td><td>F</td><td>90</td><td>85</td></tr>
+      <tr><td>005</td><td>Eve</td><td>1B</td><td>F</td><td>55</td><td>65</td></tr>
+      <tr><td>006</td><td>Frank</td><td>1B</td><td>M</td><td>40</td><td>50</td></tr>
+      <tr><td>007</td><td>Grace</td><td>1C</td><td>F</td><td>75</td><td>80</td></tr>
+      <tr><td>008</td><td>Henry</td><td>1C</td><td>M</td><td>65</td><td>60</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Common Aggregate Functions</h2>
+    <ul>
+      <li><code>COUNT(field)</code> – count non-null values (or COUNT(*) for all rows)</li>
+      <li><code>SUM(field)</code> – sum of numeric values</li>
+      <li><code>AVG(field)</code> – average of numeric values</li>
+      <li><code>MAX(field)</code> / <code>MIN(field)</code> – maximum / minimum</li>
+    </ul>
+    <div class="code-block">SELECT AVG(exam) AS AverageMark FROM score;</div>
+    <p>Result: single value (average of all exam scores)</p>
+  </div>
+
+  <div class="section">
+    <h2>GROUP BY – Group records before applying aggregate</h2>
+    <div class="code-block">SELECT class, MAX(exam) AS Highest
+FROM score
+GROUP BY class;</div>
+    <p>→ Lists the maximum exam mark <strong>for each class</strong>.</p>
+
+    <button class="show-btn" onclick="toggle('group-demo')">Show Step-by-Step Thinking</button>
+    <div id="group-demo" class="hidden">
+      <div class="step">
+        <h4>Step 1: Group the rows by class</h4>
+        <p>SQL first splits the table into groups:</p>
+        <table class="result-table">
+          <tr><th>class</th><th>Rows in group</th></tr>
+          <tr><td>1A</td><td>Alice (75), Bob (70), Charlie (55)</td></tr>
+          <tr><td>1B</td><td>Diana (85), Eve (65), Frank (50)</td></tr>
+          <tr><td>1C</td><td>Grace (80), Henry (60)</td></tr>
+        </table>
+      </div>
+      <div class="step">
+        <h4>Step 2: Apply MAX(exam) to each group</h4>
+        <table class="result-table">
+          <tr><th>class</th><th>Highest</th></tr>
+          <tr><td>1A</td><td>75</td></tr>
+          <tr><td>1B</td><td>85</td></tr>
+          <tr><td>1C</td><td>80</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>HAVING – Filter groups after grouping</h2>
+    <p><strong>Important difference:</strong></p>
+    <ul>
+      <li><code>WHERE</code> filters <em>rows</em> before grouping</li>
+      <li><code>HAVING</code> filters <em>groups</em> after grouping (can use aggregate functions)</li>
+    </ul>
+
+    <div class="code-block">SELECT class, AVG(test) AS average
+FROM score
+GROUP BY class
+HAVING AVG(test) >= 70;</div>
+
+    <button class="show-btn" onclick="toggle('having-demo')">Show How SQL Thinks Step by Step</button>
+    <div id="having-demo" class="hidden">
+      <div class="step">
+        <h4>Step 1: Read all rows (no WHERE)</h4>
+        <p>All 8 rows are considered.</p>
+      </div>
+      <div class="step">
+        <h4>Step 2: Group by class</h4>
+        <table class="result-table">
+          <tr><th>class</th><th>test scores</th><th>AVG(test)</th></tr>
+          <tr><td>1A</td><td>80, 60, 45</td><td>61.67</td></tr>
+          <tr><td>1B</td><td>90, 55, 40</td><td>61.67</td></tr>
+          <tr><td>1C</td><td>75, 65</td><td>70.00</td></tr>
+        </table>
+      </div>
+      <div class="step">
+        <h4>Step 3: Apply HAVING AVG(test) >= 70</h4>
+        <p>SQL calculates the average for each group first, then keeps only groups that satisfy the condition:</p>
+        <ul>
+          <li>1A: 61.67 → <strong>rejected</strong></li>
+          <li>1B: 61.67 → <strong>rejected</strong></li>
+          <li>1C: 70.00 → <strong>kept</strong></li>
+        </ul>
+      </div>
+      <div class="step">
+        <h4>Step 4: Final result</h4>
+        <table class="result-table">
+          <tr><th>class</th><th>average</th></tr>
+          <tr><td>1C</td><td>70</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:12px;"><strong>Key point:</strong> You cannot write <code>WHERE AVG(test) >= 70</code> because AVG is calculated after grouping. HAVING is used for filtering groups.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>WHERE + GROUP BY + HAVING together</h2>
+    <div class="code-block">SELECT class, AVG(test)
+FROM score
+WHERE test >= 50
+GROUP BY class
+HAVING MAX(test) >= 70;</div>
+
+    <button class="show-btn" onclick="toggle('where-having')">Show Step-by-Step</button>
+    <div id="where-having" class="hidden">
+      <div class="step">
+        <h4>Step 1: WHERE test >= 50 (filter rows first)</h4>
+        <p>Remove rows with test < 50 (Charlie 45, Frank 40).</p>
+        <p>Remaining: Alice 80, Bob 60, Diana 90, Eve 55, Grace 75, Henry 65</p>
+      </div>
+      <div class="step">
+        <h4>Step 2: GROUP BY class</h4>
+        <table class="result-table">
+          <tr><th>class</th><th>remaining test scores</th><th>MAX(test)</th><th>AVG(test)</th></tr>
+          <tr><td>1A</td><td>80, 60</td><td>80</td><td>70</td></tr>
+          <tr><td>1B</td><td>90, 55</td><td>90</td><td>72.5</td></tr>
+          <tr><td>1C</td><td>75, 65</td><td>75</td><td>70</td></tr>
+        </table>
+      </div>
+      <div class="step">
+        <h4>Step 3: HAVING MAX(test) >= 70</h4>
+        <p>All three groups have MAX ≥ 70 → all kept.</p>
+      </div>
+      <div class="step">
+        <h4>Final result</h4>
+        <table class="result-table">
+          <tr><th>class</th><th>AVG(test)</th></tr>
+          <tr><td>1A</td><td>70</td></tr>
+          <tr><td>1B</td><td>72.5</td></tr>
+          <tr><td>1C</td><td>70</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Note for using GROUP BY and HAVING</h2>
+    <ol>
+      <li>Only the field(s) in the <code>GROUP BY</code> clause (or aggregate functions) should appear in the <code>SELECT</code> list.</li>
+      <li><code>WHERE</code> filters rows <strong>before</strong> grouping.</li>
+      <li><code>HAVING</code> filters groups <strong>after</strong> grouping, and can use aggregate functions.</li>
+    </ol>
+  </div>
+
+  <footer>
+    Aggregate Functions & GROUP BY / HAVING – Interactive Demo<br>
+    Click the buttons to see how SQL processes the query step by step
+  </footer>
+</div>
+
+<script>
+function toggle(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('hidden');
+}
+</script>
+</body>
+</html>

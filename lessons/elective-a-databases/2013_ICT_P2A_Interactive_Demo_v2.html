@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2013 HKDSE ICT Paper 2A – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 8px; color: var(--primary); font-size: 1.6rem; }
+  header p { margin: 0; color: #4b5563; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); font-size: 1.1rem; }
+  table.schema {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  table.schema th, table.schema td {
+    border: 1px solid #ccc;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  table.schema th { background: #f1f5f9; }
+  .code-block {
+    background: #1e2937;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    margin: 10px 0;
+    white-space: pre-wrap;
+  }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 16px 20px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  .marks { color: #6b7280; font-weight: normal; font-size: 0.9rem; }
+  mark.kw {
+    background: var(--highlight);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .explain-item {
+    margin: 10px 0;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.6);
+    border-left: 3px solid #f59e0b;
+    border-radius: 4px;
+  }
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>2013 HKDSE ICT Paper 2A (Databases)</h1>
+    <p>Interactive Practice – Click to reveal Answer + Keyword Highlight + Reason</p>
+  </header>
+
+  <!-- Question 1 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 1 – Reading Club Database</div>
+        <div style="margin-top:8px;">A school sets up a reading club where students share their books. The club uses the following three database tables:</div>
+        <table class="schema">
+          <tr><th colspan="3">BOOK</th></tr>
+          <tr><td>BID</td><td>Character</td><td>Identity code of the book</td></tr>
+          <tr><td>BTITLE</td><td>Character</td><td>Title of the book</td></tr>
+          <tr><td>SID</td><td>Character</td><td>Identity code of the student who shares the book</td></tr>
+          <tr><td>VB</td><td>Numeric</td><td>Value of the book</td></tr>
+        </table>
+        <table class="schema">
+          <tr><th colspan="3">BORROWING</th></tr>
+          <tr><td>BID</td><td>Character</td><td>Identity code of the book</td></tr>
+          <tr><td>SID</td><td>Character</td><td>Identity code of the student who borrows the book</td></tr>
+          <tr><td>BDATE</td><td>Date</td><td>Date of borrowing</td></tr>
+          <tr><td>RET</td><td>Boolean</td><td>Y = returned, N = not returned</td></tr>
+        </table>
+        <table class="schema">
+          <tr><th colspan="3">STUDENT</th></tr>
+          <tr><td>SID</td><td>Character</td><td>Identity code of the student</td></tr>
+          <tr><td>SNAME</td><td>Character</td><td>Student name</td></tr>
+        </table>
+
+        <div class="q-part" data-part="1a">
+          <b>(a)</b> List the <mark class="kw">titles</mark> of books. The list should be in <mark class="kw">descending order</mark> of the <mark class="kw">identity codes of students who share the books</mark>.
+          <br>SELECT _________ FROM BOOK ORDER BY _________ <span class="marks">(2 marks)</span>
+        </div>
+
+        <div class="q-part" data-part="1b">
+          <b>(b)</b> List the <mark class="kw">titles</mark> of the books <mark class="kw">starting with 'P'</mark> which have <mark class="kw">not been returned yet</mark>. <span class="marks">(3 marks)</span>
+        </div>
+
+        <div class="q-part" data-part="1c">
+          <b>(c)</b> List the <mark class="kw">total value</mark> of the books shared by a student with the name <mark class="kw">'MARY'</mark>. <span class="marks">(2 marks)</span>
+        </div>
+
+        <div class="q-part" data-part="1d">
+          <b>(d)</b> List the <mark class="kw">names</mark> of the students who borrowed books <mark class="kw">more than 25 times</mark> in <mark class="kw">2012</mark>. <span class="marks">(4 marks)</span>
+        </div>
+
+        <div class="q-part" data-part="1e">
+          <b>(e)(i)</b> Explain the purpose of the following SQL command.
+          <div class="code-block">SELECT SNAME FROM STUDENT WHERE SID NOT IN (SELECT SID FROM BOOK)</div>
+          <b>(e)(ii)</b> Write a SQL command with <mark class="kw">OUTER JOIN</mark> to generate the same result as in (e)(i).
+          <br><b>(e)(iii)</b> Fill in the following box (set operator). <span class="marks">(5 marks)</span>
+        </div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> SELECT BTITLE FROM BOOK ORDER BY SID DESC</div>
+        <div><b>(b)</b> SELECT BTITLE FROM BOOK, BORROWING<br>
+        WHERE BOOK.BID = BORROWING.BID<br>
+        AND NOT RET<br>
+        AND BTITLE LIKE 'P%'</div>
+        <div><b>(c)</b> SELECT SUM(VB) FROM BOOK, STUDENT<br>
+        WHERE STUDENT.SID = BOOK.SID AND SNAME = 'MARY'</div>
+        <div><b>(d)</b> SELECT SNAME FROM STUDENT, BORROWING<br>
+        WHERE STUDENT.SID = BORROWING.SID<br>
+        AND YEAR(BDATE) = 2012<br>
+        GROUP BY STUDENT.SID<br>
+        HAVING COUNT(*) > 25</div>
+        <div><b>(e)(i)</b> List the names of the students who have <b>not shared any book</b>.</div>
+        <div><b>(e)(ii)</b> SELECT SNAME FROM STUDENT S<br>
+        LEFT OUTER JOIN BOOK B ON S.SID = B.SID<br>
+        WHERE B.BID IS NULL</div>
+        <div><b>(e)(iii)</b> MINUS (or EXCEPT)</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Why the answer is written this way (linked to question keywords)</div>
+
+        <div class="explain-item">
+          <b>(a)</b> Question asks for <mark class="kw">titles</mark> → SELECT BTITLE<br>
+          In <mark class="kw">descending order</mark> of <mark class="kw">identity codes of students who share</mark> → ORDER BY SID DESC
+        </div>
+
+        <div class="explain-item">
+          <b>(b)</b> Question asks for <mark class="kw">titles</mark> → SELECT BTITLE<br>
+          Books <mark class="kw">starting with 'P'</mark> → BTITLE LIKE 'P%' (LIKE + % is for pattern matching)<br>
+          Which have <mark class="kw">not been returned yet</mark> → need to check BORROWING.RET, so JOIN two tables + NOT RET
+        </div>
+
+        <div class="explain-item">
+          <b>(c)</b> <mark class="kw">Total value</mark> → SUM(VB)<br>
+          Shared by student named <mark class="kw">'MARY'</mark> → JOIN with STUDENT + SNAME = 'MARY'
+        </div>
+
+        <div class="explain-item">
+          <b>(d)</b> <mark class="kw">Names</mark> of students → SELECT SNAME<br>
+          Borrowed <mark class="kw">more than 25 times</mark> → GROUP BY + HAVING COUNT(*) > 25<br>
+          In <mark class="kw">2012</mark> → YEAR(BDATE) = 2012
+        </div>
+
+        <div class="explain-item">
+          <b>(e)</b> NOT IN subquery finds students who do <b>not</b> appear in BOOK (i.e. never shared any book).<br>
+          LEFT OUTER JOIN + WHERE B.BID IS NULL achieves the same result.<br>
+          MINUS / EXCEPT is the set difference operator.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question 2 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 2 – Company Project & Messaging System</div>
+        <div style="margin-top:8px;">Each employee works on a project. Table EMPLOYEE (before normalisation) contains repeating project information.</div>
+        <div class="q-part">
+          <b>(a)</b> <mark class="kw">Normalise</mark> the table into <mark class="kw">third normalised form</mark>. Complete the database schema and identify all <mark class="kw">primary and foreign keys</mark>. <span class="marks">(4 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(b)</b> MES stores messages. (i) Give a <mark class="kw">candidate key</mark> of MES that does not contain MID. (ii) Suggest a use of a <mark class="kw">data dictionary</mark> for MES. <span class="marks">(2 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(c)</b> Three solutions to protect data privacy: T1, T2, T3. <span class="marks">(3 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(d)</b> Susan left the company. State the <mark class="kw">integrity problem</mark> if we simply delete her records, and suggest another approach. <span class="marks">(4 marks)</span>
+        </div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b><br>
+        EMPLOYEE (EID, Employee Name, Project number)<br>
+        PK: EID &nbsp;&nbsp; FK: Project number<br><br>
+        PROJECT (Project number, Project Name)<br>
+        PK: Project number &nbsp;&nbsp; FK: Nil</div>
+        <div><b>(b)(i)</b> EID + SDATE<br>
+        <b>(b)(ii)</b> It stores meta-data that describes MES.</div>
+        <div><b>(c)(i)</b> Use login name and password.<br>
+        <b>(c)(ii)</b> Delete<br>
+        <b>(c)(iii)</b> Users can only access the views so that they access limited data/fields/records.</div>
+        <div><b>(d)(i)</b> Referential integrity problem – MES has foreign keys related to EMPLOYEE.<br>
+        <b>(d)(ii)</b> Add another field (e.g. Status / ERASE) to mark records of employees who have left, without deleting the messages.</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Why the answer is written this way</div>
+        <div class="explain-item">
+          <b>(a)</b> <mark class="kw">3NF</mark> requires separating repeating groups. Project name depends only on Project number, not on EID → split into two tables.
+        </div>
+        <div class="explain-item">
+          <b>(b)</b> <mark class="kw">Candidate key</mark> must uniquely identify a row. EID + SDATE can uniquely identify a message.<br>
+          <mark class="kw">Data dictionary</mark> stores metadata (field descriptions, data types, constraints).
+        </div>
+        <div class="explain-item">
+          <b>(d)</b> Deleting from EMPLOYEE first will cause <mark class="kw">referential integrity</mark> violation because MES.EID and MES.RECEIVER reference EMPLOYEE.EID.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question 3 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 3 – Tree Donation Campaign</div>
+        <div class="q-part">
+          <b>(a)</b> Advantage and disadvantage of using a <mark class="kw">spreadsheet</mark> instead of a database. <span class="marks">(2 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(b)</b> Complete the SQL command to store the sample form data. <span class="marks">(3 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(c)</b> Using a decimal field AC converted to 7-digit binary to represent 3 selected areas. <span class="marks">(4 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(d)</b> Documentation and data migration. <span class="marks">(6 marks)</span>
+        </div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> Advantage: Filtering is simpler.<br>Disadvantage: Efficiency is low when a large amount of data is involved.</div>
+        <div><b>(b)</b> INSERT INTO PLANT (DDATE, NAME, EMAIL, AR, GYEAR, TYPE, AMOUNT)<br>
+        VALUES ('20/03/2013', 'Lo Sam', 'slo@hkcdcity.net', '127', '2001', 'A', 888)</div>
+        <div><b>(c)(i)</b> 56<br>
+        <b>(c)(ii)</b> Requires less storage size.<br>
+        <b>(c)(iii)</b> It is very difficult to validate the data (e.g. checking the number of 1s).</div>
+        <div><b>(d)(i)</b> System requirements specification, deliverables.<br>
+        <b>(d)(ii)</b> Record purpose; facilitate future maintenance.<br>
+        <b>(d)(iii)</b> Conduct data conversion / data preparation before migration to ensure data consistency.</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Why the answer is written this way</div>
+        <div class="explain-item">
+          <b>(c)(i)</b> Areas 4, 5 and 6 selected → binary 0011100₂ = 56₁₀.
+        </div>
+        <div class="explain-item">
+          Binary representation saves space but makes validation harder (cannot easily check if exactly three areas are selected).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question 4 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Question 4 – Charity Auction System</div>
+        <div class="q-part">
+          <b>(a)</b> David designs the <mark class="kw">conceptual database schema</mark>. What is his job title? <span class="marks">(1 mark)</span>
+        </div>
+        <div class="q-part">
+          <b>(b)</b> Complete the ER diagram. <span class="marks">(6 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(c)</b> Advantage and disadvantage of combining BUYER and DONOR into one table. <span class="marks">(2 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(d)</b> Potential <mark class="kw">data privacy</mark> problem on the bidding list + SQL to display properly. <span class="marks">(3 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(e)</b> SQL to find the name of the buyer who offers the <mark class="kw">highest bid</mark> on item D123. <span class="marks">(2 marks)</span>
+        </div>
+        <div class="q-part">
+          <b>(f)</b> Suggest a feature using <mark class="kw">data mining</mark>. <span class="marks">(2 marks)</span>
+        </div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> Database administrator / designer</div>
+        <div><b>(b)</b> Entities, relationships and cardinality (1:M) between BUYER–TRAN, DONOR–DITEM, etc.</div>
+        <div><b>(c)</b> Advantage: Simplify design / a person can be both buyer and donor.<br>
+        Disadvantage: Larger table may reduce performance; need extra field to distinguish role.</div>
+        <div><b>(d)(i)</b> The bidding history of all buyers with names is shown (privacy issue).<br>
+        <b>(d)(ii)</b> SELECT AMOUNT, BDATE FROM BID ORDER BY BDATE</div>
+        <div><b>(e)</b> SELECT MNAME FROM BUYER, BID<br>
+        WHERE BUYER.MID = BID.MID AND AMOUNT = (SELECT MAX(AMOUNT) FROM BID WHERE DID = 'D123')</div>
+        <div><b>(f)</b> Analyse bidding patterns. When a buyer makes a bid, recommend other items the buyer may be interested in.</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Why the answer is written this way</div>
+        <div class="explain-item">
+          <b>(d)</b> Showing all buyers’ names creates a <mark class="kw">data privacy</mark> problem. The SQL should only select necessary fields and order them properly.
+        </div>
+        <div class="explain-item">
+          <b>(e)</b> To find the <mark class="kw">highest bid</mark>, use a subquery with MAX(AMOUNT).
+        </div>
+        <div class="explain-item">
+          <b>(f)</b> <mark class="kw">Data mining</mark> can discover patterns and support recommendation features.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    2013 HKDSE ICT Paper 2A Interactive Practice<br>
+    Keywords are highlighted. Click to show answer + detailed reason linked to the question.
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

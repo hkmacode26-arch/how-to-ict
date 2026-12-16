@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Integrity Demo</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fa; color: #333; margin: 0; padding: 20px; }
+        h1, h2 { color: #2c3e50; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        table { border-collapse: collapse; width: 100%; margin: 10px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        th { background-color: #3498db; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #ddd; }
+        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin: 20px 0; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input { padding: 10px; width: 100%; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background: #219d53; }
+        .error { color: #e74c3c; font-weight: bold; }
+        .success { color: #27ae60; font-weight: bold; }
+        #toggleIntegrity { background: #e67e22; }
+        #toggleIntegrity:hover { background: #d35400; }
+        .diagram { text-align: center; margin: 20px 0; }
+        svg { max-width: 100%; height: auto; }
+        @media (max-width: 768px) { table { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Domain Integrity Demo</h1>
+        <p><strong>What is Domain Integrity?</strong> It validates column entries, e.g., Age must be a positive integer. Blocks invalid inputs like letters or negatives.</p>
+        
+        <div class="diagram">
+            <svg width="300" height="150" viewBox="0 0 300 150">
+                <rect x="10" y="10" width="280" height="130" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+                <text x="20" y="30" fill="#2c3e50">Employees Table</text>
+                <text x="20" y="60" fill="#2c3e50">ID: 1000 - Tom - Age: 17</text>
+                <text x="20" y="90" fill="#2c3e50">ID: 1001 - Johnson - Age: 24</text>
+                <text x="20" y="120" fill="#e74c3c">Not Allowed: Age 'A'</text>
+            </svg>
+            <p>Inspired by examples: Ensures Age is integer and positive.</p>
+        </div>
+        
+        <h2>Employees Table</h2>
+        <table id="employeesTable"></table>
+        
+        <h2>Add an Employee</h2>
+        <form id="addEmployeeForm">
+            <label>Name: <input type="text" id="name" required></label>
+            <label>Age: <input type="text" id="age" required></label>
+            <button type="submit">Add Employee</button>
+        </form>
+        <p id="result"></p>
+        
+        <h2>Toggle Integrity</h2>
+        <button id="toggleIntegrity">Disable Integrity (for Demo)</button>
+        <p>Disable to see bad data entry.</p>
+    </div>
+    
+    <script>
+        let employees = [{id: 1000, name: 'Tom', age: 17}, {id: 1001, name: 'Johnson', age: 24}];
+        let nextId = 1002;
+        let enforceIntegrity = true;
+
+        function renderTable() {
+            const table = document.getElementById('employeesTable');
+            table.innerHTML = '<tr><th>ID</th><th>Name</th><th>Age</th></tr>';
+            employees.forEach(e => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${e.id}</td><td>${e.name}</td><td>${e.age}</td>`;
+                table.appendChild(row);
+            });
+        }
+
+        document.getElementById('addEmployeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const ageInput = document.getElementById('age').value;
+            const result = document.getElementById('result');
+            const age = parseInt(ageInput, 10);
+
+            if (enforceIntegrity) {
+                if (!isNaN(age) && age > 0 && Number.isInteger(age)) {
+                    employees.push({id: nextId++, name, age});
+                    result.innerHTML = '<span class="success">Employee added! Table updated.</span>';
+                } else {
+                    result.innerHTML = '<span class="error">Error: Invalid age (must be positive integer). Unchanged.</span>';
+                }
+            } else {
+                employees.push({id: nextId++, name, age: ageInput});
+                result.innerHTML = '<span class="error">Added without integrity: Bad data! Breaks reports.</span>';
+            }
+
+            renderTable();
+        });
+
+        document.getElementById('toggleIntegrity').addEventListener('click', function() {
+            enforceIntegrity = !enforceIntegrity;
+            this.textContent = enforceIntegrity ? 'Disable Integrity (for Demo)' : 'Enable Integrity';
+        });
+
+        renderTable();
+    </script>
+    
+    <div class="container">
+        <h3>Cases to Try:</h3>
+        <ul>
+            <li>Valid Age (e.g., 25) – Success.</li>
+            <li>Invalid Age (e.g., "A" or -5) – Error.</li>
+            <li>Disable and add invalid – See corruption.</li>
+        </ul>
+    </div>
+</body>
+</html>

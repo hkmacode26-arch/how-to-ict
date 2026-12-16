@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Computer Room Registration System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <h1>Computer Room Registration System</h1>
+
+    <form id="registrationForm" onsubmit="submitForm(event)">
+        <label for="studentName">Student Name:</label>
+        <input type="text" id="studentName" name="studentName" required>
+
+        <label for="studentID">Student ID:</label>
+        <input type="text" id="studentID" name="studentID" required>
+
+        <label for="roomNumber">Room Number:</label>
+        <input type="text" id="roomNumber" name="roomNumber" required>
+
+        <label for="registrationDate">Registration Date:</label>
+        <input type="text" id="registrationDate" name="registrationDate" required>
+
+        <label for="registrationTime">Registration Time:</label>
+        <input type="text" id="registrationTime" name="registrationTime" required>
+
+        <input type="submit" value="Register">
+    </form>
+
+    <table id="studentTable">
+        <caption>Registered Students</caption>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Room Number</th>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Table rows will be dynamically populated with registered student data -->
+        </tbody>
+    </table>
+
+    <script>
+        // Function to handle form submission
+        function submitForm(event) {
+            event.preventDefault();
+
+            // Get form values
+            const studentName = document.getElementById('studentName').value;
+            const studentID = document.getElementById('studentID').value;
+            const roomNumber = document.getElementById('roomNumber').value;
+            const registrationDate = document.getElementById('registrationDate').value;
+            const registrationTime = document.getElementById('registrationTime').value;
+
+            // Create a new row in the table with the form data
+            const tableBody = document.getElementById('studentTable').getElementsByTagName('tbody')[0];
+            const newRow = tableBody.insertRow();
+
+            newRow.innerHTML = `
+                <td>${studentName}</td>
+                <td>${studentID}</td>
+                <td>${roomNumber}</td>
+                <td>${registrationDate}</td>
+                <td>${registrationTime}</td>
+            `;
+
+            // Clear the form fields after submission
+            document.getElementById('registrationForm').reset();
+        }
+    </script>
+</body>
+</html>

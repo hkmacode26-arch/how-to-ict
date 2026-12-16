@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Essential Meta Tags for Mobile & Desktop Responsiveness -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 HKDSE ICT Paper 2A (Databases) — Interactive Exam & Revision Notes Guide</title>
+
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth custom scrollbar for code blocks */
+    pre::-webkit-scrollbar {
+      height: 7px;
+    }
+    pre::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Primary key underline styling in schemas */
+    .pk-underline {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP HERO HEADER -->
+  <header class="border-b border-slate-200 bg-gradient-to-r from-slate-950 via-indigo-950 to-teal-950 text-white shadow-md">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div>
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/30 px-3 py-1 text-xs font-semibold text-indigo-200 ring-1 ring-indigo-400/40">
+              <span>🗄️</span>
+              2026 HKDSE ICT Paper 2A (Databases) · Complete 30-Mark Analysis
+            </span>
+            <span class="rounded-full bg-teal-500/25 px-2.5 py-0.5 text-xs font-semibold text-teal-200 ring-1 ring-teal-400/40">
+              📚 Integrated M3B &amp; M3C Targeted Revision Notes
+            </span>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            HKDSE ICT Paper 2A — Question-Driven Study &amp; Revision Guide
+          </h1>
+          <p class="mt-1 text-sm text-indigo-200">
+            Step 1: Read Question &amp; Key Clue ➔ Step 2: Check Marking Scheme &amp; Reasoning ➔ Step 3: Click <strong class="text-teal-300">"📚 Revision Notes"</strong> to master the exact concepts tested!
+          </p>
+          <p id="hero-zh-subtitle" class="mt-1 hidden text-xs text-amber-200">
+            先審題睇線索 ➔ 對照官方評分準則與「點解咁寫」詳解 ➔ 點擊「📚 重點溫習筆記」即時抽取 M3B/M3C 相關課題精華溫書（唔使由頭溫一次）！
+          </p>
+        </div>
+
+        <!-- Self-Study Progress Tracker Card -->
+        <div id="progress-widget" class="rounded-2xl bg-white/10 p-4 backdrop-blur-sm ring-1 ring-white/15 lg:min-w-[300px]">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION & DUAL-LANGUAGE CONTROL BAR -->
+  <div class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <!-- Question Filter Tabs (Q1, Q2, Q3) -->
+        <div id="nav-tabs" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Utility Controls: Search, Expand Answers, Expand Notes, Global Show Chinese -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Search Bar -->
+          <div class="relative flex-1 sm:w-52 sm:flex-initial">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path stroke-linecap="round" d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search SQL / ER / 3NF / Integrity..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <!-- Dynamic Action Controls Container -->
+          <div id="toolbar-controls" class="flex flex-wrap items-center gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Rendered dynamically by JavaScript -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    <p>2026 HKDSE ICT Paper 2A (Databases) Interactive Exam &amp; Revision Guide · Based on Official HKEAA Marking Scheme &amp; M3B / M3C Database Notes</p>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- COMPLETE PAPER 2A DATA, VISUAL DIAGRAMS & TARGETED REVISION NOTES      -->
+  <!-- ====================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. HTML ESCAPING HELPER
+    // ========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ========================================================================
+    // 2. SVG & VISUAL DIAGRAM HELPERS FOR PAPER 2A (ER DIAGRAMS & SCHEMAS)
+    // ========================================================================
+    function getQ2aPartialErSvg() {
+      return `
+        <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+          <div class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Partial ER Diagram Given in Question Paper:</div>
+          <svg viewBox="0 0 680 120" class="w-full max-w-2xl mx-auto h-auto">
+            <!-- Lines -->
+            <line x1="80" y1="80" x2="80" y2="35" stroke="#334155" stroke-width="2"/>
+            <line x1="80" y1="35" x2="170" y2="35" stroke="#334155" stroke-width="2"/>
+            <line x1="270" y1="35" x2="360" y2="35" stroke="#334155" stroke-width="2"/>
+            <line x1="360" y1="35" x2="360" y2="80" stroke="#334155" stroke-width="2"/>
+            <line x1="415" y1="95" x2="465" y2="95" stroke="#334155" stroke-width="2"/>
+            <line x1="555" y1="95" x2="590" y2="95" stroke="#334155" stroke-width="2"/>
+            <!-- Entities -->
+            <rect x="30" y="75" width="100" height="36" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <text x="80" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Songs</text>
+
+            <rect x="305" y="75" width="110" height="36" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <text x="360" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Musicians</text>
+
+            <rect x="590" y="75" width="80" height="36" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <text x="630" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Members</text>
+
+            <!-- Diamonds -->
+            <polygon points="220,12 270,35 220,58 170,35" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+            <text x="220" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">upload</text>
+
+            <polygon points="510,72 555,95 510,118 465,95" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+            <text x="510" y="100" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">follow</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function getQ2aSolutionErSvg() {
+      return `
+        <div class="mt-3 rounded-xl border-2 border-emerald-200 bg-white p-4">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Official 2026 HKEAA Completed ER Diagram (5 Marks)</span>
+            <span class="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">Symbols: | = Mandatory, O = Optional</span>
+          </div>
+          <svg viewBox="0 0 720 210" class="w-full max-w-2xl mx-auto h-auto">
+            <!-- TOP PATH: upload (M - 1) -->
+            <line x1="75" y1="88" x2="75" y2="42" stroke="#0f172a" stroke-width="2"/>
+            <line x1="75" y1="42" x2="175" y2="42" stroke="#0f172a" stroke-width="2"/>
+            <line x1="275" y1="42" x2="375" y2="42" stroke="#0f172a" stroke-width="2"/>
+            <line x1="375" y1="42" x2="375" y2="88" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- upload Optional O (or |) on Songs side -->
+            <circle cx="145" cy="42" r="7" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+            <text x="145" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">M</text>
+            <text x="115" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">(O or |)</text>
+
+            <!-- upload Mandatory | on Musicians side -->
+            <line x1="305" y1="31" x2="305" y2="53" stroke="#059669" stroke-width="2.5"/>
+            <text x="305" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">1</text>
+
+            <!-- upload diamond -->
+            <polygon points="225,16 275,42 225,68 175,42" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+            <text x="225" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#064e3b">upload</text>
+
+            <!-- BOTTOM PATH: sing (M - N) -->
+            <line x1="75" y1="126" x2="75" y2="172" stroke="#0f172a" stroke-width="2"/>
+            <line x1="75" y1="172" x2="175" y2="172" stroke="#0f172a" stroke-width="2"/>
+            <line x1="275" y1="172" x2="375" y2="172" stroke="#0f172a" stroke-width="2"/>
+            <line x1="375" y1="172" x2="375" y2="126" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- sing Optional O (or |) on Songs side -->
+            <circle cx="145" cy="172" r="7" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="145" y="157" text-anchor="middle" font-size="13" font-weight="800" fill="#2563eb">M</text>
+            <text x="115" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">(O or |)</text>
+
+            <!-- sing Mandatory | on Musicians side -->
+            <line x1="305" y1="161" x2="305" y2="183" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="305" y="155" text-anchor="middle" font-size="13" font-weight="800" fill="#2563eb">N</text>
+
+            <!-- sing diamond -->
+            <polygon points="225,146 275,172 225,198 175,172" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="225" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">sing</text>
+
+            <!-- RIGHT PATH: follow (M - N, both Optional O) -->
+            <line x1="430" y1="107" x2="485" y2="107" stroke="#0f172a" stroke-width="2"/>
+            <line x1="575" y1="107" x2="625" y2="107" stroke="#0f172a" stroke-width="2"/>
+
+            <circle cx="462" cy="107" r="7" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+            <text x="462" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="#d97706">M</text>
+
+            <circle cx="598" cy="107" r="7" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+            <text x="598" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="#d97706">N</text>
+
+            <polygon points="530,82 575,107 530,132 485,107" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+            <text x="530" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">follow</text>
+
+            <!-- ENTITIES -->
+            <rect x="25" y="88" width="100" height="38" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="75" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Songs</text>
+
+            <rect x="320" y="88" width="110" height="38" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="375" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Musicians</text>
+
+            <rect x="625" y="88" width="85" height="38" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="667" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Members</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // 3. COMPLETE 2026 HKDSE ICT PAPER 2A DATASET + TARGETED M3B/M3C NOTES
+    // ========================================================================
+    const PAPER_2A_QUESTIONS = [
+      // ======================================================================
+      // QUESTION 1: KEYS & DATA INTEGRITY (6 MARKS)
+      // ======================================================================
+      {
+        id: '2A-Q1',
+        qFilter: 'Q1',
+        qNum: '2A Q1',
+        title: 'Composite Primary Key Limitations & Database Integrity (Referential & Domain)',
+        titleZh: '複合主鍵限制與資料庫完整性（參照完整性及域完整性）',
+        topic: 'Relational Model, Keys & Data Integrity',
+        totalMarks: 6,
+        scenarioEn: 'A school uses the database tables STUD, CLUB and MSHIP to store information on students, clubs and membership respectively:',
+        scenarioZh: '某校使用資料庫表 STUD、CLUB 及 MSHIP 分別儲存學生、學會及會籍資料：',
+        schemaTables: [
+          {
+            tableName: 'STUD (Students)',
+            headers: ['Field name', 'Data type', 'Description', 'Example'],
+            rows: [
+              ['SID', 'Numeric', 'Student number', '20251234'],
+              ['SNAME', 'Character', 'Student name', 'Chan Tai Man']
+            ]
+          },
+          {
+            tableName: 'CLUB (Clubs)',
+            headers: ['Field name', 'Data type', 'Description', 'Example'],
+            rows: [
+              ['CID', 'Numeric', 'Identity code of club', '10'],
+              ['CNAME', 'Character', 'Club name', 'Swimming club']
+            ]
+          },
+          {
+            tableName: 'MSHIP (Membership)',
+            headers: ['Field name', 'Data type', 'Description', 'Example'],
+            rows: [
+              ['SID', 'Numeric', 'Student number', '20251234'],
+              ['CID', 'Numeric', 'Identity code of club', '10'],
+              ['MYEAR', 'Numeric', 'Membership year', '2024']
+            ]
+          }
+        ],
+        subQuestions: [
+          {
+            subId: '2A-Q1a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'For each of the following primary keys of MSHIP, state the limitation on the database.\n• Given Example: Primary key `SID + MYEAR` ➔ Limitation: Students cannot join more than one club per year.\n• (a1) Primary key: `SID + CID`\n• (a2) Primary key: `CID + MYEAR`',
+            promptZh: '就以下每個 MSHIP 的主鍵設定，指出其對資料庫造成的限制。\n• 題目例子：主鍵 `SID + MYEAR` ➔ 限制：學生每年不能參加多於一個學會。\n• (a1) 主鍵：`SID + CID`\n• (a2) 主鍵：`CID + MYEAR`',
+            clueEn: 'A composite primary key forces that combination of attributes to be UNIQUE across all rows! Look at the attribute LEFT OUT of the primary key—it can only appear ONCE per unique key pair:\n• In `SID + CID` (`MYEAR` is left out): Can the same student join the same club again in another year?\n• In `CID + MYEAR` (`SID` is left out): How many students can join a given club in a given year?',
+            clueZh: '複合主鍵規定該欄位組合在全表中不可重複！睇下邊個欄位「冇被納入主鍵」，該欄位在同一個主鍵組合下就只能出現一次：\n• `SID + CID`（欠 `MYEAR`）：同一個學生可唔可以喺第二年再參加同一個學會？\n• `CID + MYEAR`（欠 `SID`）：同一個學會喺同一年內最多可以收幾多個學生？',
+            modelAnswer: '(a1) Students cannot join the same club for more than one year.\n(a2) Each club can only accept one student per year.',
+            markBreakdownEn: [
+              '① (a1) Accurately states that a student cannot join the same club in different/multiple years (1 mark)',
+              '② (a2) Accurately states that each club can only have/accept ONE student member per year (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (a1) 清楚指出學生不能在多於一個年度參加同一個學會（1 分）',
+              '② (a2) 清楚指出每個學會每年只能招收一名學生（1 分）'
+            ],
+            whyEn: '• Look at how the given example is phrased: when `PK = SID + MYEAR`, each `(Student, Year)` pair appears at most once, so a student is restricted to 1 `CID` (one club) per year.\n• By the exact same logic, when `PK = SID + CID`, each `(Student, Club)` pair can appear in `MSHIP` only once—if Chan Tai Man joins Swimming Club in 2024 `(20251234, 10, 2024)`, inserting `(20251234, 10, 2025)` is rejected as a duplicate primary key! Thus students cannot join the same club for more than one year.\n• When `PK = CID + MYEAR`, each `(Club, Year)` pair can appear only once—once `(10, 2024)` is used by one student, no other student can join Club 10 in 2024! Wait—what should the TRUE primary key of `MSHIP` be in real life? All three attributes combined: `SID + CID + MYEAR`!',
+            whyZh: '• 仿照題目例子句式：主鍵組合不可重複。當 `PK = SID + CID` 時，同一對 `(學生, 學會)` 只能出現一列，即該學生往後年份不能再次參加同一學會。\n• 當 `PK = CID + MYEAR` 時，同一對 `(學會, 年份)` 只能出現一列，即每個學會每年竟然只能收 1 個會員！（現實中 `MSHIP` 的正確主鍵應為三個欄位合組：`SID + CID + MYEAR`）。',
+            trapEn: 'HKEAA Briefing Report noted candidates struggled to write clear descriptive sentences—for example, writing "The same club can only exist once per year" for (a2) without mentioning that it restricts each club to *one student* per year (0 marks!).',
+            trapZh: '考評局簡報指出不少考生表達含糊，例如 (a2) 寫成「同一學會每年只可存在一個」，漏講關鍵字眼「只能有一名學生參加」，導致失分！',
+            revisionNote: {
+              btnLabelEn: 'Keys & Composite PK Rules',
+              btnLabelZh: '主鍵與複合主鍵精讀',
+              refSource: 'Teacher Notes Ref: M3B(01) Relational Database Model — Section 2 (Keys) & Section 4a (Key Constraint)',
+              titleEn: 'Relational Keys: Candidate, Primary, Composite & Foreign Keys',
+              titleZh: '關聯式資料庫鍵 (Keys)：候選鍵、主鍵、複合鍵與外鍵核心重點',
+              mustUnderstandEn: [
+                '• Key Constraint: All tuples (rows) in a relation must be distinct. No two rows can share the exact same key value(s).',
+                '• Candidate Key: Minimal set of attribute(s) that uniquely identifies every tuple (no duplicate tuples, and no proper subset can uniquely identify rows).',
+                '• Primary Key (PK): Chosen from one of the candidate keys to uniquely identify a row. Must NEVER be NULL (Entity Integrity) and should be immutable (unchanging) to prevent orphan records.',
+                '• Compound / Composite / Concatenated Key: A key consisting of 2 or more attributes combined (e.g., `SID + CID + MYEAR`). Uniqueness applies to the COMBINATION as a whole, while individual columns may repeat!',
+                '• Foreign Key (FK): Attribute(s) in one table referencing the Primary Key of another table to link relations together.'
+              ],
+              mustUnderstandZh: [
+                '• 鍵約束 (Key Constraint)：資料表內每一列記錄必須唯一，主鍵值絕不可重複。',
+                '• 候選鍵 (Candidate Key)：能唯一識別每筆記錄的「最少欄位組合」（不可含有多餘欄位）。',
+                '• 主鍵 (Primary Key)：從候選鍵中選出一個作為唯一識別碼，不可為 NULL（實體完整性），且數值應保持不變以免產生孤兒記錄 (Orphan records)。',
+                '• 複合鍵 (Compound / Composite Key)：由兩個或以上欄位組成的主鍵。單一欄位可以重複，但「整個組合」不可重複！',
+                '• 外鍵 (Foreign Key)：參照另一表主鍵的欄位，用以建立資料表之間的關聯。'
+              ],
+              cheatSheetCode: `/* Exam Formula for "State the limitation of Composite PK (A + B)" when table has (A, B, C): */
+Rule: Since (A + B) must be unique, each (A, B) pair can only map to ONE value of C!
+• PK = (SID + MYEAR) -> Each student in each year can join at most ONE club (CID).
+• PK = (SID + CID)   -> Each student in each club can join in at most ONE year (MYEAR).
+• PK = (CID + MYEAR) -> Each club in each year can accept at most ONE student (SID).`,
+              takeawayEn: 'Exam Tip: Whenever DSE asks for the limitation of an incomplete composite key, identify the missing attribute X and write: "Each [PK attributes] can only have ONE [missing attribute X]."',
+              takeawayZh: '考試萬能句式：見到主鍵漏咗某欄位 X，即答：「每一組 [主鍵欄位] 只能對應一個 [漏咗嘅欄位 X]」！'
+            }
+          },
+          {
+            subId: '2A-Q1bi',
+            part: '(b)(i)',
+            marks: 2,
+            promptEn: 'For the following situation, give the integrity problem and propose a solution:\n(i) A new club is just established and a student joins it. A record is first inserted into `MSHIP` and then another record is inserted into `CLUB`.',
+            promptZh: '就以下情況，指出完整性問題並提出解決方法：\n(i) 一個新學會剛成立並有學生加入。系統先將一筆記錄插入 `MSHIP`，然後再將另一筆記錄插入 `CLUB`。',
+            clueEn: '`MSHIP.CID` is a Foreign Key referencing parent table `CLUB.CID`. If you insert into the child table (`MSHIP`) BEFORE the parent club exists in `CLUB`, which of the 3 database integrities (Entity, Referential, Domain) is broken?',
+            clueZh: '`MSHIP.CID` 是參照父表 `CLUB.CID` 的外鍵 (Foreign Key)。父表未有該學會就先插子表 `MSHIP`，違反咗邊種完整性（Entity / Referential / Domain）？點樣調轉次序解決？',
+            modelAnswer: '• Integrity Problem: Referential integrity problem (After inserting the first record, foreign key CID in MSHIP cannot reference any existing CID in parent table CLUB).\n• Solution: The order of the two record insertions should be reversed (insert into CLUB first, then insert into MSHIP).',
+            markBreakdownEn: [
+              '① Identify Referential integrity problem / state that `CID` in `MSHIP` cannot reference `CLUB` (1 mark)',
+              '② Propose reversing the order of the two record insertions (insert into `CLUB` first, then `MSHIP`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 指出參照完整性問題 (Referential integrity problem) / `MSHIP` 的 `CID` 找不到對應 `CLUB` 記錄（1 分）',
+              '② 建議對調兩筆記錄的插入次序（先插入 `CLUB`，後插入 `MSHIP`）（1 分）'
+            ],
+            whyEn: 'In this relational schema, `CLUB` is the parent table (`CID` is PK) and `MSHIP` is the child/junction table (`CID` is FK referencing `CLUB.CID`). Referential integrity demands that every foreign key value in `MSHIP` must match an existing primary key value in `CLUB` at all times. Inserting into `MSHIP` first creates a dangling reference to a non-existent club, so `CLUB` must be populated before `MSHIP`.',
+            whyZh: '`CLUB` 是父表（`CID` 為主鍵），`MSHIP` 是子表（`CID` 為外鍵參照 `CLUB.CID`）。參照完整性規定外鍵的數值必須在父表主鍵中已經存在，因此必須先在 `CLUB` 建立新學會記錄，然後才可在 `MSHIP` 插入會籍記錄。',
+            trapEn: 'Make sure you answer BOTH parts of the prompt: (1) name the exact integrity ("Referential integrity") AND (2) propose the concrete fix ("reverse the insertion order"). Missing either half loses 1 mark.',
+            trapZh: '記住題目有兩問：(1) 指出完整性名稱（Referential integrity 參照完整性）及 (2) 提出解決方案（對調插入次序），漏答任何一邊都會扣 1 分。',
+            revisionNote: {
+              btnLabelEn: 'Referential Integrity Rules',
+              btnLabelZh: '參照完整性三大規則',
+              refSource: 'Teacher Notes Ref: Data Integrity.docx (Referential Integrity) & M3B(01) Section 4d',
+              titleEn: 'Referential Integrity — Foreign Key vs Primary Key Consistency',
+              titleZh: '參照完整性 (Referential Integrity) — 父表主鍵與子表外鍵的一致性',
+              mustUnderstandEn: [
+                '• Definition: Referential integrity preserves defined relationships between related tables, ensuring every non-null Foreign Key (FK) value in a child table matches an existing Primary Key (PK) value in the parent table.',
+                '• 3 Actions Blocked by RDBMS under Referential Integrity:',
+                '  1. INSERT / UPDATE Child Table: Cannot add or change a child row (`MSHIP`) if there is NO associated parent row in the primary table (`CLUB`). ➔ Solution: Insert parent row first!',
+                '  2. UPDATE Parent PK: Cannot change a PK value in the parent table (`CLUB.CID`) if it would leave orphaned rows in the child table (`MSHIP`). ➔ Solution: `ON UPDATE CASCADE` or keep PK immutable.',
+                '  3. DELETE Parent Row: Cannot delete a parent row (`CLUB`) while matching child rows still exist in `MSHIP`. ➔ Solution: Delete child rows in `MSHIP` first (or configure `ON DELETE CASCADE`).'
+              ],
+              mustUnderstandZh: [
+                '• 定義：確保相關資料表之間鍵值一致——子表中的每一個外鍵 (FK) 值，必須對應父表中已存在的主鍵 (PK) 值（不可指向不存在的記錄）。',
+                '• RDBMS 強制執行參照完整性時會阻止的 3 大違規操作：',
+                '  1. 新增/修改子表：父表未有對應主鍵時，禁止先插入子表記錄 ➔ 解決：先插父表 (`CLUB`)，後插子表 (`MSHIP`)！',
+                '  2. 修改父表主鍵：禁止更改父表 PK 導致子表變成孤兒記錄 (Orphaned rows)。',
+                '  3. 刪除父表記錄：若子表仍有相關記錄，禁止直接刪除父表記錄 ➔ 解決：先刪子表相關記錄，再刪父表（或設 `ON DELETE CASCADE`）。'
+              ],
+              cheatSheetCode: `-- Defining Foreign Key in SQL (M3B Note 02, Page 2):
+CREATE TABLE MSHIP (
+    SID    NUMERIC REFERENCES STUD(SID),           -- Method 1: Inline REFERENCES
+    CID    NUMERIC,
+    MYEAR  NUMERIC,
+    PRIMARY KEY (SID, CID, MYEAR),
+    FOREIGN KEY (CID) REFERENCES CLUB(CID)         -- Method 2: Table-level FOREIGN KEY
+);`,
+              takeawayEn: 'Exam Tip: Insert order is ALWAYS Parent Table first ➔ Child Table second. Delete order is ALWAYS Child Table first ➔ Parent Table second!',
+              takeawayZh: '口訣：「新增」必先父後子（先 CLUB 後 MSHIP）；「刪除」必先子後父（先刪 MSHIP 後刪 CLUB）！'
+            }
+          },
+          {
+            subId: '2A-Q1bii',
+            part: '(b)(ii)',
+            marks: 2,
+            promptEn: "For the following situation, give the integrity problem and propose a solution:\n(ii) Chan Tai Man joins the swimming club for a two-year membership. The following SQL statement is used to insert a record:\nINSERT INTO MSHIP (SID, CID, MYEAR) VALUES (20251234, 10, '2025-2026')",
+            promptZh: "就以下情況，指出完整性問題並提出解決方法：\n(ii) 陳大文參加游泳學會兩年會籍，並使用以下 SQL 語句插入記錄：\nINSERT INTO MSHIP (SID, CID, MYEAR) VALUES (20251234, 10, '2025-2026')",
+            clueEn: "Check the schema table for `MYEAR`: its Data Type is `Numeric` (e.g., `2024`)! Inserting a character string range `'2025-2026'` violates which integrity rule? And how do you store BOTH years (2025 and 2026) properly?",
+            clueZh: "查閱題目表結構：`MYEAR` 的資料類型是 `Numeric`（數值，例如 `2024`）！插入字串 `'2025-2026'` 違反咗邊種完整性？要完整記錄「兩年會籍（2025 及 2026）」應該點插？",
+            modelAnswer: "• Integrity Problem: Domain integrity problem (The data type of MYEAR is Numeric, so the string value '2025-2026' does not match the data type / is not an atomic numeric year).\n• Solution: Two separate records should be inserted instead (one with MYEAR = 2025 and another with MYEAR = 2026).",
+            markBreakdownEn: [
+              '① Identify Domain integrity problem / state that the data type of `MYEAR` does not match (1 mark)',
+              '② Propose inserting two separate records instead (for `2025` and `2026`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 指出域完整性問題 (Domain integrity problem) / `MYEAR` 的資料類型不符（1 分）',
+              '② 建議分開插入兩筆獨立記錄（分別儲存 `2025` 及 `2026`）（1 分）'
+            ],
+            whyEn: "1. Why Domain Integrity? Domain integrity requires every entry in a column to be an atomic value matching that column's defined data type, format, and range. Since `MYEAR` is defined as `Numeric`, passing a quoted text range `'2025-2026'` violates domain integrity.\n2. Why TWO separate records? The scenario explicitly specifies a **two-year membership** (2025 and 2026). Simply changing `'2025-2026'` to `2025` only records a one-year membership! You must execute two insertions: `(20251234, 10, 2025)` and `(20251234, 10, 2026)`.",
+            whyZh: "1. 點解係域完整性 (Domain Integrity)？因為 `MYEAR` 定義為 `Numeric`（數值域），而 `'2025-2026'` 係字串且非單一原子數值，違反了該欄位的資料類型與定義域。\n2. 點解要插兩筆記錄？題目講明係「兩年會籍 (two-year membership)」，若只改為 `2025` 就少咗 2026 年會籍！必須分拆插入 `2025` 及 `2026` 兩筆記錄。",
+            trapEn: 'HKEAA Briefing highlighted TWO traps here: (1) Many candidates confused Domain integrity with Entity integrity! (2) Even Level 5 Exemplar 1 lost 1 mark by writing "Change the value of MYEAR to 2025" instead of inserting TWO separate records!',
+            trapZh: '🔥 考評局簡報點名兩大失分位：(1) 混淆 Domain integrity（域完整性）與 Entity integrity（實體完整性）；(2) 連 Level 5 示例一都只寫「改為 2025」而忘記題目係兩年會籍要插兩筆記錄，痛失 1 分！',
+            revisionNote: {
+              btnLabelEn: 'All 4 Data Integrities Compared',
+              btnLabelZh: '四大數據完整性終極對照表',
+              refSource: 'Teacher Notes Ref: Data Integrity.docx & M3B(01) Section 4 (Constraints) + M3B(02) INSERT',
+              titleEn: 'Mastering the 4 Categories of Data Integrity in HKDSE',
+              titleZh: 'DSE 必考四大數據完整性 (Data Integrity) 分辨指南',
+              mustUnderstandEn: [
+                '1. Entity Integrity (實體完整性) ➔ Targets PRIMARY KEY: Every table must have a PK, and no PK attribute can be NULL or duplicated.',
+                '2. Domain Integrity (域完整性) ➔ Targets SINGLE COLUMN VALUES: Enforces valid data type (e.g., Numeric vs Character), field length, format, `NOT NULL`, `CHECK` range (e.g., `REV` between 1 and 5), and atomic values.',
+                '3. Referential Integrity (參照完整性) ➔ Targets FOREIGN KEY <-> PRIMARY KEY across tables: Prevents unmatched FK values or orphan records when inserting, updating, or deleting.',
+                '4. User-Defined Integrity (用戶定義完整性) ➔ Targets specific custom business rules (e.g., triggers/procedures like "a student can join at most 3 clubs").'
+              ],
+              mustUnderstandZh: [
+                '1. Entity Integrity（實體完整性）➔ 針對【主鍵 PK】：主鍵不可為 NULL，亦不可重複。',
+                '2. Domain Integrity（域完整性）➔ 針對【單一欄位的數值】：確保符合資料類型（如 Numeric 唔入得文字）、長度、格式、範圍 (`CHECK 1..5`) 及原子性。',
+                '3. Referential Integrity（參照完整性）➔ 針對【跨表外鍵 FK 對主鍵 PK】：防止子表外鍵指向父表不存在的主鍵。',
+                '4. User-Defined Integrity（用戶定義完整性）➔ 針對其他特定商業規則。'
+              ],
+              cheatSheetCode: `-- Correct SQL INSERT Syntax for Two-Year Membership (M3B Note 02, Page 2):
+INSERT INTO MSHIP (SID, CID, MYEAR) VALUES (20251234, 10, 2025);
+INSERT INTO MSHIP (SID, CID, MYEAR) VALUES (20251234, 10, 2026);
+-- Notice: Numeric values (20251234, 10, 2025) have NO single quotes!`,
+              takeawayEn: '3-Second Exam Classifier: Broken PK (NULL/duplicate)? ➔ Entity. Wrong data type/range in a column? ➔ Domain. Broken FK between two tables? ➔ Referential!',
+              takeawayZh: '三秒秒殺口訣：PK 空值/重複 ➔ Entity；欄位入錯類型/超出範圍 ➔ Domain；兩張表 FK 對唔上 PK ➔ Referential！'
+            }
+          }
+        ]
+      },
+
+      // ======================================================================
+      // QUESTION 2: ER DIAGRAM & NORMALISATION 1NF-3NF (10 MARKS)
+      // ======================================================================
+      {
+        id: '2A-Q2',
+        qFilter: 'Q2',
+        qNum: '2A Q2',
+        title: 'Entity-Relationship (ER) Diagram & Database Normalisation (3NF vs 1NF Designs)',
+        titleZh: '實體關係圖 (ER Diagram) 與資料庫正規化（3NF 設計及反正規化查詢比較）',
+        topic: 'ER Modeling & Normalisation (1NF–3NF)',
+        totalMarks: 10,
+        scenarioEn: 'Question 2 assesses conceptual database modelling (completing an ER diagram with cardinality and mandatory/optional participation symbols) and logical schema design (converting an unnormalised Staff-Project table into 3NF vs evaluating alternative multi-valued designs).',
+        scenarioZh: '第 2 題考核概念資料庫建模（繪畫 ER 圖的基數與強制/可選參與符號）及邏輯結構設計（將員工與項目表正規化至 3NF，並比較兩種非 1NF 替代設計的查詢效率）。',
+        subQuestions: [
+          {
+            subId: '2A-Q2a',
+            part: '(a)',
+            marks: 5,
+            customPromptHtml: getQ2aPartialErSvg(),
+            customAnswerHtml: getQ2aSolutionErSvg(),
+            promptEn: 'A digital music web site develops a database to store information on members, musicians and songs. Musicians can upload their songs to the web site and members can follow their favourite musicians. Each song is uploaded by a musician and is sung by one or more musicians.\nComplete the ER diagram for the database (referring to the partial ER diagram below). It is not necessary to draw attributes.',
+            promptZh: '某數碼音樂網站建立資料庫儲存會員 (Members)、音樂人 (Musicians) 及歌曲 (Songs) 的資料。音樂人可上載歌曲到網站，會員可追蹤喜愛的音樂人。每首歌曲均由一名音樂人上載，並由一名或多名音樂人演唱。\n根據下方部分 ER 圖完成整個資料庫的 ER 圖（毋須繪畫屬性）。',
+            clueEn: 'Check all 4 things required in an HKEAA ER Diagram (refer to Page 18 of Question Paper for symbols):\n1. Missing Relationship Diamond: Besides `upload` and `follow`, songs are **sung** by musicians! Add `<sing>` between `Songs` and `Musicians`!\n2. Cardinality (`1:1`, `1:M`, `M:N`): One musician uploads `M` songs, each song uploaded by `1` musician (`M - 1`). How about `sing` (`M - N`) and `follow` (`M - N`)?\n3. Mandatory (`|`) vs Optional (`O`) Participation: "Each song IS uploaded by a musician" & "IS sung by one or more musicians" -> every Song MUST have an uploader (`|` on Musicians) and singer (`|` on Musicians)! Can a member follow 0 musicians or a musician have 0 followers (`O` on both sides of `follow`)?',
+            clueZh: '檢查 DSE ER 圖四大得分要素（試卷末頁附有符號表）：\n1. 補回缺失關係菱形：題目講明歌曲「由一名或多名音樂人演唱」，必須在 `Songs` 與 `Musicians` 之間加畫 `<sing>` 菱形！\n2. 基數 (Cardinality)：`upload` 係 `M 對 1`（一首歌由 1 人上載，1 人可上載多首）；`sing` 係 `M 對 N`；`follow` 係 `M 對 N`。\n3. 強制 (`|`) vs 可選 (`O`) 參與符號：每首歌「必定」有上載者及演唱者（`Musicians` 側畫直線 `|`）；而會員可追蹤 0 人、音樂人亦可暫無粉絲（`follow` 兩側皆畫圓圈 `O`）！',
+            modelAnswer: "1. Add relationship diamond 'sing' connecting Songs and Musicians.\n2. upload: Cardinality M (Songs) to 1 (Musicians); Participation O (or |) on Songs side, | (Mandatory) on Musicians side.\n3. sing:   Cardinality M (Songs) to N (Musicians); Participation O (or |) on Songs side, | (Mandatory) on Musicians side.\n4. follow: Cardinality M (Musicians) to N (Members); Participation O (Optional) on both sides.",
+            markBreakdownEn: [
+              'Any 5 out of 6 marking checkpoints for full 5 marks:',
+              "① Adding the `'sing'` relationship diamond between `Songs` and `Musicians` (1 mark)",
+              '② `upload` cardinality: `M` (Songs) to `1` (Musicians) (1 mark)',
+              '③ `upload` participation: `O` (or `|`) on Songs side AND `|` (Mandatory) on Musicians side (1 mark)',
+              '④ `sing` cardinality: `M` (Songs) to `N` (Musicians) (1 mark)',
+              '⑤ `sing` participation: `O` (or `|`) on Songs side AND `|` (Mandatory) on Musicians side (1 mark)',
+              '⑥ `follow` cardinality & optionality: `M` to `N` (with `O` on both sides) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '6 個得分點中命中任意 5 點即獲滿分 5 分：',
+              '① 新增連接 `Songs` 與 `Musicians` 的 `sing` 菱形關係（1 分）',
+              '② `upload` 基數：`Songs` 為 `M`，`Musicians` 為 `1`（1 分）',
+              '③ `upload` 參與約束：`Songs` 側為 `O`（或 `|`），`Musicians` 側為 `|`（1 分）',
+              '④ `sing` 基數：`M` 對 `N`（1 分）',
+              '⑤ `sing` 參與約束：`Songs` 側為 `O`（或 `|`），`Musicians` 側為 `|`（1 分）',
+              '⑥ `follow` 基數及參與約束：`M` 對 `N`（兩側均為 `O`）（1 分）'
+            ],
+            whyEn: '• Why `upload` is `M : 1`? "Musicians can upload their songs... Each song is uploaded by **a** musician" -> 1 musician uploads many (`M`) songs, while 1 song has exactly `1` uploader (`| 1` on `Musicians` side because a song in the website cannot exist without its uploader).\n• Why add `sing` as `M : N`? "...and is sung by **one or more** musicians" -> A song can be a duet/group track sung by multiple (`N`) musicians (`| N` on `Musicians` side because "one or more" means at least 1, Mandatory!), and a musician can sing multiple (`M`) songs.\n• Why `follow` has `O` on both sides? "Members **can** follow their favourite musicians" -> following is optional (`0` or many in both directions).',
+            whyZh: '• `upload` 為何是 `M : 1`？題目寫明「Each song is uploaded by **a** musician（每首歌由一名音樂人上載）」，故 `Musicians` 側必為 `1` 且強制存在 `|`。\n• 為何要加 `sing` 且是 `M : N`？題目寫「sung by **one or more** musicians（由一名或多名音樂人演唱）」，「上載」與「合唱/演唱」是兩個獨立關係！因「至少一名」故 `Musicians` 側為強制 `|`。\n• `follow`：題目用字為「can follow（可以追蹤）」，新會員可未追蹤任何人，新音樂人亦可暫無粉絲，故兩端均為 Optional `O`。',
+            trapEn: 'HKEAA Briefing showed scripts losing heavy marks for: (1) forgetting to draw the `<sing>` relationship altogether, (2) marking `upload` as `M : N` instead of `M : 1`, and (3) omitting `|` and `O` participation symbols completely (even though they are printed in the symbol legend on Page 18 of the paper!).',
+            trapZh: '考評局簡報展示常見失分：(1) 完全漏畫 `<sing>` 關係；(2) 將 `upload` 誤畫成 `M : N`（睇漏 a musician）；(3) 忘記畫 `|` 及 `O` 參與度符號！',
+            revisionNote: {
+              btnLabelEn: 'ER Diagram Rules & Symbols',
+              btnLabelZh: 'ER 圖繪畫規則與符號精讀',
+              refSource: 'Teacher Notes Ref: M3C(02) Entity-Relationship Modeling (Pages 1–3) & Paper 2 Page 18 Legend',
+              titleEn: 'Entity-Relationship (ER) Modeling — Complete HKDSE Visual Guide',
+              titleZh: 'ER 圖 (Entity-Relationship Diagram) 必背符號與判斷法則',
+              mustUnderstandEn: [
+                '• Entities (Rectangles) = Nouns (e.g., `Songs`, `Musicians`, `Members`). Do NOT use specific data instances (like "Pop Song") as entity names.',
+                '• Relationships (Diamonds) = Verbs (e.g., `upload`, `sing`, `follow`). Avoid vague verbs like `is_related_to`. Yes, TWO entities can have MULTIPLE distinct relationships between them (like `upload` AND `sing`)!',
+                '• Connectivity / Cardinality: `1 : 1` (Student <-> Locker), `1 : M` (Uploader <-> Songs), `M : N` (Musicians <-> Songs sung; in physical tables, an `M:N` relationship always requires an associative/junction table!).',
+                '• How to Place Mandatory (`|`) vs Optional (`O`) (Look-Across Rule):',
+                '  - Ask from Entity A looking across the diamond to Entity B: "Must every A be linked to at least one B?"',
+                '  - Key words `"must"`, `"each ... by a"`, `"one or more / at least one"` ➔ Place Mandatory `|` next to target Entity B!',
+                '  - Key words `"can"`, `"may"`, `"some"` (zero is possible) ➔ Place Optional `O` next to target Entity B!'
+              ],
+              mustUnderstandZh: [
+                '• 實體 Entity（長方形）= 名詞；關係 Relationship（菱形）= 動詞（切忌用 `related_to` 等空泛字眼）。兩個實體之間可以同時存在多於一個關係（如 `upload` 與 `sing`）！',
+                '• 三種基數 (Cardinality)：`1 : 1`、`1 : M`、`M : N`（在轉化為真實資料表時，`M : N` 必須拆出中間關聯表 Associative Table！）。',
+                '• 強制 (`|`) 與可選 (`O`) 擺位口訣（跨菱形望過去 Look-Across）：',
+                '  - 由左邊 `Songs` 跨過菱形望向右邊 `Musicians`：「每一首歌係咪必定要有至少 1 個音樂人上載/演唱？」係（"by a" / "one or more"）➔ 喺右邊 `Musicians` 門前畫直線 `|`！',
+                '  - 見到 `"can"` / `"may"`（可以係 0 個）➔ 喺目標實體門前畫圓圈 `O`！'
+              ],
+              cheatSheetCode: `HKEAA Official ER Symbol Checklist (Always check all 4 before moving on!):
+[1] Rectangles for Entities          [3] Cardinality labels (1-1, 1-M, M-N) on BOTH sides
+[2] Diamonds for ALL Verb Relations  [4] Participation symbols ( | or O ) on BOTH sides!`,
+              takeawayEn: 'Exam Tip: Turn to the last page of Paper 2 during the exam! HKEAA prints the ER symbol table there—use it as a checklist so you NEVER forget `|` and `O`!',
+              takeawayZh: '考場貼士：Paper 2 最後一頁印有官方 ER 圖符號表，畫完圖必定要對住最後一頁檢查有冇漏寫 `1/M/N` 同埋 `| / O`！'
+            }
+          },
+          {
+            subId: '2A-Q2bi',
+            part: '(b)(i)',
+            marks: 2,
+            promptEn: 'A company uses a single table `RAW_TABLE(SID, SNAME, PC, PNAME)` to store staff and projects. A project involves several staff members while a staff member may work on several projects:\n• `SID`: Staff number (e.g., `S35`, `S11`)\n• `SNAME`: Staff name (e.g., `Tom Li`, `May Wong` — repeated on every project row!)\n• `PC`: Project code (e.g., `P3`, `P2`, `P12`)\n• `PNAME`: Project name (e.g., `CMS`, `OSM` — repeated on every staff row!)\n\nDraft a new database schema in Third Normal Form (3NF) and underline the primary keys in the schema.',
+            promptZh: '某公司使用單一資料表 `(SID, SNAME, PC, PNAME)` 儲存員工及項目資料。一個項目涉及多名員工，而一名員工可參與多個項目。\n草擬一個符合第三正規化 (3NF) 的新資料庫綱要 (Schema)，並在綱要中為所有主鍵加上底線 (Underline)。',
+            clueEn: '1. `Staff` and `Project` have a Many-to-Many (`M:N`) relationship, so how many tables are required in 3NF? (3 tables!)\n2. Look at dependencies in `(SID, PC, SNAME, PNAME)`: `SNAME` depends ONLY on `SID` (partial dependency!), and `PNAME` depends ONLY on `PC` (partial dependency!).\n3. MANDATORY FORMATTING: Remember to UNDERLINE the primary key in all 3 tables (and underline BOTH fields together in the junction table)!',
+            clueZh: '1. 員工與項目屬多對多 (`M:N`) 關係，拆成 3NF 必定要有 3 張表（員工表、項目表、中間關聯表）！\n2. 原表中複合鍵為 `(SID, PC)`，但 `SNAME` 只依賴 `SID`、`PNAME` 只依賴 `PC`（違反 2NF 部分相依）！\n3. 奪分關鍵：題目明言「underline the primary keys」，三張表的主鍵（包括中間表的複合主鍵兩個欄位）都必須畫底線！',
+            customAnswerHtml: `
+              <div class="rounded-xl bg-slate-900 p-4 font-mono text-sm leading-relaxed text-emerald-300">
+                <div>STAFF (<span class="pk-underline text-amber-300">SID</span>, SNAME)</div>
+                <div>PROJ (<span class="pk-underline text-amber-300">PC</span>, PNAME)</div>
+                <div>PROJ_STAFF (<span class="pk-underline text-amber-300">PC</span>, <span class="pk-underline text-amber-300">SID</span>) <span class="text-slate-400 text-xs">// or WORK (<u>SID</u>, <u>PC</u>)</span></div>
+              </div>
+            `,
+            modelAnswer: 'STAFF (SID, SNAME)          -- Primary key: SID (underlined)\nPROJ (PC, PNAME)            -- Primary key: PC (underlined)\nPROJ_STAFF (PC, SID)        -- Composite primary key: PC, SID (both underlined)',
+            markBreakdownEn: [
+              '① Entity tables `STAFF(SID, SNAME)` and `PROJ(PC, PNAME)` with `SID` and `PC` underlined as primary keys (1 mark)',
+              '② Associative/junction table `PROJ_STAFF(PC, SID)` (any sensible table name accepted, e.g., `WORK`) with BOTH `PC` and `SID` underlined as composite primary key (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確拆出 `STAFF(SID, SNAME)` 及 `PROJ(PC, PNAME)` 並為 `SID` 及 `PC` 畫上底線（1 分）',
+              '② 正確建立中間關聯表 `PROJ_STAFF(PC, SID)`（表名合理即可，如 `WORK`）並同時為 `PC, SID` 畫上底線（1 分）'
+            ],
+            whyEn: '• In the original single table, the only way to uniquely identify rows is the composite key `(SID, PC)`. However, `SNAME` depends solely on `SID` (`SID -> SNAME`) and `PNAME` depends solely on `PC` (`PC -> PNAME`). Because non-key attributes depend on only *part* of the composite primary key (Partial Dependency), the table is NOT even in 2NF!\n• Decomposing into `STAFF(SID, SNAME)`, `PROJ(PC, PNAME)`, and `PROJ_STAFF(PC, SID)` eliminates all partial dependencies (achieving 2NF), and since neither `STAFF` nor `PROJ` has more than one non-key column, there are zero transitive dependencies—so all three tables are guaranteed to be in **3NF**!',
+            whyZh: '• 原表主鍵為複合鍵 `(SID, PC)`，但非鍵屬性 `SNAME` 只依賴部分主鍵 `SID`，`PNAME` 只依賴部分主鍵 `PC`，出現部分功能相依 (Partial Dependency)，連 2NF 都未達到！\n• 拆分為 `STAFF`、`PROJ` 及只含兩個外鍵作複合主鍵的中間表 `PROJ_STAFF` 後，消除了所有部分相依（達 2NF），且各表內無非鍵欄位依賴另一非鍵欄位（無遞移相依 Transitive Dependency），故完全符合 **3NF**！',
+            trapEn: 'HKEAA Briefing showed scripts that only wrote TWO tables (`STAFF(SID, SNAME)` and `PROJECT(PC, PNAME)`), completely forgetting the junction table `WORK(SID, PC)`—which destroys the link between which staff works on which project (losing 50% of the marks)! Also, forgetting to underline PKs loses marks!',
+            trapZh: '考評局簡報錯例：有考生只寫了 `STAFF` 和 `PROJECT` 兩張表，漏寫中間表 `WORK(SID, PC)`，導致員工與項目的配對關係完全消失！另外漏畫主鍵底線亦會失分！',
+            revisionNote: {
+              btnLabelEn: '1NF, 2NF, 3NF & Anomalies Note',
+              btnLabelZh: '1NF 至 3NF 正規化與三大異常筆記',
+              refSource: 'Teacher Notes Ref: M3C(07) Normalization & Chapter 8 Normalisation (123NF text note.pdf)',
+              titleEn: 'Database Normalisation (1NF ➔ 2NF ➔ 3NF) & The 3 Data Anomalies',
+              titleZh: '資料庫正規化 (1NF ➔ 2NF ➔ 3NF) 步驟與三大數據異常精讀',
+              mustUnderstandEn: [
+                '• Why Normalise? To eliminate Data Redundancy and prevent the 3 Manipulation Anomalies:',
+                '  1. Insertion Anomaly: Cannot insert a new project (e.g., P99) until at least one staff member is assigned to it (because `SID` is part of PK and cannot be NULL!).',
+                '  2. Deletion Anomaly: If May Wong is the sole member on P16 and leaves, deleting her row accidentally erases Project P16 (`TLT`) from the database!',
+                '  3. Modification / Update Anomaly: `Tom Li` and `CMS` are duplicated across many rows; updating a name in one row but not others causes data inconsistency.',
+                '• Step-by-Step Normal Forms Checklist:',
+                '  - 1NF (First Normal Form): Every cell holds an ATOMIC value (no repeating groups / multi-valued lists in a cell) + table has a unique Primary Key.',
+                '  - 2NF (Second Normal Form): In 1NF + NO Partial Dependency (every non-key attribute must depend on the ENTIRE composite PK, not just part of it. *Shortcut: Any 1NF table with a single-column PK is automatically in 2NF!*).',
+                '  - 3NF (Third Normal Form): In 2NF + NO Transitive Dependency (no non-key attribute depends on another non-key attribute, i.e. eliminate `PK -> NonKey_A -> NonKey_B` by splitting `NonKey_A` into its own table).'
+              ],
+              mustUnderstandZh: [
+                '• 正規化目的：消除數據冗餘 (Data Redundancy) 及避免三大異常 (Anomalies)：',
+                '  1. 插入異常 (Insertion Anomaly)：新項目未有員工參與前無法新增（因主鍵 `SID` 不可為 NULL）。',
+                '  2. 刪除異常 (Deletion Anomaly)：若某項目只有一名員工，刪除該員工記錄會連帶令該項目的名稱資料一併消失。',
+                '  3. 修改/更新異常 (Update Anomaly)：同一員工姓名重複出現在多列，改名時若漏改其中一列即造成數據不一致。',
+                '• 1NF ➔ 2NF ➔ 3NF 過關口訣：',
+                '  - 1NF：所有欄位值皆為不可分割的「原子值 (Atomic)」（無重複群組/逗號清單）＋ 設有主鍵。',
+                '  - 2NF：符合 1NF ＋ 消除「部分相依 (Partial Dependency)」（所有非鍵欄位必須完全依賴整個複合主鍵；若主鍵只有單一欄位，符合 1NF 即自動符合 2NF！）。',
+                '  - 3NF：符合 2NF ＋ 消除「遞移相依 (Transitive Dependency)」（非鍵欄位之間不可互相依賴，即不可有 `PK -> 非鍵A -> 非鍵B`）。'
+              ],
+              cheatSheetCode: `Memory Mantra for 3NF:
+"Every non-key attribute must depend on:
+  [1NF] atomic values with a key,
+  [2NF] the WHOLE key (no partial dependency), and
+  [3NF] NOTHING BUT the key (no transitive dependency)!"`,
+              takeawayEn: 'Exam Tip: Whenever you see an `M:N` table `(A_ID, A_Name, B_ID, B_Name)`, its 3NF decomposition is ALWAYS 3 tables: `A(A_ID, A_Name)`, `B(B_ID, B_Name)`, and `AB(A_ID, B_ID)` with primary keys underlined!',
+              takeawayZh: '秒殺公式：凡見多對多合併大表 `(A編號, A名, B編號, B名)`，拆 3NF 必定係三張表：`A(A編號, A名)`、`B(B編號, B名)` 及中間表 `AB(A編號, B編號)`（記得全部主鍵畫底線）！'
+            }
+          },
+          {
+            subId: '2A-Q2bii',
+            part: '(b)(ii)(1)–(3)',
+            marks: 3,
+            customPromptHtml: `
+              <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="rounded-xl border border-indigo-200 bg-white p-3 text-xs">
+                  <div class="mb-1.5 font-extrabold text-indigo-800">Design 1</div>
+                  <div class="font-mono text-[11px] text-slate-700">Table 1: (<u>SID</u>, SNAME) e.g. S35 | Tom Li</div>
+                  <div class="mt-1 font-mono text-[11px] text-slate-900 bg-indigo-50 p-1.5 rounded">Table 2: (<u>PC</u>, PNAME, <strong>SIDS</strong>)<br/>e.g. P3 | CMS | <strong>"S35, S11, S8, S22"</strong></div>
+                </div>
+                <div class="rounded-xl border border-teal-200 bg-white p-3 text-xs">
+                  <div class="mb-1.5 font-extrabold text-teal-800">Design 2</div>
+                  <div class="font-mono text-[11px] text-slate-900 bg-teal-50 p-1.5 rounded">Table 1: (<u>SID</u>, SNAME, <strong>PCs</strong>)<br/>e.g. S35 | Tom Li | <strong>"P3, P2, P12"</strong></div>
+                  <div class="mt-1 font-mono text-[11px] text-slate-700">Table 2: (<u>PC</u>, PNAME) e.g. P3 | CMS</div>
+                </div>
+              </div>
+            `,
+            promptEn: "There are two alternative designs (Design 1 stores comma-separated `SIDS` inside the Project table; Design 2 stores comma-separated `PCs` inside the Staff table).\nState the most suitable design for completing each task below and explain your answer briefly:\n(1) List the project codes of the projects in which the staff member with staff number `'S35'` is involved. (1 mark)\n(2) List the staff numbers of the staff members who are involved in `CMS` project. (1 mark)\n(3) List the staff numbers of the staff members who are involved in one project only. (1 mark)",
+            promptZh: "現有兩種替代設計（Design 1 在項目表內以逗號字串 `SIDS` 列出參與員工；Design 2 在員工表內以逗號字串 `PCs` 列出參與項目）。\n就以下每項任務指出最合適的設計並簡略解釋：\n(1) 列出員工編號 `'S35'` 所參與的項目代碼 (PC)。(1分)\n(2) 列出參與 `CMS` 項目的所有員工編號 (SID)。(1分)\n(3) 列出只參與「一個項目」的員工編號 (SID)。(1分)",
+            clueEn: 'Ask yourself: Which table already groups the target output directly next to the search filter WITHOUT needing a table join, complex substring scanning, or `GROUP BY / COUNT`?\n• Task (1): Filter = `SID = "S35"`, Output = `PCs` -> Look at Design 2 Table 1!\n• Task (2): Filter = `PNAME = "CMS"`, Output = `SIDS` -> Look at Design 1 Table 2!\n• Task (3): Check which `SID` has only ONE project code (e.g., no comma in `PCs`!) vs scanning every project row in Design 1!',
+            clueZh: '思考邊個設計已經將「搜尋條件」與「所需答案」擺喺同一張表同一列，唔使做 Table Join 或全表逐列拆字串統計：\n• 任務 (1)：用 `SID = \'S35\'` 查 `PCs` ➔ Design 2 第一張表一查即得！\n• 任務 (2)：用 `PNAME = \'CMS\'` 查 `SIDS` ➔ Design 1 第二張表一查即得！\n• 任務 (3)：查邊個員工只做 1 個項目 ➔ Design 2 每個員工得一列，直接睇 `PCs` 有冇逗號（單一項目）就搞掂，唔使跨列 `COUNT`！',
+            modelAnswer: "(1) Design 2 is better: In the Staff table, filtering SID = 'S35' retrieves all involved project codes (PCs) directly in one row at once without table joins or scanning every project record.\n\n(2) Design 1 is better: In the Project table, filtering PNAME = 'CMS' retrieves all involved staff numbers (SIDS) directly in one row at once without requiring any table join.\n\n(3) Design 2 is better: Each staff member's projects are already grouped in PCs in a single row, making it simple to filter records containing a single project code (e.g. without commas) without needing table joins or aggregate functions like COUNT().",
+            markBreakdownEn: [
+              '① (1) Choose **Design 2** + valid efficiency reason (retrieves all `PCs` for `S35` directly from one table / no join or full-table substring scan needed) (1 mark)',
+              '② (2) Choose **Design 1** + valid efficiency reason (retrieves all `SIDS` for `CMS` directly from Project table / no table join needed) (1 mark)',
+              '③ (3) Choose **Design 2** + valid efficiency reason (`PCs` already grouped per `SID` for simple single-project filtering / no aggregate `COUNT` needed) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (1) 揀 **Design 2** + 合理解釋（直接按 `SID` 一次過取出 `PCs`，毋須連結資料表或逐個項目搜尋）（1 分）',
+              '② (2) 揀 **Design 1** + 合理解釋（直接在同一表按 `PNAME=\'CMS\'` 一次過取出 `SIDS`，毋須 Table Join）（1 分）',
+              '③ (3) 揀 **Design 2** + 合理解釋（每位員工參與的項目已歸納在同一列 `PCs`，容易篩選單一項目，毋須用 `COUNT` 彙總計算）（1 分）'
+            ],
+            whyEn: 'Both Design 1 and Design 2 intentionally violate 1NF (storing multi-valued comma lists) to pre-group data in one direction:\n• **Design 2** groups `PCs` by `SID`. Thus any query filtering by `SID` (Task 1) or counting projects per `SID` (Task 3: simply checking `PCs NOT LIKE "%,%"`) reads a single table directly without joins or `GROUP BY`.\n• **Design 1** groups `SIDS` by `PC / PNAME`. Note that in Design 2, `PNAME` (`"CMS"`) is in Table 2 while `SID` is in Table 1, which would force a join! In Design 1, `PNAME` and `SIDS` sit side-by-side in the same Project table, making Task 2 a trivial single-row lookup.',
+            whyZh: '呢題考你靈活分析反正規化（違反 1NF 儲存多值字串）在特定讀取場景下的優勢：\n• **Design 2** 按員工 `SID` 歸納 `PCs`：故按員工查項目 (Task 1) 或檢查員工是否只得單一項目 (Task 3，只需睇 `PCs` 內無逗號) 均只需查一張表，免卻 Join 及 `COUNT`。\n• **Design 1** 按項目歸納 `SIDS`：因為條件係項目名稱 `CMS` (`PNAME`)，Design 1 將 `PNAME` 與 `SIDS` 放喺同一張表，直接 `WHERE PNAME = \'CMS\'` 即拿齊人名，免卻跨表 Join！',
+            trapEn: 'HKEAA Briefing showed scripts choosing Design 1 for Task (1), falsely claiming "Project codes and SIDS are in the same table"—ignoring that in Design 1, finding `S35` requires scanning EVERY project row for substring `"S35"` (and be careful: `LIKE "%S3%"` would even falsely match `S35`!). Always contrast why your chosen design is simpler than the alternative!',
+            trapZh: '簡報錯例：有考生在 (1) 揀錯 Design 1，忘記在 Design 1 搵 `S35` 要全表逐行做字串搜尋，遠不如 Design 2 直接查主鍵 `SID = \'S35\'` 高效！答題時最好點出「毋須 Table Join / 毋須 Aggregate function (COUNT)」。',
+            revisionNote: {
+              btnLabelEn: '3NF vs Denormalisation Trade-offs',
+              btnLabelZh: '正規化 vs 反正規化優劣比較',
+              refSource: 'Teacher Notes Ref: M3C(07) Section 4–5 (Breaches of 1NF: Repeating Groups) & M3B(08) Joins',
+              titleEn: '1NF Repeating Groups vs 3NF — Query Efficiency & Storage Trade-offs',
+              titleZh: '違反 1NF（重複群組）與 3NF 正規化的查詢效率取捨',
+              mustUnderstandEn: [
+                '• Why Design 1 & Design 2 breach 1NF: Columns `SIDS` (`"S35, S11..."`) and `PCs` (`"P3, P2..."`) contain repeating groups (non-atomic multi-valued strings).',
+                '• Drawbacks of breaching 1NF (Why we usually normalise to 3NF):',
+                '  1. Hard to enforce Foreign Key Referential Integrity on comma-separated IDs.',
+                '  2. Updating/removing a single ID inside `"S35, S11, S8"` is awkward and error-prone (`LIKE "%S3%"` accidentally matches `"S35"`!).',
+                '• Benefits of Denormalisation (Why DSE Q2(b)(ii) tests it!):',
+                '  1. Eliminates expensive Table Joins (`JOIN`) when retrieving pre-grouped lists in one fixed direction.',
+                '  2. Avoids aggregate grouping (`GROUP BY` + `COUNT`) when checking simple list properties on the grouped entity.'
+              ],
+              mustUnderstandZh: [
+                '• 為何 Design 1 & 2 違反 1NF：因為 `SIDS` 及 `PCs` 在單一儲存格內存放了多個數值（Repeating groups，非原子值）。',
+                '• 違反 1NF 的缺點：無法對逗號字串建立外鍵參照完整性；刪除或修改單一項目極麻煩；用 `LIKE \'%S3%\'` 搜尋更會誤中 `S35`。',
+                '• 反正規化的特定查詢優點（回答 Q2(b)(ii) 必備關鍵詞）：',
+                '  1. **No table joins required**（所需欄位已預先歸納在同一表內，省卻跨表 Join 運算）。',
+                '  2. **No aggregate functions (e.g. COUNT / GROUP BY) needed**（直接讀取同一列即可篩選）。'
+              ],
+              cheatSheetCode: `High-Scoring Justification Keywords for Schema Comparison Questions:
+✓ "...retrieves all [target values] at once from a single table."
+✓ "...more efficient because NO table joins are required."
+✓ "...more efficient because NO aggregate functions (e.g., COUNT / GROUP BY) are needed."`,
+              takeawayEn: 'Exam Tip: Memorise those two golden phrases from the 2026 Marking Scheme: "no table joins are required" and "no aggregate functions (e.g. COUNT) are needed"!',
+              takeawayZh: '必背 2026 官方 Marking 滿分金句：`no table joins are required`（毋須連結資料表）及 `no aggregate functions (e.g. COUNT) are needed`（毋須使用彙總函數）！'
+            }
+          }
+        ]
+      },
+
+      // ======================================================================
+      // QUESTION 3: RESTAURANT BOOKING SQL MASTERY (14 MARKS)
+      // ======================================================================
+      {
+        id: '2A-Q3',
+        qFilter: 'Q3',
+        qNum: '2A Q3',
+        title: 'Comprehensive SQL — Joins, Unmatched Records, Views, Nested Subqueries & Outer Join COUNT()',
+        titleZh: '綜合 SQL 實戰 — 多表連結、未配對記錄、視圖 (VIEW)、子查詢與 OUTER JOIN 統計陷阱',
+        topic: 'SQL-92 DML, DDL (VIEW) & Outer Joins',
+        totalMarks: 14,
+        scenarioEn: 'A restaurant booking web site uses the database tables RES, MEM and BK to store information on restaurants, members and bookings respectively:',
+        scenarioZh: '某餐廳預訂網站使用資料庫表 RES、MEM 及 BK 分別儲存餐廳、會員及預訂記錄：',
+        schemaTables: [
+          {
+            tableName: 'RES (Restaurants)',
+            headers: ['Field name', 'Data type', 'Description', 'Example'],
+            rows: [
+              ['RID', 'Numeric', 'Identity code of restaurant', '685991'],
+              ['RNAME', 'Character', 'Restaurant name', 'Joy coffee']
+            ]
+          },
+          {
+            tableName: 'MEM (Members)',
+            headers: ['Field name', 'Data type', 'Description', 'Example'],
+            rows: [
+              ['MID', 'Character', 'Identity code of member', 'C122'],
+              ['MNAME', 'Character', 'Member name', 'Mary'],
+              ['PHONE', 'Character', 'Phone number', '98765432'],
+              ['MS', 'Character', 'GOLD/SILVER/BRONZE member', 'GOLD']
+            ]
+          },
+          {
+            tableName: 'BK (Bookings)',
+            headers: ['Field name', 'Data type', 'Description', 'Example'],
+            rows: [
+              ['MID', 'Character', 'Identity code of member', 'C122'],
+              ['RID', 'Numeric', 'Identity code of restaurant', '685991'],
+              ['BDATE', 'Date', 'Booking date', '14-2-2026'],
+              ['SU', 'Boolean', 'Shown up for the booking', 'True'],
+              ['REV', 'Numeric', 'Review score for the meal (1 - low, 5 - high)', '4']
+            ]
+          }
+        ],
+        subQuestions: [
+          {
+            subId: '2A-Q3ai',
+            part: '(a)(i)',
+            marks: 2,
+            promptEn: 'Write an SQL statement to list the names and phone numbers of members who had bookings on 14-2-2026.',
+            promptZh: '編寫 SQL 語句，列出在 14-2-2026 有預訂記錄的會員姓名及電話號碼。',
+            clueEn: '`MNAME` and `PHONE` live in `MEM`, while `BDATE` lives in `BK`. Link them on their common key `MID` (`MEM.MID = BK.MID`) or use `WHERE MID IN (SELECT MID FROM BK ...)`! Match the exact date format shown in the example table (`\'14-2-2026\'`).',
+            clueZh: '`MNAME` 與 `PHONE` 在 `MEM` 表，而 `BDATE` 在 `BK` 表。可用 `MEM.MID = BK.MID` 做 Inner Join，或用 `MID IN (SELECT MID FROM BK ...)` 子查詢！日期格式照足題目例子寫 `\'14-2-2026\'`。',
+            modelAnswer: `-- Method 1: Inner Join
+SELECT DISTINCT MNAME, PHONE
+FROM MEM, BK
+WHERE MEM.MID = BK.MID AND BDATE = '14-2-2026';
+
+-- Method 2: IN Sub-query (Automatically avoids duplicate member rows!)
+SELECT MNAME, PHONE
+FROM MEM
+WHERE MID IN (
+    SELECT MID FROM BK WHERE BDATE = '14-2-2026'
+);`,
+            markBreakdownEn: [
+              '① Selecting `MNAME, PHONE` from `MEM` joined with `BK` on `MEM.MID = BK.MID` (or `MID IN (SELECT MID FROM BK ...)`) (1 mark)',
+              "② Accurate date filtering condition `BDATE = '14-2-2026'` (with single quotes!) (1 mark)"
+            ],
+            markBreakdownZh: [
+              '① 正確選取 `MNAME, PHONE` 並以 `MEM.MID = BK.MID` 連結（或用 `MID IN` 子查詢）（1 分）',
+              "② 正確篩選日期條件 `BDATE = '14-2-2026'`（1 分）"
+            ],
+            whyEn: 'To retrieve columns from `MEM` filtered by a booking date in `BK`, we either perform an equi-join (`MEM.MID = BK.MID` / `MEM INNER JOIN BK ON MEM.MID = BK.MID`) or filter `MEM.MID` against a subquery `SELECT MID FROM BK WHERE BDATE = \'14-2-2026\'`. Note: If a member booked two restaurants on Valentine\'s Day `14-2-2026`, an Inner Join without `DISTINCT` lists that member twice, whereas `MID IN (...)` or `SELECT DISTINCT` guarantees each member appears once (HKEAA accepted both with or without `DISTINCT` here, though `DISTINCT` is great practice!).',
+            whyZh: '跨表查詢可用 Inner Join 或 `IN` 子查詢。值得一提：若同一會員在 `14-2-2026` 訂了兩間餐廳，普通 Inner Join 會令該會員重複出現兩次，加上 `DISTINCT` 或使用 `IN` 子查詢則可確保名單不重複（今屆評分準則有無寫 `DISTINCT` 均給滿分）。',
+            trapEn: 'Never forget `MEM.MID = BK.MID` when listing `FROM MEM, BK`! Omitting the join condition produces a Cartesian Cross Join (`m × n` rows) and loses the join mark!',
+            trapZh: '寫 `FROM MEM, BK` 時切忌漏寫連結條件 `MEM.MID = BK.MID`，否則會變成笛卡兒積 (Cross Join) 錯配所有記錄！',
+            revisionNote: {
+              btnLabelEn: 'Inner Join vs IN Sub-query Note',
+              btnLabelZh: 'Inner Join 與 IN 子查詢筆記',
+              refSource: 'Teacher Notes Ref: M3B(08) Inner Join (Pages 1–2) & M3B(11) Sub-query (Page 4)',
+              titleEn: 'Equi-Join (`WHERE` / `INNER JOIN`) vs `IN` Sub-query',
+              titleZh: '內連結 (Inner Join) 與 IN 子查詢寫法對照及 Cross Join 陷阱',
+              mustUnderstandEn: [
+                '• Cross Join Hazard: `SELECT * FROM table1, table2` without a join condition connects every row of `table1` (m rows) to every row of `table2` (n rows), producing `m × n` rows!',
+                '• Two Equivalent Inner Join Syntaxes in SQL-92:',
+                '  1. `SELECT ... FROM MEM m, BK b WHERE m.MID = b.MID AND ...`',
+                '  2. `SELECT ... FROM MEM m INNER JOIN BK b ON m.MID = b.MID WHERE ...` (`INNER` is optional).',
+                '• Ambiguous Column Names: Whenever a field name exists in BOTH tables (like `MID`), you MUST prefix it with the table name or alias (`MEM.MID` or `m.MID`)!',
+                '• `DISTINCT` Keyword: Removes duplicate rows in the output table (especially useful when a 1-to-Many join only selects fields from the "1" side).'
+              ],
+              mustUnderstandZh: [
+                '• Cross Join 陷阱：`FROM 表1, 表2` 若漏寫連結條件，會產生 `m × n` 列無意義配對！',
+                '• 同名欄位必須加前綴：例如 `MID` 同時存在於 `MEM` 與 `BK`，寫 `SELECT MID` 會報錯 Ambiguous column，必須寫 `MEM.MID` 或用別名 `m.MID`！',
+                '• `DISTINCT` 的作用：消除輸出結果中的重複列（當一對多 Join 只輸出「一」方欄位時非常實用）。'
+              ],
+              cheatSheetCode: `-- Three Clean Ways to Write an Equi-Join / Lookup:
+-- 1. Comma Join:      SELECT DISTINCT m.MNAME FROM MEM m, BK b WHERE m.MID = b.MID AND b.BDATE = '14-2-2026'
+-- 2. Explicit JOIN:   SELECT DISTINCT m.MNAME FROM MEM m JOIN BK b ON m.MID = b.MID WHERE b.BDATE = '14-2-2026'
+-- 3. IN Sub-query:    SELECT MNAME FROM MEM WHERE MID IN (SELECT MID FROM BK WHERE BDATE = '14-2-2026')`,
+              takeawayEn: 'Exam Tip: If all output columns come from ONE table (`MEM`) and the second table (`BK`) is only used for filtering, `WHERE MID IN (SELECT MID FROM BK ...)` is super clean and never creates duplicate `MEM` rows!',
+              takeawayZh: '實戰技巧：若 `SELECT` 要輸出的欄位全部來自同一張表（如 `MEM`），另一張表只作條件過濾，用 `WHERE MID IN (SELECT ...)` 最乾淨且唔怕重複列！'
+            }
+          },
+          {
+            subId: '2A-Q3aii',
+            part: '(a)(ii)',
+            marks: 2,
+            promptEn: 'Write an SQL statement to list the identity codes of restaurants that have never been booked.',
+            promptZh: '編寫 SQL 語句，列出從未被預訂過的餐廳編號 (RID)。',
+            clueEn: 'All restaurants are in `RES`, while booked restaurants appear in `BK`. Think of set difference (`RES` minus `BK`), `NOT IN`, or `LEFT JOIN ... WHERE B.RID IS NULL`!',
+            clueZh: '`RES` 有齊所有餐廳，`BK` 則有曾被預訂的餐廳。可以用集合差集 `MINUS`、`NOT IN` 子查詢、或者 `LEFT JOIN` 配 `WHERE B.RID IS NULL`！',
+            modelAnswer: `-- Approach 1: Set Difference MINUS (Shortest!)
+SELECT RID FROM RES
+MINUS
+SELECT RID FROM BK;
+
+-- Approach 2: NOT IN Sub-query (Most popular!)
+SELECT RID FROM RES
+WHERE RID NOT IN (SELECT DISTINCT RID FROM BK);
+
+-- Approach 3: LEFT OUTER JOIN + IS NULL
+SELECT R.RID
+FROM RES R LEFT JOIN BK B ON R.RID = B.RID
+WHERE B.RID IS NULL;
+
+-- Approach 4: Correlated NOT EXISTS
+SELECT RID FROM RES R
+WHERE NOT EXISTS (SELECT 1 FROM BK B WHERE B.RID = R.RID);`,
+            markBreakdownEn: [
+              'All 4 standard SQL-92 approaches above are officially accepted in the 2026 Marking Scheme:',
+              '① Selecting `RID` from `RES` with proper set operator / outer join / subquery structure (1 mark)',
+              '② Correctly excluding booked `RID`s from `BK` (`MINUS SELECT RID FROM BK` / `NOT IN (...)` / `WHERE B.RID IS NULL` / `NOT EXISTS (...)`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '以上 4 種寫法均載於 2026 官方評分準則並獲滿分 2 分：',
+              '① 正確從 `RES` 選取 `RID` 並建立差集 / 外連結 / 子查詢結構（1 分）',
+              '② 準確排除 `BK` 已有的 `RID`（`MINUS` / `NOT IN` / `WHERE B.RID IS NULL` / `NOT EXISTS`）（1 分）'
+            ],
+            whyEn: 'Finding entities with **zero matching transactions** ("never booked", "not taking any course") is a signature HKDSE SQL pattern. An ordinary `INNER JOIN` drops unmatched restaurants completely! Therefore, you must subtract the booked set (`MINUS` / `NOT IN` / `NOT EXISTS`) or preserve all `RES` rows via `LEFT JOIN` and filter for rows where `BK` columns were filled with `NULL` (`WHERE B.RID IS NULL`).',
+            whyZh: '尋找「從未出現 / 零配對」記錄是 DSE 必考題型。因為普通 Inner Join 會自動篩走無配對的餐廳，所以必須用差集（`MINUS` / `NOT IN` / `NOT EXISTS`），或用 `LEFT JOIN` 保留所有餐廳再篩選右表欄位為空的記錄 (`WHERE B.RID IS NULL`)。',
+            trapEn: 'Two fatal mistakes from Briefing scripts: (1) Writing `WHERE RID NOT IN (...)` without naming the column before `NOT IN` (`WHERE NOT IN (SELECT ...)` is a syntax error -> lost 1 mark in Briefing slide 39!), and (2) writing `WHERE B.RID = NULL` instead of `IS NULL` (in SQL, `= NULL` is NEVER true!).',
+            trapZh: '🔥 簡報真實扣分錯例：(1) 漏寫 `NOT IN` 前面的欄位名，寫成 `WHERE NOT IN (SELECT ...)` 語法錯誤扣 1 分；(2) 外連結寫錯 `WHERE B.RID = NULL`（SQL 檢查空值必須用 `IS NULL`，寫 `= NULL` 永遠唔成立）！',
+            revisionNote: {
+              btnLabelEn: '4 Ways to Query "Never / Unmatched" + Set Ops',
+              btnLabelZh: '查詢「從未/無配對」4 大寫法與集合運算',
+              refSource: 'Teacher Notes Ref: M3B(09) Outer Join p.3, M3B(11) Sub-query p.3 & M3B(12) UNION/INTERSECT/MINUS',
+              titleEn: 'Finding Unmatched Records & SQL Set Operations (UNION / INTERSECT / MINUS)',
+              titleZh: '尋找「未配對記錄」四大神技與集合運算 (UNION / INTERSECT / MINUS)',
+              mustUnderstandEn: [
+                '• Set Operators (`UNION`, `INTERSECT`, `MINUS`) Rules (M3B Note 12):',
+                '  1. Both `SELECT` queries MUST have the exact same number of columns with compatible data types.',
+                '  2. Duplicate rows are automatically removed by default (`DISTINCT` is default; `ALL` keeps duplicates).',
+                '  3. Individual `SELECT` queries cannot contain their own `ORDER BY` (only one `ORDER BY` allowed at the very end).',
+                '  - `A UNION B`: Rows in A OR B.   |   `A INTERSECT B`: Rows in BOTH A and B.   |   `A MINUS B`: Rows in A but NOT in B.',
+                '• Crucial Logic Trap from M3B(11) Page 3 (`NOT IN` vs `<>`):',
+                '  - "Teachers NOT teaching Maths": `WHERE tid NOT IN (SELECT tid FROM subject WHERE name = \'Maths\')` ✔',
+                '  - WRONG: `WHERE tid IN (SELECT tid FROM subject WHERE name <> \'Maths\')` ✘ (This lists teachers who teach at least one non-Maths class—even if they ALSO teach Maths!).',
+                '• Outer Join Null Check (M3B Note 09 Page 3): ALWAYS write `WHERE B.RID IS NULL` — NEVER write `= NULL`!'
+              ],
+              mustUnderstandZh: [
+                '• 集合運算 (`UNION` 聯集 / `INTERSECT` 交集 / `MINUS` 差集) 規則：上下兩個 `SELECT` 的欄位數量與資料類型必須一致，預設自動去重。',
+                '• M3B(11) 筆記第 3 頁經典邏輯陷阱（`NOT IN (=)` vs `IN (<>)`）：',
+                '  - 要搵「無教數學嘅老師」，必須寫 `tid NOT IN (SELECT tid ... WHERE name = \'Mathematics\')` ✔；若寫成 `tid IN (... WHERE name <> \'Mathematics\')` ✘，會連「有教英文同時又有教數學」嘅老師都錯手列埋出嚟！',
+                '• 空值檢查鐵律：只能寫 `IS NULL` 或 `IS NOT NULL`，絕不可寫 `= NULL` 或 `<> NULL`！'
+              ],
+              cheatSheetCode: `-- Quick Comparison for "A that never appeared in B":
+1. MINUS:       SELECT id FROM A  MINUS  SELECT id FROM B
+2. NOT IN:      SELECT id FROM A WHERE id NOT IN (SELECT id FROM B)
+3. LEFT JOIN:   SELECT A.id FROM A LEFT JOIN B ON A.id = B.id WHERE B.id IS NULL
+4. NOT EXISTS:  SELECT id FROM A WHERE NOT EXISTS (SELECT * FROM B WHERE B.id = A.id)`,
+              takeawayEn: 'Exam Tip: When only the key `RID` is requested, `SELECT RID FROM RES MINUS SELECT RID FROM BK` is 7 words long and virtually impossible to mess up! If non-key attributes like `RNAME` are needed, `WHERE RID NOT IN (...)` or `LEFT JOIN ... IS NULL` works best.',
+              takeawayZh: '考場貼士：若題目只要求輸出 `RID`，用 `MINUS` 短小精悍最難寫錯；若同時要輸出 `RNAME` 等其他欄位，用 `WHERE RID NOT IN (SELECT RID FROM BK)` 最穩陣！'
+            }
+          },
+          {
+            subId: '2A-Q3aiii',
+            part: '(a)(iii)',
+            marks: 3,
+            promptEn: 'Write an SQL statement to create a view `VIP` to list the identity codes of members who have shown up for more than 10 bookings.',
+            promptZh: '編寫 SQL 語句建立一個名為 `VIP` 的視圖 (View)，以列出曾出席 (`SU = TRUE`) 多於 10 次預訂的會員編號 (MID)。',
+            clueEn: 'Check all 4 parts of this query:\n1. DDL syntax for creating a view: `CREATE VIEW VIP AS ...` (do NOT write `CREATE TABLE`!).\n2. Filter for "shown up" BEFORE grouping: `WHERE SU = TRUE`.\n3. Group by member: `GROUP BY MID` (do NOT group by `RID`!).\n4. Filter groups with > 10 bookings AFTER grouping: `HAVING COUNT(*) > 10`!',
+            clueZh: '檢查齊四個步驟：\n1. 建立視圖語法：`CREATE VIEW VIP AS ...`（記得有 `AS`，且唔好加錯括號包住整個 SELECT 或漏寫 `AS`！）。\n2. 分組前先篩選「已出席」：`WHERE SU = TRUE`。\n3. 按會員分組：`GROUP BY MID`。\n4. 分組後篩選次數多於 10：`HAVING COUNT(*) > 10`（彙總條件絕不可放喺 `WHERE`）！',
+            modelAnswer: `CREATE VIEW VIP AS
+SELECT MID
+FROM BK
+WHERE SU = TRUE
+GROUP BY MID
+HAVING COUNT(*) > 10;`,
+            markBreakdownEn: [
+              'Any 3 out of 4 checkpoints for full 3 marks (Wait—aim for all 4 so you drop zero marks!):',
+              '① `CREATE VIEW VIP AS` DDL header (1 mark)',
+              '② `SELECT MID FROM BK WHERE SU = TRUE` (`IS TRUE` also accepted) (1 mark)',
+              '③ `GROUP BY MID` (1 mark)',
+              '④ `HAVING COUNT(*) > 10` (or `COUNT(MID) > 10`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '命中以下得分要素（4 項中答對 3 項得滿分 3 分，但務必寫齊 4 項最穩陣）：',
+              '① `CREATE VIEW VIP AS` 語法正確（1 分）',
+              '② `SELECT MID FROM BK WHERE SU = TRUE` 篩選已出席記錄（1 分）',
+              '③ `GROUP BY MID` 按會員編號分組（1 分）',
+              '④ `HAVING COUNT(*) > 10` 分組後篩選大於 10 次（1 分）'
+            ],
+            whyEn: '1. Why `WHERE SU = TRUE` AND `HAVING COUNT(*) > 10`? `WHERE` filters individual rows from `BK` *before* grouping so no-show bookings (`SU = FALSE`) are discarded first. Then `GROUP BY MID` buckets the attended bookings per member, and `HAVING` filters the aggregated groups to keep only members whose attended booking count exceeds 10.\n2. Why `CREATE VIEW VIP AS`? A view stores this query definition dynamically as a virtual table named `VIP`.',
+            whyZh: '1. `WHERE` 與 `HAVING` 的分工：`WHERE SU = TRUE` 在分組前先剔除「甩底 (`SU = FALSE`)」的記錄；`GROUP BY MID` 按每位會員歸類後，再用 `HAVING COUNT(*) > 10` 篩選出出席次數超過 10 次的組別。\n2. `CREATE VIEW VIP AS` 將此查詢定義儲存為動態虛擬資料表 `VIP`。',
+            trapEn: 'HKEAA Briefing (Slide 39) showed actual candidate errors: (1) omitting `AS` (`CREATE VIEW VIP (SELECT ...)` -> syntax error!), (2) putting `COUNT(MID) > 10` inside `WHERE` instead of `HAVING` (aggregate functions are illegal in `WHERE`!), (3) forgetting `WHERE SU = TRUE` (counting no-show bookings too!), and (4) grouping by `RID` instead of `MID`!',
+            trapZh: '考評局簡報第 39 頁展示四大真實錯例：(1) 漏寫 `AS` 寫成 `CREATE VIEW VIP (SELECT ...)`；(2) 把 `COUNT(*) > 10` 塞入 `WHERE`；(3) 睇漏「shown up」漏寫 `WHERE SU = TRUE`；(4) 把 `GROUP BY MID` 寫錯成 `GROUP BY RID`！',
+            revisionNote: {
+              btnLabelEn: 'SQL VIEW & WHERE vs HAVING Note',
+              btnLabelZh: 'SQL VIEW 視圖及 WHERE vs HAVING 筆記',
+              refSource: 'Teacher Notes Ref: M3B(13) Index and View (Page 2) & M3B(04) GROUP BY and HAVING (Pages 2–3)',
+              titleEn: 'Database Views (`CREATE VIEW`) & `WHERE` vs `GROUP BY` vs `HAVING`',
+              titleZh: '視圖 (VIEW) 核心特性與 WHERE / GROUP BY / HAVING 執行次序',
+              mustUnderstandEn: [
+                '• What is a `VIEW`? (M3B Note 13):',
+                '  - A **virtual table** generated dynamically whenever queried, based on underlying base table(s). It does NOT store duplicate physical data on disk.',
+                '  - Syntax: `CREATE VIEW view_name [(col1, col2)] AS SELECT ...` (`DROP VIEW view_name` removes it).',
+                '  - Restrictions: A `CREATE VIEW` query may contain `GROUP BY` or `UNION`, **but NO `ORDER BY` clause**! Also, if a view contains `GROUP BY` or `UNION`, it is **read-only** (cannot run `INSERT`/`UPDATE`/`DELETE` on it).',
+                '• Bonus Ref — What is an `INDEX`? `CREATE INDEX idx_name ON table(col)` speeds up `SELECT` lookups (except leading wildcards like `LIKE "%y"`), at the cost of extra disk space and slower `INSERT`/`UPDATE`/`DELETE`.',
+                '• `WHERE` vs `HAVING` Golden Rule (M3B Note 04):',
+                '  - `WHERE` filters individual **rows BEFORE grouping** (NO aggregate functions like `COUNT`/`AVG` allowed in `WHERE`!).',
+                '  - `HAVING` filters **groups AFTER `GROUP BY`** (Aggregate conditions like `COUNT(*) > 10` or `AVG(REV) > 4` MUST go in `HAVING`!).',
+                '  - Only attributes listed in `GROUP BY` (plus aggregate functions) may appear in `SELECT`.'
+              ],
+              mustUnderstandZh: [
+                '• 什麼是 `VIEW`（視圖）？它是一張「虛擬資料表 (Virtual table)」，本身不儲存實體數據，每次查閱時動態執行底層查詢生成結果。',
+                '• `VIEW` 重要限制：`CREATE VIEW` 內的查詢可用 `GROUP BY` 或 `UNION`，但**不可包含 `ORDER BY`**！且含 `GROUP BY` / `UNION` 的 View 只供唯讀，不能直接修改數據。',
+                '• 順帶重溫 `INDEX`（索引）：加快 `SELECT` 搜尋速度（但 `LIKE \'%y\'` 無效），缺點是佔用額外空間並拖慢 `INSERT / UPDATE / DELETE`（因每次要重建索引）。',
+                '• `WHERE` vs `HAVING` 鐵律：`WHERE` 在分組前過濾單列（絕不可放 `COUNT/AVG/SUM`）；`HAVING` 在 `GROUP BY` 之後過濾群組！'
+              ],
+              cheatSheetCode: `-- Strict Clause Order in SQL-92 SELECT Statements (Memorise this sequence!):
+SELECT   column_or_aggregate
+FROM     table_name
+WHERE    row_condition            -- 1st filter: runs BEFORE grouping (e.g. SU = TRUE)
+GROUP BY grouping_column          -- 2nd: forms groups (e.g. MID)
+HAVING   aggregate_condition      -- 3rd filter: runs AFTER grouping (e.g. COUNT(*) > 10)
+ORDER BY sort_column [ASC|DESC];  -- Last! (Note: NOT allowed inside CREATE VIEW)`,
+              takeawayEn: 'Exam Tip: Whenever a sentence combines a row property ("shown up") AND a count/average ("for more than 10 bookings"), split them cleanly: row property in `WHERE`, aggregate count in `HAVING`!',
+              takeawayZh: '審題拆句法：凡題目同時有單筆屬性（「已出席」）及統計條件（「多於 10 次」），必拆兩半：單筆屬性放 `WHERE`，統計函數放 `HAVING`！'
+            }
+          },
+          {
+            subId: '2A-Q3aiv',
+            part: '(a)(iv)',
+            marks: 5,
+            promptEn: "The identity code of Mary is `C122`. She searches for restaurants with the following requirements:\n• The restaurant bookings she had already shown up for before.\n• The average of the review scores given by `GOLD` members is greater than 4.\n\nWrite an SQL statement to list the identity codes and names of the restaurants that meet all the requirements.",
+            promptZh: "Mary 的會員編號為 `C122`。她搜尋同時符合以下所有要求的餐廳：\n• 她本人曾經出席過預訂的餐廳。\n• 該餐廳由金卡 (`GOLD`) 會員給予的平均評分大於 4。\n\n編寫 SQL 語句，列出符合所有要求的餐廳編號 (`RID`) 及餐廳名稱 (`RNAME`)。",
+            clueEn: "Why is this worth 5 marks? Because there are TWO separate scopes that CANNOT be mixed in a single flat `WHERE`!\n• Scope 1 (Outer Query): Restaurants (`RES.RID, RNAME`) where Mary (`BK.MID = 'C122'`) booked AND showed up (`SU = TRUE`).\n• Scope 2 (`IN` Subquery or `VIEW`): `SELECT RID` joining `BK` and `MEM` (`BK.MID = MEM.MID`) where `MS = 'GOLD'`, grouped by `RID` with `HAVING AVG(REV) > 4`!",
+            clueZh: "點解呢題值 5 分？因為有兩個不同範圍的條件，絕不可混在同一層 `WHERE`（否則同時寫 `MID='C122' AND MS='GOLD'` 就會變成只計 Mary 一人的平均分）！\n• 外層查詢：連接 `RES` 與 `BK` 找出 Mary (`MID = 'C122'`) 曾出席 (`SU = TRUE`) 的餐廳 `RID, RNAME`。\n• 內層子查詢 `AND RES.RID IN (...)`：連接 `BK` 與 `MEM` 篩選所有 `MS = 'GOLD'` 會員，按 `GROUP BY RID` 計 `HAVING AVG(REV) > 4`！",
+            modelAnswer: `-- Official Solution 1: Outer Query + IN Subquery
+SELECT DISTINCT RES.RID, RNAME
+FROM RES, BK
+WHERE RES.RID = BK.RID
+  AND BK.MID = 'C122'
+  AND SU = TRUE
+  AND RES.RID IN (
+      SELECT RID
+      FROM BK, MEM
+      WHERE BK.MID = MEM.MID
+        AND MS = 'GOLD'
+      GROUP BY RID
+      HAVING AVG(REV) > 4
+  );
+
+-- Official Alternative 2: Using a Helper VIEW (Two-step modular approach)
+CREATE VIEW GOLD_HIGH AS
+SELECT RID FROM BK, MEM
+WHERE BK.MID = MEM.MID AND MS = 'GOLD'
+GROUP BY RID HAVING AVG(REV) > 4;
+
+SELECT DISTINCT RES.RID, RNAME
+FROM RES, BK, GOLD_HIGH
+WHERE RES.RID = BK.RID AND RES.RID = GOLD_HIGH.RID
+  AND BK.MID = 'C122' AND SU = TRUE;`,
+            markBreakdownEn: [
+              '① Outer query joining `RES` and `BK` on `RES.RID = BK.RID` and projecting `RES.RID, RNAME` (1 mark)',
+              "② Filtering Mary's attended bookings: `BK.MID = 'C122' AND SU = TRUE` (1 mark)",
+              '③ Using a subquery (`AND RES.RID IN (...)`) or helper `VIEW` to isolate the GOLD rating aggregation (1 mark)',
+              "④ Joining `BK` and `MEM` (`BK.MID = MEM.MID`) and filtering `MS = 'GOLD'` inside the subquery/view (1 mark)",
+              '⑤ Grouping and filtering average score: `GROUP BY RID HAVING AVG(REV) > 4` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 外層連結 `RES` 與 `BK` (`RES.RID = BK.RID`) 並選取 `RES.RID, RNAME`（1 分）',
+              "② 篩選 Mary 本人且已出席：`BK.MID = 'C122' AND SU = TRUE`（1 分）",
+              '③ 正確建立子查詢 (`IN`) 或輔助 `VIEW` 分開處理評分統計（1 分）',
+              "④ 子查詢內連結 `BK.MID = MEM.MID` 並篩選 `MS = 'GOLD'`（1 分）",
+              '⑤ 子查詢內分組計算 `GROUP BY RID HAVING AVG(REV) > 4`（1 分）'
+            ],
+            whyEn: "Let's understand why a single flat query fails miserably: If you write `FROM RES, BK, MEM WHERE ... AND BK.MID = 'C122' AND MS = 'GOLD' GROUP BY RES.RID HAVING AVG(REV) > 4`, the `WHERE` clause discards every booking made by all other GOLD members! You would only be averaging Mary's own review scores (and if Mary is a SILVER member, it returns 0 rows!). By placing the `GOLD` average calculation inside an independent `IN (SELECT RID ...)` subquery (or a separate `VIEW`), the database first computes which restaurants have `AVG(REV) > 4` across *all* GOLD members, and then intersects that list with the restaurants Mary (`C122`) personally showed up for (`SU = TRUE`).",
+            whyZh: "點解唔可以一層過寫晒？如果你喺同一個 `WHERE` 寫 `BK.MID = 'C122' AND MS = 'GOLD'`，系統就會篩走晒其他所有 GOLD 會員嘅評分記錄（若 Mary 本身唔係 GOLD 會員更會變零結果）！因此必須用子查詢 `IN (SELECT RID ...)`（或先建一個 `VIEW`）獨立算出所有 GOLD 會員平均分 `> 4` 的餐廳清單，再在外層核對 Mary (`C122`) 有無出席過 (`SU = TRUE`)。",
+            trapEn: '1. Even BOTH HKEAA Level 5 Exemplars lost 1 mark here because they wrote `WHERE MID = \'C122\'` and careless forgot `AND SU = TRUE` ("bookings she had already shown up for")!\n2. Briefing Slide 40 showed a candidate joining `RES P, MEM M WHERE M.MID = P.MID` inside the subquery (`RES` does not even have `MID`—`BK` does!). Always double-check which table owns each column!',
+            trapZh: '1. 連考評局兩份 Level 5 示範試卷都在外層漏寫了 `AND SU = TRUE`（睇漏「已出席」）而各扣 1 分！\n2. 簡報第 40 頁展示有考生在子查詢內錯連 `RES` 與 `MEM`（`RES` 根本無 `MID` 欄位，應該連 `BK` 與 `MEM`）！寫 SQL 前務必睇清欄位屬於邊張表！',
+            revisionNote: {
+              btnLabelEn: 'Sub-queries (Single vs Multi-valued) Note',
+              btnLabelZh: '子查詢 (單值 vs 多值與分拆技巧) 筆記',
+              refSource: 'Teacher Notes Ref: M3B(11) Sub-query (Pages 2–4) & M3B(13) View',
+              titleEn: 'Mastering Complex SQL Sub-queries & Modular View Decomposition',
+              titleZh: '複雜 SQL 子查詢拆解策略（單值比較 vs 多值 IN / ANY / ALL / EXISTS）',
+              mustUnderstandEn: [
+                '• When MUST you use a Sub-query (or Helper View)?',
+                '  1. Comparing a row against an aggregate value (e.g., `WHERE exam > (SELECT AVG(exam) FROM score)`).',
+                '  2. Combining two conditions that filter the SAME table (`BK`) across DIFFERENT populations (e.g., Mary\'s bookings vs All GOLD members\' bookings in 2026 Q3a(iv)!).',
+                '• Single-Valued vs Multi-Valued Sub-queries (M3B Note 11 Page 2–3):',
+                '  - Single-valued subquery (returns 1 scalar value, e.g. `SELECT MAX(exam)`): Use `=`, `>`, `<`, `>=`, `<=`, `<>`.',
+                '  - Multi-valued subquery (returns a list of 0, 1, or many values, e.g. `SELECT RID ... GROUP BY RID`): MUST use `IN` / `NOT IN`, `= ANY` / `<> ALL`, or `EXISTS`! (Using `=` on a multi-row list causes an error/bug!).',
+                '• Exam Lifesaver — The `CREATE VIEW` Trick: Notice the 2026 Marking Scheme explicitly accepts creating a helper `VIEW GOLD_HIGH` first and then querying it! Whenever a 5-mark SQL question feels overwhelming to nest inside parentheses, check if `CREATE VIEW` or `IN (SELECT ...)` makes your logic crystal clear!'
+              ],
+              mustUnderstandZh: [
+                '• 幾時必須動用子查詢 (Sub-query)？(1) 將個別記錄與全體平均值/最高分比較；(2) 像今屆 Q3(a)(iv) 般，同一張表 (`BK`) 需要分別針對「不同群體（Mary vs 全體金卡會員）」作篩選與統計！',
+                '• 單值 vs 多值子查詢運算符（M3B 筆記 11）：',
+                '  - 子查詢只回傳 1 個數值（如 `SELECT AVG(...)` 無 `GROUP BY`）：前面用 `=, >, <` 等比較運算符。',
+                '  - 子查詢回傳一列清單（如 `SELECT RID ... GROUP BY RID` 有多間餐廳）：前面必須用 `IN` / `NOT IN`（或 `ANY` / `ALL`），絕不可寫 `RES.RID = (SELECT RID ...)`！',
+                '• 5 分難題拆解秘技：先寫低草稿將題目拆成 Condition A 同 Condition B 兩條短 SQL，再用 `AND RID IN (Condition B)` 拼埋一齊，邏輯零失誤！'
+              ],
+              cheatSheetCode: `-- Single-Valued Subquery (1 value returned -> use > or =):
+SELECT name FROM score WHERE exam > (SELECT AVG(exam) FROM score);
+
+-- Multi-Valued Subquery (List of IDs returned -> MUST use IN / NOT IN):
+SELECT RNAME FROM RES WHERE RID IN (
+    SELECT RID FROM BK GROUP BY RID HAVING AVG(REV) > 4
+);`,
+              takeawayEn: 'Exam Tip: Before finalizing any 4–5 mark SQL answer, re-read every bullet point in the question and tick off EVERY adjective/verb ("Mary C122" ✔, "already shown up SU=TRUE" ✔, "GOLD members" ✔, "AVG > 4" ✔, "IDs AND names" ✔)!',
+              takeawayZh: '滿分習慣：寫完 5 分長 SQL 後，用筆逐隻字剔返題目所有條件（C122 ✔、已出席 SU=TRUE ✔、GOLD ✔、平均 >4 ✔、輸出 RID 同 RNAME ✔），包保唔會好似示例卷咁漏寫 `SU=TRUE`！'
+            }
+          },
+          {
+            subId: '2A-Q3b',
+            part: '(b)',
+            marks: 2,
+            promptEn: 'The following SQL statement lists the identity codes of restaurants and the number of bookings for each restaurant (Sample output: `685991 -> 18`, `685992 -> 0`, `685993 -> 5`):\n\nSELECT a2.RID, COUNT( (b1) ) AS "Number of bookings"\nFROM BK AS a1 (b2) JOIN RES AS a2 ON a1.RID = a2.RID\nGROUP BY a2.RID\n\nWrite the missing parts (b1) and (b2) of the SQL statement.',
+            promptZh: '以下 SQL 語句列出每間餐廳的編號及預訂次數（範例輸出顯示零預訂的餐廳 `685992` 須輸出 `0`）：\n\nSELECT a2.RID, COUNT( (b1) ) AS "Number of bookings"\nFROM BK AS a1 (b2) JOIN RES AS a2 ON a1.RID = a2.RID\nGROUP BY a2.RID\n\n寫出 SQL 語句中缺失的 (b1) 和 (b2)。',
+            clueEn: 'LOOK AT THE SAMPLE OUTPUT `685992 | 0` — THIS HAS TWO CLASSIC TRAPS!\n1. `(b2)` Table Order Trap: `BK AS a1` is on the LEFT of `JOIN`, and `RES AS a2` (all restaurants) is on the RIGHT! Which outer join preserves every restaurant in the RIGHT table `a2`?\n2. `(b1)` `COUNT()` NULL Trap: When restaurant `685992` has 0 bookings, the outer-joined row looks like: `a1.RID = NULL | a2.RID = 685992`. Remember `COUNT(field)` counts NON-NULL values! If you write `COUNT(a2.RID)` or `COUNT(*)`, what does it output for `685992` (`1` instead of `0`!)? Which table\'s column MUST go inside `COUNT(...)`?',
+            clueZh: '睇實範例輸出 `685992 | 0` —— 呢度藏住兩大經典殺手級陷阱！\n1. `(b2)` 左右表位置陷阱：`BK AS a1` 擺喺左邊，`RES AS a2`（所有餐廳）擺喺右邊！想保留右表所有餐廳（包括零預訂餐廳），必須用 `RIGHT` JOIN！\n2. `(b1)` `COUNT()` 數 NULL 陷阱：餐廳 `685992` 無預訂，Outer Join 後會產生一列 `a1.RID = NULL | a2.RID = 685992`！記住 `COUNT(*)` 會數列數得出 `1`，`COUNT(a2.RID)` 因 `a2.RID` 有值亦會得出 `1`！唯有數左表欄位 `COUNT(a1.RID)`（遇到 `NULL` 不計數）先會得出正確的 `0`！',
+            modelAnswer: '(b1): a1.RID   (or a1.MID / a1.BDATE / a1.SU / a1.REV — any attribute from table a1!)\n(b2): RIGHT    (or RIGHT OUTER / FULL OUTER)',
+            markBreakdownEn: [
+              '① (b1) `a1.RID` (or `MID` / `BDATE` / `SU` / `REV` from table `a1`) — Note: `a2.RID` and `*` score 0 marks! (1 mark)',
+              '② (b2) `RIGHT` or `RIGHT OUTER` (or `FULL OUTER`) — Note: `LEFT` and `INNER` score 0 marks! (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (b1) 填 `a1.RID`（或 `a1` 表的任何欄位如 `MID / BDATE / SU / REV`）—— 填 `a2.RID` 或 `*` 均得 0 分！（1 分）',
+              '② (b2) 填 `RIGHT` 或 `RIGHT OUTER`（或 `FULL OUTER`）—— 填 `LEFT` 或 `INNER` 均得 0 分！（1 分）'
+            ],
+            whyEn: 'Let\'s trace the exact joined intermediate row for unbooked restaurant `685992`:\n• Because `FROM BK AS a1 RIGHT JOIN RES AS a2 ON a1.RID = a2.RID` places `RES` on the right, `RIGHT JOIN` preserves `685992` from `a2` and pads all unmatched columns from `a1` (`BK`) with `NULL`:\n  `[ a1.MID: NULL | a1.RID: NULL | a1.BDATE: NULL | a2.RID: 685992 | a2.RNAME: "ABC Cafe" ]`\n• Next, `GROUP BY a2.RID` forms a 1-row group for `685992`.\n• How does `COUNT()` behave on that 1 row?\n  - `COUNT(*)` counts total rows regardless of NULLs ➔ returns `1` (WRONG!).\n  - `COUNT(a2.RID)` counts non-NULL values in `a2.RID` (`685992` is not NULL) ➔ returns `1` (WRONG!).\n  - `COUNT(a1.RID)` counts non-NULL values in `a1.RID` (`NULL` is ignored!) ➔ returns `0` (CORRECT!).',
+            whyZh: '一步步追蹤零預訂餐廳 `685992` 在 `BK AS a1 RIGHT JOIN RES AS a2` 後的中間結果列：\n`[ a1.MID: NULL | a1.RID: NULL | a2.RID: 685992 | a2.RNAME: ... ]`\n當按 `GROUP BY a2.RID` 分組後，`685992` 這一組其實有 **1 列**記錄！\n• 若寫 `COUNT(*)`：不論有冇 NULL 都照數列數 ➔ 出 `1`（錯！）\n• 若寫 `COUNT(a2.RID)`：`a2.RID` 係 `685992` 非空 ➔ 出 `1`（錯！）\n• 寫 `COUNT(a1.RID)`：`COUNT(欄位)` 遇到 `NULL` 不計數，而 `a1` 所有欄位皆為 `NULL` ➔ 精準得出 `0`（完全正確！）',
+            trapEn: 'HKEAA Briefing (Slide 41) highlighted this as a major discriminator! Even Level 5 Exemplar 1 got BOTH blanks wrong (`a1.MID` ✔ for b1, `INNER` ✘ for b2), and countless candidates reflexively wrote `a2.RID` (matching `SELECT a2.RID`) or `LEFT` without checking which side `RES` was on!',
+            trapZh: '🔥 考評局簡報第 41 頁重點點名此題為高分分水嶺！大量考生睇見前面寫 `SELECT a2.RID` 就順手填 `COUNT(a2.RID)`，或唔睇表次序慣性填 `LEFT` JOIN 而全軍覆沒！',
+            revisionNote: {
+              btnLabelEn: 'Outer Join & COUNT() NULL Trap Note',
+              btnLabelZh: 'Outer Join 原理與 COUNT() 數零秘訣',
+              refSource: 'Teacher Notes Ref: M3B(09) Outer Join (Pages 1–2) & M3B(04) Aggregate COUNT(field) vs COUNT(*)',
+              titleEn: 'LEFT / RIGHT / FULL OUTER JOIN & The `COUNT(field)` vs `COUNT(*)` Rule',
+              titleZh: '外連結 (Outer Join) 補 NULL 機制與 COUNT(欄位) vs COUNT(*) 黃金定律',
+              mustUnderstandEn: [
+                '• Outer Join Mechanics (M3B Note 09 Page 1):',
+                '  - `table1 LEFT [OUTER] JOIN table2`: Preserves ALL rows from the **LEFT** table (`table1`); unmatched columns from `table2` become `NULL`.',
+                '  - `table1 RIGHT [OUTER] JOIN table2`: Preserves ALL rows from the **RIGHT** table (`table2`); unmatched columns from `table1` become `NULL`.',
+                '  - `table1 FULL [OUTER] JOIN table2`: Preserves ALL rows from **BOTH** tables, supplying `NULL`s wherever either side has no match.',
+                '• `COUNT(*)` vs `COUNT(field)` (M3B Note 04 Page 2 Table):',
+                '  - `COUNT(*)`: Counts **ALL rows** in the group, INCLUDING rows with `NULL`s! (Never returns `0` in an Outer Join group because every preserved master record occupies 1 row!).',
+                '  - `COUNT(field)`: Counts ONLY rows where `field` is **NOT NULL**! Therefore, to get `0` for unmatched master records in an Outer Join, you MUST pass a column from the **optional / transaction table** (the side padded with `NULL`s) into `COUNT(...)`!'
+              ],
+              mustUnderstandZh: [
+                '• 外連結方向判斷（M3B 筆記 09）：邊張表需要「一個都不能少（連 0 次都要顯示）」，就用指向嗰一邊嘅 Outer Join！主表在左用 `LEFT JOIN`；主表在右（如今題 `RES AS a2` 在右）必須用 `RIGHT JOIN`！',
+                '• `COUNT(*)` vs `COUNT(欄位)` 黃金定律（M3B 筆記 04 第 2 頁）：',
+                '  - `COUNT(*)` 數總列數（連 `NULL` 列都照計 1 次），因此在 Outer Join 分組中永遠唔會出到 `0`！',
+                '  - `COUNT(欄位)` 只數「非 NULL」的儲存格！要在 Outer Join 統計出 `0`，`COUNT(...)` 括號內**必須填入「交易表 / 會補 NULL 嗰張表」的欄位**（例如今題的 `a1.RID`）！'
+              ],
+              cheatSheetCode: `/* Visualising BK AS a1 RIGHT JOIN RES AS a2 ON a1.RID = a2.RID */
++---------+---------+---------+------------+   --> GROUP BY a2.RID (for 685992):
+| a1.MID  | a1.RID  | a2.RID  | a2.RNAME   |   • COUNT(*)       = 1  (✘ counts the row!)
++---------+---------+---------+------------+   • COUNT(a2.RID)  = 1  (✘ 685992 is NOT NULL!)
+| 'C122'  | 685991  | 685991  | Joy coffee |   • COUNT(a1.RID)  = 0  (✔ NULL is ignored!)
+| NULL    | NULL    | 685992  | New Bistro |
++---------+---------+---------+------------+`,
+              takeawayEn: 'Exam Tip: Whenever a `GROUP BY` sample output contains `0` in the count column, immediately check two things: (1) Outer Join pointing toward the master list (`LEFT` or `RIGHT`), and (2) `COUNT(transaction_table.key)`—NEVER `COUNT(*)`!',
+              takeawayZh: '終極秒殺提示：凡在 SQL Sample Output 見到統計數字出現 `0`，即刻醒覺兩件事：(1) 必用 Outer Join 指向主名單表；(2) `COUNT()` 內必定填「交易表欄位」，絕不可填 `*` 或主表欄位！'
+            }
+          }
+        ]
+      }
+    ];
+
+    // ========================================================================
+    // 4. GLOBAL INTERACTIVE APPLICATION STATE (ENGLISH FIRST, CHINESE HIDDEN)
+    // ========================================================================
+    const state = {
+      activeFilter: 'ALL',        // 'ALL' | 'Q1' | 'Q2' | 'Q3'
+      searchQuery: '',
+      showGlobalChinese: false,   // Strictly English-first on load; toggleable anytime
+      localChineseMap: {},        // Per-sub-question Chinese toggle
+      revealedClues: {},          // Per-sub-question Key Clue drawer
+      revealedAnswers: {},        // Per-sub-question Official Answer & Reason panel
+      revealedNotes: {},          // Per-sub-question Targeted Teacher Revision Notes panel
+      masteryStatus: {}           // Persisted to localStorage
+    };
+
+    try {
+      const saved = localStorage.getItem('hkdse_ict_2026_p2a_mastery');
+      if (saved) state.masteryStatus = JSON.parse(saved);
+    } catch (e) {}
+
+    function saveMastery() {
+      try {
+        localStorage.setItem('hkdse_ict_2026_p2a_mastery', JSON.stringify(state.masteryStatus));
+      } catch (e) {}
+    }
+
+    const ALL_SUB_IDS = PAPER_2A_QUESTIONS.flatMap((q) =>
+      q.subQuestions.map((sq) => sq.subId)
+    );
+
+    function isChineseShown(id) {
+      return Boolean(state.showGlobalChinese || state.localChineseMap[id]);
+    }
+
+    function renderChineseBlock(text, label = '中文輔助解釋') {
+      if (!text) return '';
+      return `
+        <div class="mt-2 rounded-lg border-l-4 border-indigo-400 bg-indigo-50/70 px-3 py-2 text-xs leading-relaxed text-slate-700">
+          <span class="mr-1.5 inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">${escapeHtml(label)}</span>
+          <span class="whitespace-pre-line">${escapeHtml(text)}</span>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // 5. INTERACTIVE USER ACTIONS
+    // ========================================================================
+    window.appActions = {
+      setFilter(filter) {
+        state.activeFilter = filter;
+        renderAll();
+      },
+      toggleGlobalChinese() {
+        state.showGlobalChinese = !state.showGlobalChinese;
+        state.localChineseMap = {};
+        renderAll();
+      },
+      toggleLocalChinese(id) {
+        state.localChineseMap[id] = !isChineseShown(id);
+        renderAll();
+      },
+      toggleClue(id) {
+        state.revealedClues[id] = !state.revealedClues[id];
+        renderAll();
+      },
+      toggleAnswer(id) {
+        state.revealedAnswers[id] = !state.revealedAnswers[id];
+        renderAll();
+      },
+      toggleNote(id) {
+        state.revealedNotes[id] = !state.revealedNotes[id];
+        renderAll();
+      },
+      toggleMastery(id, status) {
+        if (state.masteryStatus[id] === status) {
+          delete state.masteryStatus[id];
+        } else {
+          state.masteryStatus[id] = status;
+        }
+        saveMastery();
+        renderAll();
+      },
+      resetMastery() {
+        state.masteryStatus = {};
+        saveMastery();
+        renderAll();
+      },
+      batchRevealAnswers(show) {
+        ALL_SUB_IDS.forEach((id) => {
+          state.revealedAnswers[id] = show;
+          if (!show) {
+            state.revealedClues[id] = false;
+          }
+        });
+        renderAll();
+      },
+      batchRevealNotes(show) {
+        ALL_SUB_IDS.forEach((id) => {
+          state.revealedNotes[id] = show;
+        });
+        renderAll();
+      }
+    };
+
+    // ========================================================================
+    // 6. UI RENDERING FUNCTIONS
+    // ========================================================================
+    function renderHeaderAndToolbar() {
+      const heroZh = document.getElementById('hero-zh-subtitle');
+      if (state.showGlobalChinese) {
+        heroZh.classList.remove('hidden');
+      } else {
+        heroZh.classList.add('hidden');
+      }
+
+      // Self-Study Progress Bar
+      const masteredCount = Object.values(state.masteryStatus).filter((v) => v === 'mastered').length;
+      const reviewCount = Object.values(state.masteryStatus).filter((v) => v === 'review').length;
+      const pct = Math.round((masteredCount / ALL_SUB_IDS.length) * 100);
+      const hasAnyProgress = Object.keys(state.masteryStatus).length > 0;
+
+      document.getElementById('progress-widget').innerHTML = `
+        <div class="flex items-center justify-between text-xs font-medium text-indigo-100">
+          <span>Paper 2A Mastery (30 Marks)</span>
+          <span class="font-bold text-emerald-300">${masteredCount} / ${ALL_SUB_IDS.length} Parts (${pct}%)</span>
+        </div>
+        <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: ${pct}%"></div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-xs">
+          <span class="text-emerald-300 font-semibold">✓ Mastered: ${masteredCount}</span>
+          <span class="text-amber-300 font-semibold">★ Review: ${reviewCount}</span>
+          ${hasAnyProgress ? `<button type="button" onclick="appActions.resetMastery()" class="text-indigo-200 underline hover:text-white">Reset</button>` : ''}
+        </div>
+      `;
+
+      // Question Filter Tabs
+      const tabs = [
+        { id: 'ALL', label: 'All Paper 2A', badge: '30m (11 Parts)' },
+        { id: 'Q1', label: 'Q1: Keys & Integrity', badge: '6m' },
+        { id: 'Q2', label: 'Q2: ER Diagram & 3NF', badge: '10m' },
+        { id: 'Q3', label: 'Q3: SQL, View & Outer Join', badge: '14m' }
+      ];
+      document.getElementById('nav-tabs').innerHTML = tabs.map((t) => {
+        const active = state.activeFilter === t.id;
+        return `
+          <button
+            type="button"
+            onclick="appActions.setFilter('${t.id}')"
+            class="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-600/20'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }"
+          >
+            <span>${t.label}</span>
+            <span class="rounded-full px-2 py-0.5 text-[11px] ${active ? 'bg-indigo-500 text-white' : 'bg-slate-200 text-slate-600'}">${t.badge}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Check if all notes are currently open
+      const allNotesOpen = ALL_SUB_IDS.every((id) => state.revealedNotes[id]);
+
+      document.getElementById('toolbar-controls').innerHTML = `
+        <button
+          type="button"
+          onclick="appActions.batchRevealAnswers(true)"
+          class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+        >
+          👁️ All Answers
+        </button>
+        <button
+          type="button"
+          onclick="appActions.batchRevealAnswers(false)"
+          class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+        >
+          🙈 Hide Answers
+        </button>
+        <button
+          type="button"
+          onclick="appActions.batchRevealNotes(${!allNotesOpen})"
+          class="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
+            allNotesOpen
+              ? 'border-teal-400 bg-teal-600 text-white hover:bg-teal-700'
+              : 'border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100'
+          }"
+        >
+          📚 ${allNotesOpen ? 'Close All Notes' : 'Open All Notes'}
+        </button>
+        <button
+          type="button"
+          onclick="appActions.toggleGlobalChinese()"
+          class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold shadow-sm transition-all ${
+            state.showGlobalChinese
+              ? 'bg-amber-500 text-white ring-2 ring-amber-500/30 hover:bg-amber-600'
+              : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+          }"
+        >
+          ${state.showGlobalChinese ? '🌐 Hide Chinese (隱藏中文)' : '🌐 Show Chinese (顯示中文)'}
+        </button>
+      `;
+    }
+
+    function renderRevisionNotePanel(sq, showZh) {
+      const rn = sq.revisionNote;
+      if (!rn) return '';
+
+      return `
+        <div class="border-t-2 border-teal-200 bg-gradient-to-br from-teal-50/90 via-emerald-50/50 to-white px-5 py-5">
+          <div class="mx-auto max-w-6xl">
+            <!-- Revision Note Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200/80 pb-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-extrabold text-white">
+                    📚 Targeted Topic Revision Note ${showZh ? '（針對此題重點溫習筆記）' : ''}
+                  </span>
+                  <span class="rounded-md bg-teal-100 px-2.5 py-0.5 text-[11px] font-semibold text-teal-900">
+                    ${escapeHtml(rn.refSource)}
+                  </span>
+                </div>
+                <h4 class="mt-2 text-sm sm:text-base font-extrabold text-teal-950">
+                  ${escapeHtml(rn.titleEn)}
+                </h4>
+                ${showZh ? `<p class="text-xs font-bold text-teal-800 mt-0.5">${escapeHtml(rn.titleZh)}</p>` : ''}
+              </div>
+              <button
+                type="button"
+                onclick="appActions.toggleNote('${sq.subId}')"
+                class="rounded-lg border border-teal-300 bg-white px-3 py-1 text-xs font-bold text-teal-800 hover:bg-teal-100"
+              >
+                ✕ Close Note
+              </button>
+            </div>
+
+            <!-- Revision Note Body Grid -->
+            <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <!-- Core Concepts to Understand & Remember -->
+              <div class="rounded-xl border border-teal-200/80 bg-white p-4 shadow-sm lg:col-span-7">
+                <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-teal-800">
+                  🧠 Core Concepts &amp; Rules to Master (Must Understand &amp; Remember)
+                </div>
+                <div class="space-y-1.5 text-xs sm:text-sm leading-relaxed text-slate-700">
+                  ${rn.mustUnderstandEn.map((line) => `<p class="whitespace-pre-line">${escapeHtml(line)}</p>`).join('')}
+                </div>
+                ${showZh && rn.mustUnderstandZh ? `
+                  <div class="mt-3 rounded-lg border-l-4 border-teal-500 bg-teal-50/70 px-3 py-2.5 text-xs leading-relaxed text-slate-800 space-y-1">
+                    <div class="font-extrabold text-teal-900 mb-1">📖 筆記重點中文拆解：</div>
+                    ${rn.mustUnderstandZh.map((line) => `<p class="whitespace-pre-line">${escapeHtml(line)}</p>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Syntax Cheat-Sheet & Exam Quick-Check -->
+              <div class="flex flex-col justify-between gap-3 lg:col-span-5">
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4 shadow-sm">
+                  <div class="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-teal-300">
+                    ✍️ Syntax &amp; Exam Pattern Cheat-Sheet
+                  </div>
+                  <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-slate-100"><code>${escapeHtml(rn.cheatSheetCode)}</code></pre>
+                </div>
+
+                <div class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950 shadow-sm">
+                  <div class="font-extrabold text-amber-900 mb-1">⚡ Exam Takeaway &amp; Memory Hook:</div>
+                  <p>${escapeHtml(rn.takeawayEn)}</p>
+                  ${showZh && rn.takeawayZh ? `<p class="mt-1.5 font-semibold text-indigo-900 border-t border-amber-200/80 pt-1.5">譯：${escapeHtml(rn.takeawayZh)}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPaper2A() {
+      const kw = state.searchQuery.trim().toLowerCase();
+      const filtered = PAPER_2A_QUESTIONS.filter((q) => {
+        if (state.activeFilter !== 'ALL' && q.qFilter !== state.activeFilter) {
+          return false;
+        }
+        if (!kw) return true;
+        return (
+          q.qNum.toLowerCase().includes(kw) ||
+          q.title.toLowerCase().includes(kw) ||
+          q.topic.toLowerCase().includes(kw) ||
+          q.scenarioEn.toLowerCase().includes(kw) ||
+          q.subQuestions.some(
+            (sq) =>
+              sq.promptEn.toLowerCase().includes(kw) ||
+              sq.modelAnswer.toLowerCase().includes(kw) ||
+              sq.whyEn.toLowerCase().includes(kw) ||
+              (sq.revisionNote && sq.revisionNote.titleEn.toLowerCase().includes(kw))
+          )
+        );
+      });
+
+      // Top Study Workflow Banner
+      let html = `
+        <div class="mb-6 rounded-2xl border border-teal-200 bg-gradient-to-r from-indigo-50/80 via-white to-teal-50/80 p-4 shadow-sm">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="text-xs sm:text-sm text-slate-800">
+              <span class="font-extrabold text-indigo-900">🎯 Question-Driven Study Workflow:</span>
+              <span class="ml-1">1. Try the sub-question &amp; <strong class="text-amber-700">🔑 Key Clue</strong></span>
+              <span class="mx-1 text-slate-400">➔</span>
+              <span>2. Check <strong class="text-indigo-700">👁️ Answer &amp; Reason</strong> side-by-side</span>
+              <span class="mx-1 text-slate-400">➔</span>
+              <span>3. Click <strong class="text-teal-700">📚 Revision Notes</strong> to study the exact M3B/M3C topic tested!</span>
+            </div>
+            <span class="shrink-0 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
+              2026 Electoral Stats: 90% of ICT Candidates Chose 2A
+            </span>
+          </div>
+          ${state.showGlobalChinese ? `
+            <p class="mt-1.5 text-xs text-teal-900 border-t border-teal-100 pt-1.5">
+              💡 <strong>以題帶溫模式</strong>：唔使由第一頁筆記死背到尾！做完每條分題對完答案後，撳一下綠色<strong>「📚 重點溫習筆記」</strong>掣，系統即時為你抽出該題所考嘅 M3B / M3C 核心概念、語法同口訣！
+            </p>
+          ` : ''}
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        return html + `<div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No matching Paper 2A sub-questions or notes found. Try clearing your search filter.</div>`;
+      }
+
+      html += `<div class="space-y-8">` + filtered.map((q) => {
+        // Render Schema Tables neatly in a responsive grid if present
+        let schemaGridHtml = '';
+        if (q.schemaTables && q.schemaTables.length > 0) {
+          schemaGridHtml = `
+            <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
+              ${q.schemaTables.map((st) => `
+                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <div class="border-b border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-indigo-950">${escapeHtml(st.tableName)}</div>
+                  <table class="min-w-full divide-y divide-slate-100 text-[11px]">
+                    <thead class="bg-slate-50">
+                      <tr>${st.headers.map((h) => `<th class="px-2.5 py-1.5 text-left font-bold text-slate-600">${escapeHtml(h)}</th>`).join('')}</tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${st.rows.map((row) => `
+                        <tr>
+                          ${row.map((cell, idx) => `<td class="px-2.5 py-1.5 ${idx === 0 ? 'font-mono font-bold text-indigo-900' : 'text-slate-700'}">${escapeHtml(cell)}</td>`).join('')}
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const subQuestionsHtml = q.subQuestions.map((sq) => {
+          const isClueOpen = Boolean(state.revealedClues[sq.subId]);
+          const isAnsOpen = Boolean(state.revealedAnswers[sq.subId]);
+          const isNoteOpen = Boolean(state.revealedNotes[sq.subId]);
+          const showZh = isChineseShown(sq.subId);
+          const status = state.masteryStatus[sq.subId];
+          const noteBtnText = showZh && sq.revisionNote
+            ? sq.revisionNote.btnLabelZh
+            : (sq.revisionNote ? sq.revisionNote.btnLabelEn : 'Revision Notes');
+
+          return `
+            <div class="transition-colors">
+              <!-- TOP PART OF SUB-QUESTION: SIDE-BY-SIDE QUESTION (LEFT) + ANSWER & REASON (RIGHT) -->
+              <div class="grid grid-cols-1 ${isAnsOpen ? 'lg:grid-cols-12 lg:divide-x lg:divide-slate-200' : ''}">
+                <!-- LEFT COLUMN: Sub-question Prompt, Clues & 3 Action Buttons -->
+                <div class="p-5 ${isAnsOpen ? 'lg:col-span-5' : ''}">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-extrabold text-indigo-800">
+                        ${escapeHtml(q.qNum)} ${escapeHtml(sq.part)}
+                      </span>
+                      <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
+                        ${sq.marks} ${sq.marks === 1 ? 'mark' : 'marks'}
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onclick="appActions.toggleLocalChinese('${sq.subId}')"
+                        class="rounded-lg border px-2.5 py-1 text-xs font-bold transition-all ${
+                          showZh
+                            ? 'border-amber-300 bg-amber-50 text-amber-800'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                        }"
+                      >
+                        譯 ${showZh ? 'Hide Chinese' : 'Show Chinese'}
+                      </button>
+                      <button
+                        type="button"
+                        onclick="appActions.toggleMastery('${sq.subId}', 'mastered')"
+                        title="Mark as Mastered"
+                        class="rounded-lg border px-2 py-1 text-xs font-bold transition-all ${
+                          status === 'mastered'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                            : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
+                        }"
+                      >✓</button>
+                      <button
+                        type="button"
+                        onclick="appActions.toggleMastery('${sq.subId}', 'review')"
+                        title="Bookmark for Review"
+                        class="rounded-lg border px-2 py-1 text-xs font-bold transition-all ${
+                          status === 'review'
+                            ? 'border-amber-300 bg-amber-50 text-amber-700'
+                            : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
+                        }"
+                      >★</button>
+                    </div>
+                  </div>
+
+                  <!-- Sub-question Prompt -->
+                  <p class="whitespace-pre-line text-sm sm:text-base font-medium leading-relaxed text-slate-800">${escapeHtml(sq.promptEn)}</p>
+                  ${showZh ? renderChineseBlock(sq.promptZh, '分題中譯') : ''}
+                  ${sq.customPromptHtml ? sq.customPromptHtml : ''}
+
+                  <!-- 3 Progressive Action Buttons: Clue -> Answer & Reason -> Revision Notes -->
+                  <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="appActions.toggleClue('${sq.subId}')"
+                      class="rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
+                        isClueOpen
+                          ? 'border-amber-300 bg-amber-100 text-amber-900'
+                          : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      }"
+                    >
+                      🔑 ${isClueOpen ? 'Hide Clue' : 'Key Clue'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="appActions.toggleAnswer('${sq.subId}')"
+                      class="rounded-xl px-3.5 py-2 text-xs font-bold shadow-sm transition-all ${
+                        isAnsOpen
+                          ? 'bg-slate-800 text-white hover:bg-slate-700'
+                          : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                      }"
+                    >
+                      ${isAnsOpen ? '🙈 Hide Answer & Reason' : '👁️ Show Answer & Reason'}
+                    </button>
+
+                    ${sq.revisionNote ? `
+                      <button
+                        type="button"
+                        onclick="appActions.toggleNote('${sq.subId}')"
+                        class="rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
+                          isNoteOpen
+                            ? 'border-teal-600 bg-teal-600 text-white shadow-sm'
+                            : 'border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100'
+                        }"
+                      >
+                        📚 ${isNoteOpen ? 'Hide Note' : escapeHtml(noteBtnText)}
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <!-- Key Clue Drawer -->
+                  ${isClueOpen ? `
+                    <div class="mt-3.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs sm:text-sm text-amber-950">
+                      <div class="mb-1 font-bold text-amber-800">💡 Key Clue Before Answering:</div>
+                      <p class="whitespace-pre-line leading-relaxed">${escapeHtml(sq.clueEn)}</p>
+                      ${showZh ? renderChineseBlock(sq.clueZh, '審題線索') : ''}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- RIGHT COLUMN: Official Marking Scheme, Step-by-Step Reasoning & Post-Question Note Trigger -->
+                ${isAnsOpen ? `
+                  <div class="space-y-4 bg-slate-50/60 p-5 lg:col-span-7">
+                    <!-- 1. Official 2026 Marking Scheme -->
+                    <div class="rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
+                      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                          ✓ Official 2026 Marking Scheme (${sq.marks} ${sq.marks === 1 ? 'mark' : 'marks'})
+                        </span>
+                      </div>
+
+                      ${sq.customAnswerHtml ? sq.customAnswerHtml : ''}
+
+                      <pre class="${sq.customAnswerHtml ? 'mt-3' : ''} overflow-x-auto rounded-xl bg-slate-900 p-3.5 font-mono text-xs sm:text-sm leading-relaxed text-emerald-300"><code>${escapeHtml(sq.modelAnswer)}</code></pre>
+
+                      <div class="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mark Allocation Breakdown:</div>
+                        ${sq.markBreakdownEn.map((pt) => `<div class="text-xs leading-relaxed text-slate-700">${escapeHtml(pt)}</div>`).join('')}
+                        ${showZh && sq.markBreakdownZh ? renderChineseBlock(sq.markBreakdownZh.join('\n'), '得分點拆解') : ''}
+                      </div>
+                    </div>
+
+                    <!-- 2. Why the Model Answer is Written This Way -->
+                    <div class="rounded-xl border border-indigo-100 bg-white p-4 shadow-sm">
+                      <h4 class="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700">📖 Why the Model Answer is Written This Way</h4>
+                      <p class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-700">${escapeHtml(sq.whyEn)}</p>
+                      ${showZh ? renderChineseBlock(sq.whyZh, '點解 Model Answer 係咁寫') : ''}
+                    </div>
+
+                    <!-- 3. HKEAA Examiner Report & Common Mistakes -->
+                    <div class="rounded-xl border border-rose-200 bg-rose-50/80 p-4">
+                      <h4 class="mb-1 text-xs font-extrabold uppercase tracking-wider text-rose-700">⚠️ HKEAA Examiner Report &amp; Common Mistakes</h4>
+                      <p class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-rose-950">${escapeHtml(sq.trapEn)}</p>
+                      ${showZh ? renderChineseBlock(sq.trapZh, '考評局失分陷阱') : ''}
+                    </div>
+
+                    <!-- 4. Post-Question Call-To-Action Banner to Open Targeted Revision Notes -->
+                    ${sq.revisionNote ? `
+                      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-300 bg-teal-50/90 px-4 py-3">
+                        <div class="text-xs text-teal-950">
+                          <span class="font-extrabold">🎓 Study What Was Tested:</span>
+                          <span class="ml-1">${escapeHtml(sq.revisionNote.titleEn)}</span>
+                          ${showZh ? `<div class="text-[11px] font-semibold text-teal-800 mt-0.5">做完呢題順便溫書：${escapeHtml(sq.revisionNote.titleZh)}</div>` : ''}
+                        </div>
+                        <button
+                          type="button"
+                          onclick="appActions.toggleNote('${sq.subId}')"
+                          class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold shadow-sm transition-all ${
+                            isNoteOpen
+                              ? 'bg-slate-700 text-white hover:bg-slate-800'
+                              : 'bg-teal-600 text-white hover:bg-teal-700'
+                          }"
+                        >
+                          📚 ${isNoteOpen ? 'Hide Revision Notes' : (showZh ? '撳呢度溫習相關筆記' : 'Review Topic Notes')}
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- BOTTOM DRAWER OF SUB-QUESTION: TARGETED M3B/M3C REVISION NOTES -->
+              ${isNoteOpen ? renderRevisionNotePanel(sq, showZh) : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <!-- Main Question Scenario Header -->
+            <div class="border-b border-slate-200 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-5 py-4 text-white">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-lg bg-indigo-500 px-2.5 py-1 text-xs font-extrabold text-white">Paper ${escapeHtml(q.qNum)}</span>
+                  <span class="rounded-lg bg-teal-500/20 px-2.5 py-0.5 text-xs font-bold text-teal-200 ring-1 ring-teal-400/30">${escapeHtml(q.topic)}</span>
+                </div>
+                <span class="rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                  Question Total: ${q.totalMarks} marks (${q.subQuestions.length} parts)
+                </span>
+              </div>
+              <h2 class="mt-2 text-base sm:text-lg font-bold text-white">${escapeHtml(q.title)}</h2>
+              ${state.showGlobalChinese ? `<p class="mt-0.5 text-xs text-indigo-200">${escapeHtml(q.titleZh)}</p>` : ''}
+            </div>
+
+            <!-- Shared Scenario Stem & Schema Tables -->
+            <div class="border-b border-slate-200 bg-slate-50/90 px-5 py-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Main Question Scenario &amp; Database Schema</div>
+              <p class="mt-1 whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-800">${escapeHtml(q.scenarioEn)}</p>
+              ${state.showGlobalChinese ? renderChineseBlock(q.scenarioZh, '題目背景') : ''}
+              ${schemaGridHtml}
+            </div>
+
+            <!-- Individual Sub-questions Breakdown -->
+            <div class="divide-y divide-slate-200">${subQuestionsHtml}</div>
+          </section>
+        `;
+      }).join('') + `</div>`;
+
+      return html;
+    }
+
+    function renderAll() {
+      renderHeaderAndToolbar();
+      document.getElementById('main-content').innerHTML = renderPaper2A();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchEl = document.getElementById('search-input');
+      searchEl.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderAll();
+      });
+      renderAll();
+    });
+  </script>
+</body>
+</html>

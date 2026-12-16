@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Set Operations: Interactive Demo</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; color: #333; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        h1 { color: #2c3e50; }
+        .container { max-width: 900px; width: 100%; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        /* Layout for the visualizers */
+        .sets-container { display: flex; justify-content: space-around; margin-bottom: 30px; align-items: flex-start; }
+        .set-box { width: 45%; border: 2px solid #ddd; border-radius: 8px; padding: 15px; transition: all 0.3s; }
+        .set-header { font-weight: bold; margin-bottom: 10px; font-size: 1.1em; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        .tennis-color { border-color: #3498db; color: #3498db; }
+        .chess-color { border-color: #e74c3c; color: #e74c3c; }
+        
+        ul { list-style-type: none; padding: 0; margin: 0; }
+        li { padding: 8px; border-bottom: 1px solid #eee; }
+        li:last-child { border-bottom: none; }
+
+        /* Controls */
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        button { padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: transform 0.1s, background 0.2s; color: white; }
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        
+        .btn-union { background-color: #9b59b6; }
+        .btn-intersect { background-color: #2ecc71; }
+        .btn-minus { background-color: #f39c12; }
+        .btn-reset { background-color: #95a5a6; }
+
+        /* Output Section */
+        .output-section { background-color: #2c3e50; color: #ecf0f1; padding: 20px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; }
+        .sql-code { color: #f1c40f; margin-bottom: 15px; white-space: pre-wrap; line-height: 1.4; }
+        .explanation { border-top: 1px solid #7f8c8d; padding-top: 15px; color: #bdc3c7; font-family: 'Segoe UI', sans-serif; }
+        
+        .result-list { margin-top: 10px; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 4px; }
+        .result-item { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+
+        /* Venn Diagram Simulation (CSS) */
+        .venn-container { display: flex; justify-content: center; margin: 20px 0; height: 150px; position: relative; }
+        .circle { width: 150px; height: 150px; border-radius: 50%; position: absolute; opacity: 0.4; mix-blend-mode: multiply; transition: opacity 0.5s; }
+        #circleA { background-color: #3498db; left: 35%; }
+        #circleB { background-color: #e74c3c; right: 35%; }
+        
+        /* Highlight classes */
+        .active-row { background-color: #f1c40f; color: #000; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 style="text-align: center;">SQL Set Operations</h1>
+        <p style="text-align: center;">Click the buttons to visualize how Union, Intersect, and Minus work.</p>
+
+        <div class="sets-container">
+            <div class="set-box tennis-color">
+                <div class="set-header">TABLE A: TENNIS CLUB</div>
+                <ul id="listA">
+                    </ul>
+            </div>
+
+            <div class="venn-container" style="width: 200px;">
+                <div id="circleA" class="circle"></div>
+                <div id="circleB" class="circle"></div>
+            </div>
+
+            <div class="set-box chess-color">
+                <div class="set-header">TABLE B: CHESS CLUB</div>
+                <ul id="listB">
+                    </ul>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-union" onclick="runOperation('UNION')">UNION</button>
+            <button class="btn-intersect" onclick="runOperation('INTERSECT')">INTERSECT</button>
+            <button class="btn-minus" onclick="runOperation('MINUS_A_B')">MINUS (Tennis - Chess)</button>
+            <button class="btn-minus" onclick="runOperation('MINUS_B_A')">MINUS (Chess - Tennis)</button>
+            <button class="btn-reset" onclick="reset()">Reset</button>
+        </div>
+
+        <div class="output-section">
+            <div><strong>SQL COMMAND:</strong></div>
+            <div id="sqlDisplay" class="sql-code">Select an operation above...</div>
+            
+            <div><strong>RESULT:</strong></div>
+            <div id="resultList" class="result-list">
+                Wait for input...
+            </div>
+
+            <div id="explanationText" class="explanation"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data from your source document
+        const tennisClub = ["Peter", "Mary", "Susan"];
+        const chessClub = ["John", "Susan"];
+
+        // Initial Render
+        function renderLists() {
+            const listA = document.getElementById('listA');
+            const listB = document.getElementById('listB');
+            
+            listA.innerHTML = tennisClub.map(name => `<li id="A-${name}">${name}</li>`).join('');
+            listB.innerHTML = chessClub.map(name => `<li id="B-${name}">${name}</li>`).join('');
+        }
+
+        renderLists();
+
+        function runOperation(op) {
+            let result = [];
+            let sqlText = "";
+            let explanation = "";
+            let circleA = document.getElementById('circleA');
+            let circleB = document.getElementById('circleB');
+
+            // Reset Styles
+            document.querySelectorAll('li').forEach(li => li.classList.remove('active-row'));
+            circleA.style.opacity = "0.2";
+            circleB.style.opacity = "0.2";
+
+            if (op === 'UNION') {
+                // Combine and remove duplicates
+                result = [...new Set([...tennisClub, ...chessClub])];
+                sqlText = `SELECT name FROM ECA WHERE club = "Tennis"\nUNION\nSELECT name FROM ECA WHERE club = "Chess"`;
+                explanation = "UNION combines results from both queries. Duplicates (Susan) are removed automatically.";
+                
+                // Visuals
+                circleA.style.opacity = "0.8";
+                circleB.style.opacity = "0.8";
+
+            } else if (op === 'INTERSECT') {
+                // Find overlaps
+                result = tennisClub.filter(x => chessClub.includes(x));
+                sqlText = `SELECT name FROM ECA WHERE club = "Tennis"\nINTERSECT\nSELECT name FROM ECA WHERE club = "Chess"`;
+                explanation = "INTERSECT returns only the rows that appear in BOTH result sets (The Overlap).";
+                
+                // Visuals (We can't change shape easily in simple CSS, so we light up both slightly to imply center)
+                circleA.style.opacity = "0.5";
+                circleB.style.opacity = "0.5";
+
+            } else if (op === 'MINUS_A_B') {
+                // A minus B
+                result = tennisClub.filter(x => !chessClub.includes(x));
+                sqlText = `SELECT name FROM ECA WHERE club = "Tennis"\nMINUS\nSELECT name FROM ECA WHERE club = "Chess"`;
+                explanation = "MINUS returns rows from the first query (Tennis) that are NOT in the second query (Chess). Susan is removed.";
+                
+                // Visuals
+                circleA.style.opacity = "0.8";
+                circleB.style.opacity = "0.1";
+
+            } else if (op === 'MINUS_B_A') {
+                // B minus A
+                result = chessClub.filter(x => !tennisClub.includes(x));
+                sqlText = `SELECT name FROM ECA WHERE club = "Chess"\nMINUS\nSELECT name FROM ECA WHERE club = "Tennis"`;
+                explanation = "Order matters! Now we keep Chess players who are NOT in Tennis.";
+                
+                // Visuals
+                circleA.style.opacity = "0.1";
+                circleB.style.opacity = "0.8";
+            }
+
+            // Update UI
+            document.getElementById('sqlDisplay').textContent = sqlText;
+            document.getElementById('explanationText').textContent = explanation;
+            
+            const resultHTML = result.length > 0 
+                ? result.map(name => `<div class="result-item">${name}</div>`).join('')
+                : '<div class="result-item">No results</div>';
+            document.getElementById('resultList').innerHTML = resultHTML;
+
+            // Highlight source lists to show where data came from
+            result.forEach(name => {
+                if (tennisClub.includes(name)) document.getElementById(`A-${name}`)?.classList.add('active-row');
+                if (chessClub.includes(name)) document.getElementById(`B-${name}`)?.classList.add('active-row');
+            });
+        }
+
+        function reset() {
+            document.getElementById('sqlDisplay').textContent = "Select an operation above...";
+            document.getElementById('resultList').innerHTML = "Wait for input...";
+            document.getElementById('explanationText').textContent = "";
+            document.querySelectorAll('li').forEach(li => li.classList.remove('active-row'));
+            document.getElementById('circleA').style.opacity = "0.4";
+            document.getElementById('circleB').style.opacity = "0.4";
+        }
+    </script>
+</body>
+</html>

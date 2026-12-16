@@ -1,0 +1,108 @@
+<h3>Interactive Bonus Practice – Click and See the Difference!</h3>
+<p>Try changing <code>LEFT JOIN</code> to normal <code>JOIN</code> and watch what happens to <strong>Python IDE</strong>!</p>
+<!-- SAMPLE DATA TABLES – SHOWN RIGHT AFTER INTERACTIVE SECTION -->
+<div style="margin:30px 0; padding:25px; background:#fff8e1; border-radius:12px; border-left:6px solid #f39c12;">
+  <h3>Sample Data Used in This Example</h3>
+  <p>See why <strong>PY01 (Python IDE)</strong> has no record in INSTALL table → it must appear only when using LEFT JOIN!</p>
+
+  <table style="width:48%; display:inline-block; margin:10px; vertical-align:top;">
+    <tr><th colspan="2" style="background:#e67e22; color:white;">SOFTWARE Table</th></tr>
+    <tr><th>SID</th><th>NAME</th></tr>
+    <tr><td>D012</td><td>DesignX</td></tr>
+    <tr><td>D015</td><td>DesignMaster</td></tr>
+    <tr><td>O365</td><td>Office 365</td></tr>
+    <tr><td>AV01</td><td>Antivirus Pro</td></tr>
+    <tr><td style="background:#fff3cd;"><strong>PY01</strong></td><td style="background:#fff3cd;"><strong>Python IDE</strong></td></tr>
+  </table>
+
+  <table style="width:48%; display:inline-block; margin:10px; vertical-align:top;">
+    <tr><th colspan="2" style="background:#c0392b; color:white;">INSTALL Table</th></tr>
+    <tr><th>SID</th><th>COMPID</th></tr>
+    <tr><td>D012</td><td>W101</td></tr>
+    <tr><td>D012</td><td>W102</td></tr>
+    <tr><td>D015</td><td>W101</td></tr>
+    <tr><td>D015</td><td>W103</td></tr>
+    <tr><td>D015</td><td>W201</td></tr>
+    <tr><td>D015</td><td>W401</td></tr>
+    <tr><td>O365</td><td>W101</td></tr>
+    <tr><td>O365</td><td>W102</td></tr>
+    <tr><td>O365</td><td>W103</td></tr>
+    <tr><td>AV01</td><td>W301</td></tr>
+    <tr style="background:#ffebee; color:#c62828;"><td colspan="2"><strong>PY01 is MISSING here!</strong></td></tr>
+  </table>
+</div>
+
+
+<div style="background:#f8f9fa; padding:25px; border-radius:12px; border:2px solid #ddd; margin:25px 0;">
+  <button onclick="runQuery('left')" style="padding:12px 25px; background:#27ae60; color:white; border:none; border-radius:8px; margin:8px; cursor:pointer; font-size:16px;">
+    Run CORRECT Query (LEFT JOIN)
+  </button>
+  <button onclick="runQuery('inner')" style="padding:12px 25px; background:#e74c3c; color:white; border:none; border-radius:8px; margin:8px; cursor:pointer; font-size:16px;">
+    Run WRONG Query (Normal JOIN)
+  </button>
+
+  <div style="margin-top:20px; font-weight:bold; font-size:19px;" id="queryDisplay">Click a button above</div>
+  
+  <pre id="sqlCode" style="background:#2c3e50; color:#1abc9c; padding:18px; border-radius:10px; margin:20px 0; font-size:15px; line-height:1.5;"></pre>
+  
+  <div id="resultArea">
+    <strong>Result:</strong>
+    <table id="resultTable" style="margin-top:15px; width:70%; font-size:15px;">
+      <tr><th>SID</th><th>NAME</th></tr>
+    </table>
+  </div>
+</div>
+
+
+
+<script>
+function runQuery(type) {
+  const sqlLeft = `SELECT SOFTWARE.SID, SOFTWARE.NAME
+FROM SOFTWARE LEFT JOIN INSTALL
+     ON SOFTWARE.SID = INSTALL.SID
+WHERE INSTALL.SID IS NULL;`;
+
+  const sqlInner = `SELECT SOFTWARE.SID, SOFTWARE.NAME
+FROM SOFTWARE JOIN INSTALL
+     ON SOFTWARE.SID = INSTALL.SID;`;
+
+  const display = document.getElementById('queryDisplay');
+  const code = document.getElementById('sqlCode');
+  const table = document.getElementById('resultTable');
+
+  if (type === 'left') {
+    display.innerHTML = "CORRECT: Using LEFT JOIN + IS NULL → Shows uninstalled software!";
+    display.style.color = "#27ae60";
+    code.textContent = sqlLeft;
+    table.innerHTML = `<tr><th>SID</th><th>NAME</th></tr>
+                       <tr style="background:#d5f5e3;"><td>PY01</td><td>Python IDE</td></tr>`;
+  } else {
+    display.innerHTML = "WRONG: Using normal JOIN → Python IDE disappeared!";
+    display.style.color = "#e74c3c";
+    code.textContent = sqlInner;
+    table.innerHTML = `<tr><th>SID</th><th>NAME</th></tr>
+                       <tr><td>D012</td><td>DesignX</td></tr>
+                       <tr><td>D012</td><td>DesignX</td></tr>
+                       <tr><td>D015</td><td>DesignMaster</td></tr>
+                       <tr><td>D015</td><td>DesignMaster</td></tr>
+                       <tr><td>D015</td><td>DesignMaster</td></tr>
+                       <tr><td>D015</td><td>DesignMaster</td></tr>
+                       <tr><td>O365</td><td>Office 365</td></tr>
+                       <tr><td>O365</td><td>Office 365</td></tr>
+                       <tr><td>O365</td><td>Office 365</td></tr>
+                       <tr><td>AV01</td><td>Antivirus Pro</td></tr>`;
+  }
+}
+
+// Show correct answer first when page loads
+window.onload = () => runQuery('left');
+</script>
+<div style="background:#ffeb3b; padding:30px; border-radius:15px; margin:40px 0; text-align:center; font-size:24px; font-weight:bold; color:#d35400; border:4px solid #f1c40f;">
+  DSE Golden Rule You Will Never Forget:<br><br>
+  <span style="font-size:32px; color:#27ae60;">Want "NOT installed", "never borrowed", "no record"?</span><br><br>
+  Always use:<br>
+  <code style="font-size:28px; background:#2c3e50; color:#1abc9c; padding:10px 20px; border-radius:8px;">
+    LEFT JOIN + WHERE xxx IS NULL
+  </code><br><br>
+  Normal JOIN = 0 marks!
+</div>

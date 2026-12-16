@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symmetric vs. Asymmetric Encryption Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #1a253c;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        .flex-container {
+            display: flex;
+            gap: 40px;
+        }
+        .encryption-section {
+            flex: 1;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin-top: 5px;
+            font-family: monospace;
+        }
+        .key-display {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            word-wrap: break-word;
+            min-height: 20px;
+            border: 1px solid #ced4da;
+        }
+        .private { background-color: #f8d7da; border-color: #f5c6cb;}
+        .public { background-color: #d4edda; border-color: #c3e6cb;}
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .log-box {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #222;
+            color: white;
+            font-family: monospace;
+            border-radius: 4px;
+            border: 1px solid #444;
+            min-height: 80px;
+            font-size: 12px;
+        }
+        .log-box .secure { color: #28a745; }
+        .log-box .insecure { color: #dc3545; }
+        label { font-weight: bold; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Symmetric vs. Asymmetric Encryption</h1>
+
+        <div class="flex-container">
+            <!-- SYMMETRIC ENCRYPTION SECTION -->
+            <div class="encryption-section">
+                <h2>Symmetric Encryption</h2>
+                <p>Uses <strong>one single shared key</strong> to both encrypt and decrypt.</p>
+
+                <label for="sym-key">Shared Secret Key:</label>
+                <input type="text" id="sym-key" placeholder="Enter a secret word">
+
+                <label for="sym-plaintext">Your Message:</label>
+                <textarea id="sym-plaintext" rows="3" placeholder="The secret meeting is at noon."></textarea>
+                
+                <button onclick="symmetricEncrypt()">Encrypt</button>
+                <button onclick="symmetricDecrypt()">Decrypt</button>
+
+                <label for="sym-ciphertext">Encrypted Message:</label>
+                <textarea id="sym-ciphertext" rows="3" readonly></textarea>
+                
+                <button onclick="simulateSymmetricSend()">Simulate Sending Message</button>
+
+                <div class="log-box" id="sym-log"><strong>Log:</strong> Waiting for simulation...</div>
+            </div>
+
+            <!-- ASYMMETRIC ENCRYPTION SECTION -->
+            <div class="encryption-section">
+                <h2>Asymmetric Encryption</h2>
+                <p>Uses a <strong>Public Key</strong> to encrypt and a <strong>Private Key</strong> to decrypt.</p>
+                
+                <button onclick="generateAsymmetricKeys()">1. Generate Key Pair</button>
+                
+                <label>Your Public Key (Share Freely):</label>
+                <div class="key-display public" id="asym-public-key"></div>
+                
+                <label>Your Private Key (Keep Secret!):</label>
+                <div class="key-display private" id="asym-private-key"></div>
+                
+                <label for="asym-plaintext">Your Message:</label>
+                <textarea id="asym-plaintext" rows="3" placeholder="The secret meeting is at noon."></textarea>
+                
+                <button onclick="asymmetricEncrypt()" id="asym-encrypt-btn" disabled>2. Encrypt with Public Key</button>
+                
+                <label for="asym-ciphertext">Encrypted Message:</label>
+                <textarea id="asym-ciphertext" rows="3" readonly></textarea>
+                
+                <button onclick="asymmetricDecrypt()" id="asym-decrypt-btn" disabled>3. Decrypt with Private Key</button>
+                <button onclick="simulateAsymmetricSend()" id="asym-send-btn" disabled>Simulate Sending Message</button>
+
+                <div class="log-box" id="asym-log"><strong>Log:</strong> Waiting for simulation...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SIMPLE FAKE CRYPTO FOR DEMONSTRATION ---
+        const simpleCipher = (str, key, encrypt = true) => {
+            const keyNum = key.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            return str.split('').map((char, i) => {
+                const charCode = char.charCodeAt(0);
+                const shift = keyNum % 95; // Printable ASCII range
+                if (encrypt) {
+                    return String.fromCharCode(32 + (charCode - 32 + shift) % 95);
+                } else {
+                    return String.fromCharCode(32 + (charCode - 32 - shift + 95) % 95);
+                }
+            }).join('');
+        };
+        
+        // --- SYMMETRIC DEMO ---
+        const symKey = document.getElementById('sym-key');
+        const symPlain = document.getElementById('sym-plaintext');
+        const symCipher = document.getElementById('sym-ciphertext');
+        const symLog = document.getElementById('sym-log');
+
+        function symmetricEncrypt() {
+            if (!symKey.value || !symPlain.value) {
+                alert('Please enter a message and a secret key.');
+                return;
+            }
+            symCipher.value = simpleCipher(symPlain.value, symKey.value);
+            symLog.innerHTML = '<strong>Log:</strong> Message encrypted.';
+        }
+
+        function symmetricDecrypt() {
+            if (!symKey.value || !symCipher.value) {
+                alert('Please enter a secret key and encrypted message.');
+                return;
+            }
+            symPlain.value = simpleCipher(symCipher.value, symKey.value, false);
+            symLog.innerHTML = '<strong>Log:</strong> Message decrypted.';
+        }
+        
+        function simulateSymmetricSend() {
+            if (!symCipher.value) {
+                alert('Please encrypt a message first.');
+                return;
+            }
+            symLog.innerHTML = `<strong>Log:</strong> Sending data packet...<br>`;
+            symLog.innerHTML += `> Encrypted Message: ${symCipher.value}<br>`;
+            symLog.innerHTML += `> Shared Key: ${symKey.value}<br><br>`;
+            symLog.innerHTML += `<span class="insecure"><strong>[INTERCEPTED!]</strong> An eavesdropper now has both the message AND the key to decrypt it. This is the key exchange problem.</span>`;
+        }
+
+        // --- ASYMMETRIC DEMO ---
+        let asymKeys = {};
+        const asymPublic = document.getElementById('asym-public-key');
+        const asymPrivate = document.getElementById('asym-private-key');
+        const asymPlain = document.getElementById('asym-plaintext');
+        const asymCipher = document.getElementById('asym-ciphertext');
+        const asymLog = document.getElementById('asym-log');
+        const encryptBtn = document.getElementById('asym-encrypt-btn');
+        const decryptBtn = document.getElementById('asym-decrypt-btn');
+        const sendBtn = document.getElementById('asym-send-btn');
+        
+        function generateAsymmetricKeys() {
+            const privateKey = Math.round(Math.random() * 1000000);
+            // Simple transformation for demo purposes
+            const publicKey = (privateKey * 123) + 456;
+            asymKeys = { public: publicKey.toString(), private: privateKey.toString() };
+            
+            asymPublic.textContent = asymKeys.public;
+            asymPrivate.textContent = asymKeys.private;
+            encryptBtn.disabled = false;
+            decryptBtn.disabled = false;
+            sendBtn.disabled = false;
+            asymLog.innerHTML = "<strong>Log:</strong> Key pair generated. You can now share the Public Key.";
+        }
+
+        function asymmetricEncrypt() {
+            if (!asymKeys.public || !asymPlain.value) {
+                alert('Please generate keys and enter a message.');
+                return;
+            }
+            // Use PUBLIC key to encrypt
+            asymCipher.value = simpleCipher(asymPlain.value, asymKeys.public);
+            asymLog.innerHTML = '<strong>Log:</strong> Message encrypted with the Public Key.';
+        }
+        
+        function asymmetricDecrypt() {
+            if (!asymKeys.private || !asymCipher.value) {
+                alert('Please generate keys and encrypt a message.');
+                return;
+            }
+            // Use PRIVATE key to decrypt
+            const decryptedText = simpleCipher(asymCipher.value, asymKeys.private, false);
+            
+            // This is a fake check for the demo to see if the right key was used.
+            // In real crypto, it would just produce gibberish.
+            const reEncrypted = simpleCipher(decryptedText, asymKeys.public);
+            
+            if (reEncrypted === asymCipher.value) {
+                 asymPlain.value = decryptedText;
+                 asymLog.innerHTML = '<strong>Log:</strong> <span class="secure">Success!</span> Message decrypted with the Private Key.';
+            } else {
+                 asymLog.innerHTML = '<strong>Log:</strong> <span class="insecure">Decryption Failed!</span> Wrong key pair.';
+            }
+        }
+
+        function simulateAsymmetricSend() {
+            if (!asymCipher.value) {
+                alert('Please encrypt a message first.');
+                return;
+            }
+            asymLog.innerHTML = `<strong>Log:</strong> Sending data packet...<br>`;
+            asymLog.innerHTML += `> Encrypted Message: ${asymCipher.value}<br>`;
+            asymLog.innerHTML += `> Public Key: ${asymKeys.public}<br><br>`;
+            asymLog.innerHTML += `<span class="secure"><strong>[INTERCEPTED]</strong> An eavesdropper sees the message and public key, but they CANNOT decrypt the message without the secret Private Key. The message is safe!</span>`;
+        }
+
+    </script>
+
+</body>
+</html>

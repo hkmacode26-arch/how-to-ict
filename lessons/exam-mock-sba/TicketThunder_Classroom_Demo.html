@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TicketThunder — classroom prototype</title>
+<style>
+  :root {
+    --ink: #152033;
+    --navy: #1b365d;
+    --teal: #0e6b6b;
+    --gold: #c4a35a;
+    --gold-d: #8a6a12;
+    --paper: #f6f1e8;
+    --card: #fffdf8;
+    --line: #d9d0c4;
+    --ok: #1f7a46;
+    --bad: #a61f1f;
+    --held: #b45309;
+    --sold: #4b5563;
+    --listed: #6d28d9;
+    --avail: #0e6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    font-weight: 800;
+    letter-spacing: .04em;
+    font-size: 18px;
+  }
+  .logo span { color: var(--gold); }
+  .tag { font-size: 12px; opacity: .8; }
+  .who {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .who b { color: var(--gold); }
+  button, select, input {
+    font: inherit;
+  }
+  button {
+    border: 0;
+    background: var(--gold);
+    color: var(--navy);
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  button.ghost {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  button.danger { background: #b42318; color: #fff; }
+  button.ok { background: var(--teal); color: #fff; }
+  button.quiet { background: #ece6db; color: var(--ink); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .ribbon {
+    background: #fff7e0;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 18px;
+    font-size: 13px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .ribbon .chip {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .shell {
+    display: grid;
+    grid-template-columns: 210px 1fr 340px;
+    min-height: 0;
+  }
+  nav {
+    background: #efe8dc;
+    border-right: 1px solid var(--line);
+    padding: 12px;
+    overflow: auto;
+  }
+  nav h3 { margin: 8px 0 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6b6256; }
+  nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 0 0 6px;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  nav button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  main { padding: 16px 18px; overflow: auto; }
+  aside {
+    background: #142033;
+    color: #d7e3ef;
+    border-left: 1px solid #0b1524;
+    padding: 12px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    overflow: auto;
+  }
+  aside h3 { font-family: "Segoe UI", sans-serif; margin: 0 0 8px; color: var(--gold); font-size: 13px; }
+  .logline { margin: 0 0 8px; white-space: pre-wrap; line-height: 1.35; }
+  .logline .ok { color: #86efac; }
+  .logline .bad { color: #fca5a5; }
+  .logline .sql { color: #93c5fd; }
+  footer {
+    background: var(--navy);
+    color: #cdd6e2;
+    font-size: 12px;
+    padding: 8px 18px;
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 16px 0 8px; }
+  p.lead { margin: 0 0 12px; color: #4b5563; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .card h4 { margin: 0 0 4px; }
+  .muted { color: #6b6256; font-size: 12px; }
+  .map {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .stage {
+    text-align: center;
+    background: var(--navy);
+    color: #fff;
+    padding: 6px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    letter-spacing: .2em;
+    font-size: 12px;
+  }
+  .row { display: flex; gap: 6px; justify-content: center; margin: 4px 0; align-items: center; }
+  .row .lab { width: 28px; font-size: 11px; color: #6b6256; }
+  .seat {
+    width: 28px; height: 28px; border-radius: 6px 6px 4px 4px;
+    border: 0; font-size: 10px; padding: 0; color: #fff;
+  }
+  .seat.Available { background: var(--avail); }
+  .seat.Held { background: var(--held); }
+  .seat.Sold { background: var(--sold); }
+  .seat.Listed { background: var(--listed); }
+  .seat.Void { background: #111; }
+  .seat.mine { outline: 2px solid var(--gold); }
+  .legend { display: flex; gap: 12px; font-size: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  th { background: var(--navy); color: #fff; }
+  .ok-t { color: var(--ok); font-weight: 700; }
+  .bad-t { color: var(--bad); font-weight: 700; }
+  .panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  label { display: block; font-size: 12px; margin: 8px 0 3px; }
+  input, select {
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .banner {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .banner.warn { background: #fff3cd; }
+  .banner.good { background: #e7f6ec; }
+  .banner.bad { background: #fde8e8; }
+  .login-wrap {
+    max-width: 420px;
+    margin: 40px auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .quick button { font-size: 12px; background: #ece6db; color: var(--ink); }
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { min-height: 180px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">TICKET<span>THUNDER</span></div>
+    <div class="tag">Classroom prototype · HKDSE ICT SBA Elective A</div>
+  </div>
+  <div class="who" id="whoBox"></div>
+</header>
+<div class="ribbon" id="ribbon"></div>
+<div class="shell">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+  <aside>
+    <h3>What the database just did</h3>
+    <div id="log"></div>
+  </aside>
+</div>
+<footer>
+  Teaching demo only. Holds last 45 seconds so a lesson can finish the race-condition test.
+  Real SBA specification: 5-minute hold, live Access/MySQL file, official-symbol ER, student screenshots.
+</footer>
+
+<script>
+const HOLD_SECS = 45;
+const state = {
+  users: [
+    { UserID:'U000000001', Name:'Pat Admin', Email:'admin@ticketthunder.hk', Phone:null, Role:'ADMIN', Password:'admin' },
+    { UserID:'U000000002', Name:'Ng Organiser', Email:'organiser@hall.hk', Phone:'5123 0002', Role:'ORGANISER', Password:'org' },
+    { UserID:'U000000003', Name:'Ho Organiser', Email:'gala@school.hk', Phone:'5123 0003', Role:'ORGANISER', Password:'org' },
+    { UserID:'U000000004', Name:'Lam Staff', Email:'gate1@hall.hk', Phone:null, Role:'STAFF', Password:'staff' },
+    { UserID:'U000000021', Name:'Chan Mei Ling', Email:'mei@school.hk', Phone:'9123 4567', Role:'CUSTOMER', Password:'mei' },
+    { UserID:'U000000022', Name:'Lee Ka Ho', Email:'lee@mail.hk', Phone:'9123 4568', Role:'CUSTOMER', Password:'lee' },
+    { UserID:'U000000023', Name:'Adrian Mok', Email:'adrian@mail.hk', Phone:'9123 4569', Role:'CUSTOMER', Password:'adrian' },
+  ],
+  venues: [
+    { VenueID:'VN001', VenueName:'School Hall', District:'Mong Kok', Address:'8 Hoi Wang Road', Capacity:780 },
+    { VenueID:'VN002', VenueName:'Studio Theatre', District:'Mong Kok', Address:'8 Hoi Wang Road, 3/F', Capacity:180 },
+    { VenueID:'VN004', VenueName:'Black Box', District:'Mong Kok', Address:'8 Hoi Wang Road, 7/F', Capacity:90 },
+  ],
+  events: [
+    { EventID:'EV2026001', EventName:'Speech Day Gala', EventDate:'2026-12-18 19:30', Category:'School', VenueID:'VN001', OrganiserID:'U000000003', ResaleCap:1.10 },
+    { EventID:'EV2026002', EventName:'Jazz Night', EventDate:'2026-11-21 20:00', Category:'Concert', VenueID:'VN002', OrganiserID:'U000000002', ResaleCap:1.10 },
+    { EventID:'EV2026006', EventName:'Open Rehearsal', EventDate:'2026-10-02 16:00', Category:'Theatre', VenueID:'VN004', OrganiserID:'U000000003', ResaleCap:1.10 },
+  ],
+  seats: [],
+  tickets: [],
+  bookings: [],
+  items: [],
+  listings: [],
+  resales: [],
+  admits: [],
+  me: null,
+  view: 'login',
+  eventId: 'EV2026001',
+  logs: [],
+};
+
+function seedSeats() {
+  const rows = ['A','B','C','D'];
+  let n = 1;
+  rows.forEach(r => {
+    for (let s = 1; s <= 8; s++) {
+      const section = r === 'A' ? 'VIP' : 'Stall';
+      state.seats.push({ SeatID:'ST'+String(n).padStart(4,'0'), VenueID:'VN001', Section:section, RowNum:r, SeatNum:s });
+      n++;
+    }
+  });
+  state.seats.push({ SeatID:'ST0100', VenueID:'VN002', Section:'Front', RowNum:'A', SeatNum:1 });
+  state.seats.push({ SeatID:'ST0200', VenueID:'VN004', Section:'Bench', RowNum:'A', SeatNum:1 });
+}
+function seedTickets() {
+  const hall = state.seats.filter(s => s.VenueID === 'VN001');
+  hall.forEach((s, i) => {
+    const vip = s.Section === 'VIP';
+    state.tickets.push({
+      TicketID: 'TK1' + String(i+1).padStart(3,'0'),
+      EventID: 'EV2026001', SeatID: s.SeatID,
+      FacePrice: vip ? 1280 : 480,
+      Status: 'Available', OwnerID: null, HoldUserID: null, HoldExpiry: null
+    });
+  });
+  state.tickets.push({ TicketID:'TK2001', EventID:'EV2026002', SeatID:'ST0100', FacePrice:280, Status:'Available', OwnerID:null, HoldUserID:null, HoldExpiry:null });
+  state.tickets.push({ TicketID:'TK6001', EventID:'EV2026006', SeatID:'ST0200', FacePrice:0, Status:'Available', OwnerID:null, HoldUserID:null, HoldExpiry:null });
+  const sold = state.tickets.find(t => t.TicketID === 'TK1009');
+  const listed = state.tickets.find(t => t.TicketID === 'TK1010');
+  sold.Status = 'Sold'; sold.OwnerID = 'U000000021';
+  listed.Status = 'Listed'; listed.OwnerID = 'U000000021';
+  state.bookings.push({ BookingID:'BK1', UserID:'U000000021', BookedAt: new Date().toISOString(), PayStatus:'Paid', TotalAmount:960 });
+  state.items.push({ ItemID:'BI1', BookingID:'BK1', TicketID:'TK1009', SoldPrice:480 });
+  state.items.push({ ItemID:'BI2', BookingID:'BK1', TicketID:'TK1010', SoldPrice:480 });
+  state.listings.push({ ListingID:'LS1', TicketID:'TK1010', SellerID:'U000000021', AskPrice:500, ListedAt: new Date().toISOString(), ListStatus:'Open' });
+}
+seedSeats(); seedTickets();
+
+function now() { return Date.now(); }
+function log(kind, sql, msg) {
+  state.logs.unshift({ kind, sql, msg, t: new Date().toLocaleTimeString() });
+  if (state.logs.length > 40) state.logs.pop();
+  renderLog();
+}
+function renderLog() {
+  document.getElementById('log').innerHTML = state.logs.map(l =>
+    `<div class="logline"><span>${l.t}</span>\n<span class="${l.kind}">${l.msg}</span>\n<span class="sql">${l.sql || ''}</span></div>`
+  ).join('') || '<div class="logline">No statements yet. Log in and hold a seat.</div>';
+}
+function userById(id) { return state.users.find(u => u.UserID === id); }
+function eventById(id) { return state.events.find(e => e.EventID === id); }
+function seatById(id) { return state.seats.find(s => s.SeatID === id); }
+function ticketById(id) { return state.tickets.find(t => t.TicketID === id); }
+function venueById(id) { return state.venues.find(v => v.VenueID === id); }
+function releaseExpired() {
+  const t = now();
+  let n = 0;
+  state.tickets.forEach(tk => {
+    if (tk.Status === 'Held' && tk.HoldExpiry && tk.HoldExpiry < t) {
+      tk.Status = 'Available'; tk.HoldUserID = null; tk.HoldExpiry = null; n++;
+    }
+  });
+  if (n) log('ok',
+    "UPDATE TICKET SET Status='Available', HoldUserID=NULL, HoldExpiry=NULL\nWHERE Status='Held' AND HoldExpiry < NOW();",
+    n + ' expired hold(s) released');
+}
+
+function setView(v) { state.view = v; render(); }
+
+function login(email, password) {
+  const u = state.users.find(x => x.Email.toLowerCase() === email.toLowerCase() && x.Password === password);
+  if (!u) {
+    log('bad', "SELECT UserID FROM USER WHERE Email=? AND PasswordHash=?", 'Login rejected — parameter query, no row');
+    return false;
+  }
+  if (email.includes("'") || password.includes("'")) {
+    log('ok', "parameterised WHERE Email=?", 'Injection string treated as data, not SQL');
+  }
+  state.me = u;
+  state.view = u.Role === 'STAFF' ? 'gate' : u.Role === 'ORGANISER' ? 'reports' : u.Role === 'ADMIN' ? 'integrity' : 'events';
+  log('ok', "SELECT Role FROM USER WHERE Email=?", 'Session opened as ' + u.Role + ' / ' + u.Name);
+  return true;
+}
+
+function holdTicket(tid) {
+  releaseExpired();
+  const tk = ticketById(tid);
+  if (!tk) return fail('No such ticket');
+  if (tk.Status !== 'Available') {
+    log('bad', "UPDATE TICKET SET Status='Held' ... WHERE TicketID=? AND Status='Available'",
+      'Hold rejected — rowcount 0 (status is ' + tk.Status + ')');
+    return false;
+  }
+  tk.Status = 'Held';
+  tk.HoldUserID = state.me.UserID;
+  tk.HoldExpiry = now() + HOLD_SECS * 1000;
+  log('ok',
+    "UPDATE TICKET SET Status='Held', HoldUserID='" + state.me.UserID + "',\nHoldExpiry=DATE_ADD(NOW(), INTERVAL 5 MINUTE)\nWHERE TicketID='" + tid + "' AND Status='Available';",
+    'Hold placed. Second buyer will get rowcount 0.');
+  return true;
+}
+
+function payHeld(tid) {
+  releaseExpired();
+  const tk = ticketById(tid);
+  if (!tk || tk.Status !== 'Held' || tk.HoldUserID !== state.me.UserID) {
+    log('bad', 'START TRANSACTION; UPDATE TICKET ... HoldExpiry >= NOW();', 'Pay aborted — hold missing or expired. ROLLBACK');
+    return false;
+  }
+  const bid = 'BK' + (state.bookings.length + 1);
+  state.bookings.push({ BookingID: bid, UserID: state.me.UserID, BookedAt: new Date().toISOString(), PayStatus: 'Paid', TotalAmount: tk.FacePrice });
+  state.items.push({ ItemID: 'BI' + (state.items.length + 1), BookingID: bid, TicketID: tid, SoldPrice: tk.FacePrice });
+  tk.Status = 'Sold'; tk.OwnerID = state.me.UserID; tk.HoldUserID = null; tk.HoldExpiry = null;
+  log('ok',
+    "START TRANSACTION;\nINSERT BOOKING ... Paid;\nINSERT BOOKING_ITEM ...;\nUPDATE TICKET SET Status='Sold', OwnerID=?\nWHERE TicketID=? AND Status='Held' AND HoldUserID=? AND HoldExpiry>=NOW();\nCOMMIT;",
+    'Paid. OwnerID set. History row kept on BOOKING_ITEM.');
+  return true;
+}
+
+function releaseHold(tid) {
+  const tk = ticketById(tid);
+  if (!tk || tk.HoldUserID !== state.me.UserID) return false;
+  tk.Status = 'Available'; tk.HoldUserID = null; tk.HoldExpiry = null;
+  log('ok', "UPDATE TICKET SET Status='Available' WHERE TicketID=? AND HoldUserID=?", 'Hold released by buyer');
+  return true;
+}
+
+function listTicket(tid, ask) {
+  const tk = ticketById(tid);
+  const ev = eventById(tk.EventID);
+  if (tk.OwnerID !== state.me.UserID || tk.Status !== 'Sold') {
+    log('bad', 'INSERT LISTING ...', 'Only the current owner of a Sold ticket may list');
+    return false;
+  }
+  const cap = tk.FacePrice * ev.ResaleCap;
+  if (ask > cap + 0.001) {
+    log('bad', 'CHECK AskPrice <= FacePrice * EVENT.ResaleCap',
+      'Ask $' + ask + ' exceeds cap $' + cap.toFixed(2) + ' (' + ev.ResaleCap + ' × face)');
+    return false;
+  }
+  if (state.listings.some(l => l.TicketID === tid && l.ListStatus === 'Open')) {
+    log('bad', 'UNIQUE (TicketID) on Open listing', 'Ticket already listed');
+    return false;
+  }
+  tk.Status = 'Listed';
+  state.listings.push({ ListingID:'LS'+(state.listings.length+1), TicketID:tid, SellerID:state.me.UserID, AskPrice:ask, ListedAt:new Date().toISOString(), ListStatus:'Open' });
+  log('ok', "INSERT INTO LISTING (TicketID, SellerID, AskPrice, ListStatus) VALUES (?,?,?,'Open');",
+    'Listing opened at $' + ask);
+  return true;
+}
+
+function buyListing(lid) {
+  const ls = state.listings.find(x => x.ListingID === lid && x.ListStatus === 'Open');
+  if (!ls) return false;
+  if (ls.SellerID === state.me.UserID) { log('bad','','Cannot buy your own listing'); return false; }
+  const tk = ticketById(ls.TicketID);
+  ls.ListStatus = 'Sold';
+  tk.Status = 'Sold';
+  tk.OwnerID = state.me.UserID;
+  state.resales.push({ ResaleID:'RS'+(state.resales.length+1), ListingID:lid, BuyerID:state.me.UserID, SoldPrice:ls.AskPrice, SoldAt:new Date().toISOString() });
+  log('ok',
+    "START TRANSACTION;\nUPDATE LISTING SET ListStatus='Sold';\nUPDATE TICKET SET OwnerID=?;\nINSERT RESALE ...;\nCOMMIT;",
+    'Ownership transferred. Original BOOKING_ITEM still exists.');
+  return true;
+}
+
+function admit(tid) {
+  const tk = ticketById(tid);
+  if (!tk) { log('bad','','Unknown TicketID'); return false; }
+  if (!['Sold','Listed'].includes(tk.Status)) { log('bad','','Not a valid admit status'); return false; }
+  if (state.admits.some(a => a.TicketID === tid)) { log('bad','UNIQUE TicketID on ADMIT_LOG','Already admitted'); return false; }
+  state.admits.push({ AdmitID:'AD'+(state.admits.length+1), TicketID:tid, StaffID:state.me.UserID, AdmitTime:new Date().toISOString() });
+  log('ok', "INSERT ADMIT_LOG (TicketID, StaffID) SELECT TicketID,? FROM vw_GateScan WHERE TicketID=?;",
+    'Admitted via view — no Email, no Phone loaded');
+  return true;
+}
+
+function fail(msg) { log('bad','',msg); return false; }
+
+function tryDuplicateSeat() {
+  const t = state.tickets[0];
+  const exists = state.tickets.some(x => x.EventID === t.EventID && x.SeatID === t.SeatID);
+  log('bad', "INSERT INTO TICKET (EventID, SeatID, ...) VALUES ('"+t.EventID+"','"+t.SeatID+"',...);\n-- UNIQUE (EventID, SeatID)",
+    exists ? 'Rejected: one seat + one event = one ticket (entity integrity)' : 'unexpected');
+}
+function tryNegativePrice() {
+  log('bad', "INSERT INTO TICKET (FacePrice) VALUES (-50);\n-- CHECK (FacePrice >= 0)", 'Rejected: domain integrity');
+}
+function tryDeleteEvent() {
+  log('bad', "DELETE FROM EVENT WHERE EventID='EV2026001';\n-- FK ON DELETE RESTRICT", 'Rejected: tickets still reference this event');
+}
+function tryInject() {
+  login("' OR '1'='1", "' OR '1'='1");
+  render();
+}
+function tryRollback() {
+  log('bad',
+    "START TRANSACTION;\nINSERT BOOKING ... Pending;\nUPDATE TICKET SET Status='Sold' WHERE TicketID='NOPE' AND Status='Held';\n-- ROW_COUNT()=0\nROLLBACK;",
+    'Forced fail: ticket UPDATE matched 0 rows. Booking header discarded. No orphan sale.');
+}
+
+const menus = {
+  CUSTOMER: [['events','Book seats'],['mine','My tickets'],['market','Resale market'],['help','SBA map']],
+  STAFF: [['gate','Gate scan'],['help','SBA map']],
+  ORGANISER: [['reports','Reports R1–R4'],['events','Seat map'],['help','SBA map']],
+  ADMIN: [['integrity','Integrity lab'],['reports','Reports'],['events','Seat map'],['users','Users'],['help','SBA map']],
+};
+
+function renderHeader() {
+  const box = document.getElementById('whoBox');
+  if (!state.me) { box.innerHTML = ''; return; }
+  box.innerHTML = `<span>${state.me.Name} · <b>${state.me.Role}</b></span>
+    <button class="ghost" onclick="state.me=null;state.view='login';render()">Log out</button>`;
+}
+function renderRibbon() {
+  const el = document.getElementById('ribbon');
+  const sold = state.tickets.filter(t => t.Status==='Sold'||t.Status==='Listed').length;
+  const held = state.tickets.filter(t => t.Status==='Held').length;
+  const open = state.listings.filter(l => l.ListStatus==='Open').length;
+  el.innerHTML = `
+    <span class="chip">Tickets ${state.tickets.length}</span>
+    <span class="chip">Sold/listed ${sold}</span>
+    <span class="chip">Held ${held}</span>
+    <span class="chip">Open listings ${open}</span>
+    <span class="chip">Double-sell count ${doubleSellCount()}</span>
+    <span>Switch user mid-lesson to race the same seat.</span>`;
+}
+function doubleSellCount() {
+  const m = {};
+  state.items.forEach(i => m[i.TicketID] = (m[i.TicketID]||0)+1);
+  return Object.values(m).filter(n => n>1).length;
+}
+
+function renderNav() {
+  const nav = document.getElementById('nav');
+  if (!state.me) { nav.innerHTML = '<h3>Demo accounts</h3><p class="muted">Use the quick buttons on the login card.</p>'; return; }
+  const items = menus[state.me.Role] || [];
+  nav.innerHTML = `<h3>${state.me.Role}</h3>` + items.map(([id,label]) =>
+    `<button class="${state.view===id?'on':''}" onclick="setView('${id}')">${label}</button>`
+  ).join('');
+}
+
+function pageLogin() {
+  return `<div class="login-wrap">
+    <h1>Login to TicketThunder</h1>
+    <p class="lead">Email is the candidate key. Passwords here are classroom tokens, not hashes.</p>
+    <label>Email</label><input id="em" placeholder="mei@school.hk" />
+    <label>Password</label><input id="pw" type="password" placeholder="mei" />
+    <div style="margin-top:12px"><button class="ok" onclick="doLogin()">Log in</button></div>
+    <div class="quick">
+      <button onclick="fill('mei@school.hk','mei')">Customer Mei</button>
+      <button onclick="fill('lee@mail.hk','lee')">Customer Lee</button>
+      <button onclick="fill('adrian@mail.hk','adrian')">Customer Adrian</button>
+      <button onclick="fill('gate1@hall.hk','staff')">Staff</button>
+      <button onclick="fill('organiser@hall.hk','org')">Organiser</button>
+      <button onclick="fill('admin@ticketthunder.hk','admin')">Admin</button>
+    </div>
+    <p class="muted" style="margin-top:10px">Suggested live demo: Mei holds VIP A1. Without paying, log out and log in as Lee. Lee’s click on the same seat must fail. Then expire the hold or pay.</p>
+  </div>`;
+}
+function fill(e,p){ document.getElementById('em').value=e; document.getElementById('pw').value=p; }
+function doLogin(){
+  const ok = login(document.getElementById('em').value.trim(), document.getElementById('pw').value);
+  if (!ok) alert('Wrong email or password — one message only.');
+  render();
+}
+
+function pageEvents() {
+  const evs = state.events.map(e => {
+    const v = venueById(e.VenueID);
+    const avail = state.tickets.filter(t => t.EventID===e.EventID && t.Status==='Available').length;
+    return `<div class="card">
+      <h4>${e.EventName}</h4>
+      <div class="muted">${e.EventDate} · ${v.VenueName} · cap ${e.ResaleCap}</div>
+      <p>${avail} available</p>
+      <button onclick="state.eventId='${e.EventID}';setView('map')">Open seat map</button>
+    </div>`;
+  }).join('');
+  return `<h1>Events</h1><p class="lead">Primary sale. Hold is 45s in this demo (5 minutes in the SBA spec).</p>
+    <div class="cards">${evs}</div>`;
+}
+
+function pageMap() {
+  releaseExpired();
+  const ev = eventById(state.eventId);
+  const tix = state.tickets.filter(t => t.EventID === ev.EventID);
+  const seats = tix.map(t => ({ t, s: seatById(t.SeatID) }));
+  const rows = [...new Set(seats.map(x => x.s.RowNum))].sort();
+  const grid = rows.map(r => {
+    const cells = seats.filter(x => x.s.RowNum===r).sort((a,b)=>a.s.SeatNum-b.s.SeatNum).map(x => {
+      const mine = x.t.HoldUserID===state.me?.UserID || x.t.OwnerID===state.me?.UserID;
+      return `<button class="seat ${x.t.Status} ${mine?'mine':''}" title="${x.t.TicketID} ${x.t.Status} $${x.t.FacePrice}"
+        onclick="selectSeat('${x.t.TicketID}')">${x.s.SeatNum}</button>`;
+    }).join('');
+    return `<div class="row"><div class="lab">${r}</div>${cells}</div>`;
+  }).join('');
+  const selected = state.selected ? ticketById(state.selected) : null;
+  const selSeat = selected ? seatById(selected.SeatID) : null;
+  const remain = selected && selected.HoldExpiry ? Math.max(0, Math.ceil((selected.HoldExpiry-now())/1000)) : 0;
+  let actions = '<p class="muted">Click a teal seat.</p>';
+  if (selected && state.me?.Role==='CUSTOMER') {
+    if (selected.Status==='Available') actions = `<button class="ok" onclick="holdTicket('${selected.TicketID}');render()">Hold this seat</button>`;
+    else if (selected.Status==='Held' && selected.HoldUserID===state.me.UserID)
+      actions = `<button class="ok" onclick="payHeld('${selected.TicketID}');render()">Pay $${selected.FacePrice}</button>
+                 <button class="quiet" onclick="releaseHold('${selected.TicketID}');render()">Release</button>
+                 <span class="muted"> Hold ends in ${remain}s</span>`;
+    else if (selected.Status==='Held')
+      actions = `<div class="banner warn">Held by another buyer until the clock runs out.</div>`;
+    else actions = `<div class="banner warn">${selected.Status} — not available.</div>`;
+  }
+  return `<h1>${ev.EventName}</h1>
+    <p class="lead">${ev.EventDate} · resale cap ${ev.ResaleCap} × face</p>
+    <div class="map">
+      <div class="stage">STAGE</div>
+      ${grid}
+      <div class="legend">
+        <span><i class="dot" style="background:var(--avail)"></i>Available</span>
+        <span><i class="dot" style="background:var(--held)"></i>Held</span>
+        <span><i class="dot" style="background:var(--sold)"></i>Sold</span>
+        <span><i class="dot" style="background:var(--listed)"></i>Listed</span>
+        <span>Gold outline = yours</span>
+      </div>
+    </div>
+    <div class="panel">
+      ${selected ? `<b>${selected.TicketID}</b> · ${selSeat.Section} ${selSeat.RowNum}${selSeat.SeatNum} · $${selected.FacePrice} · ${selected.Status}` : 'No seat selected'}
+      <div style="margin-top:8px">${actions}</div>
+    </div>`;
+}
+function selectSeat(id){ state.selected = id; render(); }
+
+function pageMine() {
+  const mine = state.tickets.filter(t => t.OwnerID===state.me.UserID || t.HoldUserID===state.me.UserID);
+  const rows = mine.map(t => {
+    const s = seatById(t.SeatID); const e = eventById(t.EventID);
+    const cap = (t.FacePrice * e.ResaleCap).toFixed(2);
+    const listBtn = t.Status==='Sold'
+      ? `<input id="ask${t.TicketID}" type="number" value="${t.FacePrice}" style="width:90px" />
+         <button onclick="listTicket('${t.TicketID}', Number(document.getElementById('ask${t.TicketID}').value));render()">List (cap ${cap})</button>`
+      : t.Status==='Held'
+      ? `<button class="ok" onclick="payHeld('${t.TicketID}');render()">Pay</button>`
+      : '';
+    return `<tr><td>${t.TicketID}</td><td>${e.EventName}</td><td>${s.Section} ${s.RowNum}${s.SeatNum}</td><td>$${t.FacePrice}</td><td>${t.Status}</td><td>${listBtn}</td></tr>`;
+  }).join('') || '<tr><td colspan="6">No tickets yet. Book from Events.</td></tr>';
+  return `<h1>My tickets</h1>
+    <p class="lead">List only when Status = Sold and OwnerID = you. Ask cannot exceed face × event cap.</p>
+    <table><tr><th>Ticket</th><th>Event</th><th>Seat</th><th>Face</th><th>Status</th><th>Action</th></tr>${rows}</table>`;
+}
+
+function pageMarket() {
+  const open = state.listings.filter(l => l.ListStatus==='Open');
+  const rows = open.map(l => {
+    const t = ticketById(l.TicketID); const e = eventById(t.EventID); const s = seatById(t.SeatID);
+    const seller = userById(l.SellerID);
+    const buy = l.SellerID===state.me.UserID ? 'Your listing' :
+      `<button class="ok" onclick="buyListing('${l.ListingID}');render()">Buy $${l.AskPrice}</button>`;
+    return `<tr><td>${l.ListingID}</td><td>${e.EventName}</td><td>${s.Section} ${s.RowNum}${s.SeatNum}</td><td>$${t.FacePrice}</td><td>$${l.AskPrice}</td><td>${seller.Name}</td><td>${buy}</td></tr>`;
+  }).join('') || '<tr><td colspan="7">No open listings.</td></tr>';
+  return `<h1>Resale market</h1>
+    <p class="lead">LISTING + RESALE resolve the second M:N. Original BOOKING_ITEM is not deleted.</p>
+    <table><tr><th>Listing</th><th>Event</th><th>Seat</th><th>Face</th><th>Ask</th><th>Seller</th><th></th></tr>${rows}</table>`;
+}
+
+function pageGate() {
+  const rows = state.tickets.filter(t => ['Sold','Listed'].includes(t.Status)).map(t => {
+    const s = seatById(t.SeatID); const e = eventById(t.EventID);
+    const admitted = state.admits.some(a => a.TicketID===t.TicketID);
+    return `<tr><td>${t.TicketID}</td><td>${e.EventName}</td><td>${s.Section} ${s.RowNum}${s.SeatNum}</td><td>${t.Status}</td>
+      <td>${admitted?'In':`<button class="ok" onclick="admit('${t.TicketID}');render()">Admit</button>`}</td></tr>`;
+  }).join('');
+  return `<h1>Gate scan · vw_GateScan</h1>
+    <div class="banner good">This view has TicketID, Status, EventName, Section, Row, Seat. It does not have Email, Phone or PasswordHash. That is O5 / T06.</div>
+    <table><tr><th>TicketID</th><th>Event</th><th>Seat</th><th>Status</th><th></th></tr>${rows}</table>`;
+}
+
+function pageReports() {
+  const ev = 'EV2026001';
+  const unsold = state.tickets.filter(t => t.EventID===ev && ['Available','Held'].includes(t.Status));
+  const r1 = unsold.map(t => {
+    const s = seatById(t.SeatID);
+    return `<tr><td>${t.TicketID}</td><td>${s.Section}</td><td>${s.RowNum}${s.SeatNum}</td><td>$${t.FacePrice}</td><td>${t.Status}</td></tr>`;
+  }).join('');
+  const soldIds = new Set(state.tickets.filter(t => ['Sold','Listed'].includes(t.Status)).map(t => t.EventID));
+  const r4 = state.events.filter(e => !soldIds.has(e.EventID));
+  const rev = {};
+  state.bookings.forEach(b => { rev[b.PayStatus] = (rev[b.PayStatus]||0) + b.TotalAmount; });
+  return `<h1>Organiser reports · max 3 tables</h1>
+    <h2>R1 Unsold seats — Speech Day Gala</h2>
+    <p class="muted">TICKET ⋈ EVENT ⋈ SEAT · WHERE Status IN ('Available','Held')</p>
+    <table><tr><th>Ticket</th><th>Section</th><th>Seat</th><th>Face</th><th>Status</th></tr>${r1}</table>
+    <h2>R4 Events with zero sales · outer join</h2>
+    <p class="muted">EVENT LEFT JOIN vw_SoldTicket WHERE TicketID IS NULL</p>
+    <table><tr><th>EventID</th><th>Name</th></tr>${r4.map(e=>`<tr><td>${e.EventID}</td><td>${e.EventName}</td></tr>`).join('')}</table>
+    <h2>Revenue by PayStatus</h2>
+    <table><tr><th>PayStatus</th><th>Total</th></tr>${Object.entries(rev).map(([k,v])=>`<tr><td>${k}</td><td>$${v}</td></tr>`).join('')}</table>`;
+}
+
+function pageUsers() {
+  const rows = state.users.map(u => `<tr><td>${u.UserID}</td><td>${u.Name}</td><td>${u.Email}</td><td>${u.Role}</td><td>${u.Phone||'—'}</td></tr>`).join('');
+  return `<h1>USER table</h1>
+    <p class="lead">Admin only. Staff must never see this page.</p>
+    <table><tr><th>UserID</th><th>Name</th><th>Email</th><th>Role</th><th>Phone</th></tr>${rows}</table>`;
+}
+
+function pageIntegrity() {
+  return `<h1>Integrity lab · run these live in front of the class</h1>
+    <p class="lead">Each button is a test case from the exemplar log. The right-hand panel prints the SQL the SBA file should show.</p>
+    <div class="grid2">
+      <div class="card"><h4>T01 Duplicate (Event,Seat)</h4><p class="muted">Entity integrity</p><button onclick="tryDuplicateSeat()">Insert second ticket</button></div>
+      <div class="card"><h4>T02 Negative price</h4><p class="muted">Domain CHECK</p><button onclick="tryNegativePrice()">FacePrice = -50</button></div>
+      <div class="card"><h4>T-FK Delete event</h4><p class="muted">ON DELETE RESTRICT</p><button onclick="tryDeleteEvent()">Delete EV2026001</button></div>
+      <div class="card"><h4>T-RB01 Rollback</h4><p class="muted">Pay with no matching hold</p><button onclick="tryRollback()">Force failed UPDATE</button></div>
+      <div class="card"><h4>T-SQLI</h4><p class="muted">Parameter query</p><button onclick="tryInject()">Email = ' OR '1'='1</button></div>
+      <div class="card"><h4>T05 Cap</h4><p class="muted">List Mei's sold ticket as admin? Switch to Mei first.</p><button onclick="listTicket('TK1009', 9999);render()">Ask $9999</button></div>
+    </div>
+    <div class="banner warn" style="margin-top:12px">T03 race: log in as Mei, hold VIP A1 (seat 1 of row A). Log out. Log in as Lee. Click the orange seat. Right panel must say rowcount 0.</div>`;
+}
+
+function pageHelp() {
+  return `<h1>What this demo is for</h1>
+    <p class="lead">A 20-minute classroom walkthrough that matches the written SBA. It is not a substitute for the student’s own Access/MySQL file.</p>
+    <table>
+      <tr><th>Show</th><th>SBA evidence</th></tr>
+      <tr><td>Four roles, staff cannot see Phone</td><td>Access rights / privacy</td></tr>
+      <tr><td>Hold WHERE Status='Available'</td><td>No double booking; not “3NF fixed races”</td></tr>
+      <tr><td>Pay inside a transaction</td><td>Rollback purpose</td></tr>
+      <tr><td>List + cap + buy</td><td>Second M:N resolved; domain rule</td></tr>
+      <tr><td>R1 / R4</td><td>3-table join + outer join via view</td></tr>
+      <tr><td>Integrity lab failures</td><td>Task 2 defects that change design</td></tr>
+    </table>
+    <h2>What students still have to build themselves</h2>
+    <p>Official-symbol ER, UNF→3NF with a worked row, data dictionary, live screenshots, mixed-result test log, 2–3 minute video of <i>their</i> file. Copying this page as the product scores Low on authentication.</p>
+    <h2>Suggested lesson sequence</h2>
+    <ol>
+      <li>Admin integrity lab — T01 T02 T-FK (3 min)</li>
+      <li>Mei holds A1, Lee fails, Mei pays (5 min)</li>
+      <li>Mei lists at $500, then tries $9999 (3 min)</li>
+      <li>Lee buys the listing; show OwnerID flip (3 min)</li>
+      <li>Staff gate — point at missing Email column (2 min)</li>
+      <li>Organiser R4 Open Rehearsal has no sales (2 min)</li>
+    </ol>`;
+}
+
+function renderMain() {
+  const main = document.getElementById('main');
+  if (!state.me) { main.innerHTML = pageLogin(); return; }
+  const pages = { events:pageEvents, map:pageMap, mine:pageMine, market:pageMarket, gate:pageGate, reports:pageReports, users:pageUsers, integrity:pageIntegrity, help:pageHelp };
+  main.innerHTML = (pages[state.view] || pageEvents)();
+}
+
+function render() {
+  releaseExpired();
+  renderHeader(); renderRibbon(); renderNav(); renderMain(); renderLog();
+}
+setInterval(() => { if (state.view === 'map' && state.me) render(); else releaseExpired(); }, 1000);
+render();
+</script>
+</body>
+</html>

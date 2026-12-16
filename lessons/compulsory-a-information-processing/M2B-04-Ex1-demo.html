@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2B(04) Ex1 — Spreadsheet answers, live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@450;560&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1b2430;
+    --muted: #5c6775;
+    --line: #d7deE6;
+    --paper: #f3f0e8;
+    --card: #fffdf8;
+    --teal: #0e6e68;
+    --teal-d: #0a4f4b;
+    --amber: #fff4c2;
+    --amber-d: #e4c15a;
+    --blue: #e7f1fb;
+    --blue-d: #7eafd6;
+    --green: #e5f6ea;
+    --green-d: #1f7a45;
+    --rose: #fde8e4;
+    --rose-d: #9a3d32;
+    --shadow: 0 10px 30px rgba(27,36,48,.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 500px at 90% -10%, #efe6cf 0%, transparent 55%),
+      var(--paper);
+    font-family: "IBM Plex Sans", "Noto Sans HK", sans-serif;
+    line-height: 1.5;
+  }
+  header.top {
+    padding: 28px 28px 8px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .kicker {
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-weight: 650;
+    font-size: 34px;
+    margin: 6px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .lede { color: var(--muted); max-width: 760px; margin: 0; }
+  nav.tabs {
+    max-width: 1180px;
+    margin: 18px auto 0;
+    padding: 0 28px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: linear-gradient(var(--paper) 70%, transparent);
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+  nav.tabs button {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: 600 14px/1 "IBM Plex Sans", sans-serif;
+    cursor: pointer;
+  }
+  nav.tabs button.on {
+    background: var(--teal);
+    color: white;
+    border-color: var(--teal);
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 28px 64px; }
+  section.panel { display: none; }
+  section.panel.on { display: block; }
+  h2 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 26px;
+    margin: 8px 0 4px;
+  }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  .why {
+    background: var(--card);
+    border-left: 4px solid var(--teal);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin: 10px 0 16px;
+  }
+  .why b { color: var(--teal-d); }
+  .zh { color: #3d4a44; font-size: 14px; margin-top: 6px; }
+  .formula {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    background: #1d2733;
+    color: #f6f1e4;
+    padding: 12px 14px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    position: relative;
+  }
+  .formula .tag {
+    display: inline-block;
+    background: #e7c56a;
+    color: #1d2733;
+    font-family: "IBM Plex Sans", sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: .04em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 900px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  table.xl {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    background: white;
+  }
+  table.xl th, table.xl td {
+    border: 1px solid #cfd6de;
+    padding: 5px 7px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.xl th {
+    background: #e7edf2;
+    font-weight: 600;
+  }
+  table.xl td.lab, table.xl th.lab { text-align: left; }
+  td.in { background: var(--blue); }
+  td.fx { background: var(--amber); font-variant-numeric: tabular-nums; }
+  td.ok { background: var(--green); font-weight: 600; }
+  td.bad { background: var(--rose); }
+  input.cell {
+    width: 64px;
+    border: 1px solid var(--blue-d);
+    background: transparent;
+    text-align: center;
+    font: 600 13.5px "IBM Plex Sans", sans-serif;
+    padding: 2px;
+    border-radius: 4px;
+  }
+  input.cell:focus { outline: 2px solid var(--teal); background: white; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid #cfd6de; vertical-align: -1px; margin-right: 4px; }
+  .steps { display: grid; gap: 8px; }
+  .step {
+    display: grid;
+    grid-template-columns: 92px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    background: #f7f5ef;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .step .n { font-family: "IBM Plex Mono", monospace; color: var(--muted); }
+  .bar {
+    height: 8px; background: #e6e1d4; border-radius: 99px; overflow: hidden; margin-top: 4px;
+  }
+  .bar > i { display: block; height: 100%; background: var(--teal); }
+  .path {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+  .path span {
+    border: 1px dashed #c9c1ae;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 13px;
+    background: #faf8f2;
+  }
+  .path span.hit { border-style: solid; border-color: var(--teal); background: #e7f4f2; font-weight: 600; }
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .fail { color: var(--rose-d); font-weight: 600; }
+  .pass { color: var(--green-d); font-weight: 600; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+  select, button.ghost {
+    border: 1px solid var(--line);
+    background: white;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font: 500 14px "IBM Plex Sans", sans-serif;
+  }
+  button.ghost { cursor: pointer; }
+  .scroll { overflow: auto; max-height: 460px; border: 1px solid var(--line); border-radius: 12px; }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat .v { font-family: "Source Serif 4", serif; font-size: 26px; }
+  .stat .l { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .anshead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  code.inline { font-family: "IBM Plex Mono", monospace; font-size: .92em; background: #efeae0; padding: 1px 5px; border-radius: 4px; }
+  .tree { font-family: "IBM Plex Mono", monospace; font-size: 13px; line-height: 1.7; }
+  footer.foot { color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="kicker">M2B · Using Spreadsheet in Data Analysis (4) · Exercise 1</div>
+  <h1>Why the formula is the answer</h1>
+  <p class="lede">Live walkthrough of the MARKS, PRICE and SALARY sheets. Yellow cells are formulas. Blue cells are inputs — change one and every formula that depends on it recalculates. That is the point of part 1(f).</p>
+</header>
+<nav class="tabs">
+  <button class="on" data-tab="q1">1 · Marks</button>
+  <button data-tab="q2">2 · Discount price</button>
+  <button data-tab="q3">3 · Commission</button>
+  <button data-tab="sheet">Answer sheet</button>
+</nav>
+<main>
+<section class="panel on" id="q1">
+  <h2>1. Mark sheet — worksheet MARKS</h2>
+  <p class="note">97 students, rows 2–98. Summary rows are 99–102. Full marks and weightings live on WEIGHTING, not inside the formula as naked numbers.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--blue)"></i>Input (typed mark)</span>
+    <span><i class="sw" style="background:var(--amber)"></i>Formula result</span>
+    <span><i class="sw" style="background:var(--green)"></i>Summary formula</span>
+  </div>
+
+  <h3>a) Overall mark in G2, rank in H2 — then fill down</h3>
+  <div class="formula"><span class="tag">G2</span>=(C2/WEIGHTING!$B$2*WEIGHTING!$B$3+D2/WEIGHTING!$C$2*WEIGHTING!$C$3+E2/WEIGHTING!$D$2*WEIGHTING!$D$3+F2/WEIGHTING!$E$2*WEIGHTING!$E$3)*100</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">H2</span>=RANK(G2,$G$2:$G$98,0)</div>
+  <div class="why">
+    <b>Why this overall formula.</b> A raw mark is not a percentage. HW1 is out of 50, HW2 out of 10, test and exam out of 100. Divide by the full mark first, then multiply by the weighting, then scale to 100. The textbook example is 4A (1): (23/50×10% + 8/10×10% + 88/100×35% + 90/100×45%) × 100 = 83.9.
+    <div class="zh">點解：先除滿分先至係百分比，再乘比重，最後 ×100 變做 100 分制。4A(1) 計出 83.9，同工作紙例子一樣。</div>
+  </div>
+  <div class="why">
+    <b>Why the dollar signs.</b> Copied down, <code class="inline">C2</code> must become <code class="inline">C3</code> (next student). <code class="inline">WEIGHTING!$B$2</code> must stay put — every student uses the same full mark. Mixed reference <code class="inline">$G$2:$G$98</code> on RANK stops the rank list from sliding down and eating the Highest row.
+    <div class="zh">點解要 $：學生列要相對引用，WEIGHTING 同排名範圍要絕對引用。否則複製落去會指錯格。</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="anshead"><strong>Worked example — edit the blue cells</strong><span class="note" id="exWho">4A · 1</span></div>
+      <table class="xl" style="margin-top:8px">
+        <tr><th>HW1 /50</th><th>HW2 /10</th><th>Test /100</th><th>Exam /100</th><th>Overall</th><th>Grade</th></tr>
+        <tr>
+          <td class="in"><input class="cell" id="exHw1" type="number" value="23" min="0" max="50"></td>
+          <td class="in"><input class="cell" id="exHw2" type="number" value="8" min="0" max="10"></td>
+          <td class="in"><input class="cell" id="exTest" type="number" value="88" min="0" max="100"></td>
+          <td class="in"><input class="cell" id="exExam" type="number" value="90" min="0" max="100"></td>
+          <td class="fx" id="exOverall">83.9</td>
+          <td class="ok" id="exGrade">B</td>
+        </tr>
+      </table>
+      <div class="steps" id="exSteps" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <strong>WEIGHTING sheet (what the $ locks onto)</strong>
+      <table class="xl" style="margin-top:8px">
+        <tr><th></th><th>B HW1</th><th>C HW2</th><th>D Test</th><th>E Exam</th></tr>
+        <tr><th>2 Full mark</th><td>50</td><td>10</td><td>100</td><td>100</td></tr>
+        <tr><th>3 Weighting</th><td>10%</td><td>10%</td><td>35%</td><td>45%</td></tr>
+      </table>
+      <p class="note">Rank uses the whole class, not this one row. Change a mark in the class table below and watch H recalculate. Ties share a rank; the next rank is skipped (Excel RANK).</p>
+      <div class="path" id="gradePath"></div>
+    </div>
+  </div>
+
+  <h3>b) Highest, lowest, average — typed in C99:C101, copied right</h3>
+  <div class="formula"><span class="tag">C99</span>=MAX(C2:C98)</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">C100</span>=MIN(C2:C98)</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">C101</span>=AVERAGE(C2:C98)</div>
+  <div class="why">
+    <b>Why stop at row 98.</b> Rows 99–101 are the answers themselves. Include them and the formula reads its own result — a circular reference. Copying right turns C into D, E, F, G, so one formula covers every column. Do not copy into H or I: rank and grade are not marks.
+    <div class="zh">點解只到 98：99–101 係自己計出嚟嘅結果，包埋會循環參照。向右複製就會自動改欄。</div>
+  </div>
+  <div class="grid3" id="sumCards"></div>
+
+  <h3>c) How many marks are below the column average — C102, copied right</h3>
+  <div class="formula"><span class="tag">C102</span>=COUNTIF(C2:C98,"<"&C101)</div>
+  <div class="why">
+    <b>Why <code class="inline">"<"&C101</code>.</b> COUNTIF’s criteria must be one text condition. <code class="inline">"<"</code> is the operator; <code class="inline">&</code> joins it to the average stored in C101. Hard-coding a number would freeze the test and ignore a later mark change. Copying right makes it <code class="inline">"<"&D101</code>, which is that column’s own average.
+    <div class="zh">點解要用 &：COUNTIF 條件要係一段文字。「<」同平均分格要砌埋。平均分一改，人數會跟住改。</div>
+  </div>
+
+  <h3>d) Failed overall (pass mark 40)</h3>
+  <div class="formula"><span class="tag">anywhere</span>=COUNTIF(G2:G98,"<40")</div>
+  <div class="why">
+    <b>Why column G, not the raw test.</b> “Failed” here means overall < 40. Overall is already on a 0–100 scale, so 40 is the pass mark directly. On the original file the count is <span id="failN" class="fail">—</span> — the lowest overall is 57.5, so zero is the correct answer, not a broken formula. Drop any overall below 40 in the table and the count moves. That is also the demonstration for part (f).
+    <div class="zh">點解睇 G 欄：不合格係指 overall 低過 40。原檔最低約 57.5，所以答案係 0，唔係公式錯。將某個 overall 改到 40 以下，人數就會變，呢個亦係 (f) 嘅示範。</div>
+  </div>
+
+  <h3>e) Failed both test and exam — an extra column, as the hint says</h3>
+  <div class="formula"><span class="tag">J2</span>=AND(E2<40,F2<40)</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">count</span>=COUNTIF(J2:J98,TRUE)</div>
+  <div class="why">
+    <b>Why one COUNTIF is not enough.</b> COUNTIF tests one condition. “Test < 40 and exam < 40” is two. AND in a helper column turns the pair into TRUE/FALSE, then COUNTIF counts the TRUEs. Same answer without a helper column: <code class="inline">=SUMPRODUCT((E2:E98<40)*(F2:F98<40))</code> or <code class="inline">=COUNTIFS(E2:E98,"<40",F2:F98,"<40")</code>. On this file the count is <span id="bothN" class="fail">—</span>. Nobody failed both papers, so the extra column is blank and the count is 0.
+    <div class="zh">點解要多一欄：一個 COUNTIF 只得一個條件。AND 將「測考同考試都不及格」變成 TRUE，再數 TRUE。呢份資料冇人兩科都不及格，所以答案係 0。</div>
+  </div>
+
+  <h3>f) A test mark was wrong. Retype every formula?</h3>
+  <div class="why">
+    <b>No.</b> A formula stores a relationship, not a frozen number. Change E16 and G16, H16, I16, the Highest/Average/below-mean rows, and the fail count all update. You would retype only if you had pasted values instead of formulas.
+    <div class="zh">唔使。公式記嘅係關係，唔係舊答案。改一個 test 分，所有依賴佢嘅格會自動重計。試下改下面表入面嘅藍格。</div>
+  </div>
+
+  <h3>g) Grade in I2 — two formulas the question asks for</h3>
+  <div class="formula"><span class="tag">Nested IF</span>=IF(G2<40,"F",IF(G2<50,"E",IF(G2<60,"D",IF(G2<75,"C",IF(G2<90,"B","A")))))</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">LOOKUP</span>=LOOKUP(G2,GRADE!A$2:A$7,GRADE!C$2:C$7)</div>
+  <div class="why">
+    <b>Why the cuts are < 40, < 50, … not <=.</b> The GRADE sheet says “at least 40, below 50” is E. So 40 itself is E, which means the F test must be strictly below 40. LOOKUP does not read the “below” column. It needs the lower bounds in ascending order and returns the grade of the largest bound that is still ≤ the mark. 83.9 matches 75, so B. 100 matches 90, so A — even though the table says “below 100”.
+    <div class="zh">點解用 < 而唔係 <=：40 分已經係 E（at least 40）。LOOKUP 只睇「至少」嗰欄，搵細過或等於分數嘅最大下限。</div>
+  </div>
+
+  <div class="toolbar">
+    <label>Class <select id="classFilter"><option value="ALL">All</option><option>4A</option><option>4B</option><option>4C</option><option>4D</option><option>4E</option></select></label>
+    <button class="ghost" id="resetMarks" type="button">Reset marks</button>
+    <span class="note">Click a row to load it into the worked example.</span>
+  </div>
+  <div class="scroll">
+    <table class="xl" id="markTable">
+      <thead>
+        <tr>
+          <th>Row</th><th>Class</th><th>Num</th><th>HW1</th><th>HW2</th><th>Test</th><th>Exam</th>
+          <th>Overall</th><th>Rank</th><th>Grade</th><th>Both <40</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="q2">
+  <h2>2. Stationery discount — worksheet PRICE</h2>
+  <p class="note">“10% off” means pay 90% of the price, not “subtract 10”. Round to the nearest $0.1 with ROUND(value, 1). Excel rounds .x5 away from zero, so 4.25 → 4.3.</p>
+
+  <h3>a) One discount rule, typed in D2 and copied down</h3>
+  <div class="formula"><span class="tag">D2</span>=ROUND(IF(B2<4,B2*0.9,IF(B2<10,B2*0.85,B2*0.8)),1)</div>
+  <div class="why">
+    <b>Why the tests are in this order.</b> IF stops at the first true test. “Less than $4” must be asked before “less than $10”, otherwise a $3.50 pen would also match < 10 and get 15% off. $4.00 is not less than 4, so it takes 15% off. $10.00 fails both tests and takes 20% off.
+    <div class="zh">點解順序唔可以掉轉：IF 一符合就停。$3.5 又細過 4 又細過 10，一定要先問「是否細過 4」。</div>
+  </div>
+
+  <h3>b) Discount now also depends on stock</h3>
+  <div class="formula"><span class="tag">D2 new</span>=ROUND(IF(C2>=20,IF(B2<4,B2*0.9,IF(B2<10,B2*0.85,B2*0.8)),IF(B2<4,B2*0.95,B2*0.9)),1)</div>
+  <div class="why">
+    <b>Why the outer IF is the stock test.</b> Stock chooses which discount table to use. Inside each table, price chooses the rate. When stock < 20, both “$4 to $9.9” and “$10 or above” are 10% off, so the inner test collapses to: under $4 pay 95%, otherwise pay 90%.
+    <div class="zh">點解外層先問庫存：庫存決定用邊一套折扣。庫存少過 20 時，$4 或以上一律 9 折，所以可以合併。</div>
+  </div>
+  <div class="toolbar">
+    <label><input type="radio" name="rule" value="a" checked> Rule (a)</label>
+    <label><input type="radio" name="rule" value="b"> Rule (b), stock matters</label>
+  </div>
+  <div class="scroll">
+    <table class="xl" id="priceTable">
+      <thead>
+        <tr><th>Item</th><th>Original price</th><th>Stock</th><th>Path taken</th><th>Unrounded</th><th>Discounted (D)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="q3">
+  <h2>3. Sales commission — worksheet SALARY</h2>
+  <p class="note">Headers occupy rows 1–2, so the first formula is in row 3 (Alice), not row 2. Basic salary is $4000. Commission starts only after a free quota.</p>
+  <h3>a) Commission for each item — F3:I3, copied down</h3>
+  <div class="formula"><span class="tag">F3 Item 1</span>=MAX(0,B3-100)*0.15</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">G3 Item 2</span>=MAX(0,C3-80)*0.2</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">H3 Item 3</span>=MAX(0,D3-150)*0.1</div>
+  <div class="formula" style="margin-top:8px"><span class="tag">I3 Item 4</span>=MAX(0,E3-200)*0.25</div>
+  <div class="why">
+    <b>Why MAX(0, sold − quota).</b> The first 100 / 80 / 150 / 200 items pay nothing. Subtracting the quota can go negative (Bob sold 59 of item 2). A negative commission would cut pay, which the rule does not say. MAX(0, …) floors it at zero. Equivalent form: <code class="inline">=IF(B3>100,(B3-100)*0.15,0)</code>.
+    <div class="zh">點解要 MAX(0, …)：未賣滿門檻就唔應該有佣金，更唔應該倒扣。負數要被壓成 0。</div>
+  </div>
+  <h3>b) Salary in J3</h3>
+  <div class="formula"><span class="tag">J3</span>=4000+SUM(F3:I3)</div>
+  <div class="why">
+    <b>Why SUM, not a typed total.</b> The question also asks for the total commission. SUM(F3:I3) is that total. Adding 4000 makes the salary. If a commission cell changes, salary follows.
+    <div class="zh">點解用 SUM：總佣金就係 F 至 I。底薪 4000 加總佣金就係薪金。</div>
+  </div>
+  <h3>c) $500 bonus if total items sold is more than 600</h3>
+  <div class="formula"><span class="tag">J3 updated</span>=4000+SUM(F3:I3)+IF(SUM(B3:E3)>600,500,0)</div>
+  <div class="why">
+    <b>Why > 600, not >= 600.</b> The rule says “more than 600”. 600 exactly does not qualify. The bonus is added after commission; it is not a commission rate.
+    <div class="zh">點解用 > 而唔係 >=：題目寫 more than 600，剛好 600 件冇獎金。</div>
+  </div>
+  <div class="scroll">
+    <table class="xl" id="salaryTable">
+      <thead>
+        <tr>
+          <th>Name</th><th>Item 1</th><th>Item 2</th><th>Item 3</th><th>Item 4</th>
+          <th>Comm 1</th><th>Comm 2</th><th>Comm 3</th><th>Comm 4</th>
+          <th>Total items</th><th>Bonus</th><th>Salary</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note">Alice: (138−100)×0.15 + (150−80)×0.2 + (165−150)×0.1 + (301−200)×0.25 = 5.7 + 14 + 1.5 + 25.25 = 46.45 commission. Items = 754 > 600, so salary = 4000 + 46.45 + 500 = 4546.45.</p>
+</section>
+
+<section class="panel" id="sheet">
+  <h2>Answer sheet — copy into the workbook</h2>
+  <div class="card">
+    <h3>1 MARKS</h3>
+    <div class="formula"><span class="tag">G2</span>=(C2/WEIGHTING!$B$2*WEIGHTING!$B$3+D2/WEIGHTING!$C$2*WEIGHTING!$C$3+E2/WEIGHTING!$D$2*WEIGHTING!$D$3+F2/WEIGHTING!$E$2*WEIGHTING!$E$3)*100</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">H2</span>=RANK(G2,$G$2:$G$98,0)</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">C99</span>=MAX(C2:C98)&nbsp;&nbsp; <span class="tag">C100</span>=MIN(C2:C98)&nbsp;&nbsp; <span class="tag">C101</span>=AVERAGE(C2:C98)</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">C102</span>=COUNTIF(C2:C98,"<"&C101)</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">1d</span>=COUNTIF(G2:G98,"<40")</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">J2</span>=AND(E2<40,F2<40)&nbsp;&nbsp; then &nbsp;&nbsp;=COUNTIF(J2:J98,TRUE)</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">1f</span>No. Formulas recalculate when the source cell changes.</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">I2 IF</span>=IF(G2<40,"F",IF(G2<50,"E",IF(G2<60,"D",IF(G2<75,"C",IF(G2<90,"B","A")))))</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">I2 LOOKUP</span>=LOOKUP(G2,GRADE!A$2:A$7,GRADE!C$2:C$7)</div>
+    <h3>2 PRICE</h3>
+    <div class="formula"><span class="tag">D2 a</span>=ROUND(IF(B2<4,B2*0.9,IF(B2<10,B2*0.85,B2*0.8)),1)</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">D2 b</span>=ROUND(IF(C2>=20,IF(B2<4,B2*0.9,IF(B2<10,B2*0.85,B2*0.8)),IF(B2<4,B2*0.95,B2*0.9)),1)</div>
+    <h3>3 SALARY</h3>
+    <div class="formula"><span class="tag">F3</span>=MAX(0,B3-100)*0.15</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">G3</span>=MAX(0,C3-80)*0.2</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">H3</span>=MAX(0,D3-150)*0.1</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">I3</span>=MAX(0,E3-200)*0.25</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">J3</span>=4000+SUM(F3:I3)</div>
+    <div class="formula" style="margin-top:8px"><span class="tag">J3 c</span>=4000+SUM(F3:I3)+IF(SUM(B3:E3)>600,500,0)</div>
+  </div>
+  <footer class="foot">Ranges assume MARKS data in rows 2–98 and SALARY data in rows 3–18, matching 08-CA-M2B-04-Ex1.xls. Column F on MARKS is labelled “Exan” in the file; the formula still reads F.</footer>
+</section>
+</main>
+<script>
+const DATA = {"marks": [["4A", 1, 23, 8, 88, 90], ["4A", 5, 32, 7, 78, 85], ["4A", 11, 44, 9, 92, 88], ["4A", 12, 17, 10, 77, 83], ["4A", 14, 18, 8, 57, 99], ["4A", 16, 19, 7, 100, 70], ["4A", 19, 48, 5, 57, 97], ["4A", 21, 27, 4, 73, 76], ["4A", 22, 16, 6, 96, 68], ["4A", 23, 21, 4, 68, 91], ["4A", 27, 42, 4, 83, 86], ["4A", 28, 42, 5, 66, 70], ["4A", 29, 44, 6, 64, 66], ["4A", 30, 40, 9, 48, 93], ["4A", 32, 31, 3, 49, 82], ["4A", 33, 46, 6, 75, 79], ["4A", 34, 45, 5, 47, 75], ["4A", 36, 22, 7, 43, 99], ["4A", 38, 20, 9, 73, 74], ["4A", 39, 16, 7, 73, 92], ["4B", 2, 20, 8, 90, 76], ["4B", 3, 22, 3, 63, 80], ["4B", 4, 27, 8, 53, 68], ["4B", 6, 23, 4, 62, 71], ["4B", 8, 47, 4, 69, 67], ["4B", 10, 25, 9, 98, 85], ["4B", 11, 45, 4, 57, 64], ["4B", 12, 48, 10, 84, 80], ["4B", 14, 17, 4, 91, 62], ["4B", 18, 24, 4, 62, 91], ["4B", 20, 33, 8, 96, 70], ["4B", 23, 26, 7, 67, 81], ["4B", 26, 24, 7, 75, 74], ["4B", 28, 43, 9, 45, 93], ["4B", 31, 40, 5, 65, 83], ["4B", 33, 39, 3, 57, 64], ["4B", 34, 16, 9, 51, 61], ["4B", 35, 40, 6, 88, 97], ["4B", 36, 25, 4, 86, 80], ["4B", 38, 49, 7, 89, 65], ["4C", 4, 33, 9, 49, 73], ["4C", 7, 18, 4, 80, 99], ["4C", 8, 30, 6, 81, 73], ["4C", 9, 35, 5, 86, 84], ["4C", 12, 40, 6, 80, 70], ["4C", 14, 39, 5, 64, 88], ["4C", 16, 26, 5, 77, 63], ["4C", 18, 46, 5, 88, 68], ["4C", 20, 26, 4, 58, 93], ["4C", 24, 34, 7, 77, 96], ["4C", 25, 46, 7, 62, 75], ["4C", 26, 32, 6, 77, 98], ["4C", 31, 32, 4, 95, 78], ["4C", 35, 37, 7, 49, 85], ["4C", 36, 20, 10, 81, 83], ["4C", 37, 27, 9, 41, 77], ["4C", 38, 18, 5, 41, 78], ["4C", 39, 49, 5, 66, 81], ["4D", 1, 28, 9, 85, 90], ["4D", 2, 48, 7, 69, 68], ["4D", 4, 29, 9, 96, 79], ["4D", 5, 34, 7, 74, 99], ["4D", 7, 36, 5, 56, 72], ["4D", 9, 16, 9, 74, 97], ["4D", 11, 34, 6, 49, 72], ["4D", 12, 45, 6, 62, 70], ["4D", 14, 33, 4, 63, 77], ["4D", 16, 45, 6, 90, 61], ["4D", 18, 20, 5, 84, 81], ["4D", 19, 41, 4, 90, 69], ["4D", 20, 24, 10, 70, 88], ["4D", 23, 38, 9, 47, 67], ["4D", 24, 26, 7, 91, 61], ["4D", 25, 49, 9, 70, 94], ["4D", 27, 15, 8, 72, 90], ["4D", 28, 30, 5, 95, 93], ["4D", 30, 19, 9, 66, 75], ["4D", 32, 35, 4, 94, 81], ["4D", 34, 29, 10, 67, 68], ["4D", 35, 17, 9, 44, 73], ["4D", 37, 36, 6, 55, 64], ["4E", 2, 33, 8, 42, 64], ["4E", 5, 39, 8, 78, 90], ["4E", 7, 28, 10, 71, 84], ["4E", 9, 15, 4, 85, 87], ["4E", 11, 48, 8, 93, 77], ["4E", 14, 19, 10, 66, 79], ["4E", 15, 20, 5, 69, 80], ["4E", 18, 45, 9, 90, 63], ["4E", 19, 23, 7, 76, 91], ["4E", 21, 19, 9, 60, 69], ["4E", 25, 40, 9, 92, 75], ["4E", 26, 20, 9, 42, 80], ["4E", 31, 46, 9, 95, 64], ["4E", 33, 31, 5, 84, 64], ["4E", 37, 29, 8, 81, 86], ["4E", 38, 30, 9, 82, 87]], "salary": [["Alice", 138, 150, 165, 301], ["Bob", 150, 59, 131, 164], ["Cathy", 161, 82, 185, 251], ["David", 123, 157, 164, 231], ["Emily", 162, 203, 102, 206], ["Fiona", 94, 199, 84, 197], ["George", 201, 42, 165, 164], ["Heidi", 132, 94, 191, 280], ["Ivy", 156, 101, 142, 312], ["Jonathan", 172, 162, 165, 204], ["Kenneth", 141, 144, 301, 279], ["Laura", 135, 102, 127, 307], ["Mandy", 117, 156, 164, 351], ["Nancy", 109, 132, 192, 362], ["Oliver", 130, 141, 105, 325], ["Patrick", 81, 100, 221, 213]], "price": [["Pencil (1 dozen)", 5.0, 20], ["Pen (Red)", 3.5, 31], ["Pen (Blue)", 3.5, 7], ["Pen (Black)", 3.5, 23], ["Ruler (5 inch)", 4.0, 16], ["Ruler (8 inch)", 6.0, 19], ["Ruler (12 inch)", 8.0, 25], ["A4 File (10 pcs)", 10.0, 18], ["F4 File (10 pcs)", 11.0, 24]]};
+const W = { hw1: 50, hw2: 10, test: 100, exam: 100, p: [0.1, 0.1, 0.35, 0.45] };
+const grades = [[0,"F"],[40,"E"],[50,"D"],[60,"C"],[75,"B"],[90,"A"]];
+
+function overall(h1,h2,t,e){
+  const parts = [h1/W.hw1*W.p[0], h2/W.hw2*W.p[1], t/W.test*W.p[2], e/W.exam*W.p[3]];
+  const sum = parts.reduce((a,b)=>a+b,0);
+  return { parts, sum, mark: Math.round(sum*1000)/10 };
+}
+function gradeOf(m){
+  let g = "F";
+  for (const [cut, name] of grades) if (m >= cut) g = name;
+  return g;
+}
+function money(n){ return (Math.round(n*100)/100).toFixed(2); }
+function round1(n){ return Math.round(n*10)/10; }
+
+let students = DATA.marks.map((r,i)=>({row:i+2, cls:r[0], num:r[1], hw1:r[2], hw2:r[3], test:r[4], exam:r[5]}));
+const original = JSON.parse(JSON.stringify(students));
+
+function ranks(list){
+  const sorted = list.map(s=>s.mark).sort((a,b)=>b-a);
+  return list.map(s=>{
+    const rk = sorted.findIndex(v=>v===s.mark)+1;
+    return rk;
+  });
+}
+
+function renderMarks(){
+  const tb = document.querySelector("#markTable tbody");
+  const filter = document.getElementById("classFilter").value;
+  const scored = students.map(s=>{
+    const o = overall(s.hw1,s.hw2,s.test,s.exam);
+    return { ...s, mark:o.mark, grade:gradeOf(o.mark), both: s.test<40 && s.exam<40 };
+  });
+  const rk = ranks(scored);
+  scored.forEach((s,i)=>s.rank=rk[i]);
+  tb.innerHTML = "";
+  scored.filter(s=>filter==="ALL"||s.cls===filter).forEach(s=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${s.row}</td><td>${s.cls}</td><td>${s.num}</td>
+      <td class="in"><input class="cell" data-i="${s.row}" data-k="hw1" type="number" value="${s.hw1}"></td>
+      <td class="in"><input class="cell" data-i="${s.row}" data-k="hw2" type="number" value="${s.hw2}"></td>
+      <td class="in"><input class="cell" data-i="${s.row}" data-k="test" type="number" value="${s.test}"></td>
+      <td class="in"><input class="cell" data-i="${s.row}" data-k="exam" type="number" value="${s.exam}"></td>
+      <td class="fx">${s.mark.toFixed(1)}</td>
+      <td class="fx">${s.rank}</td>
+      <td class="ok">${s.grade}</td>
+      <td class="${s.both?"bad":""}">${s.both?"TRUE":""}</td>`;
+    tr.addEventListener("click", ev=>{
+      if (ev.target.tagName==="INPUT") return;
+      document.getElementById("exHw1").value = s.hw1;
+      document.getElementById("exHw2").value = s.hw2;
+      document.getElementById("exTest").value = s.test;
+      document.getElementById("exExam").value = s.exam;
+      document.getElementById("exWho").textContent = s.cls+" · "+s.num;
+      renderExample();
+    });
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const row = inp.dataset.i, k = inp.dataset.k;
+      const s = students.find(x=>x.row===+row);
+      s[k] = Number(inp.value)||0;
+      const caret = inp.selectionStart;
+      renderMarks();
+      const again = document.querySelector('#markTable input[data-i="'+row+'"][data-k="'+k+'"]');
+      if (again) { again.focus(); try { again.setSelectionRange(caret, caret); } catch (e) {} }
+    });
+  });
+  renderSummary(scored);
+  document.getElementById("failN").textContent = scored.filter(s=>s.mark<40).length + " students";
+  document.getElementById("bothN").textContent = scored.filter(s=>s.both).length + " students";
+}
+function scoredLive(){
+  return students.map(s=>{
+    const o = overall(s.hw1,s.hw2,s.test,s.exam);
+    return { ...s, mark:o.mark };
+  });
+}
+function colStats(key){
+  const vals = students.map(s=> key==="mark" ? overall(s.hw1,s.hw2,s.test,s.exam).mark : s[key]);
+  const max = Math.max(...vals), min = Math.min(...vals);
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const below = vals.filter(v=>v<avg).length;
+  return { max, min, avg, below, n: vals.length };
+}
+function renderSummary(){
+  const cols = [["HW1","hw1"],["HW2","hw2"],["Test","test"],["Exam","exam"],["Overall","mark"]];
+  const host = document.getElementById("sumCards");
+  host.innerHTML = cols.map(([lab,key])=>{
+    const st = colStats(key);
+    const avg = key==="mark"? st.avg.toFixed(1) : st.avg.toFixed(2);
+    const mx = key==="mark"? st.max.toFixed(1) : st.max;
+    const mn = key==="mark"? st.min.toFixed(1) : st.min;
+    return `<div class="stat"><div class="l">${lab}</div><div class="v">${avg}</div><div class="note">Highest ${mx} · Lowest ${mn}<br>Below mean ${st.below} / ${st.n}</div></div>`;
+  }).join("");
+}
+function renderExample(){
+  const h1 = +document.getElementById("exHw1").value;
+  const h2 = +document.getElementById("exHw2").value;
+  const t = +document.getElementById("exTest").value;
+  const e = +document.getElementById("exExam").value;
+  const o = overall(h1,h2,t,e);
+  const g = gradeOf(o.mark);
+  document.getElementById("exOverall").textContent = o.mark.toFixed(1);
+  document.getElementById("exGrade").textContent = g;
+  const labels = ["HW1","HW2","Test","Exam"];
+  const raw = [h1,h2,t,e];
+  const full = [50,10,100,100];
+  const wt = [10,10,35,45];
+  document.getElementById("exSteps").innerHTML = labels.map((lab,i)=>{
+    const contrib = o.parts[i]*100;
+    return `<div class="step"><div class="n">${lab}</div><div>${raw[i]}/${full[i]} × ${wt[i]}% = <b>${contrib.toFixed(2)}</b><div class="bar"><i style="width:${Math.min(100, contrib/0.45)}%"></i></div></div><div>${contrib.toFixed(2)}</div></div>`;
+  }).join("") + `<div class="step"><div class="n">Overall</div><div>Sum of the four contributions</div><div><b>${o.mark.toFixed(1)}</b></div></div>`;
+  const cuts = [["< 40","F"],["40–49","E"],["50–59","D"],["60–74","C"],["75–89","B"],["90–100","A"]];
+  const idx = g==="F"?0:g==="E"?1:g==="D"?2:g==="C"?3:g==="B"?4:5;
+  document.getElementById("gradePath").innerHTML = cuts.map((c,i)=>`<span class="${i===idx?"hit":""}">${c[0]} ${c[1]}</span>`).join("");
+}
+["exHw1","exHw2","exTest","exExam"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", renderExample);
+});
+document.getElementById("classFilter").addEventListener("change", renderMarks);
+document.getElementById("resetMarks").addEventListener("click", ()=>{
+  students = JSON.parse(JSON.stringify(original));
+  renderMarks();
+});
+
+function pricePath(price, stock, rule){
+  if (rule==="a"){
+    if (price<4) return { rate:0.9, label:"< $4 → 10% off" };
+    if (price<10) return { rate:0.85, label:"$4–$9.9 → 15% off" };
+    return { rate:0.8, label:"≥ $10 → 20% off" };
+  }
+  if (stock>=20){
+    if (price<4) return { rate:0.9, label:"stock ≥ 20 and < $4 → 10% off" };
+    if (price<10) return { rate:0.85, label:"stock ≥ 20 and $4–$9.9 → 15% off" };
+    return { rate:0.8, label:"stock ≥ 20 and ≥ $10 → 20% off" };
+  }
+  if (price<4) return { rate:0.95, label:"stock < 20 and < $4 → 5% off" };
+  return { rate:0.9, label:"stock < 20 and ≥ $4 → 10% off" };
+}
+let prices = DATA.price.map(r=>({item:r[0], price:r[1], stock:r[2]}));
+function renderPrices(){
+  const rule = document.querySelector("input[name=rule]:checked").value;
+  const tb = document.querySelector("#priceTable tbody");
+  tb.innerHTML = "";
+  prices.forEach((p,i)=>{
+    const path = pricePath(p.price, p.stock, rule);
+    const raw = p.price*path.rate;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="lab">${p.item}</td>
+      <td class="in"><input class="cell" data-i="${i}" data-k="price" type="number" step="0.1" value="${p.price}"></td>
+      <td class="in"><input class="cell" data-i="${i}" data-k="stock" type="number" value="${p.stock}"></td>
+      <td class="lab">${path.label}</td>
+      <td>${raw.toFixed(3)}</td>
+      <td class="ok">${round1(raw).toFixed(1)}</td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      prices[+inp.dataset.i][inp.dataset.k] = Number(inp.value)||0;
+      renderPrices();
+    });
+  });
+}
+document.querySelectorAll("input[name=rule]").forEach(r=>r.addEventListener("change", renderPrices));
+
+function renderSalary(){
+  const tb = document.querySelector("#salaryTable tbody");
+  tb.innerHTML = DATA.salary.map(r=>{
+    const [name,a,b,c,d] = r;
+    const c1 = Math.max(0,a-100)*0.15;
+    const c2 = Math.max(0,b-80)*0.2;
+    const c3 = Math.max(0,c-150)*0.1;
+    const c4 = Math.max(0,d-200)*0.25;
+    const items = a+b+c+d;
+    const bonus = items>600?500:0;
+    const sal = 4000+c1+c2+c3+c4+bonus;
+    return `<tr><td class="lab">${name}</td><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td>
+      <td class="fx">${money(c1)}</td><td class="fx">${money(c2)}</td><td class="fx">${money(c3)}</td><td class="fx">${money(c4)}</td>
+      <td>${items}</td><td class="${bonus?"ok":""}">${bonus}</td><td class="ok">${money(sal)}</td></tr>`;
+  }).join("");
+}
+
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("on"));
+    document.querySelectorAll("section.panel").forEach(s=>s.classList.remove("on"));
+    btn.classList.add("on");
+    document.getElementById(btn.dataset.tab).classList.add("on");
+  });
+});
+renderExample();
+renderMarks();
+renderPrices();
+renderSalary();
+</script>
+</body>
+</html>

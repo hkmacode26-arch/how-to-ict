@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Database Anomalies – Focused Demo (Update / Insert / Delete)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 20px;
+      background: #f9f9f9;
+      color: #222;
+    }
+    h1, h2 { color: #0d47a1; }
+    .container { 
+      background: white;
+      padding: 24px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 16px 0;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th { background: #e3f2fd; }
+    .song_id  { width: 80px; }
+    .art_id   { width: 70px; }
+    .buttons { margin: 20px 0; }
+    button {
+      padding: 10px 20px;
+      margin: 0 12px 10px 0;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      color: white;
+    }
+    button.update { background: #1976d2; }
+    button.update:hover { background: #1565c0; }
+    button.delete { background: #d32f2f; }
+    button.delete:hover { background: #b71c1c; }
+    button.insert { background: #388e3c; }
+    button.insert:hover { background: #2e7d32; }
+    button.reset { background: #616161; }
+    button.reset:hover { background: #424242; }
+    .message {
+      padding: 14px;
+      margin: 16px 0;
+      border-radius: 6px;
+      min-height: 50px;
+      font-weight: 500;
+    }
+    .error   { background: #ffebee; color: #c62828; }
+    .warning { background: #fff3e0; color: #ef6c00; }
+    .success { background: #e8f5e9; color: #2e7d32; }
+    .split { display: flex; gap: 30px; flex-wrap: wrap; }
+    .half { flex: 1; min-width: 340px; }
+    strong { color: #b71c1c; }
+  </style>
+</head>
+<body>
+
+<h1>Three Classic Database Anomalies – Interactive Demo</h1>
+<p>Use this to clearly show students:</p>
+<ul>
+  <li><strong>Update Anomaly</strong> – inconsistent data after partial update</li>
+  <li><strong>Insertion Anomaly</strong> – cannot insert valid data without fake values</li>
+  <li><strong>Deletion Anomaly</strong> – lose unrelated data when deleting</li>
+</ul>
+
+<div class="container">
+  <h2>Bad Design – One Table (redundancy)</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="song_id">song_id</th>
+        <th>Song Title</th>
+        <th class="art_id">art_id</th>
+        <th>Artist</th>
+        <th>Website</th>
+      </tr>
+    </thead>
+    <tbody id="badTableBody"></tbody>
+  </table>
+
+  <div class="buttons">
+    <button class="update"  onclick="demonstrateUpdateAnomaly()">1. Update Alan's website (mistake!)</button>
+    <button class="insert"  onclick="demonstrateInsertionAnomaly()">2. Add new artist King Kong (no song yet)</button>
+    <button class="delete"  onclick="demonstrateDeletionAnomaly()">3. Delete song "Freedom"</button>
+    <button class="reset"   onclick="reset()">Reset</button>
+  </div>
+
+  <div id="badMessage" class="message"></div>
+</div>
+
+
+<div class="container">
+  <h2>Good Design – Two Tables (no redundancy)</h2>
+
+  <div class="split">
+    <div class="half">
+      <h3>Artist Table</h3>
+      <table>
+        <thead><tr><th class="art_id">art_id</th><th>Artist</th><th>Website</th></tr></thead>
+        <tbody id="artistTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="half">
+      <h3>Song Table</h3>
+      <table>
+        <thead><tr><th class="song_id">song_id</th><th>Song Title</th><th class="art_id">art_id</th></tr></thead>
+        <tbody id="songTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="update"  onclick="goodUpdate()">1. Update Alan's website (correct!)</button>
+    <button class="insert"  onclick="goodInsert()">2. Add King Kong (easy)</button>
+    <button class="delete"  onclick="goodDelete()">3. Delete "Freedom" (safe)</button>
+    <button class="reset"   onclick="reset()">Reset</button>
+  </div>
+
+  <div id="goodMessage" class="message"></div>
+</div>
+
+<script>
+// ──────────────────────────────── Data ────────────────────────────────
+let badRows = [
+  {id:"0001", title:"A great song",  aid:"002", artist:"Alan Chan",   web:"www.alanxxx.org"},
+  {id:"0002", title:"Freedom",       aid:"007", artist:"Peter Pan",   web:"www.peterxxx.org"},
+  {id:"0004", title:"A poor song",   aid:"002", artist:"Alan Chan",   web:"www.alanxxx.org"},
+  {id:"0005", title:"Happy Day",     aid:"002", artist:"Alan Chan",   web:"www.alanxxx.org"}
+];
+
+let artists = [
+  {aid:"002", name:"Alan Chan",   web:"www.alanxxx.org"},
+  {aid:"007", name:"Peter Pan",   web:"www.peterxxx.org"}
+];
+
+let songs = [
+  {id:"0001", title:"A great song",  aid:"002"},
+  {id:"0002", title:"Freedom",       aid:"007"},
+  {id:"0004", title:"A poor song",   aid:"002"},
+  {id:"0005", title:"Happy Day",     aid:"002"}
+];
+
+// ──────────────────────────────── Render ────────────────────────────────
+function renderBad() {
+  const tbody = document.getElementById("badTableBody");
+  tbody.innerHTML = "";
+  badRows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.id}</td><td>${r.title}</td><td>${r.aid}</td><td>${r.artist}</td><td>${r.web}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderGood() {
+  document.getElementById("artistTableBody").innerHTML = artists.map(a => 
+    `<tr><td>${a.aid}</td><td>${a.name}</td><td>${a.web}</td></tr>`).join("");
+
+  document.getElementById("songTableBody").innerHTML = songs.map(s => 
+    `<tr><td>${s.id}</td><td>${s.title}</td><td>${s.aid}</td></tr>`).join("");
+}
+
+function msgBad(txt, cls = "error") {
+  const el = document.getElementById("badMessage");
+  el.className = "message " + cls;
+  el.innerHTML = txt;
+}
+
+function msgGood(txt, cls = "success") {
+  const el = document.getElementById("goodMessage");
+  el.className = "message " + cls;
+  el.innerHTML = txt;
+}
+
+// ──────────────────────────────── Bad Design Actions ────────────────────────────────
+function demonstrateUpdateAnomaly() {
+  let count = 0;
+  badRows = badRows.map(r => {
+    if (r.aid === "002" && r.id === "0001") {
+      r.web = "www.alanyyy.org";
+      count++;
+    }
+    return r;
+  });
+  renderBad();
+  msgBad(`<strong>Update Anomaly</strong><br>Only changed 1 row by mistake.<br>Other Alan Chan songs still show old website → <strong>data inconsistency</strong>!`);
+}
+
+function demonstrateInsertionAnomaly() {
+  msgBad(`<strong>Insertion Anomaly</strong><br>Cannot add artist "King Kong" (art_id 099, www.kingkong.hk)<br>→ no song yet → no place to put the artist!<br>You would need fake song data (very bad practice).`);
+}
+
+function demonstrateDeletionAnomaly() {
+  const before = badRows.length;
+  badRows = badRows.filter(r => r.id !== "0002");
+  renderBad();
+
+  const peterGone = !badRows.some(r => r.artist === "Peter Pan");
+  let txt = `Deleted song "Freedom". Rows: ${before} → ${badRows.length}<br>`;
+  if (peterGone) {
+    txt += `<strong>Deletion Anomaly</strong><br>Peter Pan and his website completely disappeared!`;
+    msgBad(txt);
+  }
+}
+
+// ──────────────────────────────── Good Design Actions ────────────────────────────────
+function goodUpdate() {
+  artists = artists.map(a => {
+    if (a.aid === "002") a.web = "www.alanyyy.org";
+    return a;
+  });
+  renderGood();
+  msgGood(`<strong>Correct update</strong><br>Changed website in <strong>one place only</strong>.<br>All Alan Chan songs now show the new URL automatically. No inconsistency.`);
+}
+
+function goodInsert() {
+  if (artists.some(a => a.aid === "099")) {
+    msgGood("King Kong already added.", "warning");
+    return;
+  }
+  artists.push({aid:"099", name:"King Kong", web:"www.kingkong.hk"});
+  renderGood();
+  msgGood(`<strong>No insertion anomaly</strong><br>Added artist King Kong <strong>without needing any song</strong>.`);
+}
+
+function goodDelete() {
+  const before = songs.length;
+  songs = songs.filter(s => s.id !== "0002");
+  renderGood();
+  const peterStill = artists.some(a => a.name === "Peter Pan");
+  let txt = `Deleted "Freedom". Songs: ${before} → ${songs.length}<br>`;
+  if (peterStill) {
+    txt += `<strong>No deletion anomaly</strong><br>Peter Pan still exists in the Artist table.`;
+    msgGood(txt);
+  }
+}
+
+function reset() {
+  badRows = [
+    {id:"0001", title:"A great song",  aid:"002", artist:"Alan Chan",   web:"www.alanxxx.org"},
+    {id:"0002", title:"Freedom",       aid:"007", artist:"Peter Pan",   web:"www.peterxxx.org"},
+    {id:"0004", title:"A poor song",   aid:"002", artist:"Alan Chan",   web:"www.alanxxx.org"},
+    {id:"0005", title:"Happy Day",     aid:"002", artist:"Alan Chan",   web:"www.alanxxx.org"}
+  ];
+
+  artists = [
+    {aid:"002", name:"Alan Chan",   web:"www.alanxxx.org"},
+    {aid:"007", name:"Peter Pan",   web:"www.peterxxx.org"}
+  ];
+
+  songs = [
+    {id:"0001", title:"A great song",  aid:"002"},
+    {id:"0002", title:"Freedom",       aid:"007"},
+    {id:"0004", title:"A poor song",   aid:"002"},
+    {id:"0005", title:"Happy Day",     aid:"002"}
+  ];
+
+  renderBad();
+  renderGood();
+  document.getElementById("badMessage").innerHTML = "";
+  document.getElementById("goodMessage").innerHTML = "";
+}
+
+// Start
+reset();
+</script>
+</body>
+</html>

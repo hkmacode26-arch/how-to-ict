@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer System S7 AS Revision – Interactive Practice</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --correct: #d1fae5;
+    --reason: #fef3c7;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --highlight: #fef08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.65;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 6px; color: var(--primary); font-size: 1.5rem; }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .q-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-header:hover { background: #f8fafc; }
+  .q-title { font-weight: 600; color: var(--primary); font-size: 1.05rem; }
+  .toggle-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: #1d4ed8; }
+  .answer-section { display: none; border-top: 1px solid var(--border); background: #f8fafc; }
+  .answer-section.show { display: block; }
+  .answer-box, .reason-box { padding: 14px 18px; }
+  .answer-box { background: var(--correct); }
+  .reason-box { background: var(--reason); border-top: 1px dashed #f59e0b; }
+  .label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .answer-box .label { color: #065f46; }
+  .reason-box .label { color: #92400e; }
+  mark.kw { background: var(--highlight); padding: 1px 3px; border-radius: 3px; font-weight: 600; }
+  footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Computer System – S7 AS Revision</h1>
+    <p>Interactive Practice – Click to reveal Answer & Reason</p>
+  </header>
+
+  <!-- Q001 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Q001 – Ink-jet Printer</div>
+        <div style="margin-top:8px;">Eric purchased a new ink-jet printer. The printer driver is stored in the complimentary CD-ROM.</div>
+        <div><b>(a)(i)</b> Besides <mark class="kw">ink-jet printer</mark>, what kind of printer can Eric choose? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(a)(ii)</b> State ONE advantage and ONE disadvantage of the kind of printer stated in (a)(i) in comparing with ink-jet printer. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)</b> Give a reason why the <mark class="kw">printer driver</mark> is not stored in <mark class="kw">floppy disks</mark>. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(c)</b> State TWO functions of printer driver. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(d)</b> Suggest TWO kinds of software that are commonly found in the CD-ROM. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(e)</b> Give ONE advantage and ONE disadvantage of <mark class="kw">online registration</mark> to the customers. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(f)</b> Give TWO reasons why it is necessary to <mark class="kw">update</mark> software and driver programs. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)(i)</b> Dot-matrix printer / laser printer</div>
+        <div><b>(a)(ii)</b> Dot-matrix: Advantage – able to print on multi-part forms; Disadvantage – slower / lower quality / noisy<br>
+        OR Laser: Advantage – faster / higher quality; Disadvantage – more expensive</div>
+        <div><b>(b)</b> The file size of the printer driver is much larger than that of a floppy disk.</div>
+        <div><b>(c)</b> Provide interface between OS and printer / control printer / translate signals</div>
+        <div><b>(d)</b> Image editing software / photo album software / fax imaging software</div>
+        <div><b>(e)</b> Advantage: save postage fee; Disadvantage: some computers may not have Internet access</div>
+        <div><b>(f)</b> Compatible with new OS / correct bugs / improve functions</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Different printers have different strengths. Driver size exceeds floppy capacity. Driver acts as translator between OS and hardware. Updates fix bugs and improve compatibility.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q002 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Q002 – School Computer System Renewal</div>
+        <div style="margin-top:8px;">Pearson College’s systems have been installed for 5 years, using Windows 98. Funds are allocated to renew OS and utility programs.</div>
+        <div><b>(a)</b> State TWO reasons why <mark class="kw">software update</mark> is necessary. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)</b> State TWO kinds of <mark class="kw">utility programs</mark> commonly used in schools. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)(i)</b> Which categories can operating systems be classified? State THREE. <span style="color:#6b7280">(3 marks)</span></div>
+        <div><b>(c)(ii)</b> Which category is used in Pearson College? <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(d)</b> State TWO problems if <mark class="kw">UNIX</mark> is chosen. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(e)</b> Which category would you suggest? State ONE reason. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)</b> Old software cannot fully use new hardware; old software cannot fulfill teaching needs</div>
+        <div><b>(b)</b> Backup / antivirus / file compression / uninstaller / disk scanner / defragmenter</div>
+        <div><b>(c)(i)</b> Network OS, desktop OS, mobile OS<br>
+        <b>(c)(ii)</b> Network operating system</div>
+        <div><b>(d)</b> Existing applications may not be compatible; UNIX has command-line interface (harder to learn)</div>
+        <div><b>(e)</b> Windows 2000 / Windows XP – most existing applications are compatible / easier for teachers and students to learn</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        Updates are needed for hardware and curriculum support. Schools commonly use maintenance utilities. UNIX may cause compatibility and usability issues in a school environment.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q003 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Q003 – GUI and Programming Languages</div>
+        <div style="margin-top:8px;">Windows uses graphical user interface (GUI).</div>
+        <div><b>(a)(i)</b> State TWO items commonly found on a <mark class="kw">GUI</mark> screen. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(a)(ii)</b> State another TWO operating systems that also use GUI. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(a)(iii)</b> State ONE advantage and ONE disadvantage of GUI. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)(i)</b> Which kind of programming language do <mark class="kw">Java</mark> and <mark class="kw">XML</mark> belong to? <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)(ii)</b> What software is needed to use these languages? <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)(iii)</b> State TWO advantages of using Java. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)(i)</b> Menu / button / pointer / dialog box / icon</div>
+        <div><b>(a)(ii)</b> Mac OS, Palm OS</div>
+        <div><b>(a)(iii)</b> Advantage: easier to learn/use, no need to memorize commands<br>
+        Disadvantage: requires more resources; point-and-click may be slower for advanced users</div>
+        <div><b>(b)(i)</b> Java is a cross-platform programming language; XML is a markup language</div>
+        <div><b>(b)(ii)</b> Java: Java Virtual Machine; XML: Browser</div>
+        <div><b>(b)(iii)</b> Higher cost efficiency / save translation effort / develop once for multiple platforms</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        GUI elements make systems user-friendly. Java’s cross-platform nature reduces development cost. XML needs a browser to interpret markup.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q004 -->
+  <div class="question-card">
+    <div class="q-header" onclick="toggle(this)">
+      <div>
+        <div class="q-title">Q004 – Computer System Components</div>
+        <div style="margin-top:8px;">Diagram shows relationship between Input device, Output device, CPU, Secondary storage, and Main memory.</div>
+        <div><b>(a)(i)</b> Name TWO components of a <mark class="kw">CPU</mark>. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(a)(ii)</b> State a function of each component. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)(i)</b> State TWO differences between <mark class="kw">RAM</mark> and <mark class="kw">ROM</mark>. <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(b)(ii)</b> Are the <mark class="kw">boot settings</mark> stored in RAM or ROM? Why? <span style="color:#6b7280">(2 marks)</span></div>
+        <div><b>(c)(i)</b> State ONE function of <mark class="kw">registers</mark>. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(c)(ii)</b> From the diagram, state the device which contains registers. <span style="color:#6b7280">(1 mark)</span></div>
+        <div><b>(c)(iii)</b> Name TWO types of registers. <span style="color:#6b7280">(2 marks)</span></div>
+      </div>
+      <button class="toggle-btn">Show Answer</button>
+    </div>
+    <div class="answer-section">
+      <div class="answer-box">
+        <div class="label">Model Answer</div>
+        <div><b>(a)(i)</b> Control Unit; Arithmetic and Logic Unit (ALU)</div>
+        <div><b>(a)(ii)</b> Control Unit directs operations; ALU performs arithmetic and logical operations</div>
+        <div><b>(b)(i)</b> RAM is volatile / can be written; ROM is non-volatile / read-only (contents retained when power off)</div>
+        <div><b>(b)(ii)</b> ROM – contents are not lost when computer is turned off</div>
+        <div><b>(c)(i)</b> Temporarily hold data and instructions during processing</div>
+        <div><b>(c)(ii)</b> CPU</div>
+        <div><b>(c)(iii)</b> Accumulator / instruction register / program counter / instruction decoder</div>
+      </div>
+      <div class="reason-box">
+        <div class="label">Reason</div>
+        CPU consists of CU and ALU. RAM loses data when power off; ROM keeps data. Registers are high-speed temporary storage inside the CPU.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Computer System S7 AS Revision – Interactive Practice<br>
+    Click any question to show/hide answer & reason
+  </footer>
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.question-card');
+  const section = card.querySelector('.answer-section');
+  const btn = card.querySelector('.toggle-btn');
+  section.classList.toggle('show');
+  btn.textContent = section.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+}
+</script>
+</body>
+</html>

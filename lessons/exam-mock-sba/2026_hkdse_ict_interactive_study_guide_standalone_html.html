@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Essential Meta Tags for Mobile & Desktop Responsiveness -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 HKDSE ICT Interactive Study & Key-Clue Guide</title>
+
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth custom scrollbar for code blocks */
+    pre::-webkit-scrollbar {
+      height: 7px;
+    }
+    pre::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP HERO HEADER -->
+  <header class="border-b border-slate-200 bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-md">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div>
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/30 px-3 py-1 text-xs font-semibold text-indigo-200 ring-1 ring-indigo-400/40">
+              <span>✨</span>
+              2026 HKDSE ICT Official Paper, Marking Scheme &amp; Briefing Analysis
+            </span>
+            <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium text-emerald-200 ring-1 ring-emerald-400/30">
+              Side-by-Side Question + Answer + Reasoning
+            </span>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            2026 HKDSE ICT Interactive Study &amp; Key-Clue Guide
+          </h1>
+          <p class="mt-1 text-sm text-indigo-200">
+            Read the Question first ➔ Unlock the Key Clue ➔ Expand Official Marking Scheme, Step-by-Step Reasoning &amp; Examiner Traps side-by-side.
+          </p>
+          <p id="hero-zh-subtitle" class="mt-1 hidden text-xs text-amber-200">
+            先審題睇線索 ➔ 點擊即時並排展開官方評分準則、「點解 Model Answer 係咁寫」邏輯詳解及考評局失分陷阱。
+          </p>
+        </div>
+
+        <!-- Self-Study Progress Tracker Card -->
+        <div id="progress-widget" class="rounded-2xl bg-white/10 p-4 backdrop-blur-sm ring-1 ring-white/15 lg:min-w-[290px]">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION & DUAL-LANGUAGE CONTROL BAR -->
+  <div class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <!-- Paper Navigation Tabs -->
+        <div id="nav-tabs" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Utility Controls: Search, Language Switcher, Expand All, Global Show Chinese -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Search Bar -->
+          <div class="relative flex-1 sm:w-52 sm:flex-initial">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path stroke-linecap="round" d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search topic / SQL / keyword..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <!-- Dynamic Action Controls Container -->
+          <div id="toolbar-controls" class="flex flex-wrap items-center gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper 2 Elective Sub-Filter Bar -->
+      <div id="elective-filter-bar" class="mt-3 hidden flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Rendered dynamically by JavaScript -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    <p>2026 HKDSE ICT Interactive Study &amp; Key-Clue Guide · Standalone Offline-Ready HTML Edition (English-First with On-Demand Chinese Explanations)</p>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- COMPLETE APPLICATION DATA & INTERACTIVE LOGIC                          -->
+  <!-- ====================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. HTML ESCAPING HELPER (Prevents HTML/PHP/SQL < > tags from breaking DOM)
+    // ========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ========================================================================
+    // 2. DATASET: 2026 HKDSE ICT PAPER 1A (HIGH-TRAP MULTIPLE-CHOICE)
+    // ========================================================================
+    const PAPER_1A_QUESTIONS = [
+      {
+        id: '1A-Q5',
+        qNum: 'Q5',
+        topic: 'Data Representation',
+        topicZh: '數據表示（二補碼溢位）',
+        correctRate: 44,
+        highRisk: true,
+        prompt: "Which of the following 8-bit numbers using two's complement representation, when multiplied by -1, will cause an overflow error?",
+        promptZh: '以下哪個使用二補碼表示法的 8 位元數字乘以 -1 時，會導致溢位錯誤 (Overflow Error)？',
+        clueEn: "Recall that the range of 8-bit two's complement is asymmetric: from -128 to +127. Which number, when negated, exceeds the positive upper limit +127?",
+        clueZh: '回想 8-bit 二補碼的數值範圍並不對稱（-128 至 +127，負數比正數多一個）。哪個數轉成正數後會超出 +127 上限？',
+        options: [
+          {
+            label: 'A',
+            text: '1000 0000',
+            analysisEn: "Correct! In 8-bit two's complement, 1000 0000 represents -128. Multiplying -128 by -1 yields +128, which exceeds the maximum representable positive integer +127 (0111 1111), causing an overflow error.",
+            analysisZh: '正確！1000 0000 代表最小值 -128。(-128) × (-1) = +128，超出最大正數 +127 (0111 1111)，導致溢位錯誤。'
+          },
+          {
+            label: 'B',
+            text: '1111 1111',
+            analysisEn: '1111 1111 represents -1. Multiplying by -1 gives +1 (0000 0001), which is well within [-128, +127].',
+            analysisZh: '1111 1111 代表 -1，乘以 -1 後得 +1，在範圍之內。'
+          },
+          {
+            label: 'C',
+            text: '0000 0000',
+            analysisEn: '0000 0000 represents 0. Multiplying 0 by -1 gives 0, causing no overflow.',
+            analysisZh: '0000 0000 代表 0，乘以 -1 仍為 0，不會溢位。'
+          },
+          {
+            label: 'D',
+            text: '0111 1111',
+            analysisEn: '0111 1111 represents +127. Multiplying by -1 gives -127 (1000 0001), which fits inside [-128, +127].',
+            analysisZh: '0111 1111 代表最大正數 +127，乘以 -1 得 -127，仍在 [-128, +127] 範圍內。'
+          }
+        ],
+        answer: 'A',
+        whyEn: "An n-bit two's complement integer covers the range -2^(n-1) to +2^(n-1) - 1. For 8 bits, the range is -128 to +127. Because there is no representation for +128 in 8-bit two's complement, negating -128 (1000 0000) inevitably triggers an overflow.",
+        whyZh: 'n-bit 二補碼範圍為 -2^(n-1) 至 +2^(n-1) - 1（即 -128 至 +127）。由於 8-bit 無法表示 +128，將 -128 取負必定產生 Overflow。',
+        trapEn: 'Only 44% answered correctly! Many candidates impulsively chose D (0111 1111 = +127), forgetting that -127 is valid whereas +128 is out of range.',
+        trapZh: '全港僅 44% 答對！大量考生誤選 D (+127)，忘記 -127 可以表示，反而最小負數 -128 變正數 +128 先會爆煲。'
+      },
+      {
+        id: '1A-Q11',
+        qNum: 'Q11',
+        topic: 'Computer System (CPU vs GPU)',
+        topicZh: '電腦系統（CPU 與 GPU 架構）',
+        correctRate: 48,
+        highRisk: true,
+        prompt: 'A computer consists of a CPU and a GPU. Which of the following statements about the CPU and GPU is most appropriate?',
+        promptZh: '電腦包含 CPU 和 GPU。以下哪項關於 CPU 和 GPU 的描述最適當？',
+        clueEn: 'Compare modern multi-core hardware architectures of CPUs and GPUs. Watch out for extreme words like "always" or the false claim that a GPU only performs "single-tasking".',
+        clueZh: '比較現代 CPU 與 GPU 的硬件架構共通點，小心「always (總是)」或「GPU 只能單工 (single-tasking)」等陷阱描述！',
+        options: [
+          {
+            label: 'A',
+            text: 'Both have multiple cores that can execute instructions.',
+            analysisEn: 'Correct (48%)! Modern CPUs typically contain several powerful cores (e.g., 8–16 cores), while GPUs contain thousands of smaller streaming cores, and both execute instructions across multiple cores.',
+            analysisZh: '正確！現代 CPU 與 GPU（擁有數千個串流核心）皆具備多核心架構以執行指令。'
+          },
+          {
+            label: 'B',
+            text: 'Both are optimised mainly for rendering graphics.',
+            analysisEn: '4% picked this. Only the GPU is specifically optimised for graphics rendering and massive data parallelism; the CPU is a general-purpose processor.',
+            analysisZh: '只有 GPU 針對圖形渲染優化；CPU 是通用處理器。'
+          },
+          {
+            label: 'C',
+            text: 'Both are always used for executing tasks in data analysis together.',
+            analysisEn: '15% picked this. The word "always" makes it false—routine data analysis tasks often run solely on the CPU without GPU acceleration.',
+            analysisZh: '「always」太絕對，一般簡單數據分析只用 CPU 即可。'
+          },
+          {
+            label: 'D',
+            text: 'The CPU is used for multitasking, while the GPU is used for single-tasking.',
+            analysisEn: 'Major Distractor (33% picked this)! GPUs excel at massive parallel processing—executing thousands of threads simultaneously—not single-tasking.',
+            analysisZh: '最大陷阱（高達 33% 誤選）！GPU 專長正是大規模平行運算 (Parallel processing)，絕非單工 (Single-tasking)。'
+          }
+        ],
+        answer: 'A',
+        whyEn: 'Both modern CPUs and GPUs are multi-core processors capable of executing instructions concurrently. Their difference lies in core specialisation (few complex latency-optimised cores in CPU vs thousands of throughput-optimised cores in GPU).',
+        whyZh: '現代 CPU 與 GPU 均具備多核心架構執行指令，分別在於 CPU 核心精於複雜控制邏輯，而 GPU 擁有海量核心精於平行吞吐運算。',
+        trapEn: 'HKEAA Briefing Report highlighted that one-third (33%) of candidates confused specialised parallel processing on a GPU with "single-tasking" and wrongly chose D.',
+        trapZh: '考評局簡報特別指出：三分之一考生混淆了多工處理、單工處理與平行處理，誤以為 GPU 專做圖像就等於 Single-tasking。'
+      },
+      {
+        id: '1A-Q12',
+        qNum: 'Q12',
+        topic: 'Fetch-Decode-Execute Cycle',
+        topicZh: '提取-解碼-執行週期 (FDE Cycle)',
+        correctRate: 23,
+        highRisk: true,
+        badge: 'Lowest Accuracy in P1A (23%)',
+        prompt: 'Which of the following statements about the concepts of the fetch-decode-execute cycle is/are correct?\n(1) A program instruction is translated into machine code for program execution.\n(2) A program instruction is divided into several parts for different CPU components to handle.\n(3) Registers in a CPU are used to control the operations of processors.',
+        promptZh: '以下哪項關於「提取-解碼-執行週期」概念的陳述是正確的？\n(1) 程式指令被翻譯成機器碼以供執行。\n(2) 程式指令被分為若干部分，交由不同的 CPU 部件處理。\n(3) CPU 內的暫存器用於控制處理器的運作。',
+        clueEn: 'Distinguish Compiler translation vs CPU Decode! Instructions fetched from RAM into the CPU are ALREADY in machine code (consisting of Opcode + Operand). Also, does a Register or the Control Unit (CU) control processor operations?',
+        clueZh: '分清 Compiler 編譯與 CPU Decode！進入 FDE 週期的指令已經是 Machine Code（包含 Opcode 及 Operand）；而負責控制處理器運作的是 CU 而非 Register！',
+        options: [
+          {
+            label: 'A',
+            text: '(1) only',
+            analysisEn: '(1) is false! Translating source code into machine code is performed by a compiler/assembler/interpreter BEFORE the CPU fetches the machine instruction in the FDE cycle.',
+            analysisZh: '(1) 錯誤！翻譯成機器碼是由編譯器在進入 FDE 週期前完成的；CPU Fetch 入來的已經是機器碼。'
+          },
+          {
+            label: 'B',
+            text: '(2) only',
+            analysisEn: 'Correct (Only 23%)! During the Decode stage, a machine instruction in the IR is split into parts—such as the opcode (interpreted by the Control Unit) and operands/addresses (routed to the ALU or MAR)—for different CPU components to handle.',
+            analysisZh: '正確！在 Decode 階段，指令會拆分為運算碼 (Opcode) 及運算元/位址 (Operand)，交由 CU、ALU 及記憶體介面等不同部件分工處理。'
+          },
+          {
+            label: 'C',
+            text: '(1) and (3) only',
+            analysisEn: 'Both (1) and (3) are false. In (3), it is the Control Unit (CU)—not registers—that directs and controls processor operations. Registers are high-speed temporary storage locations.',
+            analysisZh: '(1) 及 (3) 皆錯。負責控制處理器運作的是控制單元 (CU)，暫存器 (Registers) 只是高速暫存單元。'
+          },
+          {
+            label: 'D',
+            text: '(2) and (3) only',
+            analysisEn: '(3) confuses temporary storage (Registers) with issuing control signals (Control Unit).',
+            analysisZh: '(3) 混淆了暫存器與控制單元的功能。'
+          }
+        ],
+        answer: 'B',
+        whyEn: 'Inside the CPU, fetched instructions are already binary machine code formatted into fields (opcode + address/operand). Decoding splits these fields so the CU knows what operation to trigger and the ALU/registers know what data to act upon. Compilation is NOT part of the FDE cycle, and the CU (not registers) controls the CPU.',
+        whyZh: 'CPU 提取的已是二進制機器碼（含 Opcode 與 Operand），解碼就是將指令分拆交由不同部件處理。翻譯機器碼屬於 Compiler 工作，而控制 CPU 屬於 CU 工作。',
+        trapEn: 'At just 23% accuracy, this was the hardest MCQ on the entire 2026 Paper 1A! Over 75% of students equated "Decode" with "translating high-level code into machine code" or mistook Registers for the Control Unit.',
+        trapZh: '2026 Paper 1A 全卷最低答對率（僅 23%）！超過七成半考生誤以為「Decode = 翻譯成機器碼」，或誤把 Register 當作 CU。'
+      },
+      {
+        id: '1A-Q17',
+        qNum: 'Q17',
+        topic: 'Networking Devices (Switch)',
+        topicZh: '網絡設備（交換器 Switch 功能）',
+        correctRate: 57,
+        highRisk: false,
+        prompt: 'Which of the following best describe the functions of a switch?\n(1) It prevents data collisions during data transmission.\n(2) It directs data to devices based on their MAC addresses.\n(3) It directly connects a LAN to a WAN.',
+        promptZh: '以下哪些最能描述交換器 (Switch) 的功能？\n(1) 防止數據傳輸期間發生數據碰撞。\n(2) 根據 MAC 位址將數據導向目標裝置。\n(3) 直接將區域網絡 (LAN) 連接至廣域網絡 (WAN)。',
+        clueEn: 'A Switch forwards frames inside a LAN using MAC addresses. Which device is actually responsible for connecting a LAN to an external WAN (like the Internet) using IP addresses?',
+        clueZh: 'Switch 在 LAN 內用 MAC 位址點對點轉發；而將 LAN 連接至外部 WAN（如互聯網）其實係 Router 嘅工作！',
+        options: [
+          {
+            label: 'A',
+            text: '(1) and (2) only',
+            analysisEn: 'Correct (57%)! A switch isolates collision domains on each port to prevent data collisions and forwards frames directly to the destination port using its MAC address table.',
+            analysisZh: '正確！Switch 為每個埠建立獨立碰撞域以防止碰撞，並按 MAC 位址表精準轉發數據。'
+          },
+          {
+            label: 'B',
+            text: '(1) and (3) only',
+            analysisEn: '12% picked this. Connecting a LAN to a WAN is the role of a Router / Gateway.',
+            analysisZh: '(3) 連接 LAN 與 WAN 是路由器 (Router) 的功能。'
+          },
+          {
+            label: 'C',
+            text: '(2) and (3) only',
+            analysisEn: '22% picked this, confusing router WAN connectivity with a Layer-2 LAN switch.',
+            analysisZh: '22% 誤選，忽略了防碰撞功能並混淆了 Router 與 Switch。'
+          },
+          {
+            label: 'D',
+            text: '(1), (2) and (3)',
+            analysisEn: '9% picked this. A standard switch cannot connect a LAN directly to a WAN.',
+            analysisZh: 'Switch 不能直接連接異質的 LAN 與 WAN。'
+          }
+        ],
+        answer: 'A',
+        whyEn: 'A switch operates within a LAN: unlike an old hub that broadcasts to all ports, a switch uses MAC addresses to establish dedicated point-to-point paths between ports, eliminating collisions. Connecting a LAN to a WAN requires a Router.',
+        whyZh: 'Switch 在 LAN 內利用 MAC 位址作點對點傳送，從而消除數據碰撞；跨網絡連接 LAN 至 WAN 必須使用 Router。',
+        trapEn: 'HKEAA Briefing noted that over 40% of candidates selected an option containing (3) (B, C, or D), mixing up the core functions of a Switch vs a Router.',
+        trapZh: '考評局簡報指出超過 40% 考生揀選了包含 (3) 的選項，嚴重混淆 Switch 與 Router 的角色！'
+      },
+      {
+        id: '1A-Q21',
+        qNum: 'Q21',
+        topic: 'Cybersecurity (Firewall)',
+        topicZh: '網絡保安（防火牆 Firewall）',
+        correctRate: 55,
+        highRisk: false,
+        prompt: 'Which of the following best describes the function of a firewall?',
+        promptZh: '以下哪項最能描述防火牆 (Firewall) 的功能？',
+        clueEn: 'Think of a firewall as a security guard checking entry permits (IP addresses, ports, rules) at a gate—does it open files to disinfect computer viruses (Antivirus), or block unauthorised network connections?',
+        clueZh: '防火牆好比門口保安員檢查出入許可（IP、Port、連線規則），掃描和清除電腦病毒則是防毒軟件 (Antivirus) 的職責！',
+        options: [
+          {
+            label: 'A',
+            text: 'Protecting computers from virus infection by scanning all incoming network data.',
+            analysisEn: 'Huge Trap (42% picked this)! Traditional firewalls inspect packet headers/rules to filter traffic; they do NOT examine file payloads for virus infections—that is the job of Antivirus software.',
+            analysisZh: '超大陷阱（42% 考生誤選）！掃描檔案病毒是防毒軟件的工作，防火牆並不檢查檔案內容有否感染病毒。'
+          },
+          {
+            label: 'B',
+            text: 'Using PKI to encrypt data during data transmission.',
+            analysisEn: '2% picked this. Encryption using PKI is performed by SSL/TLS (HTTPS) or VPN protocols.',
+            analysisZh: '利用 PKI 加密傳輸屬於 SSL/TLS (HTTPS) 的功能。'
+          },
+          {
+            label: 'C',
+            text: 'Providing a one-time password to authenticate user identity.',
+            analysisEn: '1% picked this. That describes a 2FA / OTP authentication token.',
+            analysisZh: '這是雙重認證 / 一次性密碼器 (OTP) 的功能。'
+          },
+          {
+            label: 'D',
+            text: 'Preventing network connections from unauthorised access.',
+            analysisEn: 'Correct (55%)! A firewall monitors incoming and outgoing network traffic and blocks unauthorised network connections based on predefined security rules.',
+            analysisZh: '正確！防火牆按安全規則監控並阻擋未經授權的網絡連線存取。'
+          }
+        ],
+        answer: 'D',
+        whyEn: 'As explained in the HKEAA Briefing Session, a firewall acts as a gatekeeper between networks: it inspects packet source/destination IPs, ports, and protocols to block unauthorised access, whereas detecting and removing viruses requires antivirus software.',
+        whyZh: '考評局簡報強調：防火牆像大閘保安員阻擋未授權網絡連線，並不會檢查傳輸內容是否帶有電腦病毒。',
+        trapEn: '42% of candidates fell for Option A! Memorise this classic DSE distinction: Firewall = blocks unauthorised network access; Antivirus = scans & removes malware/viruses.',
+        trapZh: '高達 42% 考生中伏揀 A！切記 DSE 鐵律：Firewall 防未授權網絡存取，Antivirus 防電腦病毒，絕不可撈亂。'
+      },
+      {
+        id: '1A-Q23',
+        qNum: 'Q23',
+        topic: 'Data Security (Insider Threat)',
+        topicZh: '數據安全（內部授權員工洩密）',
+        correctRate: 49,
+        highRisk: true,
+        prompt: "An employee of a telecommunications company accepted bribes to obtain and disclose customers' personal information through the company's computer system and was sentenced to three months in prison.\nWhich of the following should the company have done to avoid this illegal act?\n(1) Enhancing network security by using a VPN.\n(2) Monitoring access to customers' data in real time.\n(3) Using PKI on every connection.",
+        promptZh: '某電訊公司員工收受賄賂，透過公司電腦系統獲取並披露客戶個人資料而被判監。\n公司本應採取以下哪項措施避免此違法行為？\n(1) 使用 VPN 加強網絡安全。\n(2) 實時監控對客戶數據的存取。\n(3) 在每個連線上使用 PKI。',
+        clueEn: 'Identify the threat actor: it is an AUTHORISED internal employee abusing legitimate system access, NOT an external hacker eavesdropping on network cables! Can transport encryption (VPN / PKI) stop an authorised insider?',
+        clueZh: '睇清罪犯身分：係「獲授權登入系統的內部員工」，唔係外部偷聽網絡嘅黑客！傳輸加密 (VPN / PKI) 擋唔擋到內鬼查資料？',
+        options: [
+          {
+            label: 'A',
+            text: '(1) only',
+            analysisEn: '7% picked this. A VPN encrypts remote network tunnels against external eavesdropping; it cannot stop an authorised employee querying the database at work.',
+            analysisZh: 'VPN 只加密外部遠端連線，無法阻止內部授權員工濫權查閱資料。'
+          },
+          {
+            label: 'B',
+            text: '(2) only',
+            analysisEn: 'Correct (49%)! Real-time access monitoring and audit logging detect abnormal queries by authorised staff (e.g., bulk-viewing customer records) and deter insider misconduct.',
+            analysisZh: '正確！實時監控及審計客戶資料存取紀錄，才能偵測及阻嚇內部員工異常查閱資料的行為。'
+          },
+          {
+            label: 'C',
+            text: '(1) and (3) only',
+            analysisEn: '15% picked this. Both VPN and PKI protect data-in-transit, not authorised insider abuse.',
+            analysisZh: 'VPN 與 PKI 均只保護傳輸途中的加密，對合法登入的內鬼無效。'
+          },
+          {
+            label: 'D',
+            text: '(2) and (3) only',
+            analysisEn: '29% picked this, wrongly assuming adding PKI encryption would prevent an employee with valid login credentials from viewing customer data.',
+            analysisZh: '29% 誤選，誤以為加上 PKI 就能阻止擁有合法權限的員工讀取畫面資料。'
+          }
+        ],
+        answer: 'B',
+        whyEn: 'VPN and PKI secure communication channels against external interception. However, this breach was caused by the misconduct of an authorised insider. Only real-time data access monitoring (audit trails & anomaly alerts) addresses insider abuse.',
+        whyZh: '此案屬「獲授權內部用戶的不當行為」。VPN 與 PKI 屬網絡傳輸加密，無法阻止已登入員工查閱系統；唯有實時監控數據存取才能針對此漏洞。',
+        trapEn: 'Over half (51%) lost marks by blindly picking technical buzzwords like VPN/PKI without matching the countermeasure to the specific threat source (insider threat).',
+        trapZh: '過半考生失分！做保安情境題必須對準威脅來源（外部竊聽 vs 內部濫權），切忌見 VPN/PKI 專業名詞就照揀。'
+      },
+      {
+        id: '1A-Q31',
+        qNum: 'Q31',
+        topic: 'Algorithm Logic (Unreachable Branches)',
+        topicZh: '演算法邏輯（死碼 / 不可能分支）',
+        correctRate: 36,
+        highRisk: true,
+        prompt: 'In the following algorithm, P, Q and R are integer variables. How many different values of X can the algorithm generate?',
+        promptZh: '在以下演算法中，P、Q 和 R 為整數變數。該演算法最多可產生多少個不同的 X 值？',
+        codeBlock: `if P >= Q
+    if (R > P and Q > R)
+        X <- 10
+    else
+        X <- 20
+else
+    if (P = Q and Q = R)
+        X <- 30
+    else
+        X <- 40`,
+        clueEn: 'Do NOT just count 4 assignments (10, 20, 30, 40)! Check mathematical contradictions between the outer `if` condition and each inner `if` condition. If `P >= Q`, can `Q > R > P` ever be true?',
+        clueZh: '切勿見有 10, 20, 30, 40 四個賦值就答 4！檢查外層條件與內層條件有否數學矛盾：當 P >= Q 時，有可能同時 Q > R > P 嗎？',
+        options: [
+          {
+            label: 'A',
+            text: '1',
+            analysisEn: 'Both P >= Q (giving 20) and P < Q (giving 40) are possible, so at least 2 values exist.',
+            analysisZh: 'P >= Q 可出 20，P < Q 可出 40，至少有 2 個可能值。'
+          },
+          {
+            label: 'B',
+            text: '2',
+            analysisEn: 'Correct (Only 36%)! Both `X <- 10` and `X <- 30` are logically unreachable dead branches. Only `20` and `40` can ever be generated!',
+            analysisZh: '正確（僅 36% 答對）！X <- 10 及 X <- 30 在數學邏輯上永遠不可能成立，只會產生 20 和 40 共 2 個值。'
+          },
+          {
+            label: 'C',
+            text: '3',
+            analysisEn: 'Missed one of the two mathematical contradictions.',
+            analysisZh: '看漏了其中一條矛盾分支。'
+          },
+          {
+            label: 'D',
+            text: '4',
+            analysisEn: 'Surface-level trap! Ignored that outer conditions falsify the inner conditions.',
+            analysisZh: '直覺陷阱！完全沒檢查外層與內層條件的衝突。'
+          }
+        ],
+        answer: 'B',
+        whyEn: 'Branch 1: Entering the outer `if` guarantees `P >= Q`. The inner condition `(R > P and Q > R)` simplifies to `Q > R > P`, meaning `Q > P`, which directly contradicts `P >= Q`! Thus `X <- 10` is unreachable, always falling through to `X <- 20`.\nBranch 2: Entering the outer `else` guarantees `P < Q`. The inner condition `(P = Q and Q = R)` requires `P = Q`, contradicting `P < Q`! Thus `X <- 30` is unreachable, always falling through to `X <- 40`.\nHence, only 2 distinct values (20 and 40) can be produced.',
+        whyZh: '路徑 1：外層 `P >= Q` 成立時，內層要求 `Q > R > P`（即 `Q > P`），與 `P >= Q` 矛盾，故 `X <- 10` 永不執行，必得 `20`。\n路徑 2：外層 `else` 代表 `P < Q`，內層要求 `P = Q`，矛盾，故 `X <- 30` 永不執行，必得 `40`。共只有 2 個值。',
+        trapEn: '64% of candidates got this wrong! Whenever nested `if-else` blocks test relational inequalities on the same variables, always substitute the outer condition (and its negation `P < Q` in `else`) into the inner condition to check for dead code.',
+        trapZh: '高達 64% 考生失分！遇到巢狀不等式判斷，務必將外層 else 寫成相反條件 (`P < Q`) 再代入內層檢查有否死路 (Dead code)。'
+      },
+      {
+        id: '1A-Q32',
+        qNum: 'Q32',
+        topic: 'Loop Conversion (For to While)',
+        topicZh: '迴圈轉換（For 轉 While 邊界值）',
+        correctRate: 30,
+        highRisk: true,
+        badge: 'High Trap (30% Correct)',
+        prompt: 'Version 1 and Version 2 are algorithms with the same effect. What are the missing parts (1) and (2) in Version 2?',
+        promptZh: 'Version 1 與 Version 2 的執行效果相同。Version 2 中缺失的 (1) 和 (2) 是什麼？',
+        codeBlock: `[Version 1]                 [Version 2]
+s <- 0                      s <- 0
+for k from 10 to 20         (1)
+    s <- s + k              while (2)
+output s                        k <- k + 1
+                                s <- s + k
+                            output s`,
+        clueEn: "Look closely at the statement order inside Version 2's `while` loop: `k <- k + 1` happens BEFORE `s <- s + k`! For the first added term to be `10`, what must `k` start at? For the last added term to be `20`, what is the last `k` allowed to enter the loop?",
+        clueZh: '睇實 Version 2 迴圈內兩句的次序：先做 `k <- k + 1`，再做 `s <- s + k`！想第一個加落 s 的數是 10，入 loop 前 k 應設為幾多？想加完 20 就停，條件應寫 `< 20` 定 `<= 20`？',
+        options: [
+          {
+            label: 'A',
+            text: '(1) k <- 9   |  (2) k < 20',
+            analysisEn: 'Correct (30%)! Starting at k = 9, the 1st iteration increments k to 10 and adds 10. On the final iteration, k = 19 (< 20 is true) enters, increments to 20, adds 20, and then k = 20 (< 20 is false) exits. Sums 10..20 inclusive!',
+            analysisZh: '正確！初值 k=9，第 1 次入迴圈先 +1 變 10 加入 s；最後當 k=19 (<20) 入迴圈 +1 變 20 加入 s，之後 k=20 離開迴圈，精準加齊 10 至 20。'
+          },
+          {
+            label: 'B',
+            text: '(1) k <- 9   |  (2) k <= 20',
+            analysisEn: '22% picked this. When k = 20, `k <= 20` still holds true, so it enters one extra time, increments k to 21, and wrongly adds 21!',
+            analysisZh: '當 k=20 時仍符合 k<=20 入迴圈，+1 變成 21，多加了 21！'
+          },
+          {
+            label: 'C',
+            text: '(1) k <- 10  |  (2) k < 20',
+            analysisEn: '11% picked this. Starting at k = 10 immediately increments to 11 on the first pass, missing 10 completely (sums 11..20).',
+            analysisZh: '初值 10 一入迴圈就 +1 變 11，漏加了 10！'
+          },
+          {
+            label: 'D',
+            text: '(1) k <- 10  |  (2) k <= 20',
+            analysisEn: 'Most Popular Wrong Answer (37% picked this—more than the correct answer)! Sums 11 to 21 instead of 10 to 20.',
+            analysisZh: '最多人揀的錯案（37% 誤選，多過答啱的人）！結果會加了 11 至 21，頭尾全錯。'
+          }
+        ],
+        answer: 'A',
+        whyEn: 'Because `k` is incremented (`k <- k + 1`) BEFORE accumulation (`s <- s + k`), both the initial value and loop boundary must be shifted down by 1 compared to a post-increment loop: start at `k <- 9` (becomes 10) and continue while `k < 20` (last entry at k = 19 becomes 20).',
+        whyZh: '由於 `k <- k + 1` 排在累加 `s <- s + k` 之前（先加後用），因此初值與結束條件均須比後置遞增退後 1 格：初值設為 `9`，條件設為 `k < 20`。',
+        trapEn: 'Fewer than one-third (30%) answered correctly, while 37% chose D! Always dry-run the FIRST iteration and the LAST iteration when converting loops.',
+        trapZh: '考評局簡報點名：揀錯 D (37%) 的考生比答對 A (30%) 還要多！做迴圈轉換題必定要手推頭一次與尾一次迭代。'
+      },
+      {
+        id: '1A-Q37-38',
+        qNum: 'Q37 & Q38',
+        topic: 'Program Debugging (Error Types)',
+        topicZh: '程式除錯（語法、執行期與邏輯錯誤）',
+        correctRate: 42,
+        highRisk: true,
+        prompt: 'Refer to the program segment aiming to output `bmi = w / h²` after validating positive inputs `w` and `h`. Identify the correct statements for Q37 (Lines 1, 3, 8) and Q38 (Line 7).',
+        promptZh: '參考以下旨在驗證正數輸入 w, h 並計算 bmi = w / h² 的程式片段，判斷 Q37（第 1、3、8 行）及 Q38（第 7 行）屬於哪類錯誤。',
+        codeBlock: `Line 1: w = float(input())
+Line 2: h = float(input())
+Line 3: while w <= 0 and h <= 0:
+Line 4:     w = float(input())
+Line 5:     h = float(input())
+Line 7: bmi = w / h * h
+Line 8: print('bmi')`,
+        clueEn: 'Review error definitions: Syntax error = violates grammar, fails to compile/run; Run-time error = crashes during execution; Logical error = runs smoothly without crashing, but produces the wrong behaviour/formula! Check `and` vs `or` on Line 3, and operator precedence of `w / h * h` on Line 7.',
+        clueZh: '分清三種錯誤：Syntax Error（語法錯無法執行）、Run-time Error（執行中途崩潰）、Logical Error（行得順但邏輯或算式錯）！檢查第 3 行的 `and` 及第 7 行 `w / h * h` 的乘除次序。',
+        options: [
+          {
+            label: 'A',
+            text: 'Q37: A (Line 1 syntax error)  |  Q38: A (Line 7 syntax error)',
+            analysisEn: 'All lines are grammatically valid code in Python/C++/Pascal; there are no syntax errors.',
+            analysisZh: '所有程式碼皆符合語言文法，沒有 Syntax Error。'
+          },
+          {
+            label: 'B',
+            text: 'Q37: B (Line 3 logical error) |  Q38: B (Line 7 logical error)',
+            analysisEn: 'Correct (Q37: 50%, Q38: 42%)! Line 3 uses `and` instead of `or` (if w = -5 and h = 1.7, the loop fails to re-prompt). Line 7 `w / h * h` evaluates left-to-right as `(w / h) * h = w` due to missing parentheses `w / (h * h)`. Both are logical errors!',
+            analysisZh: '全對！第 3 行用錯 `and`（若一正一負就漏網，應改用 `or`）；第 7 行 `w / h * h` 由左至右算變成 `(w / h) * h = w`，漏了括號 `w / (h * h)`，兩者皆為 Logical Error！'
+          },
+          {
+            label: 'C',
+            text: 'Q37: C (Line 8 run-time error) | Q38: C (Line 7 run-time error)',
+            analysisEn: "Line 8 `print('bmi')` prints the literal word 'bmi' instead of the variable value—that does NOT crash the program, so it is also a logical error, NOT a run-time error!",
+            analysisZh: "第 8 行 `print('bmi')` 印出字串 'bmi' 並不會令程式崩潰，同樣屬於 Logical Error 而非 Run-time Error！"
+          },
+          {
+            label: 'D',
+            text: 'Q37: D (None of the above)     | Q38: D (None of the above)',
+            analysisEn: 'Both Line 3 and Line 7 clearly contain logical errors.',
+            analysisZh: '第 3 行與第 7 行均存在明顯邏輯錯誤。'
+          }
+        ],
+        answer: 'B',
+        whyEn: '1. Input validation loop (Line 3): Re-input must trigger whenever EITHER `w <= 0` OR `h <= 0`. Using `and` lets invalid pairs like `w = -10, h = 1.75` bypass validation -> Logical error.\n2. Formula precedence (Line 7): Division `/` and multiplication `*` share equal precedence and evaluate left-to-right, making `w / h * h` compute `(w / h) × h = w` instead of `w / (h * h)` -> Logical error.',
+        whyZh: '1. 第 3 行驗證：只要 w <= 0「或 (OR)」h <= 0 其中一項不合理就應重輸，寫成 `and` 屬邏輯錯誤。\n2. 第 7 行運算優次：`/` 與 `*` 同級由左至右算，`w / h * h` 等同 `(w/h)*h = w`，漏括號屬邏輯錯誤。',
+        trapEn: "Many students saw quotes around `print('bmi')` on Line 8 and thought Q37 was C ('Line 8 has a run-time error'). Printing the wrong string literal never crashes a program—it is a logical error!",
+        trapZh: "不少同學見第 8 行 `print('bmi')` 加錯引號就揀 C 以為係 Run-time error，記住印錯字串唔會 Crash，依然係 Logical error！"
+      },
+      {
+        id: '1A-Q40',
+        qNum: 'Q40',
+        topic: 'Intellectual Property (Open Source)',
+        topicZh: '知識產權（開源軟件版權概念）',
+        correctRate: 41,
+        highRisk: true,
+        prompt: "Peter develops open source software. Which of the following is/are correct?\n(1) Peter gives up the copyright of the software.\n(2) Peter can sell the copies of the software.\n(3) Users must obtain Peter's approval before modifying the source code.",
+        promptZh: 'Peter 開發了一套開源軟件。以下哪項是正確的？\n(1) Peter 放棄了該軟件的版權。\n(2) Peter 可以出售該軟件的複本。\n(3) 用戶修改源碼前必須先獲得 Peter 批准。',
+        clueEn: 'Crucial distinction: Open Source ≠ Public Domain (giving up copyright), and Open Source ≠ Free-of-charge (Freeware)! Also, does an open-source license already pre-authorise modification?',
+        clueZh: '關鍵概念：Open Source ≠ Public Domain（放棄版權），亦 ≠ 必定免費（唔賣得錢）！而且開源授權條款本身已預先授權任何人修改源碼。',
+        options: [
+          {
+            label: 'A',
+            text: '(1) only',
+            analysisEn: 'Biggest Trap (43% picked this—more than the correct answer)! Open-source authors RETAIN copyright and use licenses (e.g., GPL, MIT) to enforce terms. Giving up copyright completely places work into the Public Domain, not Open Source.',
+            analysisZh: '最大陷阱（43% 誤選，多過答對人數）！開源作者依然擁有版權 (Copyright) 並靠開源條款約束使用者；放棄版權叫公有領域 (Public Domain)。'
+          },
+          {
+            label: 'B',
+            text: '(2) only',
+            analysisEn: 'Correct (41%)! Open-source licenses explicitly allow selling copies or commercial distributions of the software ("free" in FOSS refers to freedom, not zero price).',
+            analysisZh: '正確！開源軟件定義允許出售軟件複本或商業發行版（例如 Red Hat Enterprise Linux）。'
+          },
+          {
+            label: 'C',
+            text: '(1) and (3) only',
+            analysisEn: '(3) is false because the open-source license itself grants permission upfront to inspect, modify, and redistribute source code without asking the author individually.',
+            analysisZh: '(3) 錯誤，開源授權條款已預先賦予修改源碼權利，無須逐次向作者申請批准。'
+          },
+          {
+            label: 'D',
+            text: '(2) and (3) only',
+            analysisEn: '(3) contradicts the fundamental freedom to modify source code in open-source software.',
+            analysisZh: '(3) 違背開源軟件自由修改源碼的核心原則。'
+          }
+        ],
+        answer: 'B',
+        whyEn: '(1) False: Developers keep copyright over open-source software (without copyright, copyleft licenses like GPL could not legally enforce attribution or share-alike rules!).\n(2) True: Open-source copies can be sold commercially.\n(3) False: Open-source licenses grant modification rights automatically without seeking individual permission.',
+        whyZh: '(1) 錯：作者保留版權（否則連要求他人保留署名或繼續開源的法律效力都沒有）。\n(2) 對：開源軟件可以出售複本。\n(3) 錯：無須事先獲作者批准即可修改源碼。',
+        trapEn: 'HKEAA Briefing highlighted that 43% of candidates mistook Open Source Software for giving up copyright (Public Domain).',
+        trapZh: '考評局簡報點名提醒：43% 考生誤以為開源等於放棄版權 (Give up copyright)！'
+      }
+    ];
+
+    // ========================================================================
+    // 3. DATASET: 2026 HKDSE ICT PAPER 1B (COMPULSORY CONVENTIONAL QUESTIONS)
+    // ========================================================================
+    const PAPER_1B_QUESTIONS = [
+      {
+        id: '1B-Q1',
+        qNum: 'Q1',
+        title: 'Spreadsheet Formulas — User Login Hours & Username Extraction',
+        titleZh: '試算表公式 — 學習平台登入時數與電郵名稱擷取',
+        topic: 'Spreadsheet',
+        totalMarks: 4,
+        scenarioEn: "A learning platform uses a spreadsheet to store users' login dates, number of login hours and other information, as shown below (Cell B1 stores 2.83, the average of column C):",
+        scenarioZh: '某學習平台使用試算表儲存用戶的登入日期、登入時數及其他資料（儲存格 B1 已儲存 C 欄的平均時數 2.83）：',
+        table: {
+          headers: ['', 'A', 'B', 'C', 'D', 'E'],
+          rows: [
+            ['1', 'Average', '2.83', '', '', ''],
+            ['2', '', '', '', '', ''],
+            ['3', 'Login date', 'Email address', 'Hour', 'Group', 'Username'],
+            ['4', '01/09/2025', 'gtea@example.com', '1.2', 'Y', 'gtea'],
+            ['5', '05/09/2025', 'gtea@example.com', '2.3', 'Y', 'gtea'],
+            ['6', '05/09/2025', 'happy.all@cloud.net', '3.5', 'X', 'happy.all'],
+            ['7', '10/09/2025', 'lucky.u@binary.tech', '1.1', 'Y', 'lucky.u'],
+            ['8', '15/09/2025', 'dimsum@mail.com', '3.8', 'X', 'dimsum']
+          ]
+        },
+        subQuestions: [
+          {
+            subId: '1B-Q1a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'Assume that the average number of hours for column C is calculated and stored in B1. In column D, a cell stores "X" if the value of the corresponding cell in column C is larger than the value in B1, or "Y" if otherwise. A formula is entered into D4 and then copied to the cells below. Write the formula in D4.',
+            promptZh: '假設 C 欄的平均時數已計算並儲存於 B1。在 D 欄中，若 C 欄對應儲存格的數值大於 B1 的數值，則儲存 "X"，否則儲存 "Y"。在 D4 輸入公式後向下複製至下方儲存格。寫出 D4 的公式。',
+            clueEn: 'When copying vertically down from D4 to D5..D9, `C4` must adjust relatively to `C5`, while `B1` must stay locked on row 1! Which part of `B1` needs the `$` sign? Also remember double quotes around text literals `"X"` and `"Y"`.',
+            clueZh: '當公式由 D4 向下複製去 D5..D9 時，C4 需相對變成 C5，但平均值 B1 必須鎖定在第 1 列（`B$1` 或 `$B$1`）！並記得字串 `"X"`, `"Y"` 要加雙引號。',
+            modelAnswer: '=IF(C4 > B$1, "X", "Y")\n// Also accepted: =IF($C4 > $B$1, "X", "Y")',
+            markBreakdownEn: [
+              '① Correct condition & IF logic (`C4 > B$1` or reversed `C4 <= B$1` with `"Y", "X"`), OR correct logic with minor addressing mistake (1 mark)',
+              '② Completely accurate cell addressing (row 4 unlocked in `C4`; row 1 locked in `B$1`) and quoted strings `"X", "Y"` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 條件邏輯正確（如 C4 > B$1），即使漏寫 $ 但邏輯無誤仍可得 1 分',
+              '② 完全正確的相對/絕對參照（C4 的 4 不可加 $；B$1 的 1 必須加 $）及引號 "X", "Y"（1 分）'
+            ],
+            whyEn: '1. Strict Inequality: The question states "larger than", so `>` must be used (not `>=`).\n2. Absolute Row Addressing (`B$1`): Because the formula in `D4` is copied vertically down the column (`D5`, `D6`, ...), Excel increments unlocked row numbers. Row `4` in `C4` must remain relative so each row checks its own login hour, whereas row `1` in `B$1` (or `$B$1`) must be locked with `$` so it never shifts down to empty cell `B2`.',
+            whyZh: '1. 題目指明「larger than（大於）」，故用 `>` 而非 `>=`。\n2. 向下複製時列號會遞增：`C4` 的 `4` 保持相對參照以對應每列時數；而 `B1` 的列號 `1` 必須加 `$` 鎖死為 `B$1`（或 `$B$1`），否則拉落 D5 時會走位變成空白的 `B2`。',
+            trapEn: 'HKEAA Briefing showed actual scripts writing `=IF(C4>$B1, X, Y)`—locking column `$B` instead of row `$1`, and omitting quotation marks around `"X"` and `"Y"` (causing a `#NAME?` error)!',
+            trapZh: '考評局簡報真實錯例：寫成 `=IF(C4>$B1, X, Y)` — 鎖錯欄 `$B` 卻沒鎖列 `$1`，而且 `X, Y` 漏寫雙引號！'
+          },
+          {
+            subId: '1B-Q1b',
+            part: '(b)',
+            marks: 2,
+            promptEn: 'To find the usernames of the email addresses, a formula is entered into E4 and then copied to the cells below. Given that the formula FIND("@", B4) returns 5, write the formula in E4.',
+            promptZh: '為找出電郵地址的用戶名稱，在 E4 輸入公式並向下複製。已知 FIND("@", B4) 返回 5，寫出 E4 的公式。',
+            clueEn: 'Look at B4 `"gtea@example.com"`: `FIND("@", B4)` returns `5` (position of `@`), while the username `"gtea"` has length `4`. How many characters from the left of `B4` should `LEFT()` extract?',
+            clueZh: '睇實 B4 `"gtea@example.com"`：`FIND("@", B4)` 回傳 `5`（@ 在第 5 個字），但 `"gtea"` 長度是 `4`！所以 `LEFT(B4, ...)` 的長度參數要減幾多？',
+            modelAnswer: '=LEFT(B4, FIND("@", B4) - 1)\n// Also accepted: =LEFT($B4, FIND("@", $B4) - 1)',
+            markBreakdownEn: [
+              '① Correct calculation of username length: `FIND("@", B4) - 1` (1 mark)',
+              '② Correct outer `LEFT` function syntax: `LEFT(B4, length)` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確計算用戶名長度：`FIND("@", B4) - 1`（1 分）',
+              '② 正確使用 `LEFT(B4, 長度)` 擷取字串（1 分）'
+            ],
+            whyEn: 'The question gives a concrete clue: `FIND("@", B4)` returns `5` for `"gtea@example.com"` because `@` is at index 5 (1-indexed). Every character before `@` belongs to the username, so its exact character count is always `(position of "@") - 1`, i.e. `5 - 1 = 4`. Passing `B4` and `FIND("@", B4) - 1` into `LEFT(text, num_chars)` extracts `"gtea"` dynamically for any username length.',
+            whyZh: '`FIND("@", B4)` 回傳 `@` 所在位置（第 5 位），而 Username 是 `@` 前面的所有字元，故長度必為 `FIND("@", B4) - 1`（即 5 - 1 = 4）。放入 `LEFT(B4, 長度)` 即可適用於任何長度的電郵用戶名。',
+            trapEn: 'Two frequent mistakes shown in the Briefing Report: (1) forgetting `- 1` (which includes `@` at the end, outputting `"gtea@"`), and (2) forgetting the first argument `B4` inside `LEFT`, writing `=LEFT(FIND("@", B4)-1)`.',
+            trapZh: '簡報常見失分：(1) 漏寫 `- 1` 導致連 `@` 一齊抽出；(2) `LEFT` 漏寫第一個參數 `B4`，寫成 `=LEFT(FIND("@", B4)-1)`！'
+          }
+        ]
+      },
+      {
+        id: '1B-Q2',
+        qNum: 'Q2',
+        title: 'Biometric Authentication & Generative AI in Learning',
+        titleZh: '生物認證登入與使用生成式 AI (DeepSeek) 學習的議題',
+        topic: 'Social Implications & Security',
+        totalMarks: 4,
+        scenarioEn: 'Short conventional questions evaluating facial recognition login versus passwords, and potential learning issues when students use generative AI tools such as DeepSeek.',
+        scenarioZh: '評估人面辨識與密碼登入的比較，以及學生使用 DeepSeek 等生成式 AI 工具學習時的潛在問題。',
+        subQuestions: [
+          {
+            subId: '1B-Q2a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'Give two advantages of using facial recognition over passwords for logging on to a computer system.',
+            promptZh: '舉出使用人面辨識勝於使用密碼來登入電腦系統的兩個優點。',
+            clueEn: 'Never write vague 2-word answers like "more convenient" or "fast input"! Explicitly state WHY it is convenient, fast, accurate, or secure compared to typing/memorising passwords.',
+            clueZh: '切忌只寫 "Convenient" 或 "Fast input" 等空泛字眼！必須具體寫出與密碼相比點解方便/快/安全（例如毋須記密碼不怕忘記、免打字更快且無打錯字風險、生物特徵難以複製）。',
+            modelAnswer: "• Convenience: Users do not need to remember passwords / can still log in without risk of forgetting passwords.\n• Login Efficiency: As typing passwords is not required, the login process is faster.\n• Accuracy: Reduces the risk of login failure caused by typographical errors.\n• Security: Users' facial biometric features are difficult to replicate or brute-force compared to passwords.\n• Accessibility: Users who have difficulty typing can log in more easily.\n(Any TWO distinct points, 1 mark each)",
+            markBreakdownEn: [
+              '① First specific, well-elaborated advantage over passwords (1 mark)',
+              '② Second distinct, well-elaborated advantage over passwords (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 第一項具體且具比較性的優點（1 分）',
+              '② 第二項不同範疇的具體優點（1 分）'
+            ],
+            whyEn: 'In HKDSE "A over B" comparison questions, markers look for explicit cause-and-effect reasoning across distinct dimensions (e.g., Memory/Convenience + Security, or Speed + Accessibility). Level 5 Exemplar scripts earned full marks by contrasting both sides: "Passwords may be forgotten or brute-forced, whereas facial biometric data cannot be lost from memory and is hard to replicate."',
+            whyZh: 'DSE 比較題必須寫出具體因果對比，例如從「毋須記憶（不怕忘記密碼）」及「安全性（面部生物特徵難以像密碼般被猜測或偷看）」兩個不同維度作答。',
+            trapEn: 'HKEAA Briefing explicitly warned: vague phrases like "fast input" or "convenient" without explaining *no need to memorise/type passwords* score 0 marks!',
+            trapZh: '考評局簡報明確警告：只寫空泛字眼如 `"fast input"` 或 `"convenient"` 而無解釋原因，不獲給分！'
+          },
+          {
+            subId: '1B-Q2b',
+            part: '(b)',
+            marks: 2,
+            promptEn: 'Many students nowadays use generative AI tools such as DeepSeek for learning. Give two potential issues the students might have regarding this learning practice.',
+            promptZh: '現今許多學生使用 DeepSeek 等生成式 AI 工具學習。舉出學生在此學習習慣上可能遇到的兩個潛在問題。',
+            clueEn: "Read the ending phrase very carefully: 'regarding this LEARNING practice'! Focus strictly on how AI harms a student's own learning capability and knowledge accuracy—avoid generic legal/cheating buzzwords!",
+            clueZh: '睇實題目尾句：「regarding this learning practice（關於此學習過程）」！必須扣緊對學生「自主思考能力」與「所學知識準確性」的影響，切勿離題寫版權或抄襲作弊！',
+            modelAnswer: '• Overreliance: Students may become overly dependent on AI tools, undermining their independent thinking, problem-solving, and analytical skills.\n• Information Accuracy (Hallucination): Information generated by AI tools may be inaccurate or fabricated, and students may lack the ability to discern right from wrong (learning false facts).',
+            markBreakdownEn: [
+              '① Overreliance on AI / loss of independent thinking or problem-solving ability (1 mark)',
+              '② AI information inaccuracy (hallucinations) / students lacking ability to verify facts (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 過度依賴 AI，削弱自主思考及解難分析能力（1 分）',
+              '② AI 生成資訊未必準確（幻覺），學生缺乏分辨真偽能力而學錯知識（1 分）'
+            ],
+            whyEn: 'The prompt specifically frames the context around students using AI *for learning*. Therefore, valid answers must address pedagogical risks:\n1. Cognitive impact: Over-relying on AI outputs prevents students from practising critical thinking.\n2. Knowledge reliability: LLMs hallucinate plausible-sounding misinformation that misleads learners.',
+            whyZh: '題目限定情境為「使用 AI 進行學習 (for learning)」，故答案必須針對學習層面：(1) 過度依賴導致失去獨立思考訓練；(2) AI 產生錯誤資訊誤導學生。',
+            trapEn: 'CRITICAL HKEAA MARKING EXCLUSION (✘): The official 2026 Marking Scheme explicitly states: "✘ Reasons that are not related to learning (e.g. plagiarism and copyright infringement)". Even Level 5 Exemplar 1 lost 1 mark for writing "academic integrity / plagiarism"!',
+            trapZh: '🔥 考評局評分準則明確打交叉 (✘)：凡與「學習過程」無直接關係的答案，如 抄襲作弊 (Plagiarism) 及 侵犯版權 (Copyright infringement) 均得 0 分！連 Level 5 示例一寫 Academic integrity 都被扣了 1 分！'
+          }
+        ]
+      },
+      {
+        id: '1B-Q3',
+        qNum: 'Q3',
+        title: 'Cloud Upload Time Estimation & ZIP Compression on MP3s',
+        titleZh: '雲端上載時間估算與 MP3 壓縮成 ZIP 的原理',
+        topic: 'Multimedia & Data Transmission',
+        totalMarks: 4,
+        scenarioEn: 'Peter uploads 300 MP3 files, each of size 4 MB, to cloud storage.',
+        scenarioZh: 'Peter 將 300 個 MP3 檔案（每個大小為 4 MB）上載至雲端儲存空間。',
+        subQuestions: [
+          {
+            subId: '1B-Q3a',
+            part: '(a)',
+            marks: 1,
+            promptEn: 'Estimate the upload time at an upload speed of 60 Mbps.',
+            promptZh: '估算上載速度為 60 Mbps 時所需的上載時間。',
+            clueEn: 'Watch your units! File size is in `MB` (Megabytes, uppercase B = 8 bits), while network speed is in `Mbps` (Megabits per second, lowercase b = bits). Multiply bytes by 8, and include the time unit (`s` or `min`)!',
+            clueZh: '小心單位換算！檔案大小係 `MB`（大寫 B = 8 bits），網速係 `Mbps`（細寫 b = bits）！記得乘 8 並寫埋時間單位（`s` 或 `min`）！',
+            modelAnswer: 'Method 1 (Binary MB / Decimal Mbps): (300 × 4 × 1024² × 8) ÷ (60 × 10⁶) = 167.8 s (or 168 s / 2.80 min)\nMethod 2 (Direct Mega Approximation): (300 × 4 × 8) ÷ 60 = 160 s (or 2.67 min)',
+            markBreakdownEn: [
+              '① Correct numerical estimate WITH valid time unit: `167.8 s` (`168 s` / `2.80 min`) OR `160 s` (`2.67 min`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確估算數值連同時間單位：`167.8 s` (`168 s` / `2.80 min`) 或 `160 s` (`2.67 min`)（1 分）'
+            ],
+            whyEn: 'In ICT conventions, storage capacity uses binary prefixes (`1 MB = 1024 × 1024 Bytes`), while telecommunication bitrates use decimal prefixes (`1 Mbps = 10⁶ bits/s`), giving `(1200 × 1048576 × 8) / 60,000,000 = 167.8 s`. Because the verb is "Estimate", cancelling `M` directly (`1200 × 8 / 60 = 160 s`) is also officially accepted for full marks—provided you convert Bytes to bits (`× 8`) and state the unit (`s` or `min`).',
+            whyZh: '傳統 ICT 計算中容量 `1 MB = 1024² Bytes`，網速 `1 Mbps = 10⁶ bps`，得出 `167.8 s`（寫 `168 s` 亦滿分）。因題目字眼為「Estimate（估算）」，直接約簡 `(300 × 4 × 8) / 60 = 160 s` 考評局同樣接受！關鍵係記得 `× 8` 及寫單位 `s`。',
+            trapEn: 'Common 0-mark errors in Briefing Report: forgetting `× 8` (`300 × 4 / 60 = 20 s`) or writing the wrong unit like `20 bps` or omitting `s`!',
+            trapZh: '簡報錯例：漏乘 8 計出 `20 s`，或者寫錯單位做 `20 bps` / 漏寫單位 `s`，一律 0 分！'
+          },
+          {
+            subId: '1B-Q3bi',
+            part: '(b)(i)',
+            marks: 1,
+            promptEn: 'Peter compresses all the MP3 files into a ZIP file before uploading. The file size of the ZIP file is only slightly smaller than the total file size of the MP3 files. Why?',
+            promptZh: 'Peter 上載前將所有 MP3 壓縮成一個 ZIP 檔，但 ZIP 檔大小僅比總大小略小。為什麼？',
+            clueEn: 'Is MP3 an uncompressed raw audio format (like WAV), or has redundancy already been removed?',
+            clueZh: '諗下 MP3 本身係未壓縮音訊（如 WAV），定係已經做過有損壓縮嘅格式？',
+            modelAnswer: 'MP3 is already a compressed (lossy) audio format with minimal data redundancy left, so its file size cannot be reduced much further by lossless ZIP compression.',
+            markBreakdownEn: [
+              '① State clearly that MP3 is already a compressed format, leaving little room for further compression (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 明確指出 MP3 本身已經是壓縮格式，難以再大幅壓縮（1 分）'
+            ],
+            whyEn: 'MP3 applies perceptual lossy compression during encoding, stripping out inaudible frequencies and statistical redundancy. Applying lossless ZIP compression on already-compressed data finds very few repeating byte patterns to shrink.',
+            whyZh: 'MP3 本身已採用有損壓縮移除了大量冗餘數據，再用無損的 ZIP 去壓縮已壓縮檔案，幾乎沒有重複數據可供進一步縮減。',
+            trapEn: 'Some candidates wrote backwards explanations like "Because ZIP has a higher compression ratio than MP3"—completely missing that MP3 itself is already compressed.',
+            trapZh: '簡報錯例：有考生倒果為因寫「因為 ZIP 壓縮比高過 MP3」，漏講核心重點「MP3 本身已是壓縮格式」。'
+          },
+          {
+            subId: '1B-Q3bii',
+            part: '(b)(ii)',
+            marks: 2,
+            promptEn: 'Give two benefits of using this ZIP file apart from smaller file size.',
+            promptZh: '除了檔案大小較小之外，舉出使用此 ZIP 檔案的兩個優點。',
+            clueEn: 'The prompt excludes "smaller file size" (and its direct consequence "shorter upload time")! Think about managing 300 files vs 1 archive, directory folders, and security features built into ZIP.',
+            clueZh: '題目已排除「檔案較細（及因此傳得較快）」！請從「300 個檔打包成 1 個檔方便管理」、「保留資料夾目錄結構」及「密碼保護/加密」作答。',
+            modelAnswer: '• Easier Upload/Download Management: All 300 files are bundled into one single archive and can be uploaded or downloaded in a single operation.\n• Preserves Directory Structure: The original folder hierarchy of the 300 files is preserved.\n• Security: The ZIP archive can be encrypted / password-protected against unauthorised access.\n(Any TWO, 1 mark each)',
+            markBreakdownEn: [
+              '① First valid non-size benefit (e.g., upload all 300 files at once as a single file / preserve folder structure / password protection) (1 mark)',
+              '② Second distinct non-size benefit (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 第一項非檔案大小相關的優點（如合併成單一檔案一次過上載 / 保留目錄結構 / 密碼保護）（1 分）',
+              '② 第二項不同優點（1 分）'
+            ],
+            whyEn: 'Because the question specifies *apart from smaller file size*, you must highlight archival packaging features (combining 300 separate items into 1 file operation, keeping subfolder structure intact) and optional AES/ZIP password protection.',
+            whyZh: '由於題目寫明「除了檔案大小較小外」，必須回答封存打包特性（一次過上載單一檔案、保留資料夾結構）及密碼加密保護功能。',
+            trapEn: 'Writing "Faster upload time" (derived from smaller size, lost 1 mark even in Level 5 Exemplar 1!) or "Higher data transfer rate" (physically false—ZIP does not upgrade your ISP bandwidth in Mbps!) scores 0 marks.',
+            trapZh: '寫「減少上載時間」（連 Level 5 示例一都被扣分！）或「提升網絡傳輸速率 Higher data transfer rate」（物理上錯誤，ZIP 不會令寬頻 Mbps 變快）均得 0 分！'
+          }
+        ]
+      },
+      {
+        id: '1B-Q4',
+        qNum: 'Q4',
+        title: 'Array Frequency Counting & ArgMax — 500-Student Song Voting',
+        titleZh: '陣列計數與最大值索引搜尋 — 500 人歌曲投票程式',
+        topic: 'Algorithm & Programming',
+        totalMarks: 5,
+        scenarioEn: '500 students vote to select a song from ten songs (numbered 0, 1, 2, ..., 9) for a performance.\n• `ch`: integer array storing vote counts for songs, indexes `0` to `9` (initialised to `0`)\n• `vote`: integer variable storing an input song number (`0..9`)\n• `j`: integer variable storing a loop index\n• `m`: integer variable storing the SONG NUMBER with the highest number of votes',
+        scenarioZh: '500 名學生從 10 首歌（編號 0 至 9）投票選出表演歌曲。\n• `ch[0..9]`：儲存各歌曲得票數（初值全為 0）\n• `vote`：輸入的歌曲編號\n• `j`：索引變數\n• `m`：儲存最高票數的「歌曲編號」(Song number)',
+        subQuestions: [
+          {
+            subId: '1B-Q4a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'The initial values of ch[0], ch[1], ..., ch[9] are 0. Complete the program segment for inputting and recording 500 votes.',
+            promptZh: 'ch[0]..ch[9] 初值為 0。完成以下程式片段以輸入並記錄 500 張選票。',
+            clueEn: 'How many votes are entered in total—500 students or 10 songs? Watch the exclusive upper bound `500` in Python `range(0, 500)` / C++ `j < 500` vs inclusive `499` in Pascal `0 to 499`. Which index of `ch` gets incremented by 1?',
+            clueZh: '總共要讀入 500 張票（唔係 10 次）！留意 Python/C++ 上限寫 `500`，而 Pascal `0 to 499` 寫 `499`。每讀入一個 `vote`，應將 `ch[vote]` 加 1！',
+            codeAnswers: {
+              python: `for j in range(0, 500):
+    vote = int(input())
+    ch[vote] += 1   # or ch[vote] = ch[vote] + 1`,
+              cpp: `for (j = 0; j < 500; j++) {
+    cin >> vote;
+    ch[vote]++;     // or ch[vote] = ch[vote] + 1;
+}`,
+              pascal: `for j := 0 to 499 do begin
+    readln(vote);
+    ch[vote] := ch[vote] + 1;
+end;`
+            },
+            markBreakdownEn: [
+              '① Correct loop upper bound: `500` in Python/C++; `499` in Pascal (1 mark)',
+              '② Correct tally increment using `vote` as index: `ch[vote] += 1` / `ch[vote]++` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 迴圈上限正確：Python/C++ 填 `500`；Pascal 填 `499`（1 分）',
+              '② 正確以 `vote` 作索引累加：`ch[vote] += 1`（1 分）'
+            ],
+            whyEn: '1. Loop Count: `0` to `499` executes exactly 500 iterations to read 500 student votes. Python `range(0, 500)` stops at `499`; C++ `j < 500` stops at `499`; Pascal `0 to 499` is inclusive.\n2. Direct Indexing (Bucket Tally): Since songs are numbered `0..9` matching array indices `ch[0]..ch[9]`, inputting `vote` directly indexes `ch[vote]` to add 1 vote.',
+            whyZh: '1. 0 至 499 共執行 500 次輸入。\n2. 歌曲編號 0..9 直接對應陣列索引 `ch[0..9]`，故直接對 `ch[vote]` 加 1 即完成計票。',
+            trapEn: 'Briefing Report showed candidates writing `range(0, 499)` (only 499 votes!), `range(0, 9)` (confusing 10 songs with 500 voters!), or `ch[j] += 1` (array index out of bounds up to 499!).',
+            trapZh: '簡報常見錯例：寫錯 `range(0, 499)`（少計 1 票）、寫錯 `10`（撈亂歌曲數與投票人數）或寫錯 `ch[j] += 1`！'
+          },
+          {
+            subId: '1B-Q4b',
+            part: '(b)',
+            marks: 3,
+            promptEn: 'The program segment in (a) is executed and there is only one song with the highest number of votes. Write a program segment to find the song number with the highest number of votes and store it in m.',
+            promptZh: '執行 (a) 後只有一首歌獲最高票數。編寫程式片段找出最高票數的歌曲編號並儲存於 m。',
+            clueEn: 'Read the table definition of `m`: it stores the **song number (index `0..9`)**, NOT the **vote count (`ch[j]`)**! If you initialise `m = 0` (song 0 leads initially), compare `ch[j]` against `ch[m]`, not `m`!',
+            clueZh: '極級小心：`m` 要儲存的是「歌曲編號 (Index 0..9)」，唔係「最高票數 (`ch[j]`)」！若設初值 `m = 0`，比較條件必須係 `ch[j] > ch[m]`，更新時寫 `m = j`！',
+            codeAnswers: {
+              python: `m = 0
+for j in range(10):      # or range(1, 10)
+    if ch[j] > ch[m]:
+        m = j`,
+              cpp: `m = 0;
+for (j = 0; j < 10; j++) {
+    if (ch[j] > ch[m]) {
+        m = j;
+    }
+}`,
+              pascal: `m := 0;
+for j := 0 to 9 do
+    if ch[j] > ch[m] then
+        m := j;`
+            },
+            markBreakdownEn: [
+              '① Correct initialisation (`m = 0`) and loop control traversing songs `0..9` (1 mark)',
+              '② Correct `if` comparison between vote counts (`ch[j] > ch[m]`, or tracking a separate `max_votes` variable) (1 mark)',
+              '③ Correctly storing the winning song index `m = j` (note: printing is NOT required) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確初始化及走訪索引 0 至 9 的迴圈控制（1 分）',
+              '② 正確比較票數 `if ch[j] > ch[m]`（或另設變數記錄最高票數）（1 分）',
+              '③ 正確將歌曲編號 `j` 存入 `m`（`m = j`）（1 分）'
+            ],
+            whyEn: 'Because `m` holds the index of the currently leading song (starting with `m = 0`), the highest vote count seen so far is always `ch[m]`. Whenever song `j` has more votes (`ch[j] > ch[m]`), we update the winning song number `m = j`. (Using an auxiliary variable `max_v = ch[0]` and updating both `max_v = ch[j]` and `m = j` also scores full 3/3 marks, as seen in Level 5 Exemplar 2.)',
+            whyZh: '設初值 `m = 0` 代表暫當 0 號歌領先，其票數為 `ch[m]`。當發現第 `j` 首歌票數 `ch[j] > ch[m]` 時，更新領先歌曲編號 `m = j`。（另開 `max_v` 變數同步記錄最高票數及更新 `m = j` 同樣獲滿分 3 分）。',
+            trapEn: 'HKEAA Briefing flagged "Array index vs array value confusion" as the #1 error: writing `m = ch[0]; if (ch[j] > m) m = ch[j];` stores the vote count instead of the song number!',
+            trapZh: '簡報頭號重災區：混淆陣列索引 (Index) 與陣列數值 (Value)！寫成 `if ch[j] > m: m = ch[j]` 會將「得票數」而非「歌曲編號」存入 `m`！'
+          }
+        ]
+      },
+      {
+        id: '1B-Q7',
+        qNum: 'Q7',
+        title: 'Hardware Upgrades for Running Local Generative AI',
+        titleZh: '本地運行生成式 AI 的電腦硬件升級規格',
+        topic: 'Computer System Hardware',
+        totalMarks: 4,
+        scenarioEn: 'A computer with the following specifications will be used to run a local generative AI tool for personal use:\n• Mainboard: PCIe 3.0, with 4 slots free\n• Storage: 1TB HDD (Hard Disk Drive)\n• GPU: Integrated\n• RAM: 8 GB DDR4\n• Other: Bluetooth 5.1, WiFi 6',
+        scenarioZh: '一部具備以下規格的電腦將用於在本地運行個人生成式 AI 工具：PCIe 3.0 主機板、1TB 傳統硬碟 (HDD)、內置顯示卡 (Integrated GPU)、8 GB DDR4 RAM。',
+        subQuestions: [
+          {
+            subId: '1B-Q7a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'The RAM in the computer has been upgraded from DDR4 to DDR5. Give two improvements of this upgrade.',
+            promptZh: '電腦內的 RAM 已從 DDR4 升級至 DDR5。舉出此升級的兩項改進之處。',
+            clueEn: 'Notice only the memory generation changed (DDR4 -> DDR5), NOT necessarily the GB capacity! Think of technical specs of DDR5 over DDR4: data transfer rate / bandwidth, power voltage efficiency, and stability.',
+            clueZh: '留意題目只講制式由 DDR4 升至 DDR5（無講過容量 GB 增加）！請集中回答 DDR5 技術優勢：數據傳輸速率/頻寬 (Data transfer rate / bandwidth) 及更低耗電量 (Lower power consumption)！',
+            modelAnswer: '• Higher data transfer rate / increased memory bandwidth / higher clock speed / faster memory access time.\n• Lower power consumption / better power management (lower operating voltage at 1.1V vs 1.2V).\n• More stable and reliable operation (built-in on-die ECC) / better burst efficiency.\n(Any TWO, 1 mark each)',
+            markBreakdownEn: [
+              '① Faster memory data transfer rate / bandwidth / clock speed / access time (1 mark)',
+              '② Lower power consumption / better stability or architecture efficiency (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 更高的數據傳輸速率 / 頻寬 / 時脈速度（1 分）',
+              '② 更低耗電量 / 更佳電源管理或運作穩定性（1 分）'
+            ],
+            whyEn: 'Upgrading from DDR4 to DDR5 doubles baseline memory bandwidth/clock transfer rates and lowers operating voltage from 1.2V to 1.1V with on-module PMIC and on-die ECC stability. Note that RAM transfers data to the CPU—it does NOT execute instructions itself.',
+            whyZh: 'DDR5 比 DDR4 提供更高的記憶體頻寬與數據讀寫傳輸率，並將工作電壓由 1.2V 降至 1.1V 降低耗電量，且具備 On-die ECC 提升穩定性。',
+            trapEn: 'Official Marking Scheme explicitly marks `✘ Processing speed` as WRONG (RAM does not process instructions!). Also, Briefing Report penalised candidates who wrote "larger storage capacity" because upgrading DDR4 -> DDR5 does not imply increasing 8 GB.',
+            trapZh: '官方評分準則明確標示 `✘ Processing speed` 不獲分（RAM 不負責運算處理），簡報亦指出寫「提升儲存容量」得 0 分！'
+          },
+          {
+            subId: '1B-Q7b',
+            part: '(b)',
+            marks: 2,
+            promptEn: 'Other than RAM, which two hardware components should be upgraded? Explain briefly.',
+            promptZh: '除了 RAM 之外，哪兩個硬件部件應該升級？簡略說明原因。',
+            clueEn: 'Spot the biggest bottlenecks for Local Generative AI in the spec table: `Integrated GPU` and `1TB HDD` (or `Mainboard` compatibility with DDR5)! Make sure your explanation explicitly connects to running AI (or supporting DDR5)!',
+            clueZh: '睇規格表最大的兩個瓶頸：`Integrated GPU`（內置顯卡跑唔郁 AI 矩陣運算）及 `1TB HDD`（載入龐大 AI 模型太慢），或 `Mainboard`（DDR4 插槽不兼容 DDR5）！解釋必須扣緊 AI 運算或硬件兼容！',
+            modelAnswer: '• GPU (Upgrade Integrated GPU to a Dedicated GPU): Dramatically increases parallel AI computational power and speeds up local generative AI inference.\n• Storage (Upgrade 1TB HDD to SSD): Provides much faster data read/write access speeds to load large AI model weights and datasets into memory.\n• Mainboard: Must be upgraded to support DDR5 RAM slots (DDR4 motherboards are physically incompatible with DDR5).\n• CPU: Upgrade to improve AI data pre-processing / computational performance.\n(Any TWO components with AI/compatibility justification, 1 mark each)',
+            markBreakdownEn: [
+              '① First hardware component + brief reason tied to AI computation/data loading (or DDR5 compatibility) (1 mark)',
+              '② Second hardware component + brief reason tied to AI computation/data loading (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 第一個升級部件 + 扣緊本地 AI 運算/載入（或兼容 DDR5）的解釋（1 分）',
+              '② 第二個升級部件 + 扣緊本地 AI 運算/載入的解釋（1 分）'
+            ],
+            whyEn: 'The official Marking Scheme includes a crucial footnote: *"Note: The reasons should be related to AI-related issues."* Local LLMs and image generators require massive parallel matrix computations (demanding a dedicated GPU with VRAM) and fast sequential reads to load multi-gigabyte model files (demanding an NVMe/SATA SSD instead of a mechanical HDD).',
+            whyZh: '官方評分準則特別註明：原因必須與 AI 應用相關。本地生成式 AI 需要獨立 GPU 提供強大平行運算能力，以及需要 SSD 高速讀取動輒數十 GB 的 AI 模型參數檔。',
+            trapEn: 'Naming "GPU and SSD" without explaining how they assist AI workloads (or writing vague remarks like "to match the upgraded RAM") loses marks due to insufficient elaboration.',
+            trapZh: '簡報指出若只寫部件名稱或含糊寫「為了配合新 RAM 的速度」而無具體說明對運行 AI 的作用，會因闡述不足失分。'
+          }
+        ]
+      },
+      {
+        id: '1B-Q8',
+        qNum: 'Q8',
+        title: 'Online Equipment Booking System — Validation, TCP/IP, UI Redesign & DDoS',
+        titleZh: '學校網上設備預訂系統 — 驗證、封包傳輸、介面重設與防禦 DDoS',
+        topic: 'Web UI, Networking & Security',
+        totalMarks: 11,
+        scenarioEn: 'An online equipment booking system in a school currently provides a plain form with 4 text boxes:\n[ Student number: ____ ]   [ Equipment: ____ ]   [ Quantity: ____ ]   [ Date of borrowing: ____ ]   [ Submit ]',
+        scenarioZh: '某校網上設備預訂系統目前只提供 4 個普通文字輸入框（學號、設備、數量、借用日期）及提交按鈕。',
+        subQuestions: [
+          {
+            subId: '1B-Q8a',
+            part: '(a)',
+            marks: 2,
+            promptEn: "Suggest two validation checks for 'Quantity'.",
+            promptZh: '建議兩個對「數量 (Quantity)」作出的有效性檢驗 (Validation checks)。',
+            clueEn: 'Can a student borrow `-3` basketballs or `1.5` projectors? Always state BOTH the validation check type AND the exact mathematical condition tested!',
+            clueZh: '借用器材數量不可能是 0、負數或小數！答題時務必同時寫出「檢驗名稱」及「具體檢查條件（大於 0、整數）」！',
+            modelAnswer: '• Range check: Ensure the input quantity is a value greater than zero (e.g., > 0 and within available stock).\n• Type check: Ensure the input quantity is an integer (whole number, not decimals or letters).',
+            markBreakdownEn: [
+              '① Check that the value is greater than zero (`> 0`) (1 mark)',
+              '② Check that the value is an integer (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 檢查數值必須大於零（Range check: > 0）（1 分）',
+              '② 檢查數值必須為整數（Type check: integer）（1 分）'
+            ],
+            whyEn: 'Look at the concise HKEAA Marking Scheme wording: `A value greater than zero (1)` and `An integer (1)`. Simply writing the bare nouns "Range check" and "Type check" without specifying `> 0` and `integer` fails to earn the marks!',
+            whyZh: '考評局評分準則直接將得分點定為「數值大於零 (1分)」及「整數 (1分)」，因此只寫名詞 "Range check, Type check" 而無寫具體規則會失分！',
+            trapEn: 'Never write bare check names without describing the exact rule applied to `Quantity`.',
+            trapZh: '切忌只拋書包寫檢驗名稱而漏寫具體條件（大於 0、整數）。'
+          },
+          {
+            subId: '1B-Q8b',
+            part: '(b)',
+            marks: 1,
+            promptEn: 'Suggest a design on the web page for students to verify all the input data.',
+            promptZh: '建議一項網頁設計，讓學生核實 (Verify) 所有輸入數據。',
+            clueEn: 'TRAP ALERT! Data verification includes double-entry AND visual proofreading confirmation. Would any sane booking website force a user to type the ENTIRE form twice?!',
+            clueZh: '高危陷阱！數據核實 (Verification) 雖有「輸入兩次」及「畫面確認」，但題目講明核實「所有輸入數據」，無可能叫學生重打整張表兩次！應該點設計？',
+            modelAnswer: 'Display a confirmation dialog box (or summary preview page) listing all entered booking details for students to review and confirm before final submission.',
+            markBreakdownEn: [
+              '① Display a confirmation dialog box / summary page for students to check and confirm all input data (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 顯示確認對話框或預覽頁面，列出所有輸入資料供學生核對及確認（1 分）'
+            ],
+            whyEn: 'While double entry is used for setting a new password, verifying *all input data* on a multi-field booking form requires a confirmation modal / summary screen so the user can visually proofread every field before committing the transaction.',
+            whyZh: '核實整張表格的所有欄位，在網頁設計標準做法是在提交前彈出確認對話框 (Confirmation dialog) 或預覽頁供用戶肉眼核對 (Proofreading)。',
+            trapEn: 'Official Marking Scheme explicitly prints `✘ Entering twice`! Briefing Report noted many students rote-memorised "Verification = input data twice" and scored 0!',
+            trapZh: '🔥 官方評分準則明確標示 `✘ Entering twice`（輸入兩次得 0 分）！簡報點名大批死背書考生在此中伏！'
+          },
+          {
+            subId: '1B-Q8c',
+            part: '(c)',
+            marks: 3,
+            promptEn: 'The input data is sent to the server over the Internet. Describe how the data is transmitted in terms of data packet and communication protocol.',
+            promptZh: '輸入數據透過互聯網傳送到伺服器。就「數據包」和「通訊協定」描述數據是如何傳輸的。',
+            clueEn: 'Structure your 3-mark answer across the lifecycle of TCP/IP packet switching: (1) Splitting & numbering at sender, (2) Routing across different paths via IP, (3) Error checking & reassembling at server.',
+            clueZh: '按封包交換三部曲作答：(1) TCP 分割數據包並編號；(2) IP 加上位址並經不同路徑路由傳送；(3) 伺服器端進行錯誤檢查並由 TCP 按序重組。',
+            modelAnswer: '1. Using TCP/IP, the input data is divided into smaller data packets and numbered sequentially.\n2. IP attaches destination addresses and routes the data packets independently via different network paths across the Internet.\n3. At the receiving server, error/parity checking is performed to validate packet integrity, and TCP reassembles the packets in order back into the original data.',
+            markBreakdownEn: [
+              'Any 3 out of 5 key points (1 mark each, max 3 marks):',
+              '• Input data is divided into data packets',
+              '• TCP/IP protocol is explicitly mentioned for transmission',
+              '• Data packets are numbered sequentially',
+              '• Sent independently via different routes/paths',
+              '• Reassembled at the server/destination (or parity/checksum error check performed)'
+            ],
+            markBreakdownZh: [
+              '五項中答中任意三項即滿 3 分：分割成數據包、提及 TCP/IP 協定、數據包加上序號、經不同路徑傳送、於伺服器重組 / 進行錯誤檢驗'
+            ],
+            whyEn: 'The marking rubric awards 1 mark per milestone (3 out of 5 for full marks). Explicitly naming `TCP/IP` while describing segmentation, packet numbering, independent routing, and reassembly hits all 5 points effortlessly.',
+            whyZh: '只要清楚點出 `TCP/IP` 名稱，並順序列出「拆包編號 ➔ 獨立選路傳送 ➔ 檢錯及重組」，五個得分點可全數命中，穩奪 3 分。',
+            trapEn: 'Do not forget to name the protocol (`TCP/IP` or `TCP` and `IP`)—the question explicitly asks *in terms of data packet and communication protocol*.',
+            trapZh: '切勿漏寫通訊協定名稱 `TCP/IP`！'
+          },
+          {
+            subId: '1B-Q8d',
+            part: '(d)',
+            marks: 3,
+            hasMockup: true,
+            promptEn: 'The web page is not user-friendly for entering data and does not allow for booking multiple types of equipment at once. Redesign the web page to correct these issues and annotate your design where appropriate.',
+            promptZh: '該網頁輸入不夠用戶友好，且不容許一次過預訂多款設備。重新設計該網頁並加上適當標註 (Annotate)。',
+            clueEn: 'Fix all 3 problematic fields and label every widget: (1) Multi-item selection for Equipment (each item needs its own quantity!), (2) Default value / +/- stepper for Quantity, (3) Calendar Date Picker for Date.',
+            clueZh: '升級三個欄位並用箭嘴寫明標註：(1) 設備支援多選（如多列下拉選單配 `+ Add` 按鈕，每項配獨立數量）；(2) 數量設預設值（如 `1`）及加減按鈕；(3) 借用日期改用日曆選擇器 (Date picker)。',
+            modelAnswer: 'Annotated UI Sketch Requirements (1 mark each, 3 marks total):\n1. Equipment Input: Multiple selection entries (e.g., repeating drop-down list rows with "+ Add equipment" button, or checkboxes where each selected item has its own quantity selector).\n2. Quantity Input: Pre-filled with a sensible default value (e.g., `1`) and +/- stepper buttons or drop-down.\n3. Date of Borrowing Input: Interactive calendar / date picker widget.',
+            markBreakdownEn: [
+              '① Equipment input: supports multiple selection entries with per-item quantity (1 mark)',
+              '② Quantity input: provides a default value (e.g., `1`) / stepper control (1 mark)',
+              '③ Date input: uses a calendar / date picker widget (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 設備輸入：支援多項選擇且每項可指定數量（1 分）',
+              '② 數量輸入：設有預設值（如 1）或微調按鈕（1 分）',
+              '③ 日期輸入：提供日曆選擇器 (Calendar / Date picker)（1 分）'
+            ],
+            whyEn: 'In the HKEAA Briefing Session, an exemplar script lost the Quantity mark because the student drew radio/checkboxes for multiple equipment items above a SINGLE blank text box for Quantity! For a multi-item booking form to work and be user-friendly, each equipment entry needs its own quantity control initialised to a default value (like `1`), paired with a popup Calendar Date Picker.',
+            whyZh: '考評局簡報展示了真實扣分圖例：有考生雖畫了多選按鈕揀設備，但下方仍只畫一個空白文字框填數量（既無預設值，亦無法分別指定每款設備借幾多個）！正確做法見上方互動示範。',
+            trapEn: 'Always write clear text annotations (e.g., "Drop-down list", "Default value = 1", "Calendar date picker") pointing to your drawn UI controls!',
+            trapZh: '繪圖題切記加上文字標註 (Annotations)，指明元件名稱與預設值！'
+          },
+          {
+            subId: '1B-Q8e',
+            part: '(e)',
+            marks: 2,
+            promptEn: 'Describe two effective measures to protect the booking system from a DDoS (Distributed Denial of Service) attack.',
+            promptZh: '描述兩種有效措施，以保護預訂系統免受分散式阻斷服務 (DDoS) 攻擊。',
+            clueEn: 'A DDoS attack floods the server with massive botnet traffic to exhaust bandwidth/resources. How do you filter abnormal traffic spikes, throttle request rates, or block bots? (Hint: Encryption like HTTPS/VPN does NOT stop traffic flooding!)',
+            clueZh: 'DDoS 靠殭屍網絡發送海量請求塞爆伺服器！應從流量過濾、限制請求頻率 (Rate limiting)、IP 黑白名單或雲端防禦 (Cloudflare) 作答。切記 HTTPS / VPN 防唔到流量攻擊！',
+            modelAnswer: '• Configure firewalls / IPS to detect and block unusual surges in network traffic.\n• Subscribe to DDoS mitigation / CDN security services (e.g., Cloudflare) to scrub malicious bot traffic.\n• Implement rate limiting: restrict the maximum number of requests from a single IP address within a given period.\n• Maintain IP blacklists/whitelists (e.g., restrict access to school/authenticated users or add CAPTCHA challenges).\n(Any TWO, 1 mark each)',
+            markBreakdownEn: [
+              '① First effective anti-DDoS traffic control / filtering measure (1 mark)',
+              '② Second distinct anti-DDoS measure (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 第一項有效防禦 DDoS 流量氾濫的措施（1 分）',
+              '② 第二項不同機制的防禦措施（1 分）'
+            ],
+            whyEn: 'DDoS attacks overwhelm server availability rather than eavesdropping on data confidentiality. Effective defences must drop, rate-limit, or absorb high-volume automated requests before they exhaust the web server.',
+            whyZh: 'DDoS 攻擊針對系統可用性 (Availability)，因此有效措施必須能夠攔截異常流量、限制單一來源請求次數或由 CDN 吸收惡意流量。',
+            trapEn: 'HKEAA Briefing called out unrelated security buzzwords like "Use VPN" and "Use HTTPS / SSL protocol"—these encrypt traffic against eavesdropping and score 0 marks against DDoS!',
+            trapZh: '簡報點名零分答案：`Use VPN` 或 `Use HTTPS / SSL`！加密協定只防竊聽，完全無法阻止海量請求塞爆伺服器！'
+          }
+        ]
+      },
+      {
+        id: '1B-Q9',
+        qNum: 'Q9',
+        title: 'Online Quiz System — SQL Grouping, Array Filtering & Open-Source Strategy',
+        titleZh: '網上測驗系統 — SQL 分組查詢、陣列篩選求平均與開源策略',
+        topic: 'Database SQL & Programming',
+        totalMarks: 10,
+        scenarioEn: 'A company designs an online quiz system with a database table `QUIZ(SID, SJ, TS)` storing Student number, Subject, and Time spent (in minutes). Sample 6 records:',
+        scenarioZh: '某公司設計網上測驗系統，資料表 `QUIZ(SID, SJ, TS)` 分別儲存學號、科目及耗時（分鐘）：',
+        table: {
+          headers: ['SID', 'SJ', 'TS'],
+          rows: [
+            ['2510', 'ICT', '20'],
+            ['2510', 'MATH', '40'],
+            ['2511', 'ICT', '40'],
+            ['2511', 'MATH', '50'],
+            ['2511', 'PHY', '60'],
+            ['2512', 'ICT', '50']
+          ]
+        },
+        subQuestions: [
+          {
+            subId: '1B-Q9a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'What is the output after executing the following SQL statement?\nSELECT SID, AVG(TS) FROM QUIZ GROUP BY SID HAVING AVG(TS) > 30',
+            promptZh: '執行以下 SQL 語句後輸出是什麼？\nSELECT SID, AVG(TS) FROM QUIZ GROUP BY SID HAVING AVG(TS) > 30',
+            clueEn: 'Compute `AVG(TS)` per `SID`: `2510 -> (20+40)/2 = 30`; `2511 -> (40+50+60)/3 = 50`; `2512 -> 50`. Notice `HAVING AVG(TS) > 30` uses strict `>`!',
+            clueZh: '按學號分組計平均：2510 得 30；2511 得 50；2512 得 50。留意條件係 `> 30`（嚴格大於），平均啱啱好 30 嘅 2510 會被剔除！',
+            modelAnswer: '2511   50\n2512   50',
+            markBreakdownEn: [
+              '① Correctly filtering out SID 2510 (whose average is 30, not > 30) and showing the remaining 2 rows (1 mark)',
+              '② Exact values `2511  50` and `2512  50` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確過濾掉平均值恰為 30 的 2510（1 分）',
+              '② 兩列輸出數值 `2511  50` 及 `2512  50` 完全正確（1 分）'
+            ],
+            whyEn: '`GROUP BY SID` forms three student groups:\n• `2510`: `(20 + 40) / 2 = 30` -> excluded because `30 > 30` is False.\n• `2511`: `(40 + 50 + 60) / 3 = 50` -> kept (`50 > 30`).\n• `2512`: `50 / 1 = 50` -> kept (`50 > 30`).',
+            whyZh: '`2510` 平均為 `30`，不滿足嚴格大於 `> 30`，故只輸出 `2511` (50) 及 `2512` (50)。',
+            trapEn: 'Briefing scripts showed careless students including `2510 | 30` by misreading `>` as `>=`.',
+            trapZh: '簡報錯例展示不少考生大意寫埋 `2510 | 30`，睇漏 `>` 不包含 `=`！'
+          },
+          {
+            subId: '1B-Q9b',
+            part: '(b)',
+            marks: 2,
+            promptEn: 'To find the most time spent on each subject, an SQL statement is drafted below. Identify two mistakes in the SQL statement and correct them.\nSELECT MAX(*) FROM QUIZ GROUP BY SJ',
+            promptZh: '為找出每科目的最高耗時，草擬了以下 SQL。指出兩個錯誤並加以修正：\nSELECT MAX(*) FROM QUIZ GROUP BY SJ',
+            clueEn: 'Mistake 1: `COUNT(*)` is valid SQL, but can `MAX(*)` take a wildcard `*` instead of a numeric column name? Mistake 2: If you only `SELECT MAX(TS)`, how does the reader know WHICH subject each number belongs to?',
+            clueZh: '錯誤 1：`MAX(*)` 語法錯誤，必須指明數值欄位 `MAX(TS)`；錯誤 2：`SELECT` 漏咗科目欄位 `SJ`，否則輸出只有數字唔知邊行打邊科！',
+            modelAnswer: 'Mistake 1: Wildcard `*` cannot be used inside `MAX(*)`; it must specify the time field `MAX(TS)`.\nMistake 2: Subject field `SJ` is omitted from `SELECT`, making it impossible to identify which subject each maximum belongs to.\n\nCorrected SQL:\nSELECT SJ, MAX(TS) FROM QUIZ GROUP BY SJ',
+            markBreakdownEn: [
+              '① Identifying both mistakes without full correction, OR making 1 valid correction (1 mark)',
+              '② Identifying both mistakes AND writing the fully corrected SQL `SELECT SJ, MAX(TS) FROM QUIZ GROUP BY SJ` (2 marks)'
+            ],
+            markBreakdownZh: [
+              '① 指出兩個錯誤或成功修正其中一項（1 分）',
+              '② 指出兩個錯誤並寫出完整正確 SQL `SELECT SJ, MAX(TS) FROM QUIZ GROUP BY SJ`（2 分）'
+            ],
+            whyEn: '1. Aggregate function `MAX()` requires a specific column expression (`TS`) rather than `*`.\n2. To report the maximum time *for each subject*, the grouping attribute `SJ` must appear in the `SELECT` projection list alongside `MAX(TS)`.',
+            whyZh: '1. `MAX()` 必須傳入欄位名 `TS` 而非 `*`。\n2. 題目要求找出「每科」最高耗時，`SELECT` 必須包含分組欄位 `SJ` 以標示對應科目。',
+            trapEn: 'HKEAA Briefing highlighted that many candidates fixed `MAX(TS)` but forgot to add `SJ` into `SELECT` (scoring only 1/2), or needlessly replaced `GROUP BY SJ` with `ORDER BY SJ`!',
+            trapZh: '簡報指出很多考生只改了 `MAX(TS)` 卻漏加 `SELECT SJ`（只得 1 分），甚至把原本正確的 `GROUP BY` 改錯成 `ORDER BY`！'
+          },
+          {
+            subId: '1B-Q9c',
+            part: '(c)',
+            marks: 4,
+            promptEn: "A program retrieves data from QUIZ and stores it in three 0-indexed arrays `SID`, `SJ` and `TS` (e.g., `SID[0]=2510`, `SJ[0]='ICT'`, `TS[0]=20`). Integer variable `N` stores the total number of records. Write a program segment to display the average time spent on the subject ICT.",
+            promptZh: '程式將 QUIZ 資料存入三個由 0 起索引的陣列 `SID`, `SJ`, `TS`，`N` 為總記錄數。編寫程式片段以顯示 (Display) 科目 ICT 的平均耗時。',
+            clueEn: '4 marks = 4 checkpoints: (1) Loop `N` times (`0` to `N-1`), (2) Filter `SJ[i] == "ICT"` and sum `TS[i]`, (3) Count ICT records separately (`count += 1`—do NOT divide by `N`!), (4) `print(sum / count)` outside the loop!',
+            clueZh: '4 分對應 4 個步驟：(1) 迴圈行 `0..N-1`；(2) `if SJ[i] == \'ICT\'` 累加 `TS[i]`；(3) 獨立用 `count` 數 ICT 記錄數（千萬別除以總數 `N`！）；(4) 迴圈外必須 `print(sum / count)`！',
+            codeAnswers: {
+              python: `total = 0
+count = 0
+for i in range(N):
+    if SJ[i] == 'ICT':
+        total += TS[i]
+        count += 1
+print(total / count)`,
+              cpp: `double total = 0;
+int count = 0;
+for (int i = 0; i < N; i++) {
+    if (SJ[i] == "ICT") {
+        total += TS[i];
+        count++;
+    }
+}
+cout << total / count << endl;`,
+              pascal: `total := 0;
+count := 0;
+for i := 0 to N - 1 do
+    if SJ[i] = 'ICT' then begin
+        total := total + TS[i];
+        count := count + 1;
+    end;
+writeln(total / count);`
+            },
+            markBreakdownEn: [
+              '① Loop executing `N` iterations (`0` to `N-1`) (1 mark)',
+              "② Finding total time spent specifically on `'ICT'` (`✘` summing all subjects) (1 mark)",
+              "③ Counting matching `'ICT'` records accurately (`count`) rather than dividing by `N` (1 mark)",
+              '④ Displaying/printing the computed average (`total / count`) outside the loop (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確執行 N 次迴圈（1 分）',
+              '② 正確篩選 `ICT` 並累加其 `TS[i]`（1 分）',
+              '③ 獨立統計 `ICT` 記錄數 `count`（1 分）',
+              '④ 迴圈外正確輸出 `total / count`（1 分）'
+            ],
+            whyEn: 'Because `N` includes MATH and PHY records, you must maintain a dedicated counter `count` incremented only when `SJ[i] == "ICT"`. Finally, the prompt explicitly asks *to display* the average, so an output statement (`print` / `cout` / `writeln`) is mandatory. (In C++, declare `total` as `double`/`float` so `total / count` performs floating-point division!)',
+            whyZh: '由於 `N` 包含其他科目，必須另設 `count` 統計 ICT 的記錄數；且題目要求「display（顯示）」，最後必須寫 `print` / `cout` / `writeln`。',
+            trapEn: 'Even Level 5 Exemplar 2 forgot `print(average)` at the end and lost 1 mark! HKEAA Briefing specifically noted "failed to display the value" as a top deduction.',
+            trapZh: '連考評局公布的 Level 5 示例二都在最後漏寫 `print(average)` 白白痛失 1 分！切記看清題目字眼 "display" vs "store"！'
+          },
+          {
+            subId: '1B-Q9d',
+            part: '(d)',
+            marks: 2,
+            promptEn: 'The company makes the system as open source software. Give a benefit and a drawback of doing so.',
+            promptZh: '該公司將系統開放為開源軟件。舉出這樣做的一個優點和一個缺點。',
+            clueEn: "Adopt the COMPANY'S perspective (the software creator releasing its code), NOT a general end-user's perspective!",
+            clueZh: '企啱角度！題目主語係「該公司將自家系統開源」，優缺點必須從「開發公司」立場出發，而非普通下載用家立場！',
+            modelAnswer: "• Benefit (to the company): Community developers can help identify bugs, patch security vulnerabilities, and contribute improvements, reducing the company's development time and effort.\n• Drawback (to the company): Direct revenue from selling software licenses is limited / competitors can copy the company's innovative source code.",
+            markBreakdownEn: [
+              "① Benefit from the company's development perspective (easier/faster development, bug fixing, community contributions) (1 mark)",
+              "② Drawback from the company's business perspective (limited licensing revenue / innovations exposed to competitors) (1 mark)"
+            ],
+            markBreakdownZh: [
+              '① 對開發公司的優點（社群協助除錯、加快開發或節省維護成本）（1 分）',
+              '② 對開發公司的缺點（難以靠賣軟件授權直接獲利 / 核心技術公開予競爭對手）（1 分）'
+            ],
+            whyEn: 'When a company open-sources its own product, it trades away proprietary licensing fees in exchange for crowd-sourced peer review, faster bug fixes, and wider adoption.',
+            whyZh: '公司將自家軟件開源，好處是借助全球開發者社群協助除錯及改良功能，壞處是失去出售閉源軟件授權費的直接收入。',
+            trapEn: "Official Marking Scheme explicitly marks `✘ No technical support` as WRONG (that is a user's concern when adopting free software, not the creator company's drawback!). Also, merely defining open source ('source code can be seen and modified') without stating the benefit to the company scored 0 in the Briefing Report.",
+            trapZh: '評分準則明確標示 `✘ No technical support` 得 0 分（那是普通用家的顧慮，公司自己就是開發商怎會沒支援！）；另外只背誦定義「源碼可被檢視和修改」而無講對公司有何好處亦得 0 分！'
+          }
+        ]
+      },
+      {
+        id: '1B-Q10',
+        qNum: 'Q10',
+        title: 'Logistics Belt Packing & Best-Fit Container Search (Capstone Question)',
+        titleZh: '物流輸送帶順序裝箱與最佳適配 (Best-Fit) 貨櫃搜尋演算法',
+        topic: 'Algorithm & Programming',
+        totalMarks: 10,
+        scenarioEn: 'In a belt system, `N` boxes (`0` to `N-1`) are sequentially placed into identical containers (`0, 1, 2, ...`). When placing box `i` would overload the current container, that container is closed and the box goes into the next container.\n• `cn`: integer array storing the container number assigned to each box\n• `wt`: integer array storing the weight of each box\n• `load`: integer array storing the current load of each container (initialised to `0`)\n• `s`: integer variable storing the total number of containers required (initialised to `0`)\n• `cmax`: constant storing the maximum load capacity of each container',
+        scenarioZh: '物流輸送帶依序將 N 件貨物（0 至 N-1）放入貨櫃（0, 1, 2...）。若放入某箱會令當前貨櫃超載，即關閉該櫃並放入下一個新櫃。\n• `cn[i]`：第 i 箱獲分配的貨櫃編號\n• `wt[i]`：第 i 箱重量\n• `load[c]`：第 c 號貨櫃目前載重（初值為 0）\n• `s`：所需貨櫃總數（初值為 0）\n• `cmax`：常數，貨櫃載重上限',
+        subQuestions: [
+          {
+            subId: '1B-Q10ai',
+            part: '(a)(i)',
+            marks: 1,
+            promptEn: 'Assume that cmax = 20 and there are 5 boxes of goods with the same weight 7. How many containers are required?',
+            promptZh: '假設 cmax = 20，現有 5 箱重量均為 7 的貨物，共需要多少個貨櫃？',
+            clueEn: 'You cannot split a box in half! Each box weighs `7` and capacity is `20`: `7 + 7 = 14 <= 20`, while `7 + 7 + 7 = 21 > 20`. How many boxes fit per container?',
+            clueZh: '貨物不能切開分裝！每箱重 7，上限 20，每個櫃最多只能裝 2 箱（7+7=14），裝第 3 箱（21）即超載！5 箱共需幾個櫃？',
+            modelAnswer: '3',
+            markBreakdownEn: ['① Exact answer: `3` (1 mark)'],
+            markBreakdownZh: ['① 正確答案：`3`（1 分）'],
+            whyEn: '• Container 0 holds Box 0 (7) + Box 1 (7) = 14 (Box 2 would make 21 > 20, so close Container 0).\n• Container 1 holds Box 2 (7) + Box 3 (7) = 14 (close Container 1).\n• Container 2 holds Box 4 (7) = 7.\nTotal containers used: Containers 0, 1, and 2 = 3 containers.',
+            whyZh: 'Container 0 裝 2 箱 (14)、Container 1 裝 2 箱 (14)、Container 2 裝最後 1 箱 (7)，合共需要 3 個貨櫃。',
+            trapEn: 'Briefing Report showed candidates dividing total weight `35 / 20 = 1.75` and writing `2` containers!',
+            trapZh: '簡報錯例：有考生直接用 `35 / 20 = 1.75` 心算答 `2 個`，忽略了每櫃最多裝兩箱！'
+          },
+          {
+            subId: '1B-Q10aii',
+            part: '(a)(ii)',
+            marks: 1,
+            promptEn: 'When writing the program code, why should the constant cmax be used instead of 20?',
+            promptZh: '編寫程式碼時，為什麼應使用常數 cmax 而不是直接寫數值 20？',
+            clueEn: 'Think software maintainability: what happens during testing or future updates if the company switches to containers of capacity 30?',
+            clueZh: '從程式維護角度思考：若日後貨櫃上限改為 30，使用具名常數 `cmax` 比在程式到處寫死 `20` 有何好處？',
+            modelAnswer: 'If the container capacity changes during testing or future implementation, we only need to update the constant declaration once to change all occurrences across the program, saving maintenance time and preventing errors.',
+            markBreakdownEn: [
+              '① Updating the value in one place modifies all relevant references across the program, easing maintenance/testing (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 只需在常數定義處修改一次即可更新全程式所有相關數值，節省維護與測試時間（1 分）'
+            ],
+            whyEn: 'Using a named constant (`cmax`) instead of a hardcoded "magic number" (`20`) centralises configuration so future capacity changes require editing just a single line.',
+            whyZh: '使用常數取代寫死數字 (Magic number)，日後更改規格時只需修改常數定義一行，無須逐行搜尋替換。',
+            trapEn: 'Do not say "so `cmax` can change its value while the program is running"—a constant cannot be mutated at runtime; it is modified in source code before compilation/execution!',
+            trapZh: '切勿寫「讓程式執行中途可隨時改變 cmax 的值」——常數在執行期間不可變，是方便修改源碼維護！'
+          },
+          {
+            subId: '1B-Q10b',
+            part: '(b)',
+            marks: 4,
+            promptEn: 'Assume values in `load` and `s` are initialised as 0. Implement the 5-step algorithm:\nStep 1: For i from 0 to N-1\n  Step 2: If placing box i would overload current container, close it and use next container\n  Step 3: cn[i] <- container number\n  Step 4: Add wt[i] to loading of the container\nStep 5: s <- total number of containers required',
+            promptZh: '假設 load 及 s 初值均為 0，按題目 5 個步驟編寫順序裝箱程式片段。',
+            clueEn: 'Two critical traps: (1) Index `load` using container index `s` (`load[s]`), NOT box index `i` (`load[i]`)! (2) Containers are 0-indexed (`0, 1, 2`). When the loop finishes on container `2`, `s` equals `2`, so what must Step 5 do to `s` to represent the TOTAL count of containers (`3`)?',
+            clueZh: '兩大生死位：(1) 貨櫃載重必須用貨櫃索引 `load[s]`，絕不可寫 `load[i]`！(2) 貨櫃由 0 號起計（用咗 0, 1, 2 號櫃時 `s` 為 `2`），故迴圈結束後 Step 5 必須加一句 `s += 1` 才是貨櫃總數！',
+            codeAnswers: {
+              python: `for i in range(N):
+    if wt[i] + load[s] > cmax:
+        s += 1
+    cn[i] = s
+    load[s] += wt[i]
+s += 1`,
+              cpp: `for (int i = 0; i < N; i++) {
+    if (wt[i] + load[s] > cmax) {
+        s++;
+    }
+    cn[i] = s;
+    load[s] += wt[i];
+}
+s++;`,
+              pascal: `for i := 0 to N - 1 do begin
+    if wt[i] + load[s] > cmax then
+        s := s + 1;
+    cn[i] := s;
+    load[s] := load[s] + wt[i];
+end;
+s := s + 1;`
+            },
+            markBreakdownEn: [
+              '① Loop executing `N` iterations containing Steps 2, 3, and 4 (1 mark)',
+              '② Correct overload check (`wt[i] + load[s] > cmax`) advancing `s` and assigning `cn[i] = s` (1 mark)',
+              '③ Accurately accumulating container weight into `load[s]` (using `load[i]` loses this mark) (1 mark)',
+              '④ Final `s += 1` (`s++`) outside the loop so `s` equals total number of containers required (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① N 次迴圈結構包含步驟 2、3、4（1 分）',
+              '② 正確判斷超載 `wt[i] + load[s] > cmax` 遞增 `s` 並設 `cn[i] = s`（1 分）',
+              '③ 正確累加至 `load[s]`（寫錯 `load[i]` 失分）（1 分）',
+              '④ 迴圈外執行 `s += 1` 將最後索引轉為總貨櫃數（1 分）'
+            ],
+            whyEn: 'During the loop, `s` starts at `0` (Container 0). Whenever `wt[i] + load[s] > cmax` (strictly greater, since `== cmax` is an exact full load without overloading!), `s` increments to open the next container. Because container indices are `0 .. s`, after packing all `N` boxes, the total count of containers opened is `(last container index) + 1`, requiring `s += 1` at Step 5.',
+            whyZh: '迴圈內 `s` 由 `0` 號貨櫃開始，當 `wt[i] + load[s] > cmax`（注意相等不算超載）時才開新櫃 `s += 1`。由於編號由 0 起計，最後實際使用的貨櫃總數必為「最後編號 + 1」，故迴圈外必須執行 `s += 1`。',
+            trapEn: 'HKEAA Briefing highlighted: (1) mixing up indices (`load[i]` instead of `load[s]`), and (2) forgetting to add `1` to `s` at the end (even Level 5 Exemplar 1 tried initialising `s = 1` at the top, which skipped Container 0 completely and lost marks!).',
+            trapZh: '簡報點名兩大失分：(1) 撈亂索引寫成 `load[i]`；(2) 漏寫最尾 `s += 1`（連 Level 5 示例一都在開頭錯設 `s = 1` 導致跳過了 0 號櫃而被扣分！）。'
+          },
+          {
+            subId: '1B-Q10c',
+            part: '(c)',
+            marks: 4,
+            promptEn: 'After (b), `N` boxes are in `s` containers. A new box of weight `k` arrives. Find a container with available capacity >= `k` and closest to `k` (`target`). Example: `cmax=20, k=3`, `load=[12, 18, 16, 13, 20]` -> remaining capacities `[8, 2, 4, 7, 0]` -> `target` is `2` (remaining 4). Using `target` and `gap`, print the target container number, or print the next empty container number (`s`) if none fits.',
+            promptZh: '執行 (b) 後共有 `s` 個貨櫃。現有重 `k` 的新貨物到達，需找出剩餘容量足夠裝入 `k` 且最貼近 `k` 的目標貨櫃（如 cmax=20, k=3，載重 [12, 18, 16, 13, 20] 中最貼近是 2 號櫃）。利用 `target` 及 `gap` 印出目標貨櫃編號；若無現有貨櫃裝得下則印出下一個空櫃編號（即 `s`）。',
+            clueEn: 'This is the classic Best-Fit search! Remaining capacity of container `i` is `cmax - load[i]`. Two conditions must hold simultaneously to update `target`: (1) It fits: `k + load[i] <= cmax`, AND (2) Tighter fit than best seen so far: `cmax - load[i] <= gap`! What is the number of the next empty container after `0 .. s-1`? Exactly `s`!',
+            clueZh: '經典 Best-Fit 搜尋！第 `i` 櫃剩餘容量為 `cmax - load[i]`，更新 `target` 必須同時符合：(1) 裝得落 `cmax - load[i] >= k`；及 (2) 剩餘空間更細 `cmax - load[i] <= gap`！若全部裝唔落，現有櫃為 `0..s-1`，下一個空櫃編號正好就是 `s`！',
+            codeAnswers: {
+              python: `target = -1
+gap = cmax
+for i in range(s):
+    if k + load[i] <= cmax and cmax - load[i] <= gap:
+        target = i
+        gap = cmax - load[i]
+if target == -1:
+    print(s)
+else:
+    print(target)`,
+              cpp: `target = -1;
+gap = cmax;
+for (int i = 0; i < s; i++) {
+    if (k + load[i] <= cmax && cmax - load[i] <= gap) {
+        target = i;
+        gap = cmax - load[i];
+    }
+}
+if (target == -1)
+    cout << s << endl;
+else
+    cout << target << endl;`,
+              pascal: `target := -1;
+gap := cmax;
+for i := 0 to s - 1 do begin
+    if (k + load[i] <= cmax) and (cmax - load[i] <= gap) then begin
+        target := i;
+        gap := cmax - load[i];
+    end;
+end;
+if target = -1 then
+    writeln(s)
+else
+    writeln(target);`
+            },
+            markBreakdownEn: [
+              '① Traversing `s` containers (`0` to `s - 1`) with valid loop structure (1 mark)',
+              '② Compound `if` condition checking BOTH sufficient capacity (`k + load[i] <= cmax`) AND tighter remaining capacity (`cmax - load[i] <= gap`) (1 mark)',
+              '③ Updating both `target = i` and `gap = cmax - load[i]` inside the `if` block (1 mark)',
+              '④ Printing `s` when no existing container fits, or printing `target` otherwise (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 正確走訪 `0` 至 `s-1` 個貨櫃（1 分）',
+              '② 雙重條件同時檢查「裝得下」及「剩餘容量更細」（1 分）',
+              '③ 正確更新 `target = i` 及 `gap = cmax - load[i]`（1 分）',
+              '④ 找不到時印出新空櫃編號 `s`，否則印出 `target`（1 分）'
+            ],
+            whyEn: '1. Why `<= gap` instead of `< gap`? Since `gap` is initialised to `cmax`, if an existing container happens to have `load[i] == 0` (`cmax - load[i] == cmax`), `<= gap` ensures `target` still gets updated properly (especially with sentinel `target = -1`).\n2. Why `print(s)` when not found? Existing containers occupy indices `0, 1, ..., s - 1`, so the next unused container index is `s`.',
+            whyZh: '1. 設 `target = -1, gap = cmax` 作哨兵初值，寫 `<= gap` 可確保即使遇到空載貨櫃（剩餘容量恰為 `cmax`）亦能正常更新 `target`。\n2. 現有 `s` 個櫃編號為 `0..s-1`，故下一個全新空櫃編號必為 `s`。',
+            trapEn: 'Briefing Report noted 3 major failures on Q10(c): (1) omitting `k + load[i] <= cmax` (picking an overloaded container!), (2) updating `target` without updating `gap`, and (3) omitting the `print` output statement (even Level 5 Exemplar 2 forgot `print(target)`!).',
+            trapZh: '簡報指出三大失分位：(1) 漏檢查裝唔裝得落；(2) 更新 `target` 卻忘記更新 `gap`；(3) 最尾漏寫 `print` 語句（連 Level 5 示例二都漏寫輸出！）。'
+          }
+        ]
+      }
+    ];
+
+    // ========================================================================
+    // 4. DATASET: 2026 HKDSE ICT PAPER 2 (ELECTIVES 2A / 2B / 2C)
+    // ========================================================================
+    const PAPER_2_QUESTIONS = [
+      {
+        id: '2A-Q1',
+        elective: '2A Databases',
+        qNum: '2A Q1',
+        title: 'Composite Primary Key Limitations & Database Integrity',
+        titleZh: '複合主鍵限制與資料庫三大完整性 (Referential & Domain Integrity)',
+        topic: '2A Relational Databases',
+        totalMarks: 6,
+        scenarioEn: 'A school uses database tables `STUD(SID, SNAME)`, `CLUB(CID, CNAME)` and `MSHIP(SID, CID, MYEAR)` to store students, clubs, and memberships. Note that `SID`, `CID`, and `MYEAR` all have data type Numeric (e.g., `MYEAR = 2024`).',
+        scenarioZh: '學校使用 `STUD(SID, SNAME)`、`CLUB(CID, CNAME)` 及 `MSHIP(SID, CID, MYEAR)` 儲存學生、學會及會籍資料。注意 `MYEAR` 的資料類型為 Numeric（數值，如 2024）。',
+        subQuestions: [
+          {
+            subId: '2A-Q1a',
+            part: '(a)',
+            marks: 2,
+            promptEn: 'Example: Primary key `SID+MYEAR` -> Limitation: Students cannot join more than one club per year.\nState the limitation on the database for each primary key of `MSHIP`:\n(a1) `SID + CID`\n(a2) `CID + MYEAR`',
+            promptZh: '例子：若主鍵為 `SID+MYEAR` -> 限制：學生每年不能參加多於一個學會。\n指出以下 MSHIP 主鍵設定對資料庫造成的限制：\n(a1) `SID + CID`\n(a2) `CID + MYEAR`',
+            clueEn: 'A composite primary key forces that pair of columns to be UNIQUE across the entire table! Whatever attribute is LEFT OUT of the primary key can only take ONE value per pair:\n• In `SID + CID` (`MYEAR` left out): Can the same student join the same club in a second year?\n• In `CID + MYEAR` (`SID` left out): How many students can a club accept in a given year?!',
+            clueZh: '複合主鍵規定該組合不可重複（沒有被納入主鍵的第三個欄位在同一組合下只能出現一次）：\n• `SID + CID`（欠 `MYEAR`）：同一學生能否在第二年再次參加同一學會？\n• `CID + MYEAR`（欠 `SID`）：同一學會同一年最多只能收幾多個學生？！',
+            modelAnswer: '• (a1) SID + CID: Students cannot join the same club for more than one year (cannot re-join the same club in different years).\n• (a2) CID + MYEAR: Each club can only accept at most ONE student member per year.',
+            markBreakdownEn: [
+              '① (a1) Students cannot join the same club in more than one year (1 mark)',
+              '② (a2) Each club can only have/accept one student per year (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (a1) 學生不能在多於一個年度參加同一個學會（1 分）',
+              '② (a2) 每個學會每年只能招收一名學生（1 分）'
+            ],
+            whyEn: '• When `PK = (SID, CID)`, inserting `(20251234, 10, 2024)` and later `(20251234, 10, 2025)` violates primary key uniqueness because `(20251234, 10)` repeats. Thus a student can never join the same club in multiple years.\n• When `PK = (CID, MYEAR)`, inserting `(20251234, 10, 2024)` prevents any other student `(20259999, 10, 2024)` from joining Club 10 in 2024—limiting every club to 1 student per year!',
+            whyZh: '主鍵組合必須唯一：`(SID, CID)` 唯一代表同一學生與同一學會只能配對一個年份；`(CID, MYEAR)` 唯一代表同一學會與同一年份只能配對一名學生！',
+            trapEn: 'Briefing Report noted candidates wrote ambiguous sentences for (a2) like "Each club can only exist once per year" without stating that *only one student* can join it.',
+            trapZh: '簡報指出考生在 (a2) 表達不清，寫成「同一學會每年只可存在一個」，漏講關鍵「只可收一名學生」而失分！'
+          },
+          {
+            subId: '2A-Q1bi',
+            part: '(b)(i)',
+            marks: 2,
+            promptEn: 'Situation (i): A new club is just established and a student joins it. A record is first inserted into `MSHIP` and then another record is inserted into `CLUB`. Give the integrity problem and propose a solution.',
+            promptZh: '情況 (i)：新學會剛成立並有學生加入，系統先在 `MSHIP` 插入記錄，然後才在 `CLUB` 插入記錄。指出完整性問題並提出解決方法。',
+            clueEn: '`MSHIP.CID` is a Foreign Key referencing parent primary key `CLUB.CID`. Inserting the child record before the parent exists violates which integrity rule (Entity, Referential, or Domain)?',
+            clueZh: '`MSHIP.CID` 是參照父表 `CLUB.CID` 的外鍵 (Foreign Key)。父表未有記錄就先插子表，違反哪種完整性（Entity / Referential / Domain）？',
+            modelAnswer: '• Integrity Problem: Referential integrity problem (after inserting the first record, foreign key `CID` in `MSHIP` cannot reference any existing `CID` in parent table `CLUB`).\n• Solution: Reverse the order of the two insertions (insert the new club record into `CLUB` first, then insert the membership record into `MSHIP`).',
+            markBreakdownEn: [
+              '① State Referential integrity problem / explain that `CID` in `MSHIP` fails to reference `CLUB` (1 mark)',
+              '② Propose reversing the insertion order (insert into `CLUB` before `MSHIP`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 指出違反參照完整性 (Referential integrity)（1 分）',
+              '② 提出對調插入次序（先插 `CLUB` 後插 `MSHIP`）（1 分）'
+            ],
+            whyEn: 'Referential integrity requires every non-null foreign key value (`MSHIP.CID`) to match an existing primary key value in the referenced parent table (`CLUB.CID`). Parent records must always be created before dependent child records.',
+            whyZh: '參照完整性規定子表的外鍵值必須在父表主鍵中已存在，故必須先在父表 `CLUB` 新增學會，才能在 `MSHIP` 新增會員記錄。',
+            trapEn: 'Do not confuse Referential integrity (foreign key mismatch) with Entity integrity (primary key null/duplicate).',
+            trapZh: '切勿混淆參照完整性（外鍵找不到父表主鍵）與實體完整性（主鍵空值或重複）。'
+          },
+          {
+            subId: '2A-Q1bii',
+            part: '(b)(ii)',
+            marks: 2,
+            promptEn: "Situation (ii): Chan Tai Man joins the swimming club for a two-year membership. The following SQL statement is used:\nINSERT INTO MSHIP (SID, CID, MYEAR) VALUES (20251234, 10, '2025-2026')\nGive the integrity problem and propose a solution.",
+            promptZh: "情況 (ii)：陳大文參加游泳學會兩年會籍，執行以下 SQL：\nINSERT INTO MSHIP (SID, CID, MYEAR) VALUES (20251234, 10, '2025-2026')\n指出完整性問題並提出解決方法。",
+            clueEn: "Check the schema table for `MYEAR`: its data type is Numeric! Inserting string `'2025-2026'` violates which integrity rule? And how do you properly record a TWO-year membership?",
+            clueZh: "睇返資料表定義：`MYEAR` 是 Numeric（數值）！插入字串 `'2025-2026'` 違反哪種完整性？兩年會籍應如何插入？",
+            modelAnswer: "• Integrity Problem: Domain integrity problem (the data type of `MYEAR` is Numeric, so string value `'2025-2026'` does not match the defined domain/data type).\n• Solution: Insert two separate records instead—one with `MYEAR = 2025` and another with `MYEAR = 2026` (without quotes).",
+            markBreakdownEn: [
+              '① State Domain integrity problem / data type mismatch on `MYEAR` (1 mark)',
+              '② Propose inserting two separate records (for 2025 and 2026 respectively) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 指出違反域完整性 (Domain integrity) / `MYEAR` 資料類型不符（1 分）',
+              '② 提出分開插入兩筆獨立記錄（分別為 2025 及 2026）（1 分）'
+            ],
+            whyEn: "Domain integrity enforces valid data types, formats, and ranges for each attribute. Because `MYEAR` is numeric and atomic, a range string `'2025-2026'` is rejected. Recording a 2-year membership requires two atomic rows: `(20251234, 10, 2025)` and `(20251234, 10, 2026)`.",
+            whyZh: "域完整性規定欄位值必須符合定義的資料類型及範圍。`MYEAR` 為數值欄位，不能存入字串 `'2025-2026'`；兩年會籍應分拆為 `2025` 與 `2026` 兩筆記錄插入。",
+            trapEn: "HKEAA Briefing highlighted two mistakes: (1) confusing Domain integrity with Entity integrity, and (2) suggesting 'change 2025-2026 to 2025' (which loses the second year of his 2-year membership, as seen in Level 5 Exemplar 1!).",
+            trapZh: '簡報指出兩大失分：(1) 把域完整性誤寫成實體完整性；(2) 只建議改寫為 `2025` 一筆記錄（漏了第二年 2026 會籍，連 Level 5 示例一都在此失了 1 分！）。'
+          }
+        ]
+      },
+      {
+        id: '2A-Q3',
+        elective: '2A Databases',
+        qNum: '2A Q3(a)(iv) & (b)',
+        title: 'Advanced SQL Subqueries & The OUTER JOIN + COUNT() Zero-Booking Trap',
+        titleZh: '進階 SQL 子查詢與 OUTER JOIN + COUNT() 零預訂統計陷阱',
+        topic: '2A Advanced SQL',
+        totalMarks: 7,
+        scenarioEn: 'Restaurant booking schema:\n• `RES(RID, RNAME)` — Restaurants\n• `MEM(MID, MNAME, PHONE, MS)` — Members (`MS` stores `GOLD` / `SILVER` / `BRONZE`)\n• `BK(MID, RID, BDATE, SU, REV)` — Bookings (`SU` Boolean shown-up; `REV` review score 1..5)',
+        scenarioZh: '餐廳預訂系統包含三個表：`RES(RID, RNAME)` 餐廳、`MEM(MID, MNAME, PHONE, MS)` 會員等級、`BK(MID, RID, BDATE, SU, REV)` 預訂出席及評分。',
+        subQuestions: [
+          {
+            subId: '2A-Q3aiv',
+            part: '(a)(iv)',
+            marks: 5,
+            promptEn: 'The identity code of Mary is `C122`. She searches for restaurants meeting ALL requirements:\n1. Restaurant bookings she had already shown up for before (`SU = TRUE`).\n2. The average of the review scores given by `GOLD` members is greater than 4.\nWrite an SQL statement to list the identity codes (`RID`) and names (`RNAME`) of matching restaurants.',
+            promptZh: "Mary (`MID = 'C122'`) 搜尋同時符合以下兩項條件的餐廳：(1) 她本人曾出席過 (`SU = TRUE`)；(2) 該餐廳由 `GOLD` 會員給予的平均評分大於 4。寫出列出餐廳 `RID` 及 `RNAME` 的 SQL。",
+            clueEn: "Do NOT mix Mary's filter (`MID = 'C122'`) and `MS = 'GOLD'` inside the same flat `WHERE` clause (otherwise you only average Mary's own reviews!). Use an outer query for Mary's attended restaurants (`DISTINCT RES.RID, RNAME`) and an `IN (SELECT RID ...)` subquery for GOLD members' `AVG(REV) > 4`!",
+            clueZh: "千萬不可在同一層 `WHERE` 同時寫 `MID = 'C122' AND MS = 'GOLD'`（否則只計了 Mary 一人的評分平均）！必須分兩層：外層查 Mary 曾出席 (`SU = TRUE`) 的餐廳，再用 `IN (SELECT RID ...)` 子查詢篩選 GOLD 會員平均分 `> 4` 的餐廳！",
+            modelAnswer: `SELECT DISTINCT RES.RID, RNAME
+FROM RES, BK
+WHERE RES.RID = BK.RID
+  AND BK.MID = 'C122'
+  AND SU = TRUE
+  AND RES.RID IN (
+      SELECT RID
+      FROM BK, MEM
+      WHERE BK.MID = MEM.MID
+        AND MS = 'GOLD'
+      GROUP BY RID
+      HAVING AVG(REV) > 4
+  );`,
+            markBreakdownEn: [
+              '① Joining `RES` and `BK` (`RES.RID = BK.RID`) and selecting `RES.RID, RNAME` (1 mark)',
+              "② Filtering Mary's attended bookings (`BK.MID = 'C122' AND SU = TRUE`) (1 mark)",
+              '③ Using a subquery (`IN` or `VIEW`) joining `BK` and `MEM` (`BK.MID = MEM.MID`) (1 mark)',
+              "④ Filtering `MS = 'GOLD'` inside the subquery (1 mark)",
+              '⑤ Grouping by restaurant and filtering average review `GROUP BY RID HAVING AVG(REV) > 4` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 連結 `RES` 與 `BK` 並選取 `RES.RID, RNAME`（1 分）',
+              "② 篩選 Mary 本人且曾出席 `BK.MID = 'C122' AND SU = TRUE`（1 分）",
+              '③ 建立子查詢連結 `BK` 與 `MEM`（1 分）',
+              "④ 子查詢內篩選 `MS = 'GOLD'`（1 分）",
+              '⑤ 子查詢內分組篩選 `GROUP BY RID HAVING AVG(REV) > 4`（1 分）'
+            ],
+            whyEn: 'The two conditions operate at different granularities: Condition 1 checks individual booking rows for Mary (`C122` with `SU = TRUE`), whereas Condition 2 aggregates across ALL `GOLD` members for each restaurant. Isolating Condition 2 inside an `IN (SELECT RID ...)` subquery keeps the two filters independent and clean. Adding `DISTINCT` ensures a restaurant Mary visited twice is not listed twice.',
+            whyZh: '兩項條件針對不同對象：條件一針對 Mary 個人的出席記錄，條件二針對所有 GOLD 會員對餐廳的整體評分平均，故必須用子查詢分開處理。',
+            trapEn: 'Even Level 5 Exemplar 1 & Exemplar 2 forgot `AND SU = TRUE` for Mary ("bookings she had already shown up for before") and lost 1 mark! Never skip a bullet condition in the prompt!',
+            trapZh: '連考評局公布的兩份 Level 5 示例答卷都睇漏了「她曾出席 (`SU = TRUE`)」呢個條件而各扣 1 分！審題時務必逐點剔號核對！'
+          },
+          {
+            subId: '2A-Q3b',
+            part: '(b)',
+            marks: 2,
+            promptEn: 'The following SQL lists restaurant IDs and number of bookings for each restaurant (Sample output includes `685992 | 0` for unbooked restaurants):\nSELECT a2.RID, COUNT( (b1) ) AS "Number of bookings"\nFROM BK AS a1 (b2) JOIN RES AS a2 ON a1.RID = a2.RID\nGROUP BY a2.RID\nWrite the missing parts (b1) and (b2).',
+            promptZh: '以下 SQL 列出每間餐廳的編號及預訂次數（Sample output 中未被預訂的餐廳 685992 須顯示 `0`）：\nSELECT a2.RID, COUNT( (b1) ) AS "Number of bookings"\nFROM BK AS a1 (b2) JOIN RES AS a2 ON a1.RID = a2.RID\nGROUP BY a2.RID\n寫出缺失的 (b1) 和 (b2)。',
+            clueEn: 'DOUBLE TRAP!\n1. Look at table order: `BK AS a1` is on the LEFT, and `RES AS a2` (all restaurants) is on the RIGHT! Which outer join preserves all rows from the RIGHT table?\n2. For an unbooked restaurant `685992`, the joined row has `a1.RID = NULL` and `a2.RID = 685992`. What does `COUNT(a2.RID)` or `COUNT(*)` return (`1`!) vs `COUNT(a1.RID)` (`0`!)?',
+            clueZh: '雙重陷阱！\n1. `BK AS a1` 在左，`RES AS a2`（所有餐廳）在右！要保留右表所有餐廳，必須用 `RIGHT` JOIN！\n2. 零預訂餐廳合併後 `a2.RID = 685992`（非空），而 `a1.RID = NULL`！只有寫 `COUNT(a1.RID)` 先會數出 `0`（寫 `a2.RID` 或 `*` 會數出 `1`）！',
+            modelAnswer: '(b1): a1.RID   (or a1.MID / a1.BDATE / a1.SU / a1.REV — MUST be an attribute from table a1!)\n(b2): RIGHT    (or RIGHT OUTER / FULL OUTER)',
+            markBreakdownEn: [
+              '① (b1) Any column from `a1` (`BK`), e.g. `a1.RID` (`✘ a2.RID` and `✘ *` score 0!) (1 mark)',
+              '② (b2) `RIGHT` or `RIGHT OUTER` (or `FULL OUTER`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (b1) `a1` 表的任何欄位如 `a1.RID`（填 `a2.RID` 或 `*` 得 0 分！）（1 分）',
+              '② (b2) `RIGHT` 或 `RIGHT OUTER`（1 分）'
+            ],
+            whyEn: '1. `(b2)`: Because `RES AS a2` is placed on the right side of `JOIN`, a `RIGHT [OUTER] JOIN` is required to include restaurants that have zero matching rows in `BK AS a1`.\n2. `(b1)`: SQL `COUNT(column)` counts ONLY non-NULL values. For an unbooked restaurant, `a2.RID` is non-NULL (`685992`), so `COUNT(a2.RID)` or `COUNT(*)` would falsely return `1`! In contrast, `a1.RID` is `NULL` when unmatched, so `COUNT(a1.RID)` accurately returns `0`.',
+            whyZh: '`SQL COUNT(欄位)` 只計算非 NULL 值。未獲預訂的餐廳經 `RIGHT JOIN` 後，`a2.RID` 有值而 `a1.RID` 為 `NULL`，故必須數 `COUNT(a1.RID)` 才會得出 `0`。',
+            trapEn: 'HKEAA Briefing explicitly singled out `a2.RID` for `(b1)` and `LEFT` for `(b2)` as widespread mistakes!',
+            trapZh: '考評局簡報特別點名大批考生在 (b1) 誤填 `a2.RID` 或在 (b2) 慣性誤填 `LEFT`！'
+          }
+        ]
+      },
+      {
+        id: '2B-Q4',
+        elective: '2B Web App Dev',
+        qNum: '2B Q4',
+        title: 'Account Registration HTML Form, JavaScript Validation & Cookies',
+        titleZh: '帳戶註冊 HTML 表單、JavaScript 驗證與 Cookies 應用',
+        topic: '2B Client-Side Web Development',
+        totalMarks: 6,
+        scenarioEn: 'Registration form HTML & JavaScript:\nLine 10: <form action="submit.php" method="POST" onsubmit="return chk1()">\nLine 14 & 16: <input id="pw1" type="text"> and <input id="pw2" type="text">\nLine 19: <label><input type="checkbox" id="cb" onchange="chk2()"> I agree to terms</label> (outside <form>)\nLine 23–34: chk1() reads x = pw1.value, y = pw2.value, checks mismatch on Line 26 if ( (c1) ), checks length < 8, and ends with Line 33 return true;.\nLine 35–44: chk2() checks cb.checked, alerts "Thank you" & returns true if checked, else alerts "Please accept..." & returns false.',
+        scenarioZh: '註冊網頁包含表單 `onsubmit="return chk1()"`、兩個密碼框 `pw1, pw2` 及核取方塊 `cb`（綁定 `onchange="chk2()"`）。',
+        subQuestions: [
+          {
+            subId: '2B-Q4ab',
+            part: '(a) & (b)',
+            marks: 2,
+            promptEn: '(a) The input types of `pw1` and `pw2` on Lines 14 and 16 should not be `text`. What is the correct input type? (1 mark)\n(b) Under what conditions will `chk2` be executed? (1 mark)',
+            promptZh: '(a) 第 14 及 16 行 `pw1` 和 `pw2` 的 input type 不應為 `text`，正確類型是什麼？(1分)\n(b) 在什麼情況下 `chk2` 會被執行？(1分)',
+            clueEn: '(a) Write the full standard HTML <input> type attribute that masks characters (no abbreviations!).\n(b) Look at Line 19 `onchange="chk2()"` on the checkbox: does `onchange` trigger only when ticking, or BOTH when checked and unchecked?',
+            clueZh: '(a) 必須寫完整 HTML 屬性字眼 `password`（不可縮寫成 `pw`）。\n(b) `onchange` 綁在 Checkbox 上，無論「勾選」抑或「取消勾選」都會觸發！',
+            modelAnswer: '(a) password\n(b) When the checkbox (id="cb") is checked OR unchecked (whenever its checked state changes).',
+            markBreakdownEn: [
+              '① (a) Exact HTML input type `password` (1 mark)',
+              '② (b) State clearly when the checkbox is checked or unchecked (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (a) 準確寫出 `password`（寫 `pw` 得 0 分）（1 分）',
+              '② (b) 指出當核取方塊被勾選或取消勾選時執行（1 分）'
+            ],
+            whyEn: '1. `<input type="password">` masks typed password characters on screen.\n2. An HTML `onchange` event listener on a checkbox fires every time the user toggles its state—both from unchecked to checked AND from checked to unchecked.',
+            whyZh: '1. `type="password"` 會將輸入字元遮蔽。\n2. Checkbox 的 `onchange` 事件在勾選狀態每次改變（勾選或取消勾選）時均會執行。',
+            trapEn: 'Briefing Report noted candidates inventing `type="pw"` for (a) and forgetting "or unchecked" (or linking `chk2` to typing passwords) in (b).',
+            trapZh: '簡報錯例：(a) 自創縮寫 `"pw"` 得 0 分；(b) 漏寫「或取消勾選時」。'
+          },
+          {
+            subId: '2B-Q4cd',
+            part: '(c) & (d)',
+            marks: 4,
+            promptEn: '(c)(i) Write the missing condition `(c1)` on Line 26 to alert when the two input passwords do not match. (1 mark)\n(c)(ii) Rewrite Line 33 (`return true;`) to ensure the checkbox must be checked before executing `submit.php`. (2 marks)\n(d) Explain briefly how cookies can be used after a successful registration. (1 mark)',
+            promptZh: '(c)(i) 寫出第 26 行缺失條件 `(c1)` 以檢查兩次密碼不一致。(1分)\n(c)(ii) 改寫第 33 行確保必須先勾選條款方塊才能提交至 `submit.php`。(2分)\n(d) 簡述成功註冊後可如何使用 Cookies。(1分)',
+            clueEn: '(c)(i) Lines 24–25 already extracted `x` and `y` as `.value` strings!\n(c)(ii) `chk2()` ALREADY checks `cb.checked`, alerts if unchecked, and returns `true` or `false`! What single statement on Line 33 delegates the return value of `chk1()` to `chk2()`?',
+            clueZh: '(c)(i) 前兩行已將 `.value` 存入 `x` 和 `y`，直接比較 `x != y`！\n(c)(ii) `chk2()` 本身已寫好檢查 `cb.checked` 並回傳 `true/false`，第 33 行直接寫 `return chk2();` 最簡潔滿分！',
+            modelAnswer: '(c)(i)  x != y   (or x !== y)\n(c)(ii) return chk2();   (or return document.getElementById("cb").checked;)\n(d)     Cookies can store the user\'s username / login token in the browser to maintain login state or shorten the next login time.',
+            markBreakdownEn: [
+              '① (c)(i) `x != y` or `x !== y` (1 mark)',
+              "② (c)(ii) Calling `chk2()` (or checking `document.getElementById('cb').checked`) (1 mark) + returning its Boolean value via `return` (1 mark)",
+              '③ (d) Storing username / login session state / browsing preferences on client browser for future visits (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (c)(i) `x != y`（1 分）',
+              '② (c)(ii) 呼叫 `chk2()` 或讀取 `cb.checked`（1 分）並加上 `return` 回傳布林值（1 分）',
+              '③ (d) 在瀏覽器儲存用戶名或登入狀態以方便下次自動登入（1 分）'
+            ],
+            whyEn: 'Because `<form onsubmit="return chk1()">` cancels submission whenever `chk1()` returns `false`, replacing Line 33 `return true;` with `return chk2();` reuses `chk2()` to verify `cb.checked`, display `"Please accept the terms and conditions"` if unticked, and return `false` to block `submit.php`.',
+            whyZh: '表單設有 `onsubmit="return chk1()"`，將第 33 行改為 `return chk2();` 即可在密碼檢查通過後順道執行 `chk2()`，若未剔選會自動彈出提示並回傳 `false` 阻擋表單提交。',
+            trapEn: 'Briefing scripts showed syntax errors like `const x != const y`, `pw1 != pw2` (comparing DOM elements instead of `.value`), and `if cb == true` on Line 33.',
+            trapZh: '簡報錯例：寫成 `pw1 != pw2`（比較了 DOM 物件而非字串值）或 `if cb == true`！'
+          }
+        ]
+      },
+      {
+        id: '2B-Q6',
+        elective: '2B Web App Dev',
+        qNum: '2B Q6(d) & (e)',
+        title: 'PHP + MySQL Athletics Personal-Best Highlighter (Only 15% Answered Well!)',
+        titleZh: 'PHP + MySQL 田徑破個人最佳紀錄高亮程式（全港僅 15% 答好！）',
+        topic: '2B Server-Side PHP & MySQL',
+        totalMarks: 9,
+        scenarioEn: 'index.html submits <select name="race_type"> via method="GET" to getrace.php.\nTable RACEREC(RDATE, RUNNER, RTYPE, RTIME) stores daily best race times. Whenever a runner breaks his/her previous best time (a SMALLER RTIME!), the <tr> row is highlighted using .highlight defined in style.css.',
+        scenarioZh: '`index.html` 以 `method="GET"` 提交 `race_type` 至 `getrace.php`。當同一跑手打破自己先前的最佳時間（時間數值更細 `RTIME < $ctime`），該列 `<tr>` 套用 CSS 的 `.highlight` 高亮顯示。',
+        codeBlock: `$sql = "SELECT * FROM RACEREC WHERE RTYPE = (d1) ORDER BY RUNNER, RDATE";
+$result = mysqli_query($conn, $sql);
+echo "<h1>Search Result</h1>";
+if ( (d2) ) {
+    echo "No records";
+} else {
+    $cname = "";
+    echo "<table><tr><th>Date</th><th>Runner</th><th>Event</th><th>Time</th></tr>";
+    while ($row = mysqli_fetch_array($result)) {
+        if ($cname != $row['RUNNER']) {
+            $cname = (d3) ;
+            $ctime = $row['RTIME'];
+        }
+        if ($row['RTIME'] < $ctime) {
+            echo "<tr (d4) >";
+            (d5) ;
+        } else
+            echo "<tr>";
+        echo "<td>{$row['RDATE']}</td><td>{$row['RUNNER']}</td>
+              <td>{$row['RTYPE']}</td><td>{$row['RTIME']}</td></tr>";
+    }
+    echo "</table>";
+}
+mysqli_close($conn);`,
+        subQuestions: [
+          {
+            subId: '2B-Q6d',
+            part: '(d1) – (d5)',
+            marks: 7,
+            promptEn: 'With the use of `mysqli_num_rows()` and `highlight`, write the missing parts `(d1)` to `(d5)` in `getrace.php`.',
+            promptZh: '運用 `mysqli_num_rows()` 及 `highlight`，寫出 `getrace.php` 中缺失的 `(d1)` 至 `(d5)`。',
+            clueEn: 'Break down all 5 blanks carefully:\n• (d1): Form uses method="GET" and <select name="race_type">. Remember SQL single quotes around string values!\n• (d2): Check if mysqli_num_rows($result) equals 0.\n• (d3): New runner detected ($cname != $row[\'RUNNER\']) -> update $cname.\n• (d4): .highlight in style.css starts with a dot, meaning it is a CSS class! Watch quote escaping inside echo "<tr ... >"!\n• (d5): CRITICAL! Once a runner breaks their personal best (RTIME < $ctime), what must you update $ctime to for future rows of the same runner?!',
+            clueZh: '逐格擊破：\n• (d1)：用 `$_GET[\'race_type\']` 並確保 SQL 字串有單引號包住！\n• (d2)：`mysqli_num_rows($result) == 0`。\n• (d3)：轉新跑手時更新 `$cname = $row[\'RUNNER\']`。\n• (d4)：`.highlight` 係 CSS class，外層用雙引號故內層寫 `class=\'highlight\'`。\n• (d5)：破紀錄後必須同步更新個人最佳時間 `$ctime = $row[\'RTIME\']`！',
+            modelAnswer: `(d1): "'".$_GET['race_type']."'"   OR   '{$_GET['race_type']}'
+      (Note: Single quotes MUST wrap the SQL string value inside $sql!)
+(d2): mysqli_num_rows($result) == 0
+(d3): $row['RUNNER']
+(d4): class='highlight'
+(d5): $ctime = $row['RTIME']`,
+            markBreakdownEn: [
+              "① (d1) Correct `$_GET['race_type']` (1 mark) + proper SQL single quotes & PHP string interpolation/concatenation (1 mark) [2 marks]",
+              '② (d2) `mysqli_num_rows($result) == 0` (1 mark)',
+              "③ (d3) `$row['RUNNER']` (1 mark)",
+              "④ (d4) `class='highlight'` (valid HTML class attribute without breaking outer double quotes) (1 mark)",
+              "⑤ (d5) `$ctime = $row['RTIME']` updating the running personal-best time (2 marks)"
+            ],
+            markBreakdownZh: [
+              "① (d1) 正確讀取 `$_GET['race_type']`（1 分）及正確 SQL 單引號字串拼接（1 分）[共 2 分]",
+              '② (d2) `mysqli_num_rows($result) == 0`（1 分）',
+              "③ (d3) `$row['RUNNER']`（1 分）",
+              "④ (d4) `class='highlight'`（1 分）",
+              "⑤ (d5) `$ctime = $row['RTIME']` 更新目前最佳紀錄（2 分）"
+            ],
+            whyEn: "Why did only 15% of candidates answer Q6(d) well? Look at `(d5)` (worth 2 marks): `$ctime` tracks the current runner's personal best so far. In the sample output, EVA runs `15.9 -> 15.8 (highlighted) -> 15.7 (highlighted) -> 15.6 (highlighted) -> 15.8 (NOT highlighted)`. The fifth run `15.8` is faster than her first run `15.9`, yet it is NOT highlighted because her personal best had already dropped to `15.6`! Therefore, every time `$row['RTIME'] < $ctime`, `(d5)` MUST update `$ctime = $row['RTIME']`!",
+            whyZh: "為何全港僅 15% 考生答好？關鍵在於值 2 分的 `(d5)`！Sample Output 中 EVA 順序跑出 `15.9 -> 15.8(亮) -> 15.7(亮) -> 15.6(亮) -> 15.8(不亮)`。最後的 `15.8` 雖快過首場 `15.9` 卻無高亮，證明每次破紀錄時必須將 `$ctime` 更新為最新最佳時間 `$row['RTIME']`！",
+            trapEn: "HKEAA Briefing showed even Level 5 Exemplar 2 completely missed `(d5)` (repeating `echo '<td>...'` instead of updating `$ctime`)! Other common errors: writing `style='highlight'` instead of `class='highlight'` for `(d4)`, and omitting SQL single quotes around `(d1)`.",
+            trapZh: '連 Level 5 示例二都在 `(d5)` 答錯痛失 2 分！其他常見錯誤包括 `(d4)` 誤寫 `style="highlight"` 及 `(d1)` 漏寫 SQL 字串單引號。'
+          },
+          {
+            subId: '2B-Q6e',
+            part: '(e)',
+            marks: 2,
+            promptEn: 'Although PHP automatically closes database connections when a script ends, it is a good practice to explicitly close database connections using `mysqli_close()`. Why?',
+            promptZh: '雖然 PHP 在腳本結束時會自動關閉資料庫連線，但明確呼叫 `mysqli_close()` 仍是良好習慣。為什麼？',
+            clueEn: 'Think server resource management & connection pooling—NOT hacker security! What happens if a long-running PHP script still has heavy processing after querying MySQL on a high-traffic website?',
+            clueZh: '從「即時釋放伺服器記憶體與資料庫連線資源」作答——千萬別亂吹防黑客入侵！在高流量網站或長腳本中提早釋放連線有何好處？',
+            modelAnswer: 'Explicitly calling mysqli_close() immediately releases database connection resources and server memory as soon as database queries finish (without waiting for a long-running script to terminate), improving scalability and preventing connection exhaustion in high-traffic applications.',
+            markBreakdownEn: [
+              '① Immediate release of server memory / database connection resources once queries complete (1 mark)',
+              '② Prevents holding idle connections during long-running scripts / improves concurrency on high-traffic servers (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 完成查詢後即時釋放記憶體與資料庫連線資源（1 分）',
+              '② 避免長腳本霸佔閒置連線，提升高流量網站處理並行請求的效能（1 分）'
+            ],
+            whyEn: 'Database servers enforce a finite pool of concurrent connections. Closing the connection immediately after fetching results frees memory and returns the connection slot to the pool while PHP continues executing remaining non-DB logic.',
+            whyZh: '資料庫伺服器的並行連線上限有限，查詢完畢後即時手動關閉連線可提早釋放記憶體與連線名額供其他請求使用。',
+            trapEn: 'HKEAA Briefing explicitly penalised candidates who wrote "to prevent hackers from gaining unauthorised access to modify the database"—`mysqli_close()` is about resource/memory management, NOT cybersecurity!',
+            trapZh: '🔥 考評局簡報點名批評：大批考生胡亂作答「防止黑客透過未關閉連線入侵修改資料庫」得 0 分！這是資源管理問題，與防黑客無關！'
+          }
+        ]
+      },
+      {
+        id: '2C-Q7',
+        elective: '2C Algorithm & Programming',
+        qNum: '2C Q7',
+        title: 'Dual-Criteria Selection Sort on Sound Sensor Data (Only 25% Answered Well!)',
+        titleZh: '噪音感測器雙重條件選擇排序法（全港僅 25% 答好！）',
+        topic: '2C Sorting Algorithms',
+        totalMarks: 6,
+        scenarioEn: 'Arrays `t` (time points) and `d` (noise levels) store sensor readings:\ni:      0    1    2    3    4\nt[i]:  10   15   20   30   55\nd[i]:  40   40   80   20   40\nSorting Rule: Sort records in DESCENDING order of noise level `d`. When noise levels are the SAME, the SMALLER time point `t` always comes first.',
+        scenarioZh: '陣列 `t`（時間點）與 `d`（噪音分貝）同步儲存感測數據。排序規則：按噪音 `d` 由大至小排；若噪音相同，則時間點 `t` 較小者排先。',
+        subQuestions: [
+          {
+            subId: '2C-Q7a',
+            part: '(a)',
+            marks: 1,
+            promptEn: 'Assume there are only 5 values of `t` and `d` as shown above. Write the first 3 values of `t` and `d` after sorting.',
+            promptZh: '假設只有上述 5 組數據，寫出排序後 `t` 和 `d` 的首 3 個數值。',
+            clueEn: 'Highest noise is `d = 80` (at `t = 20`). Next are three tied records with `d = 40` (`t = 10, 15, 55`), ordered by smaller `t` first!',
+            clueZh: '最高噪音為 `d=80`（對應 `t=20`）；接著三個同為 `d=40`（對應 `t=10, 15, 55`），按規則時間細排先！',
+            modelAnswer: 't: 20, 10, 15\nd: 80, 40, 40',
+            markBreakdownEn: ['① Both `t: 20, 10, 15` and `d: 80, 40, 40` completely accurate (1 mark)'],
+            markBreakdownZh: ['① `t: 20, 10, 15` 及 `d: 80, 40, 40` 完全正確（1 分）'],
+            whyEn: 'Full sorted pairs `(t, d)`:\n1st: `(20, 80)` — highest `d`\n2nd: `(10, 40)` — tied `d = 40`, smallest `t = 10`\n3rd: `(15, 40)` — tied `d = 40`, next smallest `t = 15`\n(4th is `(55, 40)`, 5th is `(30, 20)`).',
+            whyZh: '完整排序為 `(20,80), (10,40), (15,40), (55,40), (30,20)`，取首三項即得答案。',
+            trapEn: 'Always keep parallel arrays `t[i]` and `d[i]` synchronized when dry-running!',
+            trapZh: '處理平行陣列時切記 `t` 與 `d` 必須成對同步調位！'
+          },
+          {
+            subId: '2C-Q7b',
+            part: '(b)',
+            marks: 3,
+            promptEn: 'Complete the missing conditions `(b1)`, `(b2)` and `(b3)` in the Selection Sort algorithm:\nfor i in range(N-1):\n    key = i\n    for j in range(i+1, N):\n        if (b1) or ( (b2) and (b3) ):\n            key = j\n    swap(t[i], t[key]); swap(d[i], d[key])',
+            promptZh: '完成選擇排序法 (Selection Sort) 中缺失的條件 (b1), (b2), (b3)：\nif (b1) or ( (b2) and (b3) ): key = j',
+            clueEn: 'CRITICAL SELECTION SORT RULE: Inside the `j` loop, `key` holds the index of the best candidate found so far—so compare `j` against `key` (`d[key]`, `t[key]`), NEVER against `i` (`d[i]`)!\n• (b1): Candidate `j` has strictly higher noise than `key`.\n• (b2) and (b3): Candidate `j` ties `key` in noise AND has an earlier (smaller) time point!',
+            clueZh: 'Selection Sort 核心鐵律：`key` 紀錄緊目前最優元素的索引，故內層迴圈必須將 `j` 與 `key` 比較（`d[key]`, `t[key]`），絕不可與固定的 `i` 比較！',
+            codeAnswers: {
+              python: `# (b1): d[j] > d[key]
+# (b2): d[j] == d[key]
+# (b3): t[j] < t[key]
+
+for i in range(N - 1):
+    key = i
+    for j in range(i + 1, N):
+        if d[j] > d[key] or (d[j] == d[key] and t[j] < t[key]):
+            key = j
+    t[i], t[key] = t[key], t[i]
+    d[i], d[key] = d[key], d[i]`,
+              cpp: `// (b1): d[j] > d[key]
+// (b2): d[j] == d[key]
+// (b3): t[j] < t[key]
+
+if (d[j] > d[key] || (d[j] == d[key] && t[j] < t[key]))
+    key = j;`,
+              pascal: `{ (b1): d[j] > d[key] }
+{ (b2): d[j] = d[key]  }
+{ (b3): t[j] < t[key]  }
+
+if (d[j] > d[key]) or ((d[j] = d[key]) and (t[j] < t[key])) then
+    key := j;`
+            },
+            markBreakdownEn: [
+              '① (b1) `d[j] > d[key]` (primary descending comparison against `key`) (1 mark)',
+              '② (b2) `d[j] == d[key]` (`=` in Pascal) (tie-breaking equality check) (1 mark)',
+              '③ (b3) `t[j] < t[key]` (secondary ascending time comparison against `key`) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (b1) `d[j] > d[key]`（1 分）',
+              '② (b2) `d[j] == d[key]`（Pascal 用 `=`）（1 分）',
+              '③ (b3) `t[j] < t[key]`（1 分）'
+            ],
+            whyEn: "In Selection Sort, `key` dynamically tracks the champion index across `i .. N-1`. Whenever element `j` beats the current champion `key`—either by having a strictly larger noise level (`d[j] > d[key]`), OR by tying the champion's noise level (`d[j] == d[key]`) while having a smaller timestamp (`t[j] < t[key]`)—`key` updates to `j`.",
+            whyZh: 'Selection Sort 中 `key` 代表當前擂台主，只有當第 `j` 項噪音大於擂台主 (`d[j] > d[key]`)，或噪音平手但時間更早 (`d[j] == d[key] and t[j] < t[key]`) 時，才將擂台主更新為 `key = j`。',
+            trapEn: 'HKEAA Briefing revealed ONLY 25% answered Q7(b) well! 75% of candidates lost marks by comparing against `d[i]` / `t[i]` instead of `d[key]` / `t[key]`, or reversing `<` and `>`.',
+            trapZh: '考評局簡報揭露全港僅 25% 考生答好此題！高達 75% 考生誤寫成與 `d[i]`、`t[i]` 比較（忘記 `key` 更新後應與新擂台主 `key` 比）！'
+          },
+          {
+            subId: '2C-Q7c',
+            part: '(c)',
+            marks: 2,
+            promptEn: 'A system with the sound sensor is installed in a factory with loud machines. Describe how to use the data collected from the sound sensor to protect factory workers from damage to their hearing.',
+            promptZh: '裝有聲音感測器的系統安裝在高噪音工廠內。描述如何利用收集到的數據保護工人聽覺免受損害。',
+            clueEn: '2-mark sensor application formula: [1. Compare sensor data against a safety threshold / duration] + [2. Trigger concrete protective action/alert for workers]!',
+            clueZh: '2 分感測器應用公式：【1. 將數據與預設安全分貝上限比較】+【2. 超標時發出警報提醒佩戴護耳裝備或撤離】！',
+            modelAnswer: 'Compare the measured noise level data against a preset safety threshold (or track prolonged high-decibel periods). When the noise level exceeds the safe limit, trigger a warning alarm/alert instructing workers to wear hearing protection (e.g., sound-proof earmuffs/earplugs) or limit working hours in that area.',
+            markBreakdownEn: [
+              '① Data processing condition: checking whether noise levels exceed a preset safety limit / threshold (1 mark)',
+              '② Protective action: triggering an alert/signal to wear ear protection, adjust machinery, or evacuate workers (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① 數據判斷：檢測噪音數據是否超出預設安全上限（1 分）',
+              '② 具體行動：發出警報提醒工人戴隔音耳罩/耳塞或限制逗留時間（1 分）'
+            ],
+            whyEn: 'To score full marks on "how to use collected data", you must explain both the data evaluation rule (comparing decibel readings against occupational safety thresholds) and the resulting intervention (alerting staff to wear ear protection).',
+            whyZh: '題目問「如何利用收集到的數據」，因此必須寫出數據比較條件（與安全標準上限比較）及觸發的保護措施。',
+            trapEn: 'Merely writing "ask workers to wear earplugs" without mentioning threshold comparison on the sensor data loses 1 mark.',
+            trapZh: '若只寫「叫工人戴耳塞」而無提及如何根據感測器數據超標觸發警報，會被扣減 1 分。'
+          }
+        ]
+      },
+      {
+        id: '2C-Q8',
+        elective: '2C Algorithm & Programming',
+        qNum: '2C Q8',
+        title: 'Array-Based Linked List Insertion & Queue Front-Insertion Rotation',
+        titleZh: '陣列實作鏈結串列插入與佇列 (Queue) 插隊旋轉演算法',
+        topic: '2C Data Structures',
+        totalMarks: 10,
+        scenarioEn: 'Part (a): Linked list implemented by non-negative 0-indexed arrays `n` and `next`, with `head = 5` and `-1` representing a null pointer:\ni:        0     1     2     3     4     5     6     7\nn[i]:    Ben   Ava   Mia   Pam   Max   Sam   Ian   Sue\nnext[i]:  3     0     6     5     2     7    -1     4\n\nPart (b): Queue with element count `N`, `enq(K)` (inserts at tail & updates `N`), and `deq()` (removes/returns head & updates `N`).',
+        scenarioZh: 'Part (a)：以陣列 `n` 及 `next` 實作鏈結串列，`head = 5`，`-1` 代表空指標。\nPart (b)：佇列設有元素數量變數 `N`、入隊 `enq(K)` 及出隊 `deq()`（兩者均會自動更新 `N`）。',
+        subQuestions: [
+          {
+            subId: '2C-Q8a-i-iii',
+            part: '(a)(i)–(iii)',
+            marks: 3,
+            promptEn: "(i) Suggest another value to represent a null pointer. (1 mark)\n(ii) Referring to the example above (`head = 5`), how many names are stored in the linked list? (1 mark)\n(iii) Subprogram `ap(st, new)` searches for `st` and inserts `n[new]` right after it. Assuming `'Fan'` is stored in `n[8]`, `ap('Mia', 8)` is executed. What are `next[2]` (`a1`) and `next[8]` (`a2`)? (1 mark)",
+            promptZh: "(i) 建議另一個可代表空指標的數值。(1分)\n(ii) 參考上例 (`head = 5`)，鏈結串列共儲存了多少個名字？(1分)\n(iii) 假設 `n[8] = 'Fan'`，執行 `ap('Mia', 8)` 將 Fan 插在 Mia 之後，`next[2]` (a1) 及 `next[8]` (a2) 的值是什麼？(1分)",
+            clueEn: '• (i): Valid array indices are non-negative integers (`0, 1, 2...`), so any other negative integer works!\n• (ii): TRAP! Do NOT answer `8` just because the array has 8 slots! Trace pointers starting from `head = 5` until you hit `-1`!\n• (iii): Mia is at index `2` (originally pointing to `6`). Now index `2` points to `8` (Fan), and `8` points to `6`!',
+            clueZh: '• (i)：任何其他負整數（如 `-2`, `-99`）皆不會與非負索引衝突。\n• (ii)：大陷阱！切勿見陣列有 8 格就答 8！必須由 `head = 5` 順住 `next` 追到 `-1` 數經過幾個節點！\n• (iii)：Mia (`i=2`) 改指 Fan (`8`)，Fan (`i=8`) 接住原本的 Ian (`6`)。',
+            modelAnswer: '(i)   Any negative integer other than -1 (e.g., -2, -99) [or NULL / out-of-range value]\n(ii)  5   (Chain from head=5: 5:Sam -> 7:Sue -> 4:Max -> 2:Mia -> 6:Ian -> -1)\n(iii) (a1) = 8,   (a2) = 6',
+            markBreakdownEn: [
+              '① (i) Any valid sentinel outside non-negative array indices, e.g., `-2` or `-99` (1 mark)',
+              '② (ii) Exact active node count `5` (`✘ 8` scores 0!) (1 mark)',
+              '③ (iii) Both `(a1) = 8` and `(a2) = 6` correct (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (i) 任何其他負數如 `-2` 或 `-99`（1 分）',
+              '② (ii) 準確追蹤得出 `5`（答 `8` 得 0 分！）（1 分）',
+              '③ (iii) `(a1) = 8` 及 `(a2) = 6` 全對（1 分）'
+            ],
+            whyEn: 'In array-backed linked lists, unused/unlinked slots often sit inside the physical array (indices `1, 0, 3` are not reachable from `head = 5`). Tracing from `head = 5`: `5 (Sam) -> 7 (Sue) -> 4 (Max) -> 2 (Mia) -> 6 (Ian) -> -1 (END)` visits exactly 5 nodes.',
+            whyZh: '陣列中的 `1, 0, 3` 號格並未連入以 `head = 5` 為首的鏈結串列內！由 `5` 開始追蹤：`5 -> 7 -> 4 -> 2 -> 6 -> -1` 共只有 5 個名字。',
+            trapEn: 'Even Level 5 Exemplar 1 carelessly wrote `8 names` for `(a)(ii)` by counting the array length instead of tracing from `head = 5`!',
+            trapZh: '連考評局公布的 Level 5 示例一都在 `(a)(ii)` 大意答錯 `8 names`！切記鏈結串列長度必須由 `head` 親手追蹤至 `-1`！'
+          },
+          {
+            subId: '2C-Q8aiv',
+            part: '(a)(iv)',
+            marks: 2,
+            promptEn: 'Write the missing parts `(a3)` and `(a4)` of `ap(st, new)`:\nptr <- head\nwhile ptr <> -1\n    if n[ptr] = st\n        next[new] <- (a3)\n        next[ptr] <- (a4)\n        exit the loop\n    ptr <- next[ptr]',
+            promptZh: '寫出 `ap(st, new)` 虛擬碼中插入節點的 `(a3)` 和 `(a4)`。',
+            clueEn: "Golden rule of Linked List insertion: link the NEW node's `next` pointer to the rest of the chain FIRST (`next[ptr]`), before overwriting `next[ptr]` to point to `new`!",
+            clueZh: '鏈結串列插入鐵律：新節點 `next[new]` 先接住原本的後繼節點 `next[ptr]`，然後才將 `next[ptr]` 改指 `new`！',
+            modelAnswer: '(a3): next[ptr]\n(a4): new',
+            markBreakdownEn: [
+              '① (a3) `next[ptr]` (1 mark)',
+              '② (a4) `new` (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (a3) `next[ptr]`（1 分）',
+              '② (a4) `new`（1 分）'
+            ],
+            whyEn: 'When `n[ptr] = st` (e.g., `ptr = 2` for Mia), `next[ptr]` holds index `6` (Ian). Setting `next[new] <- next[ptr]` preserves the link to `6` inside `next[8]`. Only after saving that link can we safely update `next[ptr] <- new` (`8`).',
+            whyZh: '必須先將 `next[ptr]`（原本下一個節點的索引）存入 `next[new]` 免致斷鏈，再將 `next[ptr]` 更新為新節點索引 `new`。',
+            trapEn: 'Briefing scripts showed students writing `(a3) = ptr` (creating an infinite self-loop!) or `(a4) = n[new]` (storing a string name into an integer pointer array!).',
+            trapZh: '簡報錯例：誤寫 `(a3) = ptr`（造成死循環）或 `(a4) = n[new]`（把名字字串塞入整數指標陣列）！'
+          },
+          {
+            subId: '2C-Q8b',
+            part: '(b)(i) & (ii)',
+            marks: 5,
+            promptEn: '(i) Suppose the queue is empty initially. Give the queue after sequentially executing `enq(18)`, `enq(12)`, `deq()`, `enq(6)` and `deq()`. (2 marks)\n(ii) Subprogram `fn(K)` inserts `K` in FRONT of the head of the queue (e.g., `[24, 10, 13, 12]` after `fn(8)` becomes `[8, 24, 10, 13, 12]`). Complete the pseudocode below using `enq`, `deq`, and `N`:\nfn(K)\n    enq(K)\n    [ Missing Part ] (3 marks)',
+            promptZh: '(i) 空佇列依序執行 `enq(18), enq(12), deq(), enq(6), deq()` 後內容是什麼？(2分)\n(ii) `fn(K)` 將 `K` 插到佇列最前端（Head 之前）。已知第一句執行了 `enq(K)`，只利用 `enq`、`deq` 及 `N` 完成餘下虛擬碼。(3分)',
+            clueEn: '• (i) FIFO Queue: `[18]` -> `[18, 12]` -> `deq` removes `18` (`[12]`) -> `[12, 6]` -> `deq` removes `12` -> what remains?\n• (ii) Look at the table description of `enq(K)`: it inserts `K` at the tail AND updates `N`! So if there were 4 old items, after `enq(8)` runs on line 1, `N` is NOW `5` (`[24, 10, 13, 12, 8]`)! How many `enq(deq())` rotations move the 4 old items behind `8`? `N - 1` times!',
+            clueZh: '• (i) 先進先出：入 18 -> 入 12 -> 出 18 -> 入 6 -> 出 12，最後只剩 `6`！\n• (ii) 注意題目定義 `enq(K)` 執行後 已自動將 `N` 加 1！例如原本 4 個元素，第一句 `enq(8)` 後變成 `[24, 10, 13, 12, 8]` 且 `N = 5`！只需將前面原本 `N - 1`（即 4）個舊元素逐一 `deq()` 再 `enq()` 排到隊尾，`8` 就會成為隊頭！',
+            modelAnswer: `(b)(i)  6
+
+(b)(ii) Pseudocode:
+fn(K)
+    enq(K)
+    for i from 1 to N - 1
+        temp <- deq()
+        enq(temp)       // or simply: enq(deq())`,
+            markBreakdownEn: [
+              '① (b)(i) Exact remaining queue content: `6` (2 marks)',
+              '② (b)(ii) Rotating elements from head to tail using `deq()` followed by `enq()` (1 mark)',
+              '③ (b)(ii) Wrapping the rotation inside a loop structure (1 mark)',
+              '④ (b)(ii) Exact loop count of `N - 1` iterations (because `enq(K)` already incremented `N` by 1!) (1 mark)'
+            ],
+            markBreakdownZh: [
+              '① (b)(i) 準確得出佇列剩餘元素 `6`（2 分）',
+              '② (b)(ii) 使用 `enq(deq())` 將隊頭元素移至隊尾（1 分）',
+              '③ (b)(ii) 使用迴圈重複旋轉操作（1 分）',
+              '④ (b)(ii) 迴圈精準執行 `N - 1` 次（因 `enq(K)` 已令 `N` 加了 1）（1 分）'
+            ],
+            whyEn: 'Because a standard queue only permits insertion at the tail (`enq`) and removal from the head (`deq`), placing `K` at the front requires:\n1. Appending `K` at the tail via `enq(K)` (the queue now holds `N` items total: the `N - 1` original items followed by `K`).\n2. Performing `enq(deq())` exactly `N - 1` times to cycle all `N - 1` original items behind `K`, leaving `K` at the head while preserving the relative order of all original elements!',
+            whyZh: '佇列只能尾入頭出：先用 `enq(K)` 把新元素放到隊尾（此時總長度已更新為 `N`，前面有 `N - 1` 個舊元素），再執行 `N - 1` 次「出隊即入隊 `enq(deq())`」，即可把前面所有舊元素順序搬到 `K` 後面。',
+            trapEn: 'HKEAA Briefing showed scripts writing `for i in range(N): enq(deq())` (rotating `N` times pushes `K` right back to the tail where it started!) or manually adding `N += 1` when `enq`/`deq` already update `N`.',
+            trapZh: '簡報錯例：寫成執行 `N` 次 `for i in range(N)`，結果轉多咗一次把 `K` 又踢回隊尾白做一場！'
+          }
+        ]
+      }
+    ];
+
+    // ========================================================================
+    // 5. GLOBAL INTERACTIVE APPLICATION STATE (ENGLISH FIRST, CHINESE HIDDEN)
+    // ========================================================================
+    const state = {
+      activeTab: '1B',            // '1A' | '1B' | 'P2'
+      codeLang: 'python',         // 'python' | 'cpp' | 'pascal'
+      searchQuery: '',
+      onlyHighRisk: false,
+      selectedElective: 'ALL',    // 'ALL' | '2A' | '2B' | '2C'
+      showGlobalChinese: false,   // STRICTLY FALSE BY DEFAULT (English First!)
+      localChineseMap: {},        // Per-card / per-sub-question Chinese toggle
+      revealedClues: {},
+      revealedAnswers: {},
+      selectedMcChoices: {},
+      masteryStatus: {},          // Persisted to localStorage if available
+      // Interactive state for Paper 1B Q8(d) Redesigned UI Mockup
+      mockupItems: [
+        { id: 1, equip: 'Basketball', qty: 2 },
+        { id: 2, equip: 'Badminton Racket', qty: 4 }
+      ],
+      mockupDate: '2026-12-15'
+    };
+
+    // Load saved mastery progress from localStorage safely
+    try {
+      const saved = localStorage.getItem('hkdse_ict_2026_mastery');
+      if (saved) state.masteryStatus = JSON.parse(saved);
+    } catch (e) {
+      // Ignore storage errors in restricted browser environments
+    }
+
+    function saveMastery() {
+      try {
+        localStorage.setItem('hkdse_ict_2026_mastery', JSON.stringify(state.masteryStatus));
+      } catch (e) {}
+    }
+
+    const ALL_ITEM_IDS = [
+      ...PAPER_1A_QUESTIONS.map((q) => q.id),
+      ...PAPER_1B_QUESTIONS.flatMap((q) => q.subQuestions.map((sq) => sq.subId)),
+      ...PAPER_2_QUESTIONS.flatMap((q) => q.subQuestions.map((sq) => sq.subId))
+    ];
+
+    function isChineseShown(id) {
+      return Boolean(state.showGlobalChinese || state.localChineseMap[id]);
+    }
+
+    function renderChineseBlock(text, label = '中文輔助解釋') {
+      if (!text) return '';
+      return `
+        <div class="mt-2 rounded-lg border-l-4 border-indigo-400 bg-indigo-50/60 px-3 py-2 text-xs leading-relaxed text-slate-700">
+          <span class="mr-1.5 inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">${escapeHtml(label)}</span>
+          <span class="whitespace-pre-line">${escapeHtml(text)}</span>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // 6. EVENT HANDLERS (CALLED VIA INLINE ACTIONS)
+    // ========================================================================
+    window.appActions = {
+      setTab(tab) {
+        state.activeTab = tab;
+        renderAll();
+      },
+      setCodeLang(lang) {
+        state.codeLang = lang;
+        renderAll();
+      },
+      toggleHighRisk() {
+        state.onlyHighRisk = !state.onlyHighRisk;
+        renderAll();
+      },
+      setElective(elec) {
+        state.selectedElective = elec;
+        renderAll();
+      },
+      toggleGlobalChinese() {
+        state.showGlobalChinese = !state.showGlobalChinese;
+        state.localChineseMap = {};
+        renderAll();
+      },
+      toggleLocalChinese(id) {
+        state.localChineseMap[id] = !isChineseShown(id);
+        renderAll();
+      },
+      toggleClue(id) {
+        state.revealedClues[id] = !state.revealedClues[id];
+        renderAll();
+      },
+      toggleAnswer(id) {
+        state.revealedAnswers[id] = !state.revealedAnswers[id];
+        renderAll();
+      },
+      toggleMcAnswer(id) {
+        const hasChoice = Boolean(state.selectedMcChoices[id]);
+        const isOpen = Boolean(state.revealedAnswers[id] || hasChoice);
+        if (isOpen && hasChoice) {
+          delete state.selectedMcChoices[id];
+          state.revealedAnswers[id] = false;
+        } else {
+          state.revealedAnswers[id] = !state.revealedAnswers[id];
+        }
+        renderAll();
+      },
+      selectMcOption(qId, optLabel) {
+        state.selectedMcChoices[qId] = optLabel;
+        renderAll();
+      },
+      toggleMastery(id, status) {
+        if (state.masteryStatus[id] === status) {
+          delete state.masteryStatus[id];
+        } else {
+          state.masteryStatus[id] = status;
+        }
+        saveMastery();
+        renderAll();
+      },
+      resetMastery() {
+        state.masteryStatus = {};
+        saveMastery();
+        renderAll();
+      },
+      batchReveal(show) {
+        let targetIds = [];
+        if (state.activeTab === '1A') {
+          targetIds = PAPER_1A_QUESTIONS.map((q) => q.id);
+        } else if (state.activeTab === '1B') {
+          targetIds = PAPER_1B_QUESTIONS.flatMap((q) => q.subQuestions.map((sq) => sq.subId));
+        } else {
+          targetIds = PAPER_2_QUESTIONS.flatMap((q) => q.subQuestions.map((sq) => sq.subId));
+        }
+        targetIds.forEach((id) => {
+          state.revealedAnswers[id] = show;
+          if (!show) {
+            state.revealedClues[id] = false;
+            delete state.selectedMcChoices[id];
+          }
+        });
+        renderAll();
+      },
+      // Interactive UI Redesign Mockup Actions (Paper 1B Q8d)
+      addMockupItem() {
+        state.mockupItems.push({ id: Date.now(), equip: 'Projector', qty: 1 });
+        renderAll();
+      },
+      removeMockupItem(id) {
+        if (state.mockupItems.length > 1) {
+          state.mockupItems = state.mockupItems.filter((it) => it.id !== id);
+          renderAll();
+        }
+      },
+      changeMockupEquip(id, val) {
+        state.mockupItems = state.mockupItems.map((it) =>
+          it.id === id ? { ...it, equip: val } : it
+        );
+      },
+      updateMockupQty(id, delta) {
+        state.mockupItems = state.mockupItems.map((it) =>
+          it.id === id ? { ...it, qty: Math.max(1, it.qty + delta) } : it
+        );
+        renderAll();
+      },
+      changeMockupDate(val) {
+        state.mockupDate = val;
+      }
+    };
+
+    // ========================================================================
+    // 7. RENDER FUNCTIONS
+    // ========================================================================
+    function renderBookingMockup(showZh) {
+      const equipOptions = ['Basketball', 'Volleyball', 'Badminton Racket', 'Projector', 'iPad Tablet'];
+      const rowsHtml = state.mockupItems.map((item) => {
+        const opts = equipOptions.map((opt) =>
+          `<option value="${opt}" ${item.equip === opt ? 'selected' : ''}>${opt}</option>`
+        ).join('');
+        return `
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="appActions.changeMockupEquip(${item.id}, this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700">
+              ${opts}
+            </select>
+            <div class="flex items-center rounded-lg border border-slate-300 bg-white">
+              <button type="button" onclick="appActions.updateMockupQty(${item.id}, -1)" class="px-2.5 py-1 font-bold text-slate-600 hover:bg-slate-100">-</button>
+              <span class="w-8 text-center text-xs font-bold text-slate-800">${item.qty}</span>
+              <button type="button" onclick="appActions.updateMockupQty(${item.id}, 1)" class="px-2.5 py-1 font-bold text-slate-600 hover:bg-slate-100">+</button>
+            </div>
+            ${state.mockupItems.length > 1 ? `
+              <button type="button" onclick="appActions.removeMockupItem(${item.id})" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50" title="Remove row">✕</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="mt-4 rounded-xl border-2 border-indigo-200 bg-white p-4 shadow-sm">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">
+              ✨ Interactive Level 5 Redesigned UI Demo (With 3-Mark Annotations)${showZh ? ' — 滿分互動介面重設示範' : ''}
+            </span>
+            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">3 / 3 Marks Rubric</span>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600">Student Number (Text box):</label>
+              <input type="text" value="251042" class="mt-1 w-48 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div class="rounded-lg border border-indigo-100 bg-indigo-50/40 p-3">
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800">Equipment &amp; Quantity (Multi-item booking):</span>
+                <span class="rounded-md bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">① Multi-selection drop-down rows | ② Default value (1) &amp; +/- Stepper</span>
+              </div>
+              <div class="space-y-2">${rowsHtml}</div>
+              <button type="button" onclick="appActions.addMockupItem()" class="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-400 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+                + Add another equipment
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/40 p-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-800">Date of borrowing:</label>
+                <input type="date" value="${state.mockupDate}" onchange="appActions.changeMockupDate(this.value)" class="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700" />
+              </div>
+              <span class="rounded-md bg-amber-600 px-2 py-0.5 text-[11px] font-semibold text-white">③ Interactive Calendar / Date Picker</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHeaderAndToolbar() {
+      // Hero Chinese subtitle
+      const heroZh = document.getElementById('hero-zh-subtitle');
+      if (state.showGlobalChinese) {
+        heroZh.classList.remove('hidden');
+      } else {
+        heroZh.classList.add('hidden');
+      }
+
+      // Progress Bar Widget
+      const masteredCount = Object.values(state.masteryStatus).filter((v) => v === 'mastered').length;
+      const reviewCount = Object.values(state.masteryStatus).filter((v) => v === 'review').length;
+      const pct = Math.round((masteredCount / ALL_ITEM_IDS.length) * 100);
+      const hasAnyProgress = Object.keys(state.masteryStatus).length > 0;
+
+      document.getElementById('progress-widget').innerHTML = `
+        <div class="flex items-center justify-between text-xs font-medium text-indigo-100">
+          <span>Self-Study Progress</span>
+          <span class="font-bold text-emerald-300">${masteredCount} / ${ALL_ITEM_IDS.length} Mastered (${pct}%)</span>
+        </div>
+        <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: ${pct}%"></div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-xs">
+          <span class="text-emerald-300 font-semibold">✓ Mastered: ${masteredCount}</span>
+          <span class="text-amber-300 font-semibold">★ Review: ${reviewCount}</span>
+          ${hasAnyProgress ? `<button type="button" onclick="appActions.resetMastery()" class="text-indigo-200 underline hover:text-white">Reset</button>` : ''}
+        </div>
+      `;
+
+      // Navigation Tabs
+      const tabs = [
+        { id: '1A', label: 'Paper 1A (High-Trap MCQs)', badge: `${PAPER_1A_QUESTIONS.length}` },
+        { id: '1B', label: 'Paper 1B (Sub-question Breakdown)', badge: '21 Parts' },
+        { id: 'P2', label: 'Paper 2 Electives (2A / 2B / 2C)', badge: '14 Parts' }
+      ];
+      document.getElementById('nav-tabs').innerHTML = tabs.map((t) => {
+        const active = state.activeTab === t.id;
+        return `
+          <button
+            type="button"
+            onclick="appActions.setTab('${t.id}')"
+            class="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-600/20'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }"
+          >
+            <span>${t.label}</span>
+            <span class="rounded-full px-2 py-0.5 text-xs ${active ? 'bg-indigo-500 text-white' : 'bg-slate-200 text-slate-600'}">${t.badge}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Toolbar Controls
+      let controlsHtml = '';
+
+      if (state.activeTab !== '1A') {
+        const langs = [
+          { id: 'python', label: 'Python' },
+          { id: 'cpp', label: 'C++' },
+          { id: 'pascal', label: 'Pascal' }
+        ];
+        controlsHtml += `
+          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1">
+            ${langs.map((l) => `
+              <button
+                type="button"
+                onclick="appActions.setCodeLang('${l.id}')"
+                class="rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                  state.codeLang === l.id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }"
+              >${l.label}</button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (state.activeTab === '1A') {
+        controlsHtml += `
+          <button
+            type="button"
+            onclick="appActions.toggleHighRisk()"
+            class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
+              state.onlyHighRisk
+                ? 'border-rose-300 bg-rose-50 text-rose-700'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }"
+          >
+            ⚠️ &lt;50% Accuracy Only
+          </button>
+        `;
+      }
+
+      controlsHtml += `
+        <button
+          type="button"
+          onclick="appActions.batchReveal(true)"
+          class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+        >
+          👁️ Expand All
+        </button>
+        <button
+          type="button"
+          onclick="appActions.batchReveal(false)"
+          class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+        >
+          🙈 Collapse All
+        </button>
+        <button
+          type="button"
+          onclick="appActions.toggleGlobalChinese()"
+          class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold shadow-sm transition-all ${
+            state.showGlobalChinese
+              ? 'bg-amber-500 text-white ring-2 ring-amber-500/30 hover:bg-amber-600'
+              : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+          }"
+        >
+          ${state.showGlobalChinese ? '🌐 Hide Chinese (隱藏中文)' : '🌐 Show Chinese (顯示中文)'}
+        </button>
+      `;
+
+      document.getElementById('toolbar-controls').innerHTML = controlsHtml;
+
+      // Elective Sub-Filter Bar
+      const electiveBar = document.getElementById('elective-filter-bar');
+      if (state.activeTab === 'P2') {
+        electiveBar.classList.remove('hidden');
+        electiveBar.classList.add('flex');
+        const electives = [
+          { id: 'ALL', label: 'All Electives' },
+          { id: '2A', label: '2A Databases' },
+          { id: '2B', label: '2B Web App Development' },
+          { id: '2C', label: '2C Algorithm & Programming' }
+        ];
+        electiveBar.innerHTML = `
+          <span class="text-xs font-semibold text-slate-500">Filter Elective:</span>
+          ${electives.map((el) => `
+            <button
+              type="button"
+              onclick="appActions.setElective('${el.id}')"
+              class="rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                state.selectedElective === el.id
+                  ? 'bg-indigo-100 text-indigo-800 ring-1 ring-indigo-300'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }"
+            >${el.label}</button>
+          `).join('')}
+        `;
+      } else {
+        electiveBar.classList.add('hidden');
+        electiveBar.classList.remove('flex');
+      }
+    }
+
+    function renderPaper1A() {
+      const kw = state.searchQuery.trim().toLowerCase();
+      const filtered = PAPER_1A_QUESTIONS.filter((q) => {
+        if (state.onlyHighRisk && !q.highRisk) return false;
+        if (!kw) return true;
+        return (
+          q.qNum.toLowerCase().includes(kw) ||
+          q.topic.toLowerCase().includes(kw) ||
+          q.prompt.toLowerCase().includes(kw) ||
+          q.whyEn.toLowerCase().includes(kw)
+        );
+      });
+
+      let html = `
+        <div class="space-y-6">
+          <div class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs sm:text-sm text-indigo-950">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold">💡 Interactive Quiz Mode: Click an option (A–D) to test yourself, or unlock the Key Clue first!</div>
+              <span class="text-xs font-semibold text-indigo-700">2026 Paper 1A Mean Score: 24 / 40</span>
+            </div>
+            ${state.showGlobalChinese ? `<p class="mt-1 text-xs text-indigo-700">互動自測模式：可先點擊 A–D 作答或打開「Key Clue 審題線索」，展開後左方保留題目、右方同屏顯示官方命中率與逐項分析。</p>` : ''}
+          </div>
+      `;
+
+      if (filtered.length === 0) {
+        html += `<div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No matching Paper 1A questions found. Try clearing your search filter.</div></div>`;
+        return html;
+      }
+
+      filtered.forEach((q) => {
+        const userChoice = state.selectedMcChoices[q.id];
+        const isClueOpen = Boolean(state.revealedClues[q.id]);
+        const isAnsOpen = Boolean(state.revealedAnswers[q.id] || userChoice);
+        const showZh = isChineseShown(q.id);
+        const status = state.masteryStatus[q.id];
+
+        const rateBadgeClass =
+          q.correctRate < 40
+            ? 'bg-rose-100 text-rose-800'
+            : q.correctRate < 50
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-emerald-100 text-emerald-800';
+
+        const optionsHtml = q.options.map((opt) => {
+          const isSelected = userChoice === opt.label;
+          const isCorrect = opt.label === q.answer;
+          let btnStyle = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40';
+          let markIcon = '';
+
+          if (isAnsOpen) {
+            if (isCorrect) {
+              btnStyle = 'border-emerald-400 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-400';
+              markIcon = '<span class="text-base font-extrabold text-emerald-600">✓</span>';
+            } else if (isSelected && !isCorrect) {
+              btnStyle = 'border-rose-400 bg-rose-50 text-rose-950 ring-1 ring-rose-400';
+              markIcon = '<span class="text-base font-extrabold text-rose-600">✕</span>';
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="appActions.selectMcOption('${q.id}', '${opt.label}')"
+              class="flex w-full items-start justify-between gap-3 rounded-xl border p-3 text-left text-xs sm:text-sm transition-all ${btnStyle}"
+            >
+              <div class="flex items-start gap-2.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white font-bold text-slate-700 shadow-sm ring-1 ring-slate-200">${opt.label}</span>
+                <span class="pt-0.5 font-medium">${escapeHtml(opt.text)}</span>
+              </div>
+              ${markIcon}
+            </button>
+          `;
+        }).join('');
+
+        html += `
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:border-slate-300">
+            <!-- Top Metadata Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-5 py-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-extrabold text-white">Paper 1A ${escapeHtml(q.qNum)}</span>
+                <span class="rounded-lg bg-slate-200/80 px-2.5 py-1 text-xs font-semibold text-slate-700">${escapeHtml(q.topic)}${showZh ? ' · ' + escapeHtml(q.topicZh) : ''}</span>
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${rateBadgeClass}">2026 Accuracy: ${q.correctRate}%</span>
+                ${q.badge ? `<span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">${escapeHtml(q.badge)}</span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="appActions.toggleLocalChinese('${q.id}')" class="rounded-lg border px-2.5 py-1 text-xs font-bold transition-all ${showZh ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}">
+                  譯 ${showZh ? 'Hide Chinese' : 'Show Chinese'}
+                </button>
+                <button type="button" onclick="appActions.toggleMastery('${q.id}', 'mastered')" class="rounded-lg border px-2.5 py-1 text-xs font-bold transition-all ${status === 'mastered' ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'}">
+                  ✓ Mastered
+                </button>
+                <button type="button" onclick="appActions.toggleMastery('${q.id}', 'review')" class="rounded-lg border px-2.5 py-1 text-xs font-bold transition-all ${status === 'review' ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'}">
+                  ★ Review
+                </button>
+              </div>
+            </div>
+
+            <!-- Side-by-Side Question & Explanation Grid -->
+            <div class="grid grid-cols-1 ${isAnsOpen ? 'lg:grid-cols-12 lg:divide-x lg:divide-slate-200' : ''}">
+              <!-- LEFT: Question Stem & Options -->
+              <div class="p-5 ${isAnsOpen ? 'lg:col-span-6' : ''}">
+                <p class="whitespace-pre-line text-sm sm:text-base font-medium leading-relaxed text-slate-800">${escapeHtml(q.prompt)}</p>
+                ${showZh ? renderChineseBlock(q.promptZh, '題目中譯') : ''}
+                ${q.codeBlock ? `<pre class="mt-3 overflow-x-auto rounded-xl bg-slate-900 p-3.5 font-mono text-xs leading-relaxed text-slate-100"><code>${escapeHtml(q.codeBlock)}</code></pre>` : ''}
+
+                <div class="mt-4 space-y-2">${optionsHtml}</div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                  <button type="button" onclick="appActions.toggleClue('${q.id}')" class="rounded-xl border px-3.5 py-2 text-xs font-bold transition-all ${isClueOpen ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'}">
+                    🔑 ${isClueOpen ? 'Hide Key Clue' : 'Key Clue'}
+                  </button>
+                  <button type="button" onclick="appActions.toggleMcAnswer('${q.id}')" class="rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition-all ${isAnsOpen ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                    ${isAnsOpen ? '🙈 Hide Answer & Reason' : '👁️ Show Answer & Reason'}
+                  </button>
+                </div>
+
+                ${isClueOpen ? `
+                  <div class="mt-3.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs sm:text-sm text-amber-950">
+                    <div class="mb-1 font-bold text-amber-800">💡 Key Thinking Clue:</div>
+                    <p class="leading-relaxed">${escapeHtml(q.clueEn)}</p>
+                    ${showZh ? renderChineseBlock(q.clueZh, '審題線索') : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- RIGHT: Simultaneous Answer, Reasoning & Examiner Trap -->
+              ${isAnsOpen ? `
+                <div class="space-y-4 bg-slate-50/60 p-5 lg:col-span-6">
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Official Key:</span>
+                      <span class="rounded-lg bg-emerald-600 px-2.5 py-0.5 text-sm font-extrabold text-white">${q.answer}</span>
+                      ${userChoice ? `<span class="text-xs font-bold ${userChoice === q.answer ? 'text-emerald-700' : 'text-rose-600'}">${userChoice === q.answer ? '✓ You got it right!' : `✗ Your choice (${userChoice})`}</span>` : ''}
+                    </div>
+                    <span class="text-xs font-semibold text-emerald-800">HKEAA Correct Rate: ${q.correctRate}%</span>
+                  </div>
+
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h4 class="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700">📖 Why Answer ${q.answer} is Correct</h4>
+                    <p class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-700">${escapeHtml(q.whyEn)}</p>
+                    ${showZh ? renderChineseBlock(q.whyZh, '點解答案係咁揀') : ''}
+                  </div>
+
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h4 class="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">Option-by-Option Breakdown</h4>
+                    <div class="space-y-2">
+                      ${q.options.map((opt) => `
+                        <div class="rounded-lg p-2.5 text-xs leading-relaxed ${opt.label === q.answer ? 'bg-emerald-50/80 text-emerald-950 ring-1 ring-emerald-200' : 'bg-slate-50 text-slate-700'}">
+                          <span class="font-extrabold">${opt.label}: </span>${escapeHtml(opt.analysisEn)}
+                          ${showZh ? `<div class="mt-1 text-[11px] text-indigo-800">譯：${escapeHtml(opt.analysisZh)}</div>` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl border border-rose-200 bg-rose-50/80 p-4">
+                    <h4 class="mb-1 text-xs font-extrabold uppercase tracking-wider text-rose-700">⚠️ HKEAA Briefing Report &amp; Common Trap</h4>
+                    <p class="text-xs sm:text-sm leading-relaxed text-rose-950">${escapeHtml(q.trapEn)}</p>
+                    ${showZh ? renderChineseBlock(q.trapZh, '考評局失分陷阱') : ''}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      return html;
+    }
+
+    function renderStructuredQuestions(dataset, isPaper1B) {
+      const kw = state.searchQuery.trim().toLowerCase();
+      const filtered = dataset.filter((q) => {
+        if (!isPaper1B && state.selectedElective !== 'ALL' && !q.elective.startsWith(state.selectedElective)) {
+          return false;
+        }
+        if (!kw) return true;
+        return (
+          q.qNum.toLowerCase().includes(kw) ||
+          q.title.toLowerCase().includes(kw) ||
+          q.topic.toLowerCase().includes(kw) ||
+          q.scenarioEn.toLowerCase().includes(kw) ||
+          q.subQuestions.some(
+            (sq) =>
+              sq.promptEn.toLowerCase().includes(kw) ||
+              sq.whyEn.toLowerCase().includes(kw)
+          )
+        );
+      });
+
+      if (filtered.length === 0) {
+        return `<div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No matching structured questions found. Try clearing your search filter.</div>`;
+      }
+
+      return `<div class="space-y-8">` + filtered.map((q) => {
+        // Optional Spreadsheet / Database Table
+        let tableHtml = '';
+        if (q.table) {
+          tableHtml = `
+            <div class="mt-3 overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white text-xs">
+                <thead class="bg-slate-100">
+                  <tr>${q.table.headers.map((h) => `<th class="px-3 py-2 text-left font-bold text-slate-700">${escapeHtml(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${q.table.rows.map((row) => `
+                    <tr class="hover:bg-slate-50">
+                      ${row.map((cell) => `<td class="px-3 py-1.5 font-mono text-slate-700">${escapeHtml(cell)}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        const subQuestionsHtml = q.subQuestions.map((sq) => {
+          const isClueOpen = Boolean(state.revealedClues[sq.subId]);
+          const isAnsOpen = Boolean(state.revealedAnswers[sq.subId]);
+          const showZh = isChineseShown(sq.subId);
+          const status = state.masteryStatus[sq.subId];
+          const displayedModelAnswer = sq.codeAnswers ? sq.codeAnswers[state.codeLang] : sq.modelAnswer;
+
+          const inlineLangSwitcher = sq.codeAnswers ? `
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              ${[
+                { id: 'python', label: 'Python' },
+                { id: 'cpp', label: 'C++' },
+                { id: 'pascal', label: 'Pascal' }
+              ].map((l) => `
+                <button
+                  type="button"
+                  onclick="appActions.setCodeLang('${l.id}')"
+                  class="rounded-md px-2 py-0.5 text-[11px] font-bold ${state.codeLang === l.id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900'}"
+                >${l.label}</button>
+              `).join('')}
+            </div>
+          ` : '';
+
+          return `
+            <div class="transition-colors">
+              <div class="grid grid-cols-1 ${isAnsOpen ? 'lg:grid-cols-12 lg:divide-x lg:divide-slate-200' : ''}">
+                <!-- LEFT COLUMN: Sub-question Prompt & Controls -->
+                <div class="p-5 ${isAnsOpen ? 'lg:col-span-5' : ''}">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-extrabold text-indigo-800">Sub-question ${escapeHtml(sq.part)}</span>
+                      <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">${sq.marks} ${sq.marks === 1 ? 'mark' : 'marks'}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" onclick="appActions.toggleLocalChinese('${sq.subId}')" class="rounded-lg border px-2.5 py-1 text-xs font-bold transition-all ${showZh ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}">
+                        譯 ${showZh ? 'Hide Chinese' : 'Show Chinese'}
+                      </button>
+                      <button type="button" onclick="appActions.toggleMastery('${sq.subId}', 'mastered')" title="Mark as Mastered" class="rounded-lg border px-2 py-1 text-xs font-bold transition-all ${status === 'mastered' ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'}">
+                        ✓
+                      </button>
+                      <button type="button" onclick="appActions.toggleMastery('${sq.subId}', 'review')" title="Bookmark for Review" class="rounded-lg border px-2 py-1 text-xs font-bold transition-all ${status === 'review' ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'}">
+                        ★
+                      </button>
+                    </div>
+                  </div>
+
+                  <p class="whitespace-pre-line text-sm sm:text-base font-medium leading-relaxed text-slate-800">${escapeHtml(sq.promptEn)}</p>
+                  ${showZh ? renderChineseBlock(sq.promptZh, '分題中譯') : ''}
+
+                  <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="appActions.toggleClue('${sq.subId}')" class="rounded-xl border px-3.5 py-2 text-xs font-bold transition-all ${isClueOpen ? 'border-amber-300 bg-amber-100 text-amber-900' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'}">
+                      🔑 ${isClueOpen ? 'Hide Key Clue' : 'Key Clue'}
+                    </button>
+                    <button type="button" onclick="appActions.toggleAnswer('${sq.subId}')" class="rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition-all ${isAnsOpen ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                      ${isAnsOpen ? '🙈 Hide Answer & Reason' : '👁️ Show Answer & Reason'}
+                    </button>
+                  </div>
+
+                  ${isClueOpen ? `
+                    <div class="mt-3.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs sm:text-sm text-amber-950">
+                      <div class="mb-1 font-bold text-amber-800">💡 Key Clue Before Answering:</div>
+                      <p class="whitespace-pre-line leading-relaxed">${escapeHtml(sq.clueEn)}</p>
+                      ${showZh ? renderChineseBlock(sq.clueZh, '審題線索') : ''}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- RIGHT COLUMN: Simultaneous Model Answer, Mark Breakdown & Reasoning -->
+                ${isAnsOpen ? `
+                  <div class="space-y-4 bg-slate-50/60 p-5 lg:col-span-7">
+                    <!-- 1. Official Marking Scheme -->
+                    <div class="rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
+                      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                          ✓ Official 2026 Marking Scheme (${sq.marks} ${sq.marks === 1 ? 'mark' : 'marks'})
+                        </span>
+                        ${inlineLangSwitcher}
+                      </div>
+                      <pre class="overflow-x-auto rounded-xl bg-slate-900 p-3.5 font-mono text-xs sm:text-sm leading-relaxed text-emerald-300"><code>${escapeHtml(displayedModelAnswer)}</code></pre>
+
+                      ${sq.hasMockup ? renderBookingMockup(showZh) : ''}
+
+                      <div class="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mark Allocation Breakdown:</div>
+                        ${sq.markBreakdownEn.map((pt) => `<div class="text-xs leading-relaxed text-slate-700">${escapeHtml(pt)}</div>`).join('')}
+                        ${showZh && sq.markBreakdownZh ? renderChineseBlock(sq.markBreakdownZh.join('\n'), '得分點拆解') : ''}
+                      </div>
+                    </div>
+
+                    <!-- 2. Why the Model Answer is Written This Way -->
+                    <div class="rounded-xl border border-indigo-100 bg-white p-4 shadow-sm">
+                      <h4 class="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700">📖 Why the Model Answer is Written This Way</h4>
+                      <p class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-700">${escapeHtml(sq.whyEn)}</p>
+                      ${showZh ? renderChineseBlock(sq.whyZh, '點解 Model Answer 係咁寫') : ''}
+                    </div>
+
+                    <!-- 3. HKEAA Examiner Report & Common Mistakes -->
+                    <div class="rounded-xl border border-rose-200 bg-rose-50/80 p-4">
+                      <h4 class="mb-1 text-xs font-extrabold uppercase tracking-wider text-rose-700">⚠️ HKEAA Examiner Report &amp; Common Mistakes</h4>
+                      <p class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-rose-950">${escapeHtml(sq.trapEn)}</p>
+                      ${showZh ? renderChineseBlock(sq.trapZh, '考評局失分陷阱') : ''}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <!-- Main Question Scenario Header -->
+            <div class="border-b border-slate-200 bg-gradient-to-r from-slate-900 to-indigo-950 px-5 py-4 text-white">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-lg bg-indigo-500 px-2.5 py-1 text-xs font-extrabold text-white">${isPaper1B ? 'Paper 1B ' + escapeHtml(q.qNum) : escapeHtml(q.qNum)}</span>
+                  ${q.elective ? `<span class="rounded-lg bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-300 ring-1 ring-amber-400/30">${escapeHtml(q.elective)}</span>` : ''}
+                  <span class="rounded-lg bg-white/10 px-2.5 py-0.5 text-xs font-medium text-indigo-100">${escapeHtml(q.topic)}</span>
+                </div>
+                <span class="rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                  Total: ${q.totalMarks} marks (${q.subQuestions.length} sub-questions)
+                </span>
+              </div>
+              <h2 class="mt-2 text-base sm:text-lg font-bold text-white">${escapeHtml(q.title)}</h2>
+              ${state.showGlobalChinese ? `<p class="mt-0.5 text-xs text-indigo-200">${escapeHtml(q.titleZh)}</p>` : ''}
+            </div>
+
+            <!-- Shared Scenario Stem / Table / Code Block -->
+            <div class="border-b border-slate-200 bg-slate-50/90 px-5 py-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Main Question Scenario &amp; Shared Data</div>
+              <p class="mt-1 whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-800">${escapeHtml(q.scenarioEn)}</p>
+              ${state.showGlobalChinese ? renderChineseBlock(q.scenarioZh, '題目背景') : ''}
+              ${tableHtml}
+              ${q.codeBlock ? `<pre class="mt-3 overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100"><code>${escapeHtml(q.codeBlock)}</code></pre>` : ''}
+            </div>
+
+            <!-- Sub-questions List -->
+            <div class="divide-y divide-slate-200">${subQuestionsHtml}</div>
+          </section>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function renderAll() {
+      renderHeaderAndToolbar();
+      const mainEl = document.getElementById('main-content');
+      if (state.activeTab === '1A') {
+        mainEl.innerHTML = renderPaper1A();
+      } else if (state.activeTab === '1B') {
+        mainEl.innerHTML = renderStructuredQuestions(PAPER_1B_QUESTIONS, true);
+      } else {
+        mainEl.innerHTML = renderStructuredQuestions(PAPER_2_QUESTIONS, false);
+      }
+    }
+
+    // Bind Search Input Listener
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchEl = document.getElementById('search-input');
+      searchEl.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderAll();
+      });
+      renderAll();
+    });
+  </script>
+</body>
+</html>

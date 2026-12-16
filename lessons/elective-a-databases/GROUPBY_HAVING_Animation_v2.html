@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GROUP BY & HAVING Animation Demo</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 20px;
+    color: #1f2937;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  header h1 { margin: 0 0 4px; color: var(--primary); }
+  .controls {
+    text-align: center;
+    margin: 12px 0;
+  }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    margin: 0 5px;
+  }
+  button:hover { background: #1d4ed8; }
+  button:disabled { background: #9ca3af; cursor: not-allowed; }
+  button.pause { background: #f59e0b; }
+  button.pause:hover { background: #d97706; }
+  .stage {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 460px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  }
+  .step-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 7px 9px;
+    text-align: center;
+  }
+  th { background: #f1f5f9; }
+  .group-box {
+    display: inline-block;
+    vertical-align: top;
+    margin: 8px;
+    padding: 10px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    min-width: 170px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+  }
+  .group-box.show { opacity: 1; transform: translateY(0); }
+  .group-box.kept { border-color: var(--success); background: #ecfdf5; }
+  .group-box.rejected { border-color: var(--danger); background: #fef2f2; opacity: 0.55; }
+  .avg { font-weight: 700; font-size: 1.05rem; margin-top: 6px; }
+  .final-result {
+    margin-top: 14px;
+    padding: 12px;
+    background: #ecfdf5;
+    border-radius: 8px;
+    border: 1px solid #a7f3d0;
+    display: none;
+  }
+  .final-result.show { display: block; animation: fadeIn 0.6s; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .note {
+    margin-top: 14px;
+    padding: 12px;
+    background: #fffbeb;
+    border-left: 4px solid var(--warning);
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .example-selector {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .example-selector label { margin: 0 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>SQL Thinking Animation: GROUP BY & HAVING</h1>
+    <p>Watch step by step how SQL processes the query</p>
+  </header>
+
+  <div class="example-selector">
+    <label><input type="radio" name="example" value="1" checked> Example 1: HAVING AVG(test) >= 70</label>
+    <label><input type="radio" name="example" value="2"> Example 2: WHERE + GROUP BY + HAVING</label>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" onclick="startAnimation()">Start Animation</button>
+    <button id="pauseBtn" class="pause" onclick="togglePause()" disabled>Pause</button>
+    <button id="resetBtn" onclick="reset()" disabled>Reset</button>
+  </div>
+
+  <div class="stage">
+    <div class="step-title" id="stepTitle">Select an example and click “Start Animation”</div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+const sampleData = [
+  { sid: '001', name: 'Alice', class: '1A', test: 80 },
+  { sid: '002', name: 'Bob', class: '1A', test: 60 },
+  { sid: '003', name: 'Charlie', class: '1A', test: 45 },
+  { sid: '004', name: 'Diana', class: '1B', test: 90 },
+  { sid: '005', name: 'Eve', class: '1B', test: 55 },
+  { sid: '006', name: 'Frank', class: '1B', test: 40 },
+  { sid: '007', name: 'Grace', class: '1C', test: 75 },
+  { sid: '008', name: 'Henry', class: '1C', test: 65 }
+];
+
+let currentStep = 0;
+let isPaused = false;
+let timeoutId = null;
+let currentExample = 1;
+
+// Simple beep using Web Audio API
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+function renderTable(data, title) {
+  let html = `<p style="text-align:center;margin:8px 0;"><strong>${title}</strong></p>`;
+  html += `<table><tr><th>sid</th><th>name</th><th>class</th><th>test</th></tr>`;
+  data.forEach(r => {
+    html += `<tr><td>${r.sid}</td><td>${r.name}</td><td>${r.class}</td><td>${r.test}</td></tr>`;
+  });
+  html += `</table>`;
+  return html;
+}
+
+function groupData(data) {
+  const groups = {};
+  data.forEach(r => {
+    if (!groups[r.class]) groups[r.class] = [];
+    groups[r.class].push(r);
+  });
+  return groups;
+}
+
+function schedule(fn, delay) {
+  if (isPaused) return;
+  timeoutId = setTimeout(fn, delay);
+}
+
+function startAnimation() {
+  currentExample = document.querySelector('input[name="example"]:checked').value;
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('pauseBtn').disabled = false;
+  document.getElementById('resetBtn').disabled = false;
+  isPaused = false;
+  currentStep = 0;
+  document.getElementById('pauseBtn').textContent = 'Pause';
+  runNextStep();
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  const btn = document.getElementById('pauseBtn');
+  if (isPaused) {
+    btn.textContent = 'Resume';
+    clearTimeout(timeoutId);
+  } else {
+    btn.textContent = 'Pause';
+    runNextStep();
+  }
+}
+
+function runNextStep() {
+  if (isPaused) return;
+  beep();
+
+  const content = document.getElementById('content');
+  const title = document.getElementById('stepTitle');
+
+  if (currentExample == 1) {
+    runExample1(content, title);
+  } else {
+    runExample2(content, title);
+  }
+}
+
+function runExample1(content, title) {
+  if (currentStep === 0) {
+    title.textContent = 'Example 1 – Step 1: Original table';
+    content.innerHTML = renderTable(sampleData, 'score table');
+    schedule(runNextStep, 2000);
+  } else if (currentStep === 1) {
+    title.textContent = 'Step 2: Group the rows by class';
+    const groups = groupData(sampleData);
+    let html = '<div style="text-align:center;">';
+    Object.keys(groups).forEach(cls => {
+      const scores = groups[cls].map(r => r.test).join(', ');
+      html += `<div class="group-box" id="g-${cls}">
+        <strong>Class ${cls}</strong><br>
+        Scores: ${scores}
+        <div class="avg">Calculating...</div>
+      </div>`;
+    });
+    html += '</div>';
+    content.innerHTML = html;
+    setTimeout(() => {
+      Object.keys(groups).forEach(cls => {
+        const el = document.getElementById('g-' + cls);
+        if (el) el.classList.add('show');
+      });
+    }, 100);
+    schedule(runNextStep, 2200);
+  } else if (currentStep === 2) {
+    title.textContent = 'Step 3: Calculate AVG(test) for each group';
+    const groups = groupData(sampleData);
+    Object.keys(groups).forEach(cls => {
+      const scores = groups[cls].map(r => r.test);
+      const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2);
+      const box = document.getElementById('g-' + cls);
+      if (box) box.querySelector('.avg').innerHTML = `AVG = <span style="background:#fef08a;padding:1px 4px;border-radius:3px;">${avg}</span>`;
+    });
+    schedule(runNextStep, 2000);
+  } else if (currentStep === 3) {
+    title.textContent = 'Step 4: Apply HAVING AVG(test) >= 70';
+    const groups = groupData(sampleData);
+    Object.keys(groups).forEach(cls => {
+      const scores = groups[cls].map(r => r.test);
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      const box = document.getElementById('g-' + cls);
+      if (box) {
+        if (avg >= 70) {
+          box.classList.add('kept');
+          box.querySelector('.avg').innerHTML += ' → <strong style="color:#10b981">KEEP</strong>';
+        } else {
+          box.classList.add('rejected');
+          box.querySelector('.avg').innerHTML += ' → <strong style="color:#ef4444">REJECT</strong>';
+        }
+      }
+    });
+    schedule(runNextStep, 2300);
+  } else if (currentStep === 4) {
+    title.textContent = 'Step 5: Final result';
+    content.innerHTML += `
+      <div class="final-result show">
+        <table>
+          <tr><th>class</th><th>average</th></tr>
+          <tr><td>1C</td><td>70.00</td></tr>
+        </table>
+      </div>
+      <div class="note">
+        <strong>SQL thinking:</strong><br>
+        1. Group by class<br>
+        2. Calculate AVG for each group<br>
+        3. Keep groups where AVG >= 70<br>
+        4. Output result
+      </div>`;
+  }
+  currentStep++;
+}
+
+function runExample2(content, title) {
+  if (currentStep === 0) {
+    title.textContent = 'Example 2 – Step 1: Original table';
+    content.innerHTML = renderTable(sampleData, 'score table') +
+      '<div class="note">Query: SELECT class, AVG(test) FROM score WHERE test >= 50 GROUP BY class HAVING MAX(test) >= 70</div>';
+    schedule(runNextStep, 2200);
+  } else if (currentStep === 1) {
+    title.textContent = 'Step 2: WHERE test >= 50 (filter rows first)';
+    const filtered = sampleData.filter(r => r.test >= 50);
+    content.innerHTML = renderTable(filtered, 'After WHERE test >= 50 (removed Charlie & Frank)');
+    schedule(runNextStep, 2200);
+  } else if (currentStep === 2) {
+    title.textContent = 'Step 3: GROUP BY class';
+    const filtered = sampleData.filter(r => r.test >= 50);
+    const groups = groupData(filtered);
+    let html = '<div style="text-align:center;">';
+    Object.keys(groups).forEach(cls => {
+      const scores = groups[cls].map(r => r.test).join(', ');
+      html += `<div class="group-box" id="g-${cls}">
+        <strong>Class ${cls}</strong><br>
+        Scores: ${scores}
+        <div class="avg">...</div>
+      </div>`;
+    });
+    html += '</div>';
+    content.innerHTML = html;
+    setTimeout(() => {
+      Object.keys(groups).forEach(cls => {
+        const el = document.getElementById('g-' + cls);
+        if (el) el.classList.add('show');
+      });
+    }, 100);
+    schedule(runNextStep, 2200);
+  } else if (currentStep === 3) {
+    title.textContent = 'Step 4: Calculate MAX and AVG, then HAVING MAX >= 70';
+    const filtered = sampleData.filter(r => r.test >= 50);
+    const groups = groupData(filtered);
+    Object.keys(groups).forEach(cls => {
+      const scores = groups[cls].map(r => r.test);
+      const max = Math.max(...scores);
+      const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+      const box = document.getElementById('g-' + cls);
+      if (box) {
+        box.querySelector('.avg').innerHTML = `MAX=${max}, AVG=${avg}`;
+        if (max >= 70) {
+          box.classList.add('kept');
+          box.querySelector('.avg').innerHTML += ' → <strong style="color:#10b981">KEEP</strong>';
+        } else {
+          box.classList.add('rejected');
+          box.querySelector('.avg').innerHTML += ' → <strong style="color:#ef4444">REJECT</strong>';
+        }
+      }
+    });
+    schedule(runNextStep, 2500);
+  } else if (currentStep === 4) {
+    title.textContent = 'Step 5: Final result';
+    content.innerHTML += `
+      <div class="final-result show">
+        <table>
+          <tr><th>class</th><th>AVG(test)</th></tr>
+          <tr><td>1A</td><td>70</td></tr>
+          <tr><td>1B</td><td>72.5</td></tr>
+          <tr><td>1C</td><td>70</td></tr>
+        </table>
+      </div>
+      <div class="note">
+        <strong>SQL thinking:</strong><br>
+        1. WHERE filters rows first (test >= 50)<br>
+        2. GROUP BY class<br>
+        3. HAVING filters groups (MAX >= 70)<br>
+        4. Output remaining groups
+      </div>`;
+  }
+  currentStep++;
+}
+
+function reset() {
+  clearTimeout(timeoutId);
+  isPaused = false;
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('pauseBtn').disabled = true;
+  document.getElementById('resetBtn').disabled = true;
+  document.getElementById('pauseBtn').textContent = 'Pause';
+  document.getElementById('stepTitle').textContent = 'Select an example and click “Start Animation”';
+  document.getElementById('content').innerHTML = '';
+  currentStep = 0;
+}
+</script>
+</body>
+</html>

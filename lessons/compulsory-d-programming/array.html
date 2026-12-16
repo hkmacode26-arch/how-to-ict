@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Array Logic with Trace Table</title>
+    <style>
+        :root { --primary: #2980b9; --accent: #e67e22; --table-border: #dcdde1; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 15px; margin: 0; }
+        .container { max-width: 1300px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        .controls { text-align: center; margin-bottom: 20px; padding: 20px; background: #2c3e50; color: white; border-radius: 8px; }
+        .mode-buttons { margin-top: 15px; }
+        button { padding: 10px 18px; cursor: pointer; border: none; border-radius: 4px; background: #34495e; color: white; margin: 0 5px; font-weight: bold; }
+        button.active { background: var(--accent); }
+
+        .main-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 5px; background: #ddd; border: 2px solid var(--primary); }
+        .col-header { background: var(--primary); color: white; padding: 12px; text-align: center; font-weight: bold; }
+        .cell { background: white; padding: 15px; min-height: 500px; overflow-y: auto; }
+        
+        /* Trace Table Styles */
+        table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+        th { background: #f8f9fa; border: 1px solid var(--table-border); padding: 8px; }
+        td { border: 1px solid var(--table-border); padding: 6px; text-align: center; }
+        .trace-header { color: #c0392b; font-weight: bold; }
+
+        pre { font-family: 'Consolas', monospace; font-size: 1.1em; background: #2d3436; color: #fff; padding: 15px; border-radius: 5px; margin: 0; }
+        svg { width: 100%; height: 100%; min-height: 450px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="controls">
+        <h2>Algorithm Analysis: Arrays & Trace Tables</h2>
+        <label>Number of Ages (n): <strong id="nVal">4</strong></label><br>
+        <input type="range" id="nSlider" min="1" max="100" value="4" style="width:80%;">
+        
+        <div class="mode-buttons">
+            <button id="btnJohn" onclick="setMode('john')">John (Variables)</button>
+            <button id="btnFor" onclick="setMode('for')">Jenny (FOR Loop)</button>
+            <button id="btnWhile" onclick="setMode('while')">Jenny (WHILE Loop)</button>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="col-header">Pseudocode</div>
+        <div class="col-header">Flowchart</div>
+        <div class="col-header">Trace Table</div>
+        
+        <div class="cell"><pre id="codeView"></pre></div>
+        <div class="cell" id="flowView"></div>
+        <div class="cell" id="traceCell">
+            <table id="traceTable">
+                <thead><tr id="tableHead"></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const nSlider = document.getElementById('nSlider');
+    let currentMode = 'john';
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn' + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add('active');
+        update();
+    }
+
+    function update() {
+        const n = parseInt(nSlider.value);
+        document.getElementById('nVal').innerText = n;
+        
+        updateCode(n);
+        renderFlowchart(n);
+        updateTraceTable(n);
+    }
+
+    function updateCode(n) {
+        const view = document.getElementById('codeView');
+        if(currentMode === 'john') {
+            let txt = "";
+            for(let i=1; i<=Math.min(n, 15); i++) txt += `Input Age${i}\n`;
+            if(n > 15) txt += "... more inputs ...";
+            view.innerText = txt;
+        } else if(currentMode === 'for') {
+            view.innerText = `FOR i ← 1 TO ${n}\n  Input Age[i]\nNEXT i`;
+        } else {
+            view.innerText = `i ← 1\nWHILE i <= ${n}\n  Input Age[i]\n  i ← i + 1\nENDWHILE`;
+        }
+    }
+
+    function updateTraceTable(n) {
+        const head = document.getElementById('tableHead');
+        const body = document.getElementById('tableBody');
+        head.innerHTML = ""; body.innerHTML = "";
+
+        if(currentMode === 'john') {
+            head.innerHTML = "<th>Step</th><th>Variable</th><th>Input</th>";
+            for(let i=1; i<=Math.min(n, 20); i++) {
+                body.innerHTML += `<tr><td>${i}</td><td>Age${i}</td><td>Value...</td></tr>`;
+            }
+        } else {
+            // Jenny's Trace Table Style
+            head.innerHTML = `<th class="trace-header">i</th><th class="trace-header">i <= ${n}</th><th class="trace-header">Output/Storage</th>`;
+            for(let i=1; i<=n; i++) {
+                body.innerHTML += `<tr><td>${i}</td><td>True</td><td>Age[${i}]</td></tr>`;
+                if (i === n) body.innerHTML += `<tr><td>${i+1}</td><td>False</td><td>(Exit Loop)</td></tr>`;
+            }
+        }
+    }
+
+    function renderFlowchart(n) {
+        const flowView = document.getElementById('flowView');
+        const marker = `<defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" /></marker></defs>`;
+        
+        if (currentMode === 'john') {
+            let shapes = ''; let y = 20;
+            for(let i=0; i < Math.min(n, 5); i++) {
+                shapes += `<polygon points="50,${y} 160,${y} 150,${y+25} 40,${y+25}" fill="#fff3e0" stroke="black" />
+                           <text x="100" y="${y+17}" text-anchor="middle" font-size="10">Input Age${i+1}</text>
+                           <line x1="100" y1="${y+25}" x2="100" y2="${y+40}" stroke="black" marker-end="url(#arrowhead)" />`;
+                y += 40;
+            }
+            flowView.innerHTML = `<svg viewBox="0 0 200 400">${marker}${shapes}</svg>`;
+        } else {
+            // Standard Loop Flowchart
+            flowView.innerHTML = `
+                <svg viewBox="0 0 200 400">
+                    ${marker}
+                    <rect x="60" y="10" width="80" height="30" fill="#e1f5fe" stroke="black" />
+                    <text x="100" y="30" text-anchor="middle">i = 1</text>
+                    <line x1="100" y1="40" x2="100" y2="60" stroke="black" marker-end="url(#arrowhead)" />
+                    <path d="M 100 60 L 150 90 L 100 120 L 50 90 Z" fill="#fce4ec" stroke="black" />
+                    <text x="100" y="95" text-anchor="middle">i <= ${n}?</text>
+                    <line x1="100" y1="120" x2="100" y2="145" stroke="black" marker-end="url(#arrowhead)" />
+                    <polygon points="50,145 160,145 150,175 40,175" fill="#fff3e0" stroke="black" />
+                    <text x="100" y="165" text-anchor="middle">Input Age[i]</text>
+                    <line x1="100" y1="175" x2="100" y2="200" stroke="black" marker-end="url(#arrowhead)" />
+                    <rect x="60" y="200" width="80" height="30" fill="#e1f5fe" stroke="black" />
+                    <text x="100" y="220" text-anchor="middle">i = i + 1</text>
+                    <path d="M 60 215 L 20 215 L 20 90 L 50 90" fill="none" stroke="red" marker-end="url(#arrowhead)" />
+                    <line x1="150" y1="90" x2="180" y2="90" stroke="black" /><line x1="180" y1="90" x2="180" y2="260" stroke="black" />
+                    <line x1="180" y1="260" x2="100" y2="260" stroke="black" marker-end="url(#arrowhead)" />
+                    <circle cx="100" cy="275" r="15" fill="white" stroke="black" /><text x="100" y="280" text-anchor="middle">END</text>
+                </svg>`;
+        }
+    }
+
+    nSlider.oninput = update;
+    setMode('john');
+</script>
+</body>
+</html>

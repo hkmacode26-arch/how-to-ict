@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Code Converter & Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        indigo: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        cyan: {
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .glow-indigo {
+            box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.3);
+        }
+        .bit-active {
+            background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+        .bit-inactive {
+            background-color: #0f172a;
+            color: #64748b;
+            border: 1px solid #334155;
+        }
+        .bit-toggle-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .bit-toggle-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center text-white font-mono font-extrabold text-xl shadow-lg shadow-indigo-500/20">
+                    A
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
+                            ASCII Encoding Studio
+                        </h1>
+                        <span class="text-[10px] uppercase font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-full">Pro v3.0</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Interactive Computer Science Learning Environment</p>
+                </div>
+            </div>
+
+            <!-- Main Tab Navigation -->
+            <nav class="flex items-center gap-1 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs font-medium">
+                <button onclick="switchTab('converter')" id="tab-btn-converter" class="tab-btn px-3 py-2 rounded-xl text-white bg-indigo-600 shadow-md flex items-center gap-2 transition-all">
+                    <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Converter</span>
+                </button>
+                <button onclick="switchTab('inspector')" id="tab-btn-inspector" class="tab-btn px-3 py-2 rounded-xl text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Bit Switchboard</span>
+                </button>
+                <button onclick="switchTab('table')" id="tab-btn-table" class="tab-btn px-3 py-2 rounded-xl text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+                    <i data-lucide="table" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">ASCII Chart</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn px-3 py-2 rounded-xl text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Quiz</span>
+                </button>
+                <button onclick="switchTab('concepts')" id="tab-btn-concepts" class="tab-btn px-3 py-2 rounded-xl text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Guides</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Toast Floating Notification -->
+        <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-indigo-600 text-white px-4 py-3 rounded-2xl font-semibold shadow-2xl flex items-center gap-2.5 border border-indigo-400/30">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-cyan-300"></i>
+            <span id="toast-message">Action successful!</span>
+        </div>
+
+        <section id="view-converter" class="space-y-6">
+            
+            <!-- Toolbar Control Bar -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                
+                <!-- Left Configuration Group -->
+                <div class="flex flex-wrap items-center gap-4">
+                    
+                    <!-- Direction Mode Switcher -->
+                    <div class="flex flex-col gap-1">
+                        <span class="text-[11px] uppercase font-bold tracking-wider text-slate-400">Direction</span>
+                        <div class="bg-slate-950 p-1 border border-slate-800 rounded-xl flex gap-1 text-xs">
+                            <button id="mode-text-to-code" onclick="setConversionMode('text-to-code')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shadow-sm transition-all">
+                                Text → Code
+                            </button>
+                            <button id="mode-code-to-text" onclick="setConversionMode('code-to-text')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-semibold transition-all">
+                                Code → Text
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Base Encoding Format Selector -->
+                    <div class="flex flex-col gap-1">
+                        <label for="base-select" class="text-[11px] uppercase font-bold tracking-wider text-slate-400">Encoding Format</label>
+                        <select id="base-select" onchange="handleInputChange()" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 font-mono">
+                            <option value="dec" selected>Decimal (Base 10)</option>
+                            <option value="bin8">Binary (8-bit Byte)</option>
+                            <option value="bin7">Binary (7-bit ASCII)</option>
+                            <option value="hex">Hexadecimal (Base 16)</option>
+                        </select>
+                    </div>
+
+                    <!-- Custom Delimiter Selector -->
+                    <div class="flex flex-col gap-1">
+                        <label for="delimiter-select" class="text-[11px] uppercase font-bold tracking-wider text-slate-400">Delimiter</label>
+                        <select id="delimiter-select" onchange="handleInputChange()" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 font-mono">
+                            <option value="space" selected>Space (" ")</option>
+                            <option value="comma">Comma (",")</option>
+                            <option value="dash">Dash ("-")</option>
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Right Quick Presets Bar -->
+                <div class="flex flex-col gap-1 md:items-end">
+                    <span class="text-[11px] uppercase font-bold tracking-wider text-slate-400">Quick Samples</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="loadPreset('Hello World!')" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 font-medium transition">"Hello World!"</button>
+                        <button onclick="loadPreset('ASCII 123')" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 font-medium transition">"ASCII 123"</button>
+                        <button onclick="loadPreset('Aa')" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 font-medium transition">"Aa (Case Shift)"</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Main Input Panel -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3 focus-within:border-indigo-500/50 transition">
+                    <div class="flex items-center justify-between">
+                        <label id="input-label" class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i data-lucide="type" class="w-4 h-4 text-indigo-400"></i>
+                            Text Input
+                        </label>
+                        <span id="input-stats" class="text-xs font-mono text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0 chars</span>
+                    </div>
+                    <textarea id="main-input" oninput="handleInputChange()" placeholder="Type plain text here..." class="w-full h-36 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-slate-100 font-mono text-sm focus:outline-none focus:border-indigo-500 resize-none placeholder-slate-600 transition"></textarea>
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <span id="input-hint">Standard printable ASCII characters (32 - 126)</span>
+                        <button onclick="clearInputs()" class="text-slate-400 hover:text-rose-400 font-medium flex items-center gap-1 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Output Panel -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label id="output-label" class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i data-lucide="binary" class="w-4 h-4 text-cyan-400"></i>
+                            <span id="output-label-text">Converted Result</span> <span id="output-format-badge" class="font-mono text-xs text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-lg border border-cyan-500/20">(Decimal)</span>
+                        </label>
+                        <span id="output-stats" class="text-xs font-mono text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">0 codes</span>
+                    </div>
+                    <div class="relative flex-1">
+                        <textarea id="main-output" readonly placeholder="Converted code output will display here..." class="w-full h-36 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 text-cyan-300 font-mono text-sm focus:outline-none resize-none placeholder-slate-600 leading-relaxed"></textarea>
+                        <!-- Floating Copy Button -->
+                        <button onclick="copyToClipboard('main-output')" class="absolute top-3 right-3 p-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl border border-slate-700 transition shadow-lg flex items-center gap-1.5 text-xs font-medium" title="Copy Output">
+                            <i data-lucide="copy" class="w-4 h-4 text-indigo-400"></i>
+                            <span class="hidden sm:inline">Copy</span>
+                        </button>
+                    </div>
+                    <div id="error-message" class="text-xs text-rose-400 font-medium hidden flex items-center gap-1.5 bg-rose-500/10 p-2 rounded-lg border border-rose-500/20">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                        <span id="error-text">Invalid input format.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                            <i data-lucide="layers" class="w-5 h-5 text-indigo-400"></i>
+                            Character-by-Character Encoding Breakdown
+                        </h2>
+                        <p class="text-xs text-slate-400">Click any card below to launch its detailed bit visualization</p>
+                    </div>
+                    <div id="breakdown-count" class="text-xs font-mono bg-slate-950 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full self-start sm:self-auto font-semibold">
+                        0 Characters Analyzed
+                    </div>
+                </div>
+
+                <!-- Dynamic Character Cards Grid -->
+                <div id="cards-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 min-h-[120px] items-center">
+                    <div class="col-span-full text-center py-8 text-slate-500 text-sm italic">
+                        Type text above to display interactive encoding cards...
+                    </div>
+                </div>
+
+                <div id="bit-inspector" class="hidden bg-slate-950 border border-indigo-500/40 rounded-2xl p-5 space-y-4 glow-indigo transition-all">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-3">
+                            <span id="inspect-char-display" class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-cyan-300 text-2xl font-mono font-bold flex items-center justify-center">A</span>
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-100">Character Bit-Level Breakdown</h3>
+                                <p id="inspect-char-desc" class="text-xs text-slate-400">Uppercase Letter (Decimal 65)</p>
+                            </div>
+                        </div>
+                        <button onclick="closeInspector()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- 8-Bit Architecture Visualizer -->
+                    <div class="space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 font-mono gap-1">
+                            <span>8-Bit Byte Layout (Bit 7 down to Bit 0):</span>
+                            <span class="text-cyan-400 font-sans font-semibold">✨ Bit 5 controls uppercase / lowercase toggle!</span>
+                        </div>
+                        <div id="inspect-bit-grid" class="grid grid-cols-8 gap-2 text-center font-mono">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Case Shift Banner -->
+                    <div id="case-shift-comparison" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="view-inspector" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                
+                <div class="border-b border-slate-800 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="cpu" class="w-5 h-5 text-cyan-400"></i>
+                            Interactive 8-Bit Binary Switchboard
+                        </h2>
+                        <p class="text-xs text-slate-400">Toggle bits manually to synthesize ASCII characters in real-time</p>
+                    </div>
+                    <button onclick="resetBitSwitchboard()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded-xl border border-slate-700 font-medium transition flex items-center gap-1.5 self-start md:self-auto">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reset Bits
+                    </button>
+                </div>
+
+                <!-- The Interactive 8 Bit Switches -->
+                <div class="space-y-3">
+                    <div class="flex justify-between text-xs font-mono text-slate-400 px-1">
+                        <span>Bit 7 (Parity/MSB)</span>
+                        <span class="text-cyan-400 font-semibold">Bit 5 (Case Bit)</span>
+                        <span>Bit 0 (LSB)</span>
+                    </div>
+
+                    <div class="grid grid-cols-8 gap-2 sm:gap-3">
+                        <button onclick="toggleSwitchboardBit(7)" id="switch-bit-7" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive">
+                            <span>0</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 7</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(6)" id="switch-bit-6" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-active">
+                            <span>1</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 6</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(5)" id="switch-bit-5" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive ring-2 ring-cyan-400">
+                            <span>0</span>
+                            <span class="text-[9px] font-sans font-normal text-cyan-300 font-bold">Bit 5</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(4)" id="switch-bit-4" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive">
+                            <span>0</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 4</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(3)" id="switch-bit-3" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive">
+                            <span>0</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 3</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(2)" id="switch-bit-2" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive">
+                            <span>0</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 2</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(1)" id="switch-bit-1" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive">
+                            <span>0</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 1</span>
+                        </button>
+                        <button onclick="toggleSwitchboardBit(0)" id="switch-bit-0" class="bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-active">
+                            <span>1</span>
+                            <span class="text-[9px] font-sans font-normal opacity-60">Bit 0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Synthesized Character Display Panel -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
+                    <div class="flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-slate-800 pb-4 md:pb-0 md:pr-4">
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">Result Character</span>
+                        <div id="sb-char-display" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white font-mono text-4xl font-extrabold flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                            A
+                        </div>
+                        <span id="sb-category-badge" class="mt-3 text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
+                            Uppercase
+                        </span>
+                    </div>
+
+                    <div class="md:col-span-3 space-y-3 font-mono text-xs">
+                        <div class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
+                            <span class="text-slate-400">Decimal Value (Base 10):</span>
+                            <span id="sb-dec-val" class="text-base font-bold text-white">65</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
+                            <span class="text-slate-400">Hexadecimal (Base 16):</span>
+                            <span id="sb-hex-val" class="text-base font-bold text-cyan-400">0x41</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
+                            <span class="text-slate-400">Binary String:</span>
+                            <span id="sb-bin-val" class="text-base font-bold text-indigo-400">01000001</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="view-table" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                
+                <!-- Table Controls Header -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="table" class="w-5 h-5 text-indigo-400"></i>
+                            Printable ASCII Character Reference Chart
+                        </h2>
+                        <p class="text-xs text-slate-400">Full chart covering Decimal 32 to 126</p>
+                    </div>
+
+                    <!-- Search and Category Filters -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative flex-1 sm:w-64">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-2.5 text-slate-500"></i>
+                            <input id="table-search" type="text" oninput="renderAsciiTable()" placeholder="Search char, decimal, hex, binary..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 font-mono">
+                        </div>
+
+                        <div class="flex bg-slate-950 p-1 border border-slate-800 rounded-xl text-xs font-medium">
+                            <button onclick="filterTable('all')" id="filter-all" class="table-filter-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">All</button>
+                            <button onclick="filterTable('uppercase')" id="filter-uppercase" class="table-filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200">A-Z</button>
+                            <button onclick="filterTable('lowercase')" id="filter-lowercase" class="table-filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200">a-z</button>
+                            <button onclick="filterTable('digits')" id="filter-digits" class="table-filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200">0-9</button>
+                            <button onclick="filterTable('symbols')" id="filter-symbols" class="table-filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200">Symbols</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ASCII Table Grid -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-[550px] overflow-y-auto">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-950 text-slate-400 sticky top-0 uppercase tracking-wider border-b border-slate-800 z-10">
+                            <tr>
+                                <th class="p-3.5">Char</th>
+                                <th class="p-3.5">Decimal</th>
+                                <th class="p-3.5">7-bit Binary</th>
+                                <th class="p-3.5">8-bit Binary</th>
+                                <th class="p-3.5">Hex</th>
+                                <th class="p-3.5">Category</th>
+                                <th class="p-3.5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ascii-table-body" class="divide-y divide-slate-800/60 bg-slate-900/40">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-quiz" class="hidden space-y-6">
+            <div class="max-w-3xl mx-auto space-y-6">
+                
+                <!-- Dashboard Score Widgets -->
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center shadow-lg">
+                        <span class="text-[11px] text-slate-400 uppercase tracking-wider block font-bold">Total Score</span>
+                        <span id="quiz-score" class="text-2xl font-extrabold text-indigo-400 font-mono mt-1 block">0</span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center shadow-lg">
+                        <span class="text-[11px] text-slate-400 uppercase tracking-wider block font-bold">Streak</span>
+                        <span id="quiz-streak" class="text-2xl font-extrabold text-amber-400 font-mono mt-1 flex items-center justify-center gap-1">
+                            🔥 <span>0</span>
+                        </span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center shadow-lg">
+                        <span class="text-[11px] text-slate-400 uppercase tracking-wider block font-bold">Accuracy</span>
+                        <span id="quiz-accuracy" class="text-2xl font-extrabold text-cyan-400 font-mono mt-1 block">100%</span>
+                    </div>
+                </div>
+
+                <!-- Quiz Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-3 py-1 rounded-full">
+                            Concept Mastery Challenge
+                        </span>
+                        <span id="quiz-question-type" class="text-xs text-slate-400 font-mono">Question #1</span>
+                    </div>
+
+                    <div class="text-center py-4 space-y-2">
+                        <h3 id="quiz-question-title" class="text-xl font-bold text-slate-100">
+                            Loading Question...
+                        </h3>
+                        <p id="quiz-question-subtitle" class="text-xs text-slate-400">Select the correct option below</p>
+                    </div>
+
+                    <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <div id="quiz-feedback" class="hidden rounded-xl p-4 border text-sm space-y-2">
+                        <div id="quiz-feedback-title" class="font-bold flex items-center gap-2"></div>
+                        <p id="quiz-feedback-explanation" class="text-xs opacity-90 leading-relaxed"></p>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="quiz-next-btn" onclick="generateQuizQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2 text-sm">
+                            <span>Next Question</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="view-concepts" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 shadow-xl">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg">
+                        1
+                    </div>
+                    <h3 class="text-base font-bold text-white">Standard 7-bit vs. 8-Bit (1 Byte) ASCII</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Standard ASCII uses <strong>7 bits</strong> to represent characters, providing $2^7 = 128$ distinct character codes (0 through 127). Of these 128 codes, <strong>95 are printable characters</strong> (letters, numbers, punctuation, space) and 33 are control codes.
+                    </p>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        In modern computing systems, data is grouped into full <strong>8-bit bytes</strong> ($2^8 = 256$ total states). Bit #7 can be utilized for error-detecting parity bits or to extend character sets.
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 shadow-xl">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg">
+                        2
+                    </div>
+                    <h3 class="text-base font-bold text-white">Bit 5 Case Toggle Logic</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        ASCII character mapping is specifically engineered so that uppercase and lowercase letters differ by exactly <strong>32</strong> ($2^5$).
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs font-mono space-y-1.5">
+                        <div class="flex justify-between"><span>'A' (Dec 65):</span> <span class="text-indigo-400">0 1 <span class="text-cyan-400 font-bold">0</span> 0 0 0 0 1</span></div>
+                        <div class="flex justify-between"><span>'a' (Dec 97):</span> <span class="text-indigo-400">0 1 <span class="text-cyan-400 font-bold">1</span> 0 0 0 0 1</span></div>
+                        <div class="text-slate-500 text-[10px] font-sans pt-1 border-t border-slate-800">Toggling Bit 5 instantly changes letter case!</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 shadow-xl">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg">
+                        3
+                    </div>
+                    <h3 class="text-base font-bold text-white">Sequential Ordering Rules</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        ASCII codes follow continuous numerical sequences to allow fast computer sorting and comparisons:
+                    </p>
+                    <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 font-mono pl-1">
+                        <li>Digits '0' to '9': Dec 48 to 57</li>
+                        <li>Uppercase 'A' to 'Z': Dec 65 to 90</li>
+                        <li>Lowercase 'a' to 'z': Dec 97 to 122</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 shadow-xl">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg">
+                        4
+                    </div>
+                    <h3 class="text-base font-bold text-white">Storage Size & ASCII Art</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Since every printable ASCII character occupies exactly <strong>1 Byte</strong> (8 bits), text files and ASCII drawings consume minimal disk space!
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono text-[11px] text-cyan-300 leading-tight">
+                        &nbsp;&nbsp;/\_/\&nbsp;&nbsp;<br>
+                        &nbsp;( o.o )&nbsp;<br>
+                        &nbsp;&nbsp;&gt; ^ &lt;&nbsp;&nbsp;
+                        <div class="text-slate-500 text-[10px] font-sans pt-2 border-t border-slate-800 mt-2">25 Characters = 25 Bytes of storage space!</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* Global Application State */
+        let state = {
+            activeTab: 'converter',
+            conversionMode: 'text-to-code',
+            base: 'dec',
+            delimiter: 'space',
+            inspectedCharIndex: null,
+            tableFilterCategory: 'all',
+            switchboardBits: [0, 1, 0, 0, 0, 0, 0, 1], // Bit 7 to 0 (Default = 'A' = 65)
+            quiz: {
+                score: 0,
+                streak: 0,
+                total: 0,
+                correctCount: 0,
+                currentQuestion: null,
+                answered: false
+            }
+        };
+
+        /* Window Initialization */
+        window.onload = function() {
+            lucide.createIcons();
+            loadPreset('Hello World!');
+            renderAsciiTable();
+            updateSwitchboardUI();
+            generateQuizQuestion();
+        };
+
+        /* View Tab Switcher */
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            ['converter', 'inspector', 'table', 'quiz', 'concepts'].forEach(id => {
+                const viewEl = document.getElementById(`view-${id}`);
+                const btnEl = document.getElementById(`tab-btn-${id}`);
+                if (id === tabId) {
+                    viewEl.classList.remove('hidden');
+                    btnEl.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+                    btnEl.classList.remove('text-slate-400');
+                } else {
+                    viewEl.classList.add('hidden');
+                    btnEl.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                    btnEl.classList.add('text-slate-400');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function setConversionMode(mode) {
+            state.conversionMode = mode;
+            const textToCodeBtn = document.getElementById('mode-text-to-code');
+            const codeToTextBtn = document.getElementById('mode-code-to-text');
+            const inputLabel = document.getElementById('input-label');
+            const outputLabelText = document.getElementById('output-label-text');
+            const inputArea = document.getElementById('main-input');
+
+            if (mode === 'text-to-code') {
+                textToCodeBtn.className = "px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shadow-sm transition-all";
+                codeToTextBtn.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-semibold transition-all";
+                inputLabel.innerHTML = `<i data-lucide="type" class="w-4 h-4 text-indigo-400"></i> Text Input`;
+                if (outputLabelText) outputLabelText.innerText = "Converted Result";
+                inputArea.placeholder = "Type plain text here...";
+            } else {
+                codeToTextBtn.className = "px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shadow-sm transition-all";
+                textToCodeBtn.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-semibold transition-all";
+                inputLabel.innerHTML = `<i data-lucide="binary" class="w-4 h-4 text-indigo-400"></i> Code Input`;
+                if (outputLabelText) outputLabelText.innerText = "Decoded Text Output";
+                inputArea.placeholder = "Enter numerical codes separated by spaces or selected delimiter...";
+            }
+            lucide.createIcons();
+            handleInputChange();
+        }
+
+        function getDelimiterChar() {
+            const delim = document.getElementById('delimiter-select').value;
+            if (delim === 'space') return ' ';
+            if (delim === 'comma') return ', ';
+            if (delim === 'dash') return '-';
+            return '';
+        }
+
+        function getCharInfo(char) {
+            const code = char.charCodeAt(0);
+            let category = 'Symbol';
+            let categoryClass = 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+
+            if (code === 32) {
+                category = 'Space';
+                categoryClass = 'text-slate-400 bg-slate-500/10 border-slate-500/20';
+            } else if (code >= 48 && code <= 57) {
+                category = 'Digit';
+                categoryClass = 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20';
+            } else if (code >= 65 && code <= 90) {
+                category = 'Uppercase';
+                categoryClass = 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20';
+            } else if (code >= 97 && code <= 122) {
+                category = 'Lowercase';
+                categoryClass = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+            }
+
+            return {
+                char: char === ' ' ? '(space)' : char,
+                rawChar: char,
+                dec: code,
+                bin7: code.toString(2).padStart(7, '0'),
+                bin8: code.toString(2).padStart(8, '0'),
+                hex: code.toString(16).toUpperCase().padStart(2, '0'),
+                category,
+                categoryClass
+            };
+        }
+
+        function handleInputChange() {
+            const inputVal = document.getElementById('main-input').value;
+            const base = document.getElementById('base-select').value;
+            const delimiterChar = getDelimiterChar();
+            const errorEl = document.getElementById('error-message');
+            errorEl.classList.add('hidden');
+
+            state.base = base;
+            const badgeEl = document.getElementById('output-format-badge');
+            if (badgeEl) {
+                badgeEl.innerText = `(${base.toUpperCase()})`;
+            }
+
+            if (state.conversionMode === 'text-to-code') {
+                document.getElementById('input-stats').innerText = `${inputVal.length} chars`;
+                let encodedArray = [];
+
+                for (let i = 0; i < inputVal.length; i++) {
+                    const info = getCharInfo(inputVal[i]);
+                    if (base === 'bin8') encodedArray.push(info.bin8);
+                    else if (base === 'bin7') encodedArray.push(info.bin7);
+                    else if (base === 'dec') encodedArray.push(info.dec);
+                    else if (base === 'hex') encodedArray.push('0x' + info.hex);
+                }
+
+                document.getElementById('main-output').value = encodedArray.join(delimiterChar);
+                document.getElementById('output-stats').innerText = `${encodedArray.length} codes`;
+                renderBreakdownCards(inputVal);
+
+            } else {
+                document.getElementById('input-stats').innerText = `${inputVal.length} string len`;
+                try {
+                    let tokens = [];
+                    if (inputVal.trim().length > 0) {
+                        tokens = inputVal.trim().split(/[\s,\-]+/);
+                    }
+
+                    let decodedText = '';
+                    for (let token of tokens) {
+                        if (!token) continue;
+                        token = token.replace(/^0x/i, '');
+                        let dec = NaN;
+
+                        if (base === 'bin8' || base === 'bin7') dec = parseInt(token, 2);
+                        else if (base === 'dec') dec = parseInt(token, 10);
+                        else if (base === 'hex') dec = parseInt(token, 16);
+
+                        if (isNaN(dec) || dec < 0 || dec > 255) {
+                            throw new Error(`Invalid ${base} code: "${token}"`);
+                        }
+                        decodedText += String.fromCharCode(dec);
+                    }
+
+                    document.getElementById('main-output').value = decodedText;
+                    document.getElementById('output-stats').innerText = `${decodedText.length} chars`;
+                    renderBreakdownCards(decodedText);
+
+                } catch (err) {
+                    errorEl.classList.remove('hidden');
+                    document.getElementById('error-text').innerText = err.message;
+                    document.getElementById('main-output').value = '';
+                    renderBreakdownCards('');
+                }
+            }
+        }
+
+        function renderBreakdownCards(text) {
+            const container = document.getElementById('cards-container');
+            const countBadge = document.getElementById('breakdown-count');
+            countBadge.innerText = `${text.length} Characters Analyzed`;
+
+            if (!text || text.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-8 text-slate-500 text-sm italic">
+                        Type text above to display interactive encoding cards...
+                    </div>`;
+                closeInspector();
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < text.length; i++) {
+                const info = getCharInfo(text[i]);
+                const isSelected = state.inspectedCharIndex === i;
+
+                html += `
+                    <div onclick="inspectCharacter(${i}, '${encodeURIComponent(text[i])}')" 
+                         class="cursor-pointer bg-slate-950 border ${isSelected ? 'border-indigo-500 glow-indigo' : 'border-slate-800'} hover:border-indigo-500/50 rounded-xl p-3 flex flex-col items-center gap-1.5 transition transform hover:-translate-y-0.5">
+                        <span class="text-xl font-mono font-bold text-cyan-300 bg-slate-900 w-10 h-10 rounded-lg border border-slate-800 flex items-center justify-center">
+                            ${info.char}
+                        </span>
+                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${info.categoryClass}">
+                            ${info.category}
+                        </span>
+                        <div class="text-[11px] font-mono text-slate-300 space-y-0.5 text-center mt-1 w-full">
+                            <div><span class="text-slate-500">DEC:</span> ${info.dec}</div>
+                            <div><span class="text-slate-500">BIN:</span> ${info.bin8}</div>
+                            <div><span class="text-slate-500">HEX:</span> 0x${info.hex}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+
+            if (state.inspectedCharIndex !== null && state.inspectedCharIndex < text.length) {
+                inspectCharacter(state.inspectedCharIndex, encodeURIComponent(text[state.inspectedCharIndex]));
+            }
+        }
+
+        function inspectCharacter(index, encodedChar) {
+            const char = decodeURIComponent(encodedChar);
+            state.inspectedCharIndex = index;
+            const info = getCharInfo(char);
+            
+            const inspectorEl = document.getElementById('bit-inspector');
+            inspectorEl.classList.remove('hidden');
+
+            document.getElementById('inspect-char-display').innerText = info.char;
+            document.getElementById('inspect-char-desc').innerText = `${info.category} Character (Decimal ${info.dec}, Hex 0x${info.hex})`;
+
+            const bitGridEl = document.getElementById('inspect-bit-grid');
+            let bitGridHtml = '';
+            const binStr = info.bin8;
+
+            for (let b = 0; b < 8; b++) {
+                const bitVal = binStr[b];
+                const bitIndexNum = 7 - b;
+                const isCaseBit = bitIndexNum === 5;
+
+                bitGridHtml += `
+                    <div class="flex flex-col gap-1">
+                        <div class="py-2.5 rounded-lg font-bold text-sm ${bitVal === '1' ? 'bit-active' : 'bit-inactive'} ${isCaseBit ? 'ring-2 ring-cyan-400' : ''}">
+                            ${bitVal}
+                        </div>
+                        <span class="text-[10px] text-slate-500">Bit ${bitIndexNum}</span>
+                    </div>
+                `;
+            }
+            bitGridEl.innerHTML = bitGridHtml;
+
+            const caseShiftEl = document.getElementById('case-shift-comparison');
+            if (info.category === 'Uppercase' || info.category === 'Lowercase') {
+                const isUpper = info.category === 'Uppercase';
+                const companionChar = isUpper ? String.fromCharCode(info.dec + 32) : String.fromCharCode(info.dec - 32);
+                const companionInfo = getCharInfo(companionChar);
+
+                caseShiftEl.innerHTML = `
+                    <div>
+                        <span class="font-bold text-cyan-400">Case Shift Pair:</span>
+                        <span class="text-slate-200 font-mono ml-2">'${info.char}' (${info.dec}) ↔ '${companionInfo.char}' (${companionInfo.dec})</span>
+                    </div>
+                    <div class="font-mono text-[11px] text-slate-400">
+                        ${info.char}: <span class="text-indigo-400">${info.bin8}</span> | ${companionInfo.char}: <span class="text-indigo-400">${companionInfo.bin8}</span>
+                    </div>
+                `;
+                caseShiftEl.classList.remove('hidden');
+            } else {
+                caseShiftEl.classList.add('hidden');
+            }
+        }
+
+        function closeInspector() {
+            state.inspectedCharIndex = null;
+            document.getElementById('bit-inspector').classList.add('hidden');
+        }
+
+        function toggleSwitchboardBit(bitPos) {
+            const arrayIdx = 7 - bitPos;
+            state.switchboardBits[arrayIdx] = state.switchboardBits[arrayIdx] === 1 ? 0 : 1;
+            updateSwitchboardUI();
+        }
+
+        function resetBitSwitchboard() {
+            state.switchboardBits = [0, 1, 0, 0, 0, 0, 0, 1]; // Default 'A'
+            updateSwitchboardUI();
+            showToast("Switchboard reset to 'A' (65)");
+        }
+
+        function updateSwitchboardUI() {
+            let decVal = 0;
+            for (let b = 0; b < 8; b++) {
+                const bitVal = state.switchboardBits[b];
+                const bitPos = 7 - b;
+                if (bitVal === 1) decVal += Math.pow(2, bitPos);
+
+                const btn = document.getElementById(`switch-bit-${bitPos}`);
+                if (btn) {
+                    btn.querySelector('span:first-child').innerText = bitVal;
+                    if (bitVal === 1) {
+                        btn.className = `bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-active ${bitPos === 5 ? 'ring-2 ring-cyan-300' : ''}`;
+                    } else {
+                        btn.className = `bit-toggle-btn h-16 sm:h-20 rounded-xl font-mono text-lg sm:text-2xl font-extrabold flex flex-col items-center justify-center gap-1 bit-inactive ${bitPos === 5 ? 'ring-2 ring-cyan-400/50' : ''}`;
+                    }
+                }
+            }
+
+            const char = String.fromCharCode(decVal);
+            const info = getCharInfo(char);
+
+            document.getElementById('sb-char-display').innerText = decVal >= 32 && decVal <= 126 ? info.char : 'ctl';
+            document.getElementById('sb-category-badge').innerText = decVal >= 32 && decVal <= 126 ? info.category : 'Control Code';
+            document.getElementById('sb-dec-val').innerText = decVal;
+            document.getElementById('sb-hex-val').innerText = '0x' + decVal.toString(16).toUpperCase().padStart(2, '0');
+            document.getElementById('sb-bin-val').innerText = state.switchboardBits.join('');
+        }
+
+        function loadPreset(presetText) {
+            setConversionMode('text-to-code');
+            document.getElementById('main-input').value = presetText;
+            handleInputChange();
+        }
+
+        function clearInputs() {
+            document.getElementById('main-input').value = '';
+            document.getElementById('main-output').value = '';
+            handleInputChange();
+        }
+
+        function copyToClipboard(elementId) {
+            const copyText = document.getElementById(elementId);
+            copyText.select();
+            document.execCommand("copy");
+            showToast("Copied to clipboard!");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function renderAsciiTable() {
+            const tbody = document.getElementById('ascii-table-body');
+            const searchQuery = document.getElementById('table-search').value.toLowerCase();
+            const catFilter = state.tableFilterCategory;
+
+            let html = '';
+
+            for (let dec = 32; dec <= 126; dec++) {
+                const char = String.fromCharCode(dec);
+                const info = getCharInfo(char);
+
+                if (catFilter === 'uppercase' && info.category !== 'Uppercase') continue;
+                if (catFilter === 'lowercase' && info.category !== 'Lowercase') continue;
+                if (catFilter === 'digits' && info.category !== 'Digit') continue;
+                if (catFilter === 'symbols' && info.category !== 'Symbol' && info.category !== 'Space') continue;
+
+                const matchString = `${char} ${info.dec} ${info.bin7} ${info.bin8} ${info.hex} ${info.category}`.toLowerCase();
+                if (searchQuery && !matchString.includes(searchQuery)) continue;
+
+                html += `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="p-3.5 font-bold text-cyan-300 text-sm">${info.char}</td>
+                        <td class="p-3.5 text-slate-200">${info.dec}</td>
+                        <td class="p-3.5 text-slate-400">${info.bin7}</td>
+                        <td class="p-3.5 text-slate-300 font-semibold">${info.bin8}</td>
+                        <td class="p-3.5 text-indigo-400">0x${info.hex}</td>
+                        <td class="p-3.5">
+                            <span class="text-[10px] px-2.5 py-0.5 rounded-full border ${info.categoryClass}">
+                                ${info.category}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-right">
+                            <button onclick="insertCharFromTable('${encodeURIComponent(char)}')" class="px-3 py-1 bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white rounded-lg text-[11px] font-sans font-medium transition">
+                                Insert
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            tbody.innerHTML = html || `<tr><td colspan="7" class="p-8 text-center text-slate-500 italic">No matching ASCII characters found</td></tr>`;
+        }
+
+        function filterTable(category) {
+            state.tableFilterCategory = category;
+            ['all', 'uppercase', 'lowercase', 'digits', 'symbols'].forEach(c => {
+                const btn = document.getElementById(`filter-${c}`);
+                if (c === category) {
+                    btn.className = "table-filter-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold";
+                } else {
+                    btn.className = "table-filter-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200";
+                }
+            });
+            renderAsciiTable();
+        }
+
+        function insertCharFromTable(encodedChar) {
+            const char = decodeURIComponent(encodedChar);
+            switchTab('converter');
+            setConversionMode('text-to-code');
+            document.getElementById('main-input').value += char;
+            handleInputChange();
+            showToast(`Inserted '${char === ' ' ? 'space' : char}' into converter`);
+        }
+
+        function generateQuizQuestion() {
+            state.quiz.answered = false;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const questionTypes = ['dec-to-char', 'char-to-bin', 'case-shift', 'word-decode', 'sentence-decode', 'hex-sentence-decode'];
+            const chosenType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+
+            let questionObj = {};
+
+            if (chosenType === 'dec-to-char') {
+                const dec = Math.floor(Math.random() * (122 - 48 + 1)) + 48;
+                const correctChar = String.fromCharCode(dec);
+
+                questionObj = {
+                    title: `Which character does Decimal ${dec} represent?`,
+                    type: "Decimal → Character",
+                    correctAnswer: correctChar === ' ' ? '(space)' : correctChar,
+                    options: shuffleArray([
+                        correctChar === ' ' ? '(space)' : correctChar,
+                        String.fromCharCode((dec + 5) % 126),
+                        String.fromCharCode((dec + 32) % 126),
+                        String.fromCharCode(Math.max(33, dec - 10))
+                    ]),
+                    explanation: `In standard ASCII, decimal ${dec} maps directly to character '${correctChar}'.`
+                };
+
+            } else if (chosenType === 'char-to-bin') {
+                const dec = Math.floor(Math.random() * (90 - 65 + 1)) + 65;
+                const char = String.fromCharCode(dec);
+                const info = getCharInfo(char);
+
+                questionObj = {
+                    title: `What is the 8-bit Binary code for uppercase '${char}'?`,
+                    type: "Character → Binary",
+                    correctAnswer: info.bin8,
+                    options: shuffleArray([
+                        info.bin8,
+                        getCharInfo(String.fromCharCode(dec + 32)).bin8,
+                        (dec + 1).toString(2).padStart(8, '0'),
+                        (dec - 1).toString(2).padStart(8, '0')
+                    ]),
+                    explanation: `'${char}' has decimal code ${dec}, which corresponds to binary ${info.bin8}.`
+                };
+
+            } else if (chosenType === 'case-shift') {
+                const upperDec = Math.floor(Math.random() * (90 - 65 + 1)) + 65;
+                const upperChar = String.fromCharCode(upperDec);
+                const lowerChar = String.fromCharCode(upperDec + 32);
+
+                questionObj = {
+                    title: `If uppercase '${upperChar}' is decimal ${upperDec}, what is lowercase '${lowerChar}'?`,
+                    type: "Case Shift Math",
+                    correctAnswer: (upperDec + 32).toString(),
+                    options: shuffleArray([
+                        (upperDec + 32).toString(),
+                        (upperDec + 16).toString(),
+                        (upperDec - 32).toString(),
+                        (upperDec + 26).toString()
+                    ]),
+                    explanation: `Adding 32 ($2^5$) flips Bit 5 and shifts from uppercase to lowercase (${upperDec} + 32 = ${upperDec + 32}).`
+                };
+
+            } else if (chosenType === 'word-decode') {
+                const words = ['DATA', 'BYTE', 'CODE', 'TECH', 'JAVA'];
+                const targetWord = words[Math.floor(Math.random() * words.length)];
+                const binarySeq = targetWord.split('').map(c => getCharInfo(c).bin8).join(' ');
+
+                questionObj = {
+                    title: `Decode this 8-bit word sequence: "${binarySeq}"`,
+                    type: "Binary Word Decoding",
+                    correctAnswer: targetWord,
+                    options: shuffleArray([
+                        targetWord,
+                        targetWord.split('').reverse().join(''),
+                        'BITS',
+                        'RUST'
+                    ]),
+                    explanation: `Decoding each 8-bit byte translates directly to: ${targetWord}.`
+                };
+
+            } else if (chosenType === 'sentence-decode') {
+                const sentenceList = [
+                    { text: "HI ALL", dec: "72 73 32 65 76 76", wrong: ["HA ALL", "HI BOY", "HO ALL"] },
+                    { text: "I CAN CODE", dec: "73 32 67 65 78 32 67 79 68 69", wrong: ["I CAN PLAY", "U CAN CODE", "I CAN WORK"] },
+                    { text: "GO NOW", dec: "71 79 32 78 79 87", wrong: ["GO OUT", "DO NOW", "NO NOW"] },
+                    { text: "WE CODE", dec: "87 69 32 67 79 68 69", wrong: ["WE WORK", "ME CODE", "WE SING"] },
+                    { text: "YES OK", dec: "89 69 83 32 79 75", wrong: ["YES NO", "YET OK", "NOT OK"] }
+                ];
+                const target = sentenceList[Math.floor(Math.random() * sentenceList.length)];
+                
+                questionObj = {
+                    title: `Translate this Decimal code sequence into a sentence: "${target.dec}"`,
+                    type: "Decimal Sentence Translation",
+                    correctAnswer: target.text,
+                    options: shuffleArray([target.text, ...target.wrong]),
+                    explanation: `Converting each decimal ASCII code back to characters gives "${target.text}". (Note: Decimal 32 represents the space character)`
+                };
+
+            } else if (chosenType === 'hex-sentence-decode') {
+                const hexList = [
+                    { text: "ASCII ROCK", hex: "41 53 43 49 49 20 52 4F 43 4B", wrong: ["ASCII ROLL", "ASCII COOL", "BASIC ROCK"] },
+                    { text: "HI DEV", hex: "48 49 20 44 45 56", wrong: ["HI PRO", "HE DEV", "HO DEV"] },
+                    { text: "BYTE ME", hex: "42 59 54 45 20 4D 45", wrong: ["BITE ME", "BYTE YOU", "BEAT ME"] },
+                    { text: "CYBER NET", hex: "43 59 42 45 52 20 4E 45 54", wrong: ["CYBER LAB", "CABLE NET", "CYBER WEB"] },
+                    { text: "FAST DATA", hex: "46 41 53 54 20 44 41 54 41", wrong: ["FAST BITS", "LAST DATA", "FAST BYTE"] }
+                ];
+                const target = hexList[Math.floor(Math.random() * hexList.length)];
+
+                questionObj = {
+                    title: `Translate this Hexadecimal sequence into a sentence: "${target.hex}"`,
+                    type: "Hex Sentence Translation",
+                    correctAnswer: target.text,
+                    options: shuffleArray([target.text, ...target.wrong]),
+                    explanation: `Converting each Hex byte in "${target.hex}" to ASCII yields "${target.text}". (Hex 20 represents space)`
+                };
+            }
+
+            state.quiz.currentQuestion = questionObj;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = state.quiz.currentQuestion;
+            document.getElementById('quiz-question-type').innerText = q.type;
+            document.getElementById('quiz-question-title').innerText = q.title;
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            let html = '';
+
+            q.options.forEach((opt) => {
+                html += `
+                    <button onclick="checkAnswer('${encodeURIComponent(opt)}')" class="quiz-opt-btn bg-slate-950 border border-slate-800 hover:border-indigo-500 p-4 rounded-xl text-slate-100 font-mono text-sm font-semibold text-center transition flex items-center justify-center gap-2">
+                        <span>${opt}</span>
+                    </button>
+                `;
+            });
+
+            optionsContainer.innerHTML = html;
+        }
+
+        function checkAnswer(encodedSelected) {
+            if (state.quiz.answered) return;
+            state.quiz.answered = true;
+
+            const selected = decodeURIComponent(encodedSelected);
+            const q = state.quiz.currentQuestion;
+            const isCorrect = selected === q.correctAnswer;
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackExp = document.getElementById('quiz-feedback-explanation');
+            const nextBtn = document.getElementById('quiz-next-btn');
+
+            state.quiz.total++;
+            if (isCorrect) {
+                state.quiz.score += 100 + (state.quiz.streak * 20);
+                state.quiz.streak++;
+                state.quiz.correctCount++;
+
+                feedbackEl.className = "rounded-xl p-4 border text-sm space-y-1 bg-emerald-500/10 border-emerald-500/30 text-emerald-400";
+                feedbackTitle.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i> Excellent! Correct Answer (+${100 + ((state.quiz.streak - 1) * 20)} pts)`;
+            } else {
+                state.quiz.streak = 0;
+                feedbackEl.className = "rounded-xl p-4 border text-sm space-y-1 bg-rose-500/10 border-rose-500/30 text-rose-400";
+                feedbackTitle.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5"></i> Incorrect! Correct Answer: "${q.correctAnswer}"`;
+            }
+
+            feedbackExp.innerText = q.explanation;
+            feedbackEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            updateQuizDashboard();
+            lucide.createIcons();
+        }
+
+        function updateQuizDashboard() {
+            document.getElementById('quiz-score').innerText = state.quiz.score;
+            document.getElementById('quiz-streak').innerHTML = `🔥 <span>${state.quiz.streak}</span>`;
+            const accuracy = state.quiz.total > 0 ? Math.round((state.quiz.correctCount / state.quiz.total) * 100) : 100;
+            document.getElementById('quiz-accuracy').innerText = `${accuracy}%`;
+        }
+
+        function shuffleArray(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+    </script>
+</body>
+</html>

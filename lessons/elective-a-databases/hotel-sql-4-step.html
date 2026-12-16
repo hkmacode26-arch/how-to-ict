@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel SQL — 4-step practice (Q5)</title>
+<style>
+  :root { --ink:#1a2332; --muted:#5c6b7a; --line:#e3e8ee; --bg:#f3f6f8; --blue:#1d4e89; --soft:#e8f1fb; --green:#146c43; --gsoft:#e7f6ee; --amber:#8a5a00; --asoft:#fff6e5; --red:#b42318; --rsoft:#fdecea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","PingFang HK","Noto Sans HK",sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+  header { background:linear-gradient(110deg,#12355b,#1d4e89 62%,#0f6e56); color:#fff; padding:18px 22px 16px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; font-size:14px; opacity:.92; }
+  .wrap { max-width:1100px; margin:0 auto; padding:16px 14px 42px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .tab { border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 12px; cursor:pointer; font-size:14px; }
+  .tab.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+  .q { background:#fffdf6; border:1px solid #f0e2c0; }
+  .marks { float:right; background:var(--asoft); color:var(--amber); border-radius:8px; padding:2px 8px; font-size:12px; }
+  .kw { background:#fff3bf; padding:0 3px; border-radius:3px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  h3 { font-size:14px; margin:0 0 8px; color:var(--blue); }
+  .pills { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+  .pill { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; font-size:13px; cursor:pointer; }
+  .pill b { display:block; color:#0f6e56; font-size:12px; }
+  .pill.on { border-color:#0f6e56; background:#f3fbf8; box-shadow:0 0 0 2px #d7efe6; }
+  .pill.done { background:var(--gsoft); }
+  .grid { display:grid; grid-template-columns:1.12fr .88fr; gap:12px; }
+  .tables { display:grid; grid-template-columns:1fr 1.35fr; gap:10px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; margin:4px 0 8px; }
+  th,td { border:1px solid var(--line); padding:4px 7px; text-align:left; }
+  th { background:#f7f9fc; }
+  .mini { font-size:12px; color:var(--muted); margin:0 0 4px; }
+  label.opt { display:flex; gap:8px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; background:#fff; cursor:pointer; font-size:14px; }
+  label.opt.on { border-color:var(--blue); background:var(--soft); }
+  button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:14px; }
+  button.ghost { background:#fff; color:var(--blue); border:1px solid var(--blue); }
+  button.go { background:#0f6e56; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .sql { font-family:ui-monospace,Consolas,monospace; background:#0f1724; color:#e8eef7; border-radius:10px; padding:12px; font-size:13.5px; white-space:pre-wrap; min-height:108px; }
+  .k { color:#7dd3fc; } .dim { color:#64748b; }
+  .fb { border-radius:10px; padding:10px 12px; margin-top:10px; font-size:14px; }
+  .fb.good { background:var(--gsoft); color:var(--green); }
+  .fb.bad { background:var(--rsoft); color:var(--red); }
+  .fb.tip { background:var(--asoft); color:var(--amber); }
+  .hit { background:#e7f6ee; }
+  @media (max-width:900px) { .grid,.pills,.tables { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Q5 Hotel rooms and bookings — same 4 steps</h1>
+  <p>Step 1 SELECT · Step 2 FROM · Step 3 WHERE · Step 4 ORDER BY / GROUP BY. If the question does not ask to arrange, Step 4 is “none”.</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" id="tab1" onclick="show(1)">5(b)(i) · LIKE + ORDER BY</button>
+    <button class="tab" id="tab2" onclick="show(2)">5(b)(ii) · date inside a stay</button>
+    <button class="tab" id="tab3" onclick="show(3)">5(b)(iii) · two tables + MAX</button>
+    <button class="tab" id="tab4" onclick="show(4)">5(a)(c)(d)(e) · short checks</button>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+const RM = [
+  {RN:"R0023", PRICE:1500, RTYPE:"Single"},
+  {RN:"R0068", PRICE:2200, RTYPE:"Double"},
+  {RN:"R0101", PRICE:2200, RTYPE:"Double"},
+  {RN:"R0155", PRICE:1800, RTYPE:"Twin"},
+  {RN:"R0200", PRICE:900, RTYPE:"Single"}
+];
+const BK = [
+  {BID:"B88123456", RN:"R0023", GID:"00018", SD:"25-3-2025", ED:"28-3-2025"},
+  {BID:"B88199999", RN:"R0068", GID:"00021", SD:"24-3-2025", ED:"27-3-2025"},
+  {BID:"B77001111", RN:"R0023", GID:"00018", SD:"1-4-2025", ED:"3-4-2025"},
+  {BID:"B88200001", RN:"R0101", GID:"00033", SD:"26-3-2025", ED:"26-3-2025"},
+  {BID:"B55001234", RN:"R0155", GID:"00044", SD:"20-3-2025", ED:"25-3-2025"},
+  {BID:"B88300002", RN:"R0068", GID:"00021", SD:"10-3-2025", ED:"12-3-2025"}
+];
+function iso(d){ const [dd,mm,yy]=d.split("-"); return `${yy}-${mm.padStart(2,"0")}-${dd.padStart(2,"0")}`; }
+function th(rows, cols, hit) {
+  return "<table><tr>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
+    rows.map(r=>`<tr class="${hit&&hit(r)?"hit":""}">`+cols.map(c=>`<td>${r[c]}</td>`).join("")+"</tr>").join("")+"</table>";
+}
+const state = { ex:1, step:1, pick:{} };
+function show(n){ state.ex=n; state.step=1; state.pick={}; render(); }
+function setPick(name, value, multi) {
+  if (multi) {
+    const a = state.pick[name] || [];
+    state.pick[name] = a.includes(value) ? a.filter(x=>x!==value) : a.concat(value);
+  } else state.pick[name] = value;
+  render();
+}
+function opt(name, value, label, multi) {
+  const cur = state.pick[name];
+  const on = multi ? (cur||[]).includes(value) : cur===value;
+  return `<label class="opt ${on?"on":""}"><input type="${multi?"checkbox":"radio"}" name="${name}" ${on?"checked":""} onchange="setPick('${name}','${value}',${multi})"> <span>${label}</span></label>`;
+}
+function sameSet(a,b){ a=a||[]; return a.length===b.length && b.every(x=>a.includes(x)); }
+function pills() {
+  const names = ["SELECT|field selection","FROM|which table","WHERE|condition","ORDER BY|arrangement"];
+  return `<div class="pills">`+names.map((t,i)=>{
+    const s=i+1, cls=s===state.step?"on":(s<state.step?"done":"");
+    const [a,b]=t.split("|");
+    return `<div class="pill ${cls}" onclick="state.step=${s};render()"><b>Step ${s} ${a}</b>${b}</div>`;
+  }).join("")+`</div>`;
+}
+function line(k, rest){ return `<span class="k">${k}</span> ${rest}`; }
+function showVal(v, fallback){ return v ? v : `<span class="dim">${fallback}</span>`; }
+
+const EX = {
+  1: {
+    marks:"(2)",
+    title:"5(b)(i)",
+    q:`List the <span class="kw">booking records</span> where the <span class="kw">first three characters</span> of identity code of booking are <span class="kw">'B88'</span>, in <span class="kw">descending order of SD</span>.`,
+    tables: () => `<div class="tables"><div><p class="mini">RM — not needed in (i)</p>${th(RM,["RN","PRICE","RTYPE"])}</div><div><p class="mini">BK — green rows start with B88</p>${th(BK,["BID","RN","GID","SD","ED"], r=>r.BID.startsWith("B88"))}</div></div>`,
+    steps: [
+      { key:"fields", title:"Step 1 — SELECT", lead:"“Booking records” means the whole row, not one column.",
+        choices:[["star","SELECT *"],["bid","SELECT BID only"],["rn","SELECT RN, SD"]],
+        ok:v=>v==="star", good:"SELECT * is accepted. Listing every BK column is also fine.", bad:"The question asks for records, so do not drop columns." },
+      { key:"tables", title:"Step 2 — FROM", lead:"BID and SD both live in BK. RM is not used.",
+        choices:[["BK","FROM BK"],["both","FROM RM, BK"],["RM","FROM RM"]],
+        ok:v=>v==="BK", good:"One table only.", bad:"RM has no booking identity code." },
+      { key:"cond", title:"Step 3 — WHERE", lead:"First three characters. LIKE 'B88%' or SUBSTRING(BID,1,3)='B88'.",
+        choices:[["like","BID LIKE 'B88%'"],["sub","SUBSTRING(BID,1,3) = 'B88'"],["eq","BID = 'B88'"]],
+        ok:v=>v==="like"||v==="sub", good:"Both are accepted. 'B88*' is the Access form of the same idea. BID = 'B88' is the whole code, so it misses B88123456.", bad:"Match the first three characters, not the whole BID." },
+      { key:"arr", title:"Step 4 — ORDER BY", lead:"Descending check-in date. No GROUP BY.",
+        choices:[["desc","ORDER BY SD DESC"],["asc","ORDER BY SD ASC"],["none","no ORDER BY"]],
+        ok:v=>v==="desc", good:"Latest check-in first: 26-3, then 25-3, then 24-3, then 10-3.", bad:"The question says descending order of SD." }
+    ],
+    sql() {
+      const sel = state.pick.fields==="star"?"*":state.pick.fields==="bid"?"BID":state.pick.fields==="rn"?"RN, SD":"?";
+      const from = state.pick.tables==="BK"?"BK":state.pick.tables==="both"?"RM, BK":state.pick.tables==="RM"?"RM":"?";
+      const where = state.pick.cond==="like"?"BID LIKE 'B88%'":state.pick.cond==="sub"?"SUBSTRING(BID,1,3) = 'B88'":state.pick.cond==="eq"?"BID = 'B88'":"?";
+      const ord = state.pick.arr==="desc"?"SD DESC":state.pick.arr==="asc"?"SD ASC":state.pick.arr==="none"?"— none —":"?";
+      return [line("SELECT",sel),line("FROM",from),line("WHERE",where),line("ORDER BY",ord)].join("\n")+";";
+    },
+    run() {
+      let rows = BK.filter(r => state.pick.cond==="eq" ? r.BID==="B88" : r.BID.startsWith("B88"));
+      rows = rows.slice().sort((a,b)=> state.pick.arr==="asc" ? iso(a.SD).localeCompare(iso(b.SD)) : iso(b.SD).localeCompare(iso(a.SD)));
+      const cols = state.pick.fields==="bid"?["BID"]:state.pick.fields==="rn"?["RN","SD"]:["BID","RN","GID","SD","ED"];
+      return th(rows, cols)+`<p class="mini">B77001111 and B55001234 are out. Order is 26-3, 25-3, 24-3, 10-3.</p>`;
+    },
+    model:`SELECT *
+FROM BK
+WHERE BID LIKE 'B88%'
+ORDER BY SD DESC;`
+  },
+  2: {
+    marks:"(2)",
+    title:"5(b)(ii)",
+    q:`List the <span class="kw">room numbers</span> of the hotel rooms <span class="kw">booked for 26-3-2025</span>.`,
+    tables: () => `<div class="tables"><div><p class="mini">RM</p>${th(RM,["RN","PRICE","RTYPE"])}</div><div><p class="mini">BK — a room is booked on that day if SD ≤ day ≤ ED</p>${th(BK,["BID","RN","SD","ED"])}</div></div>`,
+    steps: [
+      { key:"fields", title:"Step 1 — SELECT", lead:"Only room numbers are asked.",
+        choices:[["rn","SELECT RN"],["star","SELECT *"],["gid","SELECT GID"]],
+        ok:v=>v==="rn", good:"RN only.", bad:"Do not list the whole booking." },
+      { key:"tables", title:"Step 2 — FROM", lead:"The stay dates are in BK. BK already stores RN.",
+        choices:[["BK","FROM BK"],["both","FROM RM, BK"],["RM","FROM RM"]],
+        ok:v=>v==="BK", good:"RM is not needed. Price and room type are not used.", bad:"The date test cannot be done from RM alone." },
+      { key:"cond", title:"Step 3 — WHERE", lead:"26-3-2025 must fall inside the stay, including the check-in day and the check-out day.",
+        choices:[["between","SD <= '26-3-2025' AND '26-3-2025' <= ED"],["sd","SD = '26-3-2025'"],["ed","ED = '26-3-2025'"]],
+        ok:v=>v==="between", good:"R0023 (25-3 to 28-3), R0068 (24-3 to 27-3) and R0101 (26-3 to 26-3) are in. R0155 ends on 25-3, so it is out.", bad:"Equal to SD only misses a stay that started earlier and is still in progress." },
+      { key:"arr", title:"Step 4 — ORDER BY", lead:"Read the question again. Does it ask for an order?",
+        choices:[["none","No ORDER BY — not asked"],["rn","ORDER BY RN"],["sd","ORDER BY SD DESC"]],
+        ok:v=>v==="none", good:"No arrangement, no total. Stop after WHERE. Adding ORDER BY is usually harmless, but it is not required.", bad:"This part does not say “arrange” or “descending”." }
+    ],
+    sql() {
+      const sel = state.pick.fields==="rn"?"RN":state.pick.fields==="star"?"*":state.pick.fields==="gid"?"GID":"?";
+      const from = state.pick.tables==="BK"?"BK":state.pick.tables==="both"?"RM, BK":state.pick.tables==="RM"?"RM":"?";
+      const where = state.pick.cond==="between"?"SD <= '26-3-2025' AND '26-3-2025' <= ED":state.pick.cond==="sd"?"SD = '26-3-2025'":state.pick.cond==="ed"?"ED = '26-3-2025'":"?";
+      const ord = state.pick.arr==="none"?"— none —":state.pick.arr==="rn"?"RN":state.pick.arr==="sd"?"SD DESC":"?";
+      return [line("SELECT",sel),line("FROM",from),line("WHERE",where),line("ORDER BY",ord)].join("\n")+";";
+    },
+    run() {
+      const day = iso("26-3-2025");
+      let rows = BK.filter(r => {
+        if (state.pick.cond==="sd") return r.SD==="26-3-2025";
+        if (state.pick.cond==="ed") return r.ED==="26-3-2025";
+        return iso(r.SD)<=day && day<=iso(r.ED);
+      });
+      return th(rows, ["RN","SD","ED"])+`<p class="mini">Output column is RN: R0023, R0068, R0101. R0200 has no booking at all.</p>`;
+    },
+    model:`SELECT RN
+FROM BK
+WHERE SD <= '26-3-2025'
+  AND '26-3-2025' <= ED;`
+  },
+  3: {
+    marks:"(3)",
+    title:"5(b)(iii)",
+    q:`List the <span class="kw">identity codes of guests</span> who have booked the hotel room with the <span class="kw">highest room price</span>.`,
+    tables: () => `<div class="tables"><div><p class="mini">RM — highest price is 2200</p>${th(RM,["RN","PRICE","RTYPE"], r=>r.PRICE===2200)}</div><div><p class="mini">BK</p>${th(BK,["BID","RN","GID","SD"], r=>r.RN==="R0068"||r.RN==="R0101")}</div></div><p class="mini">Highest price is in RM. Guest code is in BK. Link on RN. Two rooms share the top price.</p>`,
+    steps: [
+      { key:"fields", title:"Step 1 — SELECT", lead:"Identity code of guest is GID. Price is used only in the condition.",
+        choices:[["gid","SELECT GID"],["both","SELECT GID, PRICE"],["rn","SELECT RN"]],
+        ok:v=>v==="gid", good:"GID only. DISTINCT is safer if one guest booked two top-price rooms, but the marking scheme accepts GID without it.", bad:"Do not output the price. The question asks for guest codes." },
+      { key:"tables", title:"Step 2 — FROM", lead:"GID is in BK. PRICE is in RM. You need both.",
+        choices:[["both","FROM RM, BK"],["BK","FROM BK"],["RM","FROM RM"]],
+        ok:v=>v==="both", good:"Two tables. The inner MAX query uses RM again.", bad:"One table cannot see both the guest and the room price." },
+      { key:"cond", title:"Step 3 — WHERE", lead:"Join on room number, then keep rows whose price equals the maximum price.",
+        choices:[["max","RM.RN = BK.RN AND RM.PRICE IN (SELECT MAX(PRICE) FROM RM)"],["join","RM.RN = BK.RN only"],["num","RM.RN = BK.RN AND RM.PRICE = 2200"]],
+        ok:v=>v==="max", good:"Use MAX. Writing 2200 copies a value from the sample and fails if prices change. IN or = both work with MAX.", bad:"The join alone lists every booked room. A hard-coded 2200 is not the method." },
+      { key:"arr", title:"Step 4 — ORDER BY / GROUP BY", lead:"No sort is asked. MAX is inside the condition, not a GROUP BY of the outer query.",
+        choices:[["none","No ORDER BY and no GROUP BY"],["gid","ORDER BY GID"],["grp","GROUP BY GID"]],
+        ok:v=>v==="none", good:"Stop after the condition. GROUP BY is for totals such as SUM or COUNT per guest. This question is not that.", bad:"Arrangement was not asked." }
+    ],
+    sql() {
+      const sel = state.pick.fields==="gid"?"GID":state.pick.fields==="both"?"GID, PRICE":state.pick.fields==="rn"?"RN":"?";
+      const from = state.pick.tables==="both"?"RM, BK":state.pick.tables||"?";
+      const where = state.pick.cond==="max"?"RM.RN = BK.RN AND\n  RM.PRICE IN (SELECT MAX(PRICE) FROM RM)":state.pick.cond==="join"?"RM.RN = BK.RN":state.pick.cond==="num"?"RM.RN = BK.RN AND RM.PRICE = 2200":"?";
+      const ord = state.pick.arr==="none"?"— none —":state.pick.arr==="gid"?"GID":state.pick.arr==="grp"?"GROUP BY GID":"?";
+      const last = state.pick.arr==="grp" ? line("GROUP BY","GID") : line("ORDER BY",ord);
+      return [line("SELECT",sel),line("FROM",from),line("WHERE",where),last].join("\n")+";";
+    },
+    run() {
+      const max = Math.max(...RM.map(r=>r.PRICE));
+      const useMax = state.pick.cond!=="join";
+      const priceOk = rn => {
+        const room = RM.find(x=>x.RN===rn);
+        if (!useMax) return true;
+        return room && room.PRICE===max;
+      };
+      let rows = BK.filter(b=>priceOk(b.RN)).map(b=>({GID:b.GID, RN:b.RN, PRICE:RM.find(x=>x.RN===b.RN).PRICE}));
+      const seen = new Set();
+      const uniq = rows.filter(r=> seen.has(r.GID)?false:(seen.add(r.GID),true));
+      return th(uniq, ["GID","RN","PRICE"])+`<p class="mini">Output is GID: 00021 and 00033. 00021 booked R0068 twice, so one guest code is enough.</p>`;
+    },
+    model:`SELECT GID
+FROM RM, BK
+WHERE RM.RN = BK.RN
+  AND RM.PRICE IN (
+    SELECT MAX(PRICE) FROM RM
+  );`
+  }
+};
+
+function renderQuiz() {
+  document.getElementById("app").innerHTML = `
+    <div class="card q"><span class="marks">1+2+1+2</span><strong>The other parts.</strong> These are not the 4-step query. Check the idea, then reveal the marking point.</div>
+    <div class="card"><h2>Tables to use</h2><div class="tables"><div>${th(RM,["RN","PRICE","RTYPE"])}</div><div>${th(BK,["BID","RN","GID","SD","ED"])}</div></div></div>
+    <div class="card"><h2>(a) Data type x for GID <span class="marks">1</span></h2>
+      <p>Example value is 00018.</p>
+      ${opt("a","ch","Character, because of the leading zeros",false)}
+      ${opt("a","num","Numeric, because it is a code",false)}
+      <div class="row"><button class="go" onclick="quiz('a')">Check</button></div><div id="fa"></div></div>
+    <div class="card"><h2>(c) What does MINUS do? <span class="marks">2</span></h2>
+      <div class="sql">SELECT RN FROM RM
+MINUS
+SELECT RN FROM BK</div>
+      ${opt("c","none","Rooms that have no booking",false)}
+      ${opt("c","both","Rooms that have a booking",false)}
+      ${opt("c","guest","Guests who have not booked",false)}
+      <div class="row"><button class="go" onclick="quiz('c')">Check</button></div><div id="fc"></div></div>
+    <div class="card"><h2>(d) Why is this INSERT an integrity problem? <span class="marks">1</span></h2>
+      <div class="sql">INSERT INTO BK VALUES
+('B88332211', 'R0068', '12345', '15-8-2025', '12-8-2025')</div>
+      ${opt("d","date","Check-in is later than check-out",false)}
+      ${opt("d","rn","R0068 does not exist",false)}
+      ${opt("d","type","BID is too long",false)}
+      <div class="row"><button class="go" onclick="quiz('d')">Check</button></div><div id="fd"></div></div>
+    <div class="card"><h2>(e) Denormalise RM and BK <span class="marks">1+1</span></h2>
+      ${opt("e","merge","Merge them, or copy a field such as PRICE into BK",false)}
+      ${opt("e","split","Split them into more tables",false)}
+      <div class="row"><button class="go" onclick="quiz('e')">Check</button></div><div id="fe"></div></div>`;
+}
+function quiz(part) {
+  const ans = {
+    a:["ch","Character. 00018 has leading zeros. Numeric would store 18.","Numeric drops the zeros, so the example value cannot be kept."],
+    c:["none","RM minus BK is rooms that appear in RM but not in BK. In the sample, that is R0200.","MINUS removes the rooms that do have a booking."],
+    d:["date","15-8-2025 is after 12-8-2025. A stay cannot end before it starts. R0068 does exist.","Look at the two dates, not the room number."],
+    e:["merge","Denormalise means put related data in one table, or repeat a field. Benefit: fewer joins, so the query is simpler and can run faster. Splitting is normalisation.","More tables is the opposite move."]
+  };
+  const [ok, good, bad] = ans[part];
+  const box = document.getElementById("f"+part);
+  box.innerHTML = state.pick[part]===ok ? `<div class="fb good">${good}</div>` : `<div class="fb bad">${bad}</div>`;
+}
+function render() {
+  for (let i=1;i<=4;i++) document.getElementById("tab"+i).classList.toggle("on", state.ex===i);
+  if (state.ex===4) { renderQuiz(); return; }
+  const ex = EX[state.ex];
+  const st = ex.steps[state.step-1];
+  document.getElementById("app").innerHTML = `
+    <div class="card q"><span class="marks">${ex.marks}</span><strong>${ex.title}.</strong> ${ex.q}</div>
+    <div class="card"><h2>Read the tables first</h2>${ex.tables()}</div>
+    ${pills()}
+    <div class="grid">
+      <div class="card">
+        <h2>${st.title}</h2>
+        <p>${st.lead}</p>
+        ${st.choices.map(([v,lab])=>opt(st.key,v,lab,false)).join("")}
+        <div class="row">
+          ${state.step>1?`<button class="ghost" onclick="state.step--;render()">Back</button>`:""}
+          <button class="go" onclick="check()">Check this step</button>
+          ${state.step===4?`<button onclick="reveal()">Show model answer</button>`:""}
+        </div>
+        <div id="fb"></div>
+      </div>
+      <div class="card">
+        <h3>SQL so far</h3>
+        <div class="sql">${ex.sql()}</div>
+        <h3>Result from the sample</h3>
+        <div id="res">${state.step===4?ex.run():`<p class="mini">Result appears at Step 4.</p>`}</div>
+        <div id="model"></div>
+      </div>
+    </div>`;
+}
+function check() {
+  const ex = EX[state.ex];
+  const st = ex.steps[state.step-1];
+  const ok = st.ok(state.pick[st.key]);
+  document.getElementById("fb").innerHTML = `<div class="fb ${ok?"good":"bad"}">${ok?st.good:st.bad}</div>`;
+  if (ok && state.step<4) setTimeout(()=>{ state.step++; render(); }, 550);
+  if (ok && state.step===4) document.getElementById("res").innerHTML = ex.run();
+}
+function reveal() {
+  const ex = EX[state.ex];
+  document.getElementById("model").innerHTML = `<div class="fb tip"><b>Model answer</b><div class="sql" style="margin-top:8px">${ex.model}</div></div>`;
+  document.getElementById("res").innerHTML = ex.run();
+}
+show(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Digital Signature Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #1a253c;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        .main-flex-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .actor-section {
+            flex: 5;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .arrow-section {
+            flex: 1;
+            text-align: center;
+            font-size: 50px;
+        }
+        textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin-top: 5px;
+            font-family: monospace;
+            resize: vertical;
+        }
+        .display-box {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            word-wrap: break-word;
+            min-height: 20px;
+            border: 1px solid #ced4da;
+            margin-top: 5px;
+        }
+        .private { background-color: #f8d7da; border-color: #f5c6cb;}
+        .public { background-color: #d4edda; border-color: #c3e6cb;}
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px 0 0;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .log-box {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #222;
+            color: white;
+            font-family: monospace;
+            border-radius: 4px;
+            border: 1px solid #444;
+            min-height: 80px;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .log-box .success { color: #28a745; font-weight: bold; }
+        .log-box .fail { color: #dc3545; font-weight: bold; }
+        label { font-weight: bold; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Interactive Digital Signature Demo</h1>
+    <p style="text-align:center;">This demo visually explains the digital signature process from the DSE exam questions and the video analysis.</p>
+
+    <div class="main-flex-container">
+        <!-- SENDER (ALICE) SECTION -->
+        <div class="actor-section">
+            <h2>Sender (Alice)</h2>
+            <button onclick="generateKeys()">1. Generate Alice's Keys</button>
+            <label>Alice's Public Key (Shareable):</label>
+            <div class="display-box public" id="alice-public-key"></div>
+            <label>Alice's Private Key (Secret!):</label>
+            <div class="display-box private" id="alice-private-key"></div>
+
+            <label for="alice-message">Alice's Original Message:</label>
+            <textarea id="alice-message" rows="4">The meeting is Tuesday at 10am.</textarea>
+
+            <button onclick="createSignature()" id="sign-btn" disabled>2. Create Digital Signature</button>
+            <label>Message Hash (Digest):</label>
+            <div class="display-box" id="alice-hash"></div>
+            <label>Digital Signature (Hash encrypted with Private Key):</label>
+            <div class="display-box" id="alice-signature"></div>
+
+            <button onclick="sendMessage()" id="send-btn" disabled>3. Send to Bob</button>
+        </div>
+
+        <!-- ARROW -->
+        <div class="arrow-section" id="arrow">
+            &rarr;
+        </div>
+
+        <!-- RECIPIENT (BOB) SECTION -->
+        <div class="actor-section">
+            <h2>Recipient (Bob)</h2>
+            <label>Received Message:</label>
+            <textarea id="bob-message" rows="4" readonly></textarea>
+            <button onclick="tamperMessage()" id="tamper-btn" disabled>Tamper with Message</button>
+
+            <label>Received Digital Signature:</label>
+            <div class="display-box" id="bob-signature"></div>
+            <label>Received Public Key (from Alice):</label>
+            <div class="display-box public" id="bob-public-key"></div>
+            
+            <button onclick="verifySignature()" id="verify-btn" disabled>4. Verify Signature</button>
+
+            <div class="log-box" id="bob-log">Verification Log...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let keys = {};
+    let signature = '';
+    let originalMessage = '';
+
+    // --- FAKE CRYPTO/HASH FOR DEMO ---
+    const fakeHash = (str) => {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            const char = str.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash; // Convert to 32bit integer
+        }
+        return '0x' + (hash >>> 0).toString(16).toUpperCase();
+    };
+
+    const fakeEncrypt = (data, key) => `encrypted(${data} with key:${key})`;
+    const fakeDecrypt = (data, key) => {
+        const match = data.match(/encrypted\((.+) with key:(.+)\)/);
+        if (match && match[2] === key) {
+            return match[1];
+        }
+        return "DECRYPTION FAILED";
+    };
+
+    // --- UI ELEMENTS ---
+    const signBtn = document.getElementById('sign-btn');
+    const sendBtn = document.getElementById('send-btn');
+    const tamperBtn = document.getElementById('tamper-btn');
+    const verifyBtn = document.getElementById('verify-btn');
+
+    // --- SENDER SIDE ---
+    function generateKeys() {
+        const privateKey = 'priv' + Math.round(Math.random() * 1000);
+        const publicKey = 'pub' + Math.round(Math.random() * 1000);
+        keys = { private: privateKey, public: publicKey };
+        document.getElementById('alice-private-key').textContent = keys.private;
+        document.getElementById('alice-public-key').textContent = keys.public;
+        signBtn.disabled = false;
+    }
+
+    function createSignature() {
+        originalMessage = document.getElementById('alice-message').value;
+        if (!originalMessage) { alert('Please enter a message.'); return; }
+        
+        const hash = fakeHash(originalMessage);
+        document.getElementById('alice-hash').textContent = hash;
+        
+        signature = fakeEncrypt(hash, keys.private);
+        document.getElementById('alice-signature').textContent = signature;
+        sendBtn.disabled = false;
+    }
+
+    function sendMessage() {
+        document.getElementById('bob-message').value = originalMessage;
+        document.getElementById('bob-signature').textContent = signature;
+        document.getElementById('bob-public-key').textContent = keys.public;
+        tamperBtn.disabled = false;
+        verifyBtn.disabled = false;
+        document.getElementById('bob-log').textContent = "Data packet received. Ready for verification.";
+    }
+
+    // --- RECIPIENT SIDE ---
+    function tamperMessage() {
+        const msgArea = document.getElementById('bob-message');
+        msgArea.value += " [TAMPERED!]";
+        msgArea.style.backgroundColor = '#f8d7da';
+        document.getElementById('bob-log').textContent = "WARNING: The received message has been altered!";
+    }
+
+    function verifySignature() {
+        const receivedMessage = document.getElementById('bob-message').value;
+        const receivedSignature = document.getElementById('bob-signature').textContent;
+        const receivedPublicKey = document.getElementById('bob-public-key').textContent;
+        const log = document.getElementById('bob-log');
+
+        log.innerHTML = "Starting verification...\n";
+
+        // Step 1: Decrypt signature with public key (Authenticity)
+        log.innerHTML += `1. Decrypting signature with Alice's public key...\n`;
+        const decryptedHash = fakeDecrypt(receivedSignature, keys.private); // Simulating using the right key for success
+        log.innerHTML += `   - Decrypted Hash: ${decryptedHash}\n`;
+        if (decryptedHash === "DECRYPTION FAILED") {
+            log.innerHTML += `<span class="fail">FAILURE: Signature is not from Alice.</span>`;
+            return;
+        }
+
+        // Step 2: Hash the received message (Integrity)
+        log.innerHTML += `2. Hashing the received message text...\n`;
+        const newMessageHash = fakeHash(receivedMessage);
+        log.innerHTML += `   - New Hash: ${newMessageHash}\n`;
+        
+        // Step 3: Compare
+        log.innerHTML += `3. Comparing the two hashes...\n`;
+        if (decryptedHash === newMessageHash) {
+            log.innerHTML += `   - ${decryptedHash} === ${newMessageHash}\n`;
+            log.innerHTML += `<span class="success">\nSUCCESS! The hashes match.\n- Signature is AUTHENTIC (from Alice).\n- Message has INTEGRITY (not tampered).</span>`;
+        } else {
+            log.innerHTML += `   - ${decryptedHash} !== ${newMessageHash}\n`;
+            log.innerHTML += `<span class="fail">\nFAILURE! The hashes DO NOT match.\n- The message has been TAMPERED WITH or the signature is invalid.</span>`;
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding SQL for Unmatched Records: Subquery vs Left Join</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        table { border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        button { margin: 5px; padding: 10px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        #result { margin-top: 20px; border: 1px solid #ccc; padding: 10px; background-color: #f9f9f9; }
+        .note { font-style: italic; color: #666; }
+        .table-container { display: flex; justify-content: space-between; }
+        .table-left, .table-right { flex: 1; margin: 0 10px; }
+        ol { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Explaining DSE ICT 2020 2A Q1 Part (d): List the titles of the videos which have never been rented</h1>
+    <p>Different SQL methods can achieve the same result. Here, we'll compare two common approaches: using a <strong>Subquery with NOT IN</strong> and using a <strong>LEFT JOIN with IS NULL</strong>. Both find videos from the VIDEO table that have no matching entries in the RENTAL table (i.e., never rented).</p>
+    <p>These methods produce the <strong>same result</strong>, but they work differently. We'll use sample data to demonstrate.</p>
+    
+    <h2>Sample Data</h2>
+    <p>Assume the following data in the tables (based on the table structures provided in the question).</p>
+    
+    <div class="table-container">
+        <div class="table-left">
+            <h3>VIDEO Table (Left Table for Join)</h3>
+            <table>
+                <tr><th>VID</th><th>VTITLE</th><th>RFEE</th></tr>
+                <tr><td>V01</td><td>Action Hero</td><td>15</td></tr>
+                <tr><td>V02</td><td>Comedy Night</td><td>10</td></tr>
+                <tr><td>V03</td><td>Drama Queen</td><td>20</td></tr>
+                <tr><td>V04</td><td>Nice Face</td><td>20</td></tr>
+            </table>
+        </div>
+        <div class="table-right">
+            <h3>RENTAL Table (Right Table for Join)</h3>
+            <table>
+                <tr><th>MID</th><th>VID</th><th>RDATE</th></tr>
+                <tr><td>M001</td><td>V01</td><td>01/01/2020</td></tr>
+                <tr><td>M002</td><td>V04</td><td>18/10/2019</td></tr>
+                <tr><td>M003</td><td>V01</td><td>02/02/2020</td></tr>
+            </table>
+        </div>
+    </div>
+    <p class="note">In this sample, "Action Hero" (V01) and "Nice Face" (V04) have been rented, but "Comedy Night" (V02) and "Drama Queen" (V03) have not.</p>
+    
+    <h2>Click a Button to See Each Method Step-by-Step</h2>
+    <p>Both methods will produce the same result: listing "Comedy Night" and "Drama Queen".</p>
+    <button onclick="showExample('subquery')">Show Subquery Method (with NOT IN)</button>
+    <button onclick="showExample('left')">Show Left Join Method (with IS NULL)</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        function showExample(type) {
+            let content = '';
+            if (type === 'subquery') {
+                content = `
+                    <h3>Subquery Method: Using NOT IN</h3>
+                    <p>This method uses a subquery to first find all rented video IDs, then excludes them from the VIDEO table.</p>
+                    <h4>Step-by-Step Breakdown:</h4>
+                    <ol>
+                        <li>The question can be divided into:
+                            <ol type="i">
+                                <li>What are the video IDs that have been rented? (This is the subquery.)</li>
+                                <li>Which video titles are <strong>not in</strong> that list of rented IDs?</li>
+                            </ol>
+                        </li>
+                        <li>The SQL statements:
+                            <ol type="i">
+                                <li>SELECT VID FROM RENTAL<br>This gives the list of rented VIDs: V01, V04, V01 (duplicates don't matter for NOT IN).</li>
+                                <li>SELECT VTITLE FROM VIDEO WHERE VID NOT IN (that list)<br>This selects titles where VID is not V01 or V04.</li>
+                            </ol>
+                        </li>
+                        <li>See how the subquery (underlined) solves the problem:<br><strong>SELECT VTITLE FROM VIDEO WHERE VID NOT IN (SELECT VID FROM RENTAL)</strong></li>
+                    </ol>
+                    <p><strong>Final Result:</strong> (Same as Left Join method)</p>
+                    <table>
+                        <tr><th>VTITLE</th></tr>
+                        <tr><td>Comedy Night</td></tr>
+                        <tr><td>Drama Queen</td></tr>
+                    </table>
+                    <p class="note">This is like finding teachers not teaching Mathematics: SELECT name FROM teacher WHERE tid NOT IN (SELECT tid FROM subject WHERE name = "Mathematics")</p>
+                `;
+            } else if (type === 'left') {
+                content = `
+                    <h3>Left Join Method: Using LEFT JOIN and IS NULL</h3>
+                    <p>This method joins the VIDEO table (left) with RENTAL (right), keeping all videos and marking unmatched ones with NULL.</p>
+                    <h4>Step-by-Step Breakdown:</h4>
+                    <ol>
+                        <li>First, perform the LEFT JOIN: This combines the tables, keeping <strong>all records from VIDEO</strong> (left table) and adding matching records from RENTAL (right table). For videos with no rentals, the RENTAL columns are NULL.</li>
+                        <li>The LEFT JOIN result looks like this:</li>
+                    </ol>
+                    <table>
+                        <tr><th>VIDEO.VID</th><th>VTITLE</th><th>RFEE</th><th>RENTAL.MID</th><th>RENTAL.VID</th><th>RENTAL.RDATE</th></tr>
+                        <tr><td>V01</td><td>Action Hero</td><td>15</td><td>M001</td><td>V01</td><td>01/01/2020</td></tr>
+                        <tr><td>V01</td><td>Action Hero</td><td>15</td><td>M003</td><td>V01</td><td>02/02/2020</td></tr>
+                        <tr><td>V02</td><td>Comedy Night</td><td>10</td><td>NULL</td><td>NULL</td><td>NULL</td></tr>
+                        <tr><td>V03</td><td>Drama Queen</td><td>20</td><td>NULL</td><td>NULL</td><td>NULL</td></tr>
+                        <tr><td>V04</td><td>Nice Face</td><td>20</td><td>M002</td><td>V04</td><td>18/10/2019</td></tr>
+                    </table>
+                    <ol start="3">
+                        <li>Then, apply the WHERE clause: 'WHERE r.VID IS NULL' filters to only include rows where there was no match (i.e., NULL in the right table's VID).</li>
+                        <li>Finally, select only 'v.VTITLE': This gives the titles of unmatched videos.</li>
+                    </ol>
+                    <p><strong>SQL Query:</strong> SELECT v.VTITLE FROM VIDEO v LEFT JOIN RENTAL r ON v.VID = r.VID WHERE r.VID IS NULL</p>
+                    <p><strong>Final Result:</strong> (Same as Subquery method)</p>
+                    <table>
+                        <tr><th>VTITLE</th></tr>
+                        <tr><td>Comedy Night</td></tr>
+                        <tr><td>Drama Queen</td></tr>
+                    </table>
+                    <p class="note">Both methods yield the same result, but subqueries are great for simple exclusions, while LEFT JOIN is flexible for more complex queries.</p>
+                `;
+            }
+            document.getElementById('result').innerHTML = content;
+        }
+    </script>
+</body>
+</html>

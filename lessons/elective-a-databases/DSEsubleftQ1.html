@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE ICT 2020 2A Q1(d) – Videos Never Rented</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f8fafc; }
+        .exam { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { color: #1e40af; text-align: center; }
+        .tables { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin: 30px 0; }
+        table { border-collapse: collapse; min-width: 300px; }
+        th, td { border: 1px solid #94a3b8; padding: 10px; text-align: left; }
+        th { background: #e0e7ff; font-weight: bold; }
+        .btn { padding: 12px 24px; margin: 8px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; }
+        .btn:hover { background: #2563eb; }
+        #output { margin-top: 30px; padding: 25px; background: #f1f5f9; border-radius: 12px; border: 2px solid #e2e8f0; }
+        .sql { background: #1e293b; color: #c8d6e5; padding: 15px; border-radius: 8px; font-family: 18px 'Courier New'; margin: 15px 0; }
+        .result-table th { background: #fef3c7; }
+        .highlight { background: #fecaca; font-weight: bold; }
+        .note { background: #dbeafe; padding: 15px; border-radius: 8px; margin: 20px 0; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="exam">
+    <h1>DSE ICT 2020 Paper 2A – Question 1(d)</h1>
+    <h2 style="text-align:center; color:#dc2626;">List the titles of the videos which have never been rented.</h2>
+
+    <h3>Table Data (from the exam)</h3>
+    <div class="tables">
+        <div>
+            <h3>VIDEO</h3>
+            <table>
+                <tr><th>VID</th><th>VTITLE</th><th>RFEE</th></tr>
+                <tr><td>V01</td><td>Action King</td><td>15</td></tr>
+                <tr><td>V02</td><td>Comedy Night</td><td>10</td></tr>
+                <tr class="highlight"><td>V03</td><td>Drama Queen</td><td>20</td></tr>
+                <tr><td>V08</td><td>Nice Face</td><td>20</td></tr>
+            </table>
+        </div>
+        <div>
+            <h3>RENTAL (only some rows)</h3>
+            <table>
+                <tr><th>MID</th><th>VID</th><th>RDATE</th></tr>
+                <tr><td>M001</td><td>V01</td><td>01/01/2020</td></tr>
+                <tr><td>M002</td><td>V08</td><td>18/10/2019</td></tr>
+                <tr><td>M003</td><td>V01</td><td>02/02/2020</td></tr>
+                <!-- V02 and V03 never appear → never rented -->
+            </table>
+        </div>
+    </div>
+
+    <h3>Click to See the Two Correct Answers</h3>
+    <p style="text-align:center;">
+        <button class="btn" onclick="showLeftJoin()">Method 1: LEFT JOIN + IS NULL</button>
+        <button class="btn" onclick="showSubquery()">Method 2: SUBQUERY + NOT IN</button>
+        <button class="btn" onclick="showBoth()">Show Both Side-by-Side</button>
+    </p>
+
+    <div id="output"></div>
+</div>
+
+<script>
+function showLeftJoin() {
+    document.getElementById('output').innerHTML = `
+        <h2>Method 1: LEFT JOIN + IS NULL (Most Popular in DSE)</h2>
+        <div class="sql">
+            SELECT v.VTITLE<br>
+            FROM VIDEO v<br>
+            LEFT JOIN RENTAL r ON v.VID = r.VID<br>
+            WHERE r.VID IS NULL;
+        </div>
+        <h3>Result (Exactly what examiner wants):</h3>
+        <table class="result-table">
+            <tr><th>VTITLE</th></tr>
+            <tr><td>Comedy Night</td></tr>
+            <tr><td>Drama Queen</td></tr>
+        </table>
+        <div class="note">
+            Keep ALL videos → if no rental → r.VID becomes NULL → filter with <code>IS NULL</code><br>
+            This is the safest and clearest method — DSE loves it!
+        </div>
+    `;
+}
+
+function showSubquery() {
+    document.getElementById('output').innerHTML = `
+        <h2>Method 2: SUBQUERY + NOT IN (Shorter & Elegant)</h2>
+        <div class="sql">
+            SELECT VTITLE<br>
+            FROM VIDEO<br>
+            WHERE VID NOT IN (SELECT VID FROM RENTAL);
+        </div>
+        <h3>Result (100% Same as Method 1):</h3>
+        <table class="result-table">
+            <tr><th>VTITLE</th></tr>
+            <tr><td>Comedy Night</td></tr>
+            <tr><td>Drama Queen</td></tr>
+        </table>
+        <div class="note">
+            First get list of rented VIDs → then exclude them with <code>NOT IN</code><br>
+            Both methods give <strong>exactly the same answer</strong> — examiners accept either!
+        </div>
+    `;
+}
+
+function showBoth() {
+    document.getElementById('output').innerHTML = `
+        <h2>Both Methods Give IDENTICAL Results!</h2>
+        <table style="width:100%; margin:20px 0;">
+            <tr>
+                <td style="width:50%; padding:20px; border-right:3px solid #ddd;">
+                    <h3>Method 1: LEFT JOIN</h3>
+                    <div class="sql" style="font-size:16px;">
+                        SELECT v.VTITLE FROM VIDEO v<br>
+                        LEFT JOIN RENTAL r ON v.VID = r.VID<br>
+                        WHERE r.VID IS NULL
+                    </div>
+                </td>
+                <td style="width:50%; padding:20px;">
+                    <h3>Method 2: SUBQUERY</h3>
+                    <div class="sql" style="font-size:16px;">
+                        SELECT VTITLE FROM VIDEO<br>
+                        WHERE VID NOT IN<br>
+                        (SELECT VID FROM RENTAL)
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <h3>Final Answer (Both Methods):</h3>
+        <table class="result-table">
+            <tr><th>VTITLE</th></tr>
+            <tr><td>Comedy Night</td></tr>
+            <tr><td>Drama Queen</td></tr>
+        </table>
+        <div class="note" style="font-size:1.3em; text-align:center; background:#fecaca; padding:20px;">
+            DSE 2020 Q1(d) → Both are FULL MARKS!<br>
+            You now truly understand the most important SQL pattern in the syllabus!
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>

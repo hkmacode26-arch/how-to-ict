@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Visual Normalization Demo</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; background-color: #f8f9fa; color: #333; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #0056b3; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; }
+        .step { border-top: 3px solid #ccc; margin-top: 40px; padding-top: 20px; }
+        h3 { margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #dee2e6; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .key { text-decoration: underline; font-weight: bold; }
+        .explanation-problem { background-color: #fef4f4; border-left: 5px solid #d9534f; padding: 15px; margin: 20px 0; }
+        .explanation-solution { background-color: #f6fff6; border-left: 5px solid #4cae4c; padding: 15px; margin: 20px 0; }
+        .code { font-family: 'Courier New', Courier, monospace; background-color: #e9ecef; padding: 2px 5px; border-radius: 3px; }
+        .btn { color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        .btn-primary { background-color: #007bff; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-danger { background-color: #d9534f; }
+        .btn-danger:hover { background-color: #c9302c; }
+        .hidden { display: none; }
+        .diagram-container { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; margin-top: 20px; position: relative; min-height: 150px;}
+        .entity { border-radius: 8px; background-color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .entity-problem { border: 2px solid #d9534f; }
+        .entity-solution { border: 2px solid #4cae4c; }
+        .entity-title { color: white; padding: 8px; border-radius: 6px 6px 0 0; font-weight: bold; text-align: center; }
+        .title-problem { background-color: #d9534f; }
+        .title-solution { background-color: #4cae4c; }
+        .entity-attributes { padding: 10px; }
+        .attribute { margin: 5px 0; }
+        .pk { font-weight: bold; text-decoration: underline; }
+        .fk { font-style: italic; }
+        .arrow { position: absolute; stroke-width: 2.5; fill: none; }
+        .arrow-problem { stroke: #d9534f; marker-end: url(#arrowhead-red); }
+        .arrow-solution { stroke: #5cb85c; marker-end: url(#arrowhead-green); }
+        .arrow-relation { stroke: #337ab7; stroke-dasharray: 5,5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Define Arrow Markers used by SVG -->
+        <svg height="0" width="0" style="position:absolute;">
+            <defs>
+                <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto" fill="#d9534f"><polygon points="0 0, 10 3.5, 0 7" /></marker>
+                <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto" fill="#5cb85c"><polygon points="0 0, 10 3.5, 0 7" /></marker>
+            </defs>
+        </svg>
+
+        <h1>Complete Visual Normalization Demo</h1>
+        
+        <!-- ==================== STEP 1: 1NF to 2NF (PARTIAL DEPENDENCY) ==================== -->
+        <div class="step">
+            <h2>1. From 1NF to 2NF (Resolving Partial Dependency)</h2>
+            <div id="step1_before">
+                <h3>Scenario: A University Project Tracking Table</h3>
+                <p>The table below is in 1NF. The primary key is a composite of (<span class="key">StudentID</span>, <span class="key">ProjectID</span>).</p>
+                <table>
+                    <thead><tr><th><span class="key">StudentID</span></th><th>StudentName</th><th><span class="key">ProjectID</span></th><th>ProjectName</th><th>HoursWorked</th></tr></thead>
+                    <tbody><tr><td>101</td><td>Alice</td><td>P01</td><td>Web App</td><td>15</td></tr><tr><td>101</td><td>Alice</td><td>P02</td><td>Mobile App</td><td>10</td></tr><tr><td>102</td><td>Bob</td><td>P01</td><td>Web App</td><td>20</td></tr><tr><td>103</td><td>Charlie</td><td>P03</td><td>Data Analysis</td><td>25</td></tr><tr><td>103</td><td>Charlie</td><td>P01</td><td>Web App</td><td>5</td></tr></tbody>
+                </table>
+                <div class="explanation-problem"><strong>Problem: Partial Dependencies</strong><br>Some attributes depend on only *part* of the composite primary key.</div>
+                <div class="diagram-container">
+                    <svg id="svg_pdep_problem" class="diagram-svg"></svg>
+                    <div class="entity entity-problem" style="width: 300px;"><div class="entity-title title-problem">PROJECT_ASSIGNMENTS (1NF)</div><div class="entity-attributes"><div id="pdep_prob_sid" class="attribute pk">StudentID</div><div id="pdep_prob_sname" class="attribute">StudentName</div><div id="pdep_prob_pid" class="attribute pk">ProjectID</div><div id="pdep_prob_pname" class="attribute">ProjectName</div><div id="pdep_prob_hours" class="attribute">HoursWorked</div></div></div>
+                </div>
+                <button id="normalizeTo2NFBtn" class="btn btn-primary">Normalize to 2NF</button>
+            </div>
+            
+            <div id="step1_after" class="hidden">
+                <h2>The 2NF Solution</h2>
+                <div class="explanation-solution"><strong>Solution:</strong> We break the table apart. Each new table has a single purpose, and all its attributes are fully dependent on the primary key.</div>
+                <div class="diagram-container">
+                    <svg id="svg_pdep_solution" class="diagram-svg"></svg>
+                    <div class="entity entity-solution"><div class="entity-title title-solution">STUDENTS</div><div class="entity-attributes"><div id="pdep_sol_sid" class="attribute pk">StudentID</div><div id="pdep_sol_sname" class="attribute">StudentName</div></div></div>
+                    <div class="entity entity-solution"><div class="entity-title title-solution">PROJECTS</div><div class="entity-attributes"><div id="pdep_sol_pid" class="attribute pk">ProjectID</div><div id="pdep_sol_pname" class="attribute">ProjectName</div></div></div>
+                    <div class="entity entity-solution"><div class="entity-title title-solution">ASSIGNMENTS</div><div class="entity-attributes"><div id="pdep_sol_assign_sid" class="attribute pk fk">StudentID</div><div id="pdep_sol_assign_pid" class="attribute pk fk">ProjectID</div><div id="pdep_sol_hours" class="attribute">HoursWorked</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 2: 2NF to 3NF (TRANSITIVE DEPENDENCY) ==================== -->
+        <div class="step">
+            <h2>2. From 2NF to 3NF (Resolving Transitive Dependency)</h2>
+            <div id="step2_before">
+                <h3>Scenario: A Product's Warehouse Location</h3>
+                <p>This table is in 2NF (no partial dependencies), but a non-key attribute depends on another non-key attribute.</p>
+                <table>
+                    <thead><tr><th><span class="key">ProductID</span></th><th>ProductName</th><th>WarehouseID</th><th>WarehouseCity</th><th>WarehouseManager</th></tr></thead>
+                    <tbody><tr><td>P101</td><td>Laptop</td><td>W1</td><td>New York</td><td>John Doe</td></tr><tr><td>P102</td><td>Mouse</td><td>W1</td><td>New York</td><td>John Doe</td></tr><tr><td>P201</td><td>Keyboard</td><td>W2</td><td>Los Angeles</td><td>Jane Smith</td></tr><tr><td>P301</td><td>Monitor</td><td>W1</td><td>New York</td><td>John Doe</td></tr><tr><td>P302</td><td>Webcam</td><td>W2</td><td>Los Angeles</td><td>Jane Smith</td></tr></tbody>
+                </table>
+                <div class="explanation-problem"><strong>Problem: Transitive Dependency</strong><br>This creates a chain: <code class="code">ProductID</code> → <code class="code">WarehouseID</code> → <code class="code">WarehouseCity</code>. Warehouse details don't belong here.</div>
+                <div class="diagram-container">
+                    <svg id="svg_tdep_problem" class="diagram-svg"></svg>
+                    <div class="entity entity-problem" style="width: 300px;"><div class="entity-title title-problem">PRODUCT_LOCATION (2NF)</div><div class="entity-attributes"><div id="tdep_prob_pid" class="attribute pk">ProductID</div><div id="tdep_prob_pname" class="attribute">ProductName</div><div id="tdep_prob_wid" class="attribute">WarehouseID</div><div id="tdep_prob_wcity" class="attribute">WarehouseCity</div><div id="tdep_prob_wmgr" class="attribute">WarehouseManager</div></div></div>
+                </div>
+                <button id="normalizeTo3NFBtn" class="btn btn-danger">Normalize to 3NF</button>
+            </div>
+
+            <div id="step2_after" class="hidden">
+                <h2>The 3NF Solution</h2>
+                <div class="explanation-solution"><strong>Solution:</strong> We break the table again, moving the warehouse details into their own table to eliminate the transitive dependency.</div>
+                <div class="diagram-container">
+                     <svg id="svg_tdep_solution" class="diagram-svg"></svg>
+                    <div id="tdep_sol_product_table" class="entity entity-solution"><div class="entity-title title-solution">PRODUCTS</div><div class="entity-attributes"><div id="tdep_sol_pid" class="attribute pk">ProductID</div><div id="tdep_sol_pname" class="attribute">ProductName</div><div id="tdep_sol_wid" class="attribute fk">WarehouseID</div></div></div>
+                    <div id="tdep_sol_warehouse_table" class="entity entity-solution"><div class="entity-title title-solution">WAREHOUSES</div><div class="entity-attributes"><div id="tdep_sol_wh_wid" class="attribute pk">WarehouseID</div><div id="tdep_sol_wh_city" class="attribute">WarehouseCity</div><div id="tdep_sol_wh_mgr" class="attribute">WarehouseManager</div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utility function to draw a simple arrow between two elements
+        function drawArrow(svg, fromEl, toEl, type) {
+            if (!fromEl || !toEl) return;
+            const svgRect = svg.getBoundingClientRect();
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', fromRect.right - svgRect.left);
+            line.setAttribute('y1', fromRect.top + fromRect.height / 2 - svgRect.top);
+            line.setAttribute('x2', toRect.left - svgRect.left - 10); // Offset for arrowhead
+            line.setAttribute('y2', toRect.top + toRect.height / 2 - svgRect.top);
+            line.classList.add('arrow', `arrow-${type}`);
+            svg.appendChild(line);
+        }
+
+        // Utility function to draw an arrow from a composite key
+        function drawMultiKeyArrow(svg, fromEl1, fromEl2, toEl, type) {
+            if (!fromEl1 || !fromEl2 || !toEl) return;
+            const svgRect = svg.getBoundingClientRect();
+            const fromRect = fromEl1.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+
+            const startX = fromRect.left + fromRect.width / 2 - svgRect.left;
+            const startY = fromRect.bottom - svgRect.top;
+            const endX = toRect.left - svgRect.left - 10;
+            const endY = toRect.top + toRect.height / 2 - svgRect.top;
+            const midY = fromEl1.parentElement.parentElement.getBoundingClientRect().bottom - svgRect.top + 20;
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M ${startX},${startY} L ${startX},${midY} L ${endX+10},${midY} L ${endX},${endY}`);
+            path.style.fill = 'none';
+            path.classList.add('arrow', `arrow-${type}`);
+            svg.appendChild(path);
+        }
+        
+        // Utility function to draw a relationship line between tables
+        function drawRelationArrow(svg, fromTable, toTable) {
+             if (!fromTable || !toTable) return;
+            const svgRect = svg.getBoundingClientRect();
+            const fromRect = fromTable.getBoundingClientRect();
+            const toRect = toTable.getBoundingClientRect();
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', fromRect.right - svgRect.left);
+            line.setAttribute('y1', fromRect.top + fromRect.height / 2 - svgRect.top);
+            line.setAttribute('x2', toRect.left - svgRect.left);
+            line.setAttribute('y2', toRect.top + toRect.height / 2 - svgRect.top);
+            line.classList.add('arrow', 'arrow-relation');
+            svg.appendChild(line);
+        }
+
+        // --- Drawing Functions for 1NF -> 2NF ---
+        function drawPartialDepProblem() {
+            const svg = document.getElementById('svg_pdep_problem');
+            drawArrow(svg, document.getElementById('pdep_prob_sid'), document.getElementById('pdep_prob_sname'), 'problem');
+            drawArrow(svg, document.getElementById('pdep_prob_pid'), document.getElementById('pdep_prob_pname'), 'problem');
+            drawMultiKeyArrow(svg, document.getElementById('pdep_prob_sid'), document.getElementById('pdep_prob_pid'), document.getElementById('pdep_prob_hours'), 'solution');
+        }
+
+        function drawPartialDepSolution() {
+            const svg = document.getElementById('svg_pdep_solution');
+            drawArrow(svg, document.getElementById('pdep_sol_sid'), document.getElementById('pdep_sol_sname'), 'solution');
+            drawArrow(svg, document.getElementById('pdep_sol_pid'), document.getElementById('pdep_sol_pname'), 'solution');
+            drawMultiKeyArrow(svg, document.getElementById('pdep_sol_assign_sid'), document.getElementById('pdep_sol_assign_pid'), document.getElementById('pdep_sol_hours'), 'solution');
+        }
+
+        // --- Drawing Functions for 2NF -> 3NF ---
+        function drawTransitiveDepProblem() {
+            const svg = document.getElementById('svg_tdep_problem');
+            drawArrow(svg, document.getElementById('tdep_prob_pid'), document.getElementById('tdep_prob_pname'), 'solution');
+            drawArrow(svg, document.getElementById('tdep_prob_pid'), document.getElementById('tdep_prob_wid'), 'solution');
+            drawArrow(svg, document.getElementById('tdep_prob_wid'), document.getElementById('tdep_prob_wcity'), 'problem');
+            drawArrow(svg, document.getElementById('tdep_prob_wid'), document.getElementById('tdep_prob_wmgr'), 'problem');
+        }
+
+        function drawTransitiveDepSolution() {
+            const svg = document.getElementById('svg_tdep_solution');
+            drawArrow(svg, document.getElementById('tdep_sol_pid'), document.getElementById('tdep_sol_pname'), 'solution');
+            drawArrow(svg, document.getElementById('tdep_sol_wh_wid'), document.getElementById('tdep_sol_wh_city'), 'solution');
+            drawArrow(svg, document.getElementById('tdep_sol_wh_wid'), document.getElementById('tdep_sol_wh_mgr'), 'solution');
+            drawRelationArrow(svg, document.getElementById('tdep_sol_product_table'), document.getElementById('tdep_sol_warehouse_table'));
+        }
+
+        // --- Event Listeners ---
+        document.getElementById('normalizeTo2NFBtn').addEventListener('click', function() {
+            document.getElementById('step1_after').classList.remove('hidden');
+            this.style.display = 'none';
+            setTimeout(drawPartialDepSolution, 50); // Draw after revealing
+        });
+
+        document.getElementById('normalizeTo3NFBtn').addEventListener('click', function() {
+            document.getElementById('step2_after').classList.remove('hidden');
+            this.style.display = 'none';
+            setTimeout(drawTransitiveDepSolution, 50); // Draw after revealing
+        });
+
+        // Draw initial problem diagrams when the page loads
+        window.addEventListener('load', () => {
+            // A small timeout ensures all elements are rendered before we try to draw on them
+            setTimeout(() => {
+                drawPartialDepProblem();
+                drawTransitiveDepProblem();
+            }, 100);
+        });
+        
+        // Redraw on resize to handle responsive layout changes
+        window.addEventListener('resize', () => {
+             // Clear existing SVGs
+            document.querySelectorAll('.diagram-svg').forEach(svg => svg.innerHTML = '');
+            // Redraw everything
+            drawPartialDepProblem();
+            drawTransitiveDepProblem();
+            if (!document.getElementById('step1_after').classList.contains('hidden')) {
+                drawPartialDepSolution();
+            }
+             if (!document.getElementById('step2_after').classList.contains('hidden')) {
+                drawTransitiveDepSolution();
+            }
+        });
+
+    </script>
+</body>
+</html>

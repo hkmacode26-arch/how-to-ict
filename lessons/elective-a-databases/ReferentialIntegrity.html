@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referential Integrity Demo</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fa; color: #333; margin: 0; padding: 20px; }
+        h1, h2 { color: #2c3e50; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .tables { display: flex; justify-content: space-between; flex-wrap: wrap; }
+        table { border-collapse: collapse; width: 45%; margin: 10px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        th { background-color: #3498db; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #ddd; }
+        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin: 20px 0; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input { padding: 10px; width: 100%; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background: #219d53; }
+        .error { color: #e74c3c; font-weight: bold; }
+        .success { color: #27ae60; font-weight: bold; }
+        #toggleIntegrity { background: #e67e22; }
+        #toggleIntegrity:hover { background: #d35400; }
+        .diagram { text-align: center; margin: 20px 0; }
+        svg { max-width: 100%; height: auto; }
+        @media (max-width: 768px) { .tables { flex-direction: column; } table { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Referential Integrity Demo</h1>
+        <p><strong>What is Referential Integrity?</strong> It ensures key values are consistent across tables. The Sales table references ProductIDs from the Products table, preventing orphans.</p>
+        
+        <div class="diagram">
+            <svg width="400" height="150" viewBox="0 0 400 150">
+                <rect x="10" y="10" width="180" height="100" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+                <text x="20" y="30" fill="#2c3e50">Products (Primary)</text>
+                <text x="20" y="60" fill="#2c3e50">ID: 101 - Bike</text>
+                <text x="20" y="90" fill="#2c3e50">ID: 102 - Helmet</text>
+                <rect x="210" y="10" width="180" height="100" fill="#ecf0f1" stroke="#3498db" stroke-width="2"/>
+                <text x="220" y="30" fill="#2c3e50">Sales (Related)</text>
+                <line x1="190" y1="60" x2="210" y2="60" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrow)"/>
+                <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#e74c3c"/></marker></defs>
+            </svg>
+            <p>Inspired by database diagrams: Arrows show foreign key relationships.</p>
+        </div>
+        
+        <div class="tables">
+            <div>
+                <h2>Products Table</h2>
+                <table id="productsTable"></table>
+            </div>
+            <div>
+                <h2>Sales Table</h2>
+                <table id="salesTable"></table>
+            </div>
+        </div>
+        
+        <h2>Add a Sale</h2>
+        <form id="addSaleForm">
+            <label>ProductID: <input type="number" id="productId" required></label>
+            <label>Quantity: <input type="number" id="quantity" required></label>
+            <button type="submit">Add Sale</button>
+        </form>
+        <p id="result"></p>
+        
+        <h2>Toggle Integrity</h2>
+        <button id="toggleIntegrity">Disable Integrity (for Demo)</button>
+        <p>Disable to see orphaned rows and broken data quality.</p>
+    </div>
+    
+    <script>
+        let products = [{id: 101, name: 'Bike'}, {id: 102, name: 'Helmet'}];
+        let sales = [];
+        let nextSaleId = 1;
+        let enforceIntegrity = true;
+
+        function renderTables() {
+            const productsTable = document.getElementById('productsTable');
+            productsTable.innerHTML = '<tr><th>ProductID</th><th>Name</th></tr>';
+            products.forEach(p => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${p.id}</td><td>${p.name}</td>`;
+                productsTable.appendChild(row);
+            });
+
+            const salesTable = document.getElementById('salesTable');
+            salesTable.innerHTML = '<tr><th>SaleID</th><th>ProductID</th><th>Quantity</th></tr>';
+            sales.forEach(s => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${s.saleId}</td><td>${s.productId}</td><td>${s.quantity}</td>`;
+                salesTable.appendChild(row);
+            });
+        }
+
+        document.getElementById('addSaleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const productId = parseInt(document.getElementById('productId').value);
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const result = document.getElementById('result');
+
+            if (enforceIntegrity) {
+                const exists = products.some(p => p.id === productId);
+                if (exists) {
+                    sales.push({saleId: nextSaleId++, productId, quantity});
+                    result.innerHTML = '<span class="success">Sale added! Table updated.</span>';
+                } else {
+                    result.innerHTML = '<span class="error">Error: Invalid ProductID. Table unchanged.</span>';
+                }
+            } else {
+                sales.push({saleId: nextSaleId++, productId, quantity});
+                result.innerHTML = '<span class="error">Added without integrity: Orphaned row! Data quality broken.</span>';
+            }
+
+            renderTables();
+        });
+
+        document.getElementById('toggleIntegrity').addEventListener('click', function() {
+            enforceIntegrity = !enforceIntegrity;
+            this.textContent = enforceIntegrity ? 'Disable Integrity (for Demo)' : 'Enable Integrity';
+        });
+
+        renderTables();
+    </script>
+    
+    <div class="container">
+        <h3>Cases to Try:</h3>
+        <ul>
+            <li>Valid ProductID (e.g., 101) – Success.</li>
+            <li>Invalid ProductID (e.g., 999) – Error.</li>
+            <li>Disable and add invalid – See issues.</li>
+        </ul>
+    </div>
+</body>
+</html>
