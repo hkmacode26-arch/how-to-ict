@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="soft-dark" data-font-scale="md" data-font-family="sans">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>How to ICT — HKDSE Senior Secondary Curriculum Study &amp; Review Portal</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230a101d'/%3E%3Crect x='8' y='8' width='20' height='20' rx='4' fill='%23132038' stroke='%2338BDF8' stroke-width='2'/%3E%3Crect x='13' y='13' width='10' height='10' rx='2' fill='%23FF7A21'/%3E%3C/svg%3E" />
-  <meta name="description" content="How to ICT: HKDSE Senior Secondary Information and Communication Technology (S4–S6) interactive study guides, SQL &amp; Web labs, past paper walkthroughs, and complete exam reviews." />
+  <meta name="description" content="How to ICT: HKDSE Senior Secondary ICT (S4–S6) organized study guides, SQL &amp; Web labs, past papers, and exam reviews." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+HK:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Noto+Sans+HK:wght@400;500;700&family=Nunito:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-spacing="standard">
 
   <!-- =====================================================================
-       1. TOP NAVIGATION BAR (Matches Reference Photo)
+       1. TOP NAVIGATION BAR (Single Language + Separate 中文 & Aa Controls)
        ===================================================================== -->
   <header class="topbar" role="banner">
     <div class="topbar-inner">
@@ -30,16 +30,16 @@
 
       <nav class="nav-links" aria-label="Primary Curriculum Navigation">
         <button type="button" id="nav-home" class="nav-btn active" data-nav="home">Home</button>
-        <button type="button" id="nav-compulsory" class="nav-btn" data-nav="compulsory">Compulsory Part (必修部分)</button>
-        <button type="button" id="nav-elective" class="nav-btn" data-nav="elective">Elective Part (選修部分)</button>
-        <button type="button" id="nav-resources" class="nav-btn" data-nav="resources">Study Resources</button>
+        <button type="button" id="nav-compulsory" class="nav-btn" data-nav="compulsory">Compulsory Part</button>
+        <button type="button" id="nav-elective" class="nav-btn" data-nav="elective">Elective Part</button>
         <button type="button" id="nav-past-papers" class="nav-btn" data-nav="past-papers">Past Papers</button>
-        <button type="button" id="nav-about" class="nav-btn" data-nav="about">About Curriculum</button>
-        <button type="button" id="nav-mock" class="nav-btn nav-pill-tag" data-nav="mock">MOCK</button>
-        <button type="button" id="nav-exam" class="nav-btn nav-pill-tag" data-nav="exam">EXAM</button>
+        <button type="button" id="nav-mock" class="nav-btn" data-nav="mock">MOCK</button>
+        <button type="button" id="nav-exam" class="nav-btn" data-nav="exam">EXAM</button>
+        <button type="button" id="nav-sba-notes" class="nav-btn" data-nav="sba-notes">SBA &amp; PDF Notes</button>
+        <button type="button" id="nav-about" class="nav-btn" data-nav="about">Curriculum Guide</button>
       </nav>
 
-      <div class="topbar-right">
+      <div class="topbar-controls">
         <div class="search-box">
           <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="9" cy="9" r="6"></circle>
@@ -49,214 +49,241 @@
             type="search"
             id="global-topic-search"
             class="search-input"
-            placeholder="Search topics..."
-            aria-label="Search ICT topics and interactive HTML lessons"
+            placeholder="Search topics or lessons..."
+            aria-label="Search ICT topics"
           />
           <button type="button" id="clear-search-btn" class="search-clear" aria-label="Clear search">×</button>
+        </div>
+
+        <!-- Separate Chinese Toggle Button (Chinese is hidden until clicked!) -->
+        <button type="button" id="lang-toggle-btn" class="ctrl-pill-btn" title="Switch language / 切換中文">
+          中文
+        </button>
+
+        <!-- Eye-Comfort Background, Font & Spacing Button -->
+        <button type="button" id="appearance-toggle-btn" class="ctrl-pill-btn" aria-expanded="false">
+          Aa Display
+        </button>
+
+        <!-- Appearance Popover -->
+        <div id="appearance-popover" class="appearance-popover" role="dialog" aria-label="Display Settings">
+          <div class="pop-header">
+            <strong id="pop-title-text">Reading Comfort &amp; Display</strong>
+            <button type="button" id="pop-close-btn" class="pop-close" aria-label="Close">✕</button>
+          </div>
+
+          <div class="pop-group">
+            <span id="pop-theme-label" class="pop-label">Background Theme</span>
+            <div class="pop-options-grid">
+              <button type="button" class="pop-opt-btn" data-set-theme="soft-dark">
+                <span class="swatch-dot" style="background:#1b2538;"></span>
+                <span id="theme-lbl-soft">Soft Slate</span>
+              </button>
+              <button type="button" class="pop-opt-btn" data-set-theme="light">
+                <span class="swatch-dot" style="background:#ffffff;"></span>
+                <span id="theme-lbl-light">Daylight White</span>
+              </button>
+              <button type="button" class="pop-opt-btn" data-set-theme="warm">
+                <span class="swatch-dot" style="background:#f4efe4;"></span>
+                <span id="theme-lbl-warm">Warm Paper</span>
+              </button>
+              <button type="button" class="pop-opt-btn" data-set-theme="midnight">
+                <span class="swatch-dot" style="background:#0a101d;"></span>
+                <span id="theme-lbl-midnight">Deep Navy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pop-group">
+            <span id="pop-font-family-label" class="pop-label">Font Style</span>
+            <div class="pop-options-row">
+              <button type="button" class="pop-opt-btn" data-set-font="sans">Sans</button>
+              <button type="button" class="pop-opt-btn" data-set-font="rounded">Rounded</button>
+              <button type="button" class="pop-opt-btn" data-set-font="serif">Serif</button>
+            </div>
+          </div>
+
+          <div class="pop-group">
+            <span id="pop-font-size-label" class="pop-label">Font Size</span>
+            <div class="pop-options-row">
+              <button type="button" class="pop-opt-btn" data-set-scale="sm">A-</button>
+              <button type="button" class="pop-opt-btn" data-set-scale="md">A</button>
+              <button type="button" class="pop-opt-btn" data-set-scale="lg">A+</button>
+              <button type="button" class="pop-opt-btn" data-set-scale="xl">A++</button>
+            </div>
+          </div>
+
+          <div class="pop-group">
+            <span id="pop-spacing-label" class="pop-label">Layout Spacing</span>
+            <div class="pop-options-row">
+              <button type="button" class="pop-opt-btn" data-set-spacing="standard" id="spacing-lbl-std">Standard</button>
+              <button type="button" class="pop-opt-btn" data-set-spacing="relaxed" id="spacing-lbl-rel">Relaxed</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
   <!-- =====================================================================
-       2. HERO BANNER ("How to [ICT]" + Futuristic Study Robot Artwork)
+       2. HERO BANNER (Shown on Home View — Robot Head Fully Visible!)
        ===================================================================== -->
-  <section class="hero-banner" aria-labelledby="main-hero-heading">
-    <div class="hero-art-layer" aria-hidden="true"></div>
-    <div class="hero-gradient-mask" aria-hidden="true"></div>
+  <div id="hero-wrapper" class="hero-wrapper">
+    <section class="hero-banner" aria-labelledby="main-hero-heading">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="main-hero-heading" class="hero-title">
+            <span>How to</span>
+            <span class="hero-ict-badge">ICT</span>
+          </h1>
+          <p id="hero-subtitle-text" class="hero-subtitle">HKDSE Senior Secondary Curriculum Study &amp; Review Portal</p>
+          <p id="hero-desc-text" class="hero-description">
+            Master the HKDSE ICT curriculum with structured topic categories, interactive labs, and exam reviews.
+          </p>
 
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <h1 id="main-hero-heading" class="hero-title">
-          <span>How to</span>
-          <span class="hero-ict-badge">ICT</span>
-        </h1>
-        <p class="hero-subtitle">HKDSE Senior Secondary Curriculum Study &amp; Review Portal</p>
-        <p class="hero-description">
-          Master the HKDSE ICT curriculum with structured study guides, interactive notes, and complete exam reviews.
-        </p>
+          <div class="hero-actions">
+            <button type="button" id="cta-start-reviewing" class="btn-primary-orange">
+              <span id="cta-start-text">Start Reviewing →</span>
+            </button>
+            <button type="button" id="cta-curriculum-guide" class="btn-secondary-hero">
+              <span id="cta-guide-text">Curriculum Guide</span>
+            </button>
+          </div>
 
-        <div class="hero-actions">
-          <button type="button" id="cta-start-reviewing" class="btn-primary-orange">
-            <span>Start Reviewing 立即溫習</span>
-            <span aria-hidden="true">→</span>
-          </button>
-          <button type="button" id="cta-curriculum-guide" class="btn-secondary-dark">
-            <span>Curriculum Guide 課程大綱</span>
-          </button>
+          <div class="hero-feature-chips">
+            <span class="feature-chip"><span class="check">✓</span> <span id="hero-chip-1">Compulsory: 5 Modules</span></span>
+            <span class="feature-chip amber"><span class="check">✓</span> <span id="hero-chip-2">Elective: Databases &amp; Web Dev</span></span>
+            <span class="feature-chip"><span class="check">✓</span> <span id="hero-chip-3">Exam-aligned interactive labs</span></span>
+          </div>
         </div>
 
-        <div class="hero-feature-chips">
-          <span class="feature-chip"><span class="check">✓</span> Compulsory: 5 Modules</span>
-          <span class="feature-chip amber"><span class="check">✓</span> Elective: Databases &amp; Web Dev</span>
-          <span class="feature-chip"><span class="check">✓</span> Exam-aligned review</span>
+        <div class="hero-art-box">
+          <img
+            src="assets/hero-robot-figure.jpg"
+            alt="Futuristic AI study robot exploring holographic ICT code, database, and flowchart diagrams"
+            class="hero-robot-img"
+          />
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- =====================================================================
-       3. MAIN CONTENT AREA: CURRICULUM OVERVIEW + ACTIVE STUDY HUB
+       3. MAIN CONTENT AREA
        ===================================================================== -->
   <main class="main-container">
 
-    <section id="curriculum-overview-section" aria-labelledby="overview-heading">
+    <!-- VIEW A: CLEAN HOME OVERVIEW -->
+    <section id="home-overview-view" aria-labelledby="overview-heading">
       <div class="overview-header">
-        <div class="overview-title-group">
-          <h2 id="overview-heading" class="section-heading">
-            Curriculum Content Overview <span class="pipe">|</span> 課程內容概覽
-          </h2>
-          <span class="stage-pill">HKDSE ICT (S4–S6)</span>
-        </div>
-
-        <div class="stats-strip">
-          <span id="stat-total-resources" class="stat-badge">Loading lessons...</span>
-          <span id="stat-reviewed-count" class="stat-badge">Reviewed: 0</span>
-          <button type="button" id="open-sync-header-btn" class="stat-badge sync-live" data-open-sync-modal>
-            <span>☁</span>
-            <span id="sync-status-label">+ Upload / Drive Sync</span>
-          </button>
-        </div>
+        <h2 id="overview-heading" class="section-heading">Curriculum Content Overview</h2>
+        <span id="overview-stage-tag" class="stage-pill">HKDSE ICT (S4–S6)</span>
       </div>
 
-      <!-- Two-Part Overview Grid: Compulsory A–E (Left) & Elective A–B (Right) -->
       <div class="overview-two-parts">
         <div class="part-column">
-          <div class="part-pill-header compulsory">COMPULSORY PART | 必修部分</div>
+          <div id="compulsory-pill-title" class="part-pill-header compulsory">COMPULSORY PART</div>
           <div id="compulsory-cards-grid" class="compulsory-grid"></div>
         </div>
 
         <div class="part-column">
-          <div class="part-pill-header elective">ELECTIVE PART | 選修部分</div>
+          <div id="elective-pill-title" class="part-pill-header elective">ELECTIVE PART</div>
           <div id="elective-cards-grid" class="elective-grid"></div>
         </div>
       </div>
 
-      <!-- Quick Exam, Mock, Past Papers & Full Library Bar -->
-      <div class="quick-hubs-bar" aria-label="Exam and Study Collections">
-        <button type="button" id="quick-btn-past-papers" class="quick-hub-btn">
-          <span class="quick-hub-label">
-            <strong>📜 Past Papers 歷屆試題</strong>
-            <span>2013–2026 DSE Interactive Q&amp;A</span>
-          </span>
-          <span id="quick-count-past-papers" class="quick-hub-count">0</span>
-        </button>
+      <div class="quick-section">
+        <h3 id="quick-section-heading" class="quick-section-title">Exam Preparation &amp; Study Collections</h3>
+        <div class="quick-hubs-bar">
+          <button type="button" id="quick-btn-past-papers" class="quick-hub-btn">
+            <span class="quick-hub-label">
+              <strong id="quick-past-title">Past Papers</strong>
+              <span id="quick-past-sub">2013–2026 DSE interactive Q&amp;A</span>
+            </span>
+            <span id="quick-count-past-papers" class="quick-hub-count">0</span>
+          </button>
 
-        <button type="button" id="quick-btn-mock" class="quick-hub-btn">
-          <span class="quick-hub-label">
-            <strong>🎯 MOCK 模擬試卷平台</strong>
-            <span>160-Mark Mock Set &amp; S6 Mocks</span>
-          </span>
-          <span id="quick-count-mock" class="quick-hub-count">0</span>
-        </button>
+          <button type="button" id="quick-btn-mock" class="quick-hub-btn">
+            <span class="quick-hub-label">
+              <strong id="quick-mock-title">Mock Exams</strong>
+              <span id="quick-mock-sub">Full 160-mark &amp; S6 mock platforms</span>
+            </span>
+            <span id="quick-count-mock" class="quick-hub-count">0</span>
+          </button>
 
-        <button type="button" id="quick-btn-exam" class="quick-hub-btn">
-          <span class="quick-hub-label">
-            <strong>🔑 EXAM 應試關鍵線索</strong>
-            <span>Key-Clue &amp; Marking Guides</span>
-          </span>
-          <span id="quick-count-exam" class="quick-hub-count">0</span>
-        </button>
+          <button type="button" id="quick-btn-exam" class="quick-hub-btn">
+            <span class="quick-hub-label">
+              <strong id="quick-exam-title">Exam Key-Clues</strong>
+              <span id="quick-exam-sub">Marking keywords &amp; question guides</span>
+            </span>
+            <span id="quick-count-exam" class="quick-hub-count">0</span>
+          </button>
 
-        <button type="button" id="quick-btn-resources" class="quick-hub-btn">
-          <span class="quick-hub-label">
-            <strong>🧰 All Study Labs &amp; SBA</strong>
-            <span>Complete HTML + PDF Library</span>
-          </span>
-          <span id="quick-count-resources" class="quick-hub-count">0</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         4. ABOUT CURRICULUM PANEL (HKDSE ICT C&A Guide Assessment & Hours)
-         =================================================================== -->
-    <section id="about-curriculum-panel" class="curriculum-guide-panel" aria-labelledby="about-curriculum-heading">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div>
-          <div style="font-size:0.76rem;font-weight:800;color:#22d3ee;text-transform:uppercase;letter-spacing:0.05em;">CDC &amp; HKEAA Official Framework (S4–S6)</div>
-          <h2 id="about-curriculum-heading" style="margin:0.25rem 0;font-size:1.55rem;">HKDSE ICT Curriculum &amp; Assessment Guide | 課程及評估指引</h2>
-          <p style="margin:0;color:#94a3b8;font-size:0.9rem;">Total Recommended Lesson Time: <strong>250 Hours</strong> (Compulsory 144h + Elective 76h + SBA 30h)</p>
+          <button type="button" id="quick-btn-sba-notes" class="quick-hub-btn">
+            <span class="quick-hub-label">
+              <strong id="quick-notes-title">SBA &amp; PDF Handouts</strong>
+              <span id="quick-notes-sub">SBA prototype &amp; printable worksheets</span>
+            </span>
+            <span id="quick-count-sba-notes" class="quick-hub-count">0</span>
+          </button>
         </div>
-        <a href="assets/ICT_CA_Guide_e_final.pdf" target="_blank" rel="noopener" class="btn-primary-orange" style="text-decoration:none;">
-          📄 Open Official C&amp;A Guide PDF
-        </a>
-      </div>
-
-      <div class="assessment-table-wrap">
-        <table class="assessment-table">
-          <thead>
-            <tr>
-              <th>Component 評核部分</th>
-              <th>Coverage 範圍</th>
-              <th>Weighting 比重</th>
-              <th>Duration 考試時間</th>
-              <th>Programming / Query Languages 指定語言</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Paper 1 (卷一)</strong></td>
-              <td>Compulsory Part Modules A – E (1A Multiple-Choice + 1B Structured Questions)</td>
-              <td><strong>55%</strong></td>
-              <td>2 hours</td>
-              <td>Python / C++ (Pseudocode &amp; Flowcharts)</td>
-            </tr>
-            <tr>
-              <td><strong>Paper 2A (卷二甲)</strong></td>
-              <td>Elective Option A: Databases (數據庫)</td>
-              <td rowspan="2"><strong>25%</strong><br><small style="color:#94a3b8;">(Two options studied)</small></td>
-              <td rowspan="2">1 hour 30 mins</td>
-              <td>SQL (DDL, DML, Joins, Subqueries, Views)</td>
-            </tr>
-            <tr>
-              <td><strong>Paper 2B (卷二乙)</strong></td>
-              <td>Elective Option B: Web Application Development (網絡應用程式開發)</td>
-              <td>HTML, CSS, JavaScript (Client) &amp; PHP (Server)</td>
-            </tr>
-            <tr>
-              <td><strong>SBA (校本評核)</strong></td>
-              <td>School-based Practical Assessment Project</td>
-              <td><strong>20%</strong></td>
-              <td>30 curriculum hrs</td>
-              <td>Database / Web / Application Implementation</td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </section>
 
-    <!-- ===================================================================
-         5. ACTIVE MODULE / COLLECTION INTERACTIVE LESSON LIBRARY
-         =================================================================== -->
-    <section id="study-workspace-section" class="study-workspace" aria-label="Topic Study Lessons">
-      <div id="workspace-header-card" class="workspace-header-card"></div>
-      <div id="concept-deck-slot"></div>
-      <div id="subtopic-filter-bar" class="filter-bar"></div>
-      <div id="resources-cards-grid" class="resource-grid"></div>
+    <!-- VIEW B: FOCUSED 2-COLUMN CATEGORY STUDY VIEW -->
+    <section id="focused-study-view" style="display:none;" aria-label="Categorized Study Workspace">
+      <div id="study-view-container" class="study-view-layout">
+        <aside class="category-sidebar" aria-label="Topic Categories">
+          <button type="button" id="sidebar-back-btn" class="back-overview-btn">← All Modules</button>
+          <div id="module-mini-switcher" class="module-mini-switcher" style="display:none;"></div>
+          <h3 id="sidebar-cat-heading" class="sidebar-heading">CATEGORIES</h3>
+          <div id="category-nav-list" class="category-nav-list"></div>
+        </aside>
+
+        <div class="study-main-pane">
+          <div id="topic-header-box" class="topic-header-box"></div>
+          <div id="active-cat-banner" class="active-cat-banner"></div>
+          <div id="resources-cards-grid" class="resource-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW C: OFFICIAL CURRICULUM GUIDE VIEW -->
+    <section id="about-curriculum-view" style="display:none;" aria-labelledby="about-guide-heading">
+      <div class="curriculum-guide-panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+          <div>
+            <button type="button" id="guide-back-btn" class="back-overview-btn" style="width:auto;margin-bottom:0.75rem;">← All Modules</button>
+            <h2 id="about-guide-heading" style="margin:0 0 0.3rem;font-size:1.5rem;color:var(--text-heading);">HKDSE ICT Curriculum &amp; Assessment Framework (S4–S6)</h2>
+            <p id="about-guide-sub" style="margin:0;color:var(--text-muted);font-size:0.9rem;">Total Curriculum Time: 250 Hours (Compulsory 144 hrs · Elective 76 hrs · SBA 30 hrs)</p>
+          </div>
+          <a href="assets/ICT_CA_Guide_e_final.pdf" target="_blank" rel="noopener" class="btn-primary-orange" style="text-decoration:none;">
+            <span id="open-official-pdf-text">Open Official C&amp;A Guide PDF</span>
+          </a>
+        </div>
+
+        <div class="assessment-table-wrap" id="assessment-table-slot"></div>
+      </div>
     </section>
 
   </main>
 
   <!-- =====================================================================
-       6. FULL-SCREEN INTERACTIVE HTML LESSON VIEWER MODAL
+       4. FULL-SCREEN INTERACTIVE HTML LESSON VIEWER MODAL
        ===================================================================== -->
   <div id="lesson-player-modal" class="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-lesson-title">
-    <div id="player-modal-shell" class="player-Modal-shell">
+    <div id="player-modal-shell" class="player-modal-shell">
       <div class="player-toolbar">
         <div class="player-title-wrap">
-          <button type="button" id="player-close-btn" class="player-back-btn">← Back to Portal</button>
-          <div class="player-doc-titles">
-            <h3 id="player-lesson-title">Interactive Lesson</h3>
-            <span id="player-lesson-subtitle">HKDSE ICT</span>
-          </div>
+          <button type="button" id="player-close-btn" class="player-ctrl-btn">← Back</button>
+          <h3 id="player-lesson-title" class="player-doc-title">Interactive Lesson</h3>
         </div>
         <div class="player-controls">
           <button type="button" id="player-prev-btn" class="player-ctrl-btn">← Prev</button>
           <button type="button" id="player-next-btn" class="player-ctrl-btn">Next →</button>
-          <button type="button" id="player-mark-done-btn" class="player-ctrl-btn">Mark Reviewed</button>
-          <button type="button" id="player-fullscreen-btn" class="player-ctrl-btn">⛶ Fullscreen</button>
-          <button type="button" id="player-open-tab-btn" class="player-ctrl-btn">↗ New Tab</button>
+          <button type="button" id="player-mark-done-btn" class="player-ctrl-btn">Reviewed</button>
+          <button type="button" id="player-fullscreen-btn" class="player-ctrl-btn">Fullscreen</button>
+          <button type="button" id="player-open-tab-btn" class="player-ctrl-btn">New Tab</button>
         </div>
       </div>
       <div class="player-frame-wrap">
@@ -271,63 +298,14 @@
   </div>
 
   <!-- =====================================================================
-       7. TEACHER CONTINUOUS UPLOAD & GOOGLE DRIVE AUTO-SYNC MODAL
-       ===================================================================== -->
-  <div id="teacher-sync-modal" class="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-heading">
-    <div class="sync-dialog">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
-        <h3 id="sync-modal-heading" style="margin:0;font-size:1.18rem;">☁ Teacher HTML Upload &amp; Google Drive Auto-Sync</h3>
-        <button type="button" id="close-sync-modal-btn" class="player-ctrl-btn">✕ Close</button>
-      </div>
-      <p style="color:#94a3b8;font-size:0.84rem;margin:0.65rem 0 1rem;">
-        Want new HTML files uploaded to your Google Drive <strong>WEB DEMO</strong> folder to appear on Google Sites automatically for students? Paste your deployed <code>Google_Drive_AutoSync_AppsScript.gs</code> Web App URL below:
-      </p>
-
-      <label for="gas-webapp-url-input" style="font-size:0.78rem;font-weight:700;color:#67e8f9;">Google Apps Script Live Sync URL (Optional — Auto-detects new Drive HTMLs)</label>
-      <div class="sync-input-row">
-        <input
-          type="url"
-          id="gas-webapp-url-input"
-          class="sync-input"
-          placeholder="https://script.google.com/macros/s/.../exec"
-        />
-        <button type="button" id="save-sync-url-btn" class="btn-primary-orange" style="padding:0.55rem 1rem;font-size:0.82rem;">Save &amp; Sync</button>
-      </div>
-      <p style="margin:0.45rem 0 0;font-size:0.76rem;color:#94a3b8;">
-        Linked Google Drive Folder: <a href="https://drive.google.com/drive/folders/1bJO6FLNl62MOw76XwJxq2ERhLge1Hafq" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline;">WEB DEMO (Open Drive Folder ↗)</a>
-      </p>
-
-      <div class="dropzone-box">
-        <strong style="display:block;margin-bottom:0.45rem;font-size:0.9rem;">⚡ Instant Local HTML Lesson Tester (老師即時預覽新 HTML 檔案)</strong>
-        <p style="margin:0 0 0.8rem;font-size:0.78rem;color:#94a3b8;">Select a topic and pick one or more <code>.html</code> files from your computer to test them immediately inside How to ICT:</p>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.6rem;align-items:center;">
-          <select id="local-html-module-select" class="sync-input" style="max-width:260px;">
-            <option value="comp-a">Compulsory A: Information Processing</option>
-            <option value="comp-b">Compulsory B: Computer Systems</option>
-            <option value="comp-c">Compulsory C: Internet &amp; Security</option>
-            <option value="comp-d">Compulsory D: Programming</option>
-            <option value="comp-e">Compulsory E: Social Implications</option>
-            <option value="elec-a">Elective A: Databases (SQL)</option>
-            <option value="elec-b">Elective B: Web Application Dev</option>
-          </select>
-          <input type="file" id="local-html-file-input" accept=".html,.htm" multiple style="font-size:0.8rem;color:#cbd5e1;" />
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       8. FOOTER
+       5. CLEAN STUDENT FOOTER (No Upload Clutter)
        ===================================================================== -->
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong style="color:#f8fafc;">HOW TO <span style="color:#ff7a21;">ICT</span></strong> · HKDSE Senior Secondary ICT Study &amp; Review Portal (S4–S6)
+        <strong style="color:var(--text-heading);">HOW TO <span style="color:#ff6e24;">ICT</span></strong> · <span id="footer-subtitle-text">HKDSE Senior Secondary ICT Study &amp; Review Portal</span>
       </div>
-      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="player-ctrl-btn" data-open-sync-modal>☁ Teacher Upload / Drive Auto-Sync</button>
-        <span>Compulsory (A–E) &amp; Electives (2A Databases · 2B Web App Dev)</span>
-      </div>
+      <div id="footer-right-text">Compulsory (A–E) &amp; Electives (2A Databases · 2B Web Application Development)</div>
     </div>
   </footer>
 

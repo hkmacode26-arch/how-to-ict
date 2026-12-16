@@ -1,23 +1,16 @@
 /* ==========================================================================
-   HOW TO ICT — Portal Application Logic, Interactive Player & Drive Live Sync
+   HOW TO ICT (v2) — Clean Single-Language, Eye-Comfort & Categorized Portal
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  // Optional default Google Apps Script Web App URL for automatic Google Drive sync.
-  // Once deployed from Google_Drive_AutoSync_AppsScript.gs, paste the Web App URL here
-  // (or via the "Drive Auto-Sync" modal in the portal UI).
-  const DEFAULT_GAS_SYNC_URL = window.GOOGLE_APPS_SCRIPT_URL || "";
-
   const CURRICULUM = window.ICT_CURRICULUM;
-  let RESOURCES = Array.isArray(window.ICT_RESOURCES) ? window.ICT_RESOURCES.slice() : [];
+  const RESOURCES = Array.isArray(window.ICT_RESOURCES) ? window.ICT_RESOURCES : [];
 
-  // Decompressed standalone HTML cache (populated automatically in single-file / Google Sites build)
   let bundledHtmlMap = null;
   let bundleDecompressPromise = null;
 
-  // Safe localStorage wrapper (never throws inside strict sandboxed iframes)
   const safeStorage = {
     get(key, fallback) {
       try {
@@ -30,191 +23,32 @@
     set(key, val) {
       try {
         window.localStorage.setItem(key, JSON.stringify(val));
-      } catch (_) {
-        /* ignore in strict sandbox */
-      }
+      } catch (_) {}
     }
   };
 
   const state = {
-    navTab: "home",            // home | compulsory | elective | resources | past-papers | about | mock | exam
-    activeType: "module",      // module | collection | search
-    activeId: "comp-a",        // comp-a..comp-e | elec-a..elec-b | collection key
-    subtopicFilter: "ALL",
+    lang: safeStorage.get("howtoict_lang_v2", "en"),               // "en" (default!) | "zh"
+    theme: safeStorage.get("howtoict_theme_v2", "soft-dark"),      // "soft-dark" | "light" | "warm" | "midnight"
+    fontFamily: safeStorage.get("howtoict_font_v2", "sans"),       // "sans" | "rounded" | "serif"
+    fontScale: safeStorage.get("howtoict_scale_v2", "md"),         // "sm" | "md" | "lg" | "xl"
+    spacing: safeStorage.get("howtoict_spacing_v2", "standard"),   // "standard" | "relaxed"
+
+    view: "home",              // "home" | "module" | "collection" | "search" | "about"
+    navTab: "home",
+    activeModuleId: "comp-a",
+    activeCollectionId: "past-papers",
+    activeCategoryId: "",      // defaults to first category of active module/collection!
     searchQuery: "",
     syllabusOpen: false,
+
     reviewedIds: new Set(safeStorage.get("howtoict_reviewed_v1", [])),
-    gasUrl: safeStorage.get("howtoict_gas_url_v1", DEFAULT_GAS_SYNC_URL) || DEFAULT_GAS_SYNC_URL,
-    currentFilteredList: [],
+    currentPlayableList: [],
     currentPlayerIndex: -1
   };
 
-  function saveReviewed() {
-    safeStorage.set("howtoict_reviewed_v1", Array.from(state.reviewedIds));
-  }
-
-  // Decompress embedded zlib/deflate base64 bundle if present (Standalone / Google Sites Embed mode)
-  async function ensureBundledHtmlLoaded() {
-    if (bundledHtmlMap) return bundledHtmlMap;
-    if (!window.BUNDLED_HTML_DEFLATE_B64) {
-      bundledHtmlMap = {};
-      return bundledHtmlMap;
-    }
-    if (!bundleDecompressPromise) {
-      bundleDecompressPromise = (async () => {
-        try {
-          const b64 = window.BUNDLED_HTML_DEFLATE_B64;
-          const binStr = atob(b64);
-          const bytes = new Uint8Array(binStr.length);
-          for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-
-          const ds = new DecompressionStream("deflate");
-          const blob = new Blob([bytes]);
-          const decompressedStream = blob.stream().pipeThrough(ds);
-          const jsonText = await new Response(decompressedStream).text();
-          bundledHtmlMap = JSON.parse(jsonText);
-        } catch (err) {
-          console.warn("Bundle decompression fallback:", err);
-          bundledHtmlMap = {};
-        }
-        return bundledHtmlMap;
-      })();
-    }
-    return bundleDecompressPromise;
-  }
-
-  // Folder-name to Curriculum Module auto-classifier (for newly uploaded Google Drive files!)
-  function classifyDriveFolderToModule(folderName, fileName) {
-    const f = (folderName || "").toLowerCase();
-    const n = (fileName || "").toLowerCase();
-
-    if (f.includes("compulsory a") || f.includes("information processing") || f.includes("multimedia")) {
-      return { module: "comp-a", subtopic: f.includes("multimedia") ? "A.c Data Representation (Multimedia)" : "A. Information Processing (New Upload)", collections: ["compulsory", "resources"] };
-    }
-    if (f.includes("compulsory b") || f === "cs" || f.includes("computer system")) {
-      return { module: "comp-b", subtopic: "B. Computer System Fundamentals", collections: ["compulsory", "resources"] };
-    }
-    if (f.includes("compulsory c") || f.includes("encryption") || f.includes("malware") || f.includes("internet")) {
-      return { module: "comp-c", subtopic: "C. Internet & Security", collections: ["compulsory", "resources"] };
-    }
-    if (f.includes("compulsory d") || f.includes("program") || f.includes("python") || f.includes("algorithm")) {
-      return { module: "comp-d", subtopic: "D. Computational Thinking & Programming", collections: ["compulsory", "resources"] };
-    }
-    if (f.includes("compulsory e") || f.includes("social")) {
-      return { module: "comp-e", subtopic: "E. Social Implications", collections: ["compulsory", "resources"] };
-    }
-    if (f.includes("elective a") || f.includes("sql") || f.includes("database")) {
-      return { module: "elec-a", subtopic: "2A. Databases & SQL", collections: ["elective", "resources"] };
-    }
-    if (f.includes("elective b") || f.includes("web") || f === "java" || f.includes("javascript") || f.includes("php")) {
-      return { module: "elec-b", subtopic: "2B. Web Application Development", collections: ["elective", "resources"] };
-    }
-    if (f.includes("mock")) {
-      return { module: "exam-hub", subtopic: "HKDSE Mock Examination Platforms", collections: ["mock", "exam", "resources"] };
-    }
-    if (f.includes("sba")) {
-      return { module: "exam-hub", subtopic: "School-Based Assessment (SBA 20%)", collections: ["resources", "elective"] };
-    }
-    if (f.includes("dse") || f.includes("exam") || f.includes("past") || n.includes("dse")) {
-      return { module: n.includes("2a") ? "elec-a" : "exam-hub", subtopic: "Past Paper & Exam Walkthroughs", collections: ["past-papers", "exam", "resources"] };
-    }
-    return { module: "comp-a", subtopic: folderName || "Uploaded Study Material", collections: ["resources"] };
-  }
-
-  function prettifyFilename(fileName) {
-    return fileName
-      .replace(/\.(html?|pdf|docx?|jpg|jpeg|png)$/i, "")
-      .replace(/[_-]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  // Live Google Drive Auto-Sync via deployed Google Apps Script Web App
-  async function syncFromGoogleDrive(gasUrl, showAlert) {
-    if (!gasUrl) return;
-    const statusEl = document.getElementById("sync-status-label");
-    if (statusEl) statusEl.textContent = "Syncing Drive...";
-    try {
-      const sep = gasUrl.includes("?") ? "&" : "?";
-      const resp = await fetch(gasUrl + sep + "action=list", { method: "GET" });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      const data = await resp.json();
-      if (!data || !Array.isArray(data.files)) throw new Error("Invalid response format");
-
-      const existingIds = new Set(RESOURCES.map(r => r.id));
-      let addedCount = 0;
-
-      data.files.forEach(file => {
-        if (existingIds.has(file.id)) return;
-        const lower = (file.name || "").toLowerCase();
-        if (lower.endsWith(".css") || lower.endsWith(".js")) return;
-
-        const mapped = classifyDriveFolderToModule(file.folder, file.name);
-        const kind = lower.endsWith(".html") || lower.endsWith(".htm")
-          ? "html"
-          : lower.endsWith(".pdf")
-            ? "pdf"
-            : (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png"))
-              ? "image"
-              : "doc";
-
-        RESOURCES.unshift({
-          id: file.id,
-          fileName: file.name,
-          driveFolder: file.folder || "WEB DEMO",
-          module: mapped.module,
-          alsoModules: [],
-          subtopic: mapped.subtopic,
-          title: file.title || prettifyFilename(file.name),
-          titleZh: `Google Drive 最新上傳 (${file.folder || "WEB DEMO"})`,
-          desc: `Auto-synced from Google Drive folder "${file.folder || "WEB DEMO"}".`,
-          badge: "New Upload",
-          collections: mapped.collections,
-          kind: kind,
-          sizeKB: Math.round((file.size || 0) / 1024 * 10) / 10,
-          localUrl: "",
-          driveUrl: `https://drive.google.com/file/d/${file.id}/preview`,
-          fromLiveDrive: true
-        });
-        existingIds.add(file.id);
-        addedCount++;
-      });
-
-      renderAll();
-      if (statusEl) {
-        statusEl.textContent = addedCount > 0 ? `Synced (+${addedCount} new)` : "Drive Synced ✓";
-      }
-      if (showAlert) {
-        alert(`Google Drive Sync complete! Found ${data.files.length} files in Drive (${addedCount} newly added since build).`);
-      }
-    } catch (err) {
-      console.warn("Google Drive live sync error:", err);
-      if (statusEl) statusEl.textContent = "Drive Sync Setup";
-      if (showAlert) {
-        alert("Could not reach the Google Apps Script Web App URL. Make sure it is deployed with 'Who has access: Anyone'.");
-      }
-    }
-  }
-
-  // Count resources belonging to a module (primary or cross-listed)
-  function getModuleResources(moduleId) {
-    return RESOURCES.filter(
-      r => r.module === moduleId || (Array.isArray(r.alsoModules) && r.alsoModules.includes(moduleId))
-    );
-  }
-
-  function getCollectionResources(collectionKey) {
-    if (collectionKey === "resources") return RESOURCES;
-    return RESOURCES.filter(r => Array.isArray(r.collections) && r.collections.includes(collectionKey));
-  }
-
-  function getSearchResources(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) return RESOURCES;
-    return RESOURCES.filter(r => {
-      const hay = `${r.title} ${r.titleZh} ${r.desc} ${r.subtopic} ${r.fileName} ${r.driveFolder} ${r.badge}`.toLowerCase();
-      return hay.includes(q);
-    });
+  function t() {
+    return CURRICULUM.ui[state.lang] || CURRICULUM.ui.en;
   }
 
   function escapeHtml(str) {
@@ -225,396 +59,611 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Decompress embedded bundle if running as standalone single-file HTML
+  async function ensureBundledHtmlLoaded() {
+    if (bundledHtmlMap) return bundledHtmlMap;
+    if (!window.BUNDLED_HTML_DEFLATE_B64) {
+      bundledHtmlMap = {};
+      return bundledHtmlMap;
+    }
+    if (!bundleDecompressPromise) {
+      bundleDecompressPromise = (async () => {
+        try {
+          const binStr = atob(window.BUNDLED_HTML_DEFLATE_B64);
+          const bytes = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+          const ds = new DecompressionStream("deflate");
+          const stream = new Blob([bytes]).stream().pipeThrough(ds);
+          bundledHtmlMap = JSON.parse(await new Response(stream).text());
+        } catch (e) {
+          bundledHtmlMap = {};
+        }
+        return bundledHtmlMap;
+      })();
+    }
+    return bundleDecompressPromise;
+  }
+
   // ==========================================================================
-  // RENDER CURRICULUM OVERVIEW CARDS (5 Compulsory + 2 Elective)
+  // APPLY APPEARANCE (THEME, FONT FAMILY, FONT SIZE, SPACING)
   // ==========================================================================
-  function renderOverviewCards() {
-    const compGrid = document.getElementById("compulsory-cards-grid");
-    const elecGrid = document.getElementById("elective-cards-grid");
-    if (!compGrid || !elecGrid) return;
+  function applyAppearance() {
+    const htmlEl = document.documentElement;
+    htmlEl.setAttribute("data-theme", state.theme);
+    htmlEl.setAttribute("data-font-family", state.fontFamily);
+    htmlEl.setAttribute("data-font-scale", state.fontScale);
+    htmlEl.setAttribute("lang", state.lang === "zh" ? "zh-HK" : "en");
+    document.body.setAttribute("data-spacing", state.spacing);
 
-    const compModules = CURRICULUM.modules.filter(m => m.part === "compulsory");
-    const elecModules = CURRICULUM.modules.filter(m => m.part === "elective");
-
-    const buildCard = mod => {
-      const items = getModuleResources(mod.id);
-      const isSelected = state.activeType === "module" && state.activeId === mod.id;
-      return `
-        <button
-          type="button"
-          id="card-${mod.id}"
-          class="module-card ${mod.part} ${isSelected ? "selected" : ""}"
-          data-module-id="${mod.id}"
-          aria-label="${escapeHtml(mod.title)} ${escapeHtml(mod.titleZh)}"
-        >
-          <div>
-            <div class="module-card-top">
-              <span class="module-num">${escapeHtml(mod.num)}</span>
-              <span class="module-count-pill">${items.length} lessons</span>
-            </div>
-            <h3 class="module-name-en">${escapeHtml(mod.title)}</h3>
-            <p class="module-name-zh">${escapeHtml(mod.titleZh)}</p>
-            <p class="module-summary">${escapeHtml(mod.shortSummary)}</p>
-          </div>
-          <span class="module-explore">Explore Topic <span aria-hidden="true">→</span></span>
-        </button>
-      `;
-    };
-
-    compGrid.innerHTML = compModules.map(buildCard).join("");
-    elecGrid.innerHTML = elecModules.map(buildCard).join("");
-
-    document.querySelectorAll(".module-card[data-module-id]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const modId = btn.getAttribute("data-module-id");
-        selectModule(modId, true);
-      });
+    document.querySelectorAll("[data-set-theme]").forEach(b => {
+      b.classList.toggle("selected", b.getAttribute("data-set-theme") === state.theme);
     });
-
-    // Update quick hubs counts & header stats
-    const totalHtml = RESOURCES.filter(r => r.kind === "html").length;
-    const totalEl = document.getElementById("stat-total-resources");
-    const revEl = document.getElementById("stat-reviewed-count");
-    if (totalEl) totalEl.innerHTML = `<strong>${totalHtml}</strong> Interactive HTML Labs · <strong>${RESOURCES.length}</strong> Total Files`;
-    if (revEl) revEl.innerHTML = `Reviewed: <strong>${state.reviewedIds.size} / ${RESOURCES.length}</strong>`;
-
-    ["past-papers", "mock", "exam", "resources"].forEach(col => {
-      const cEl = document.getElementById(`quick-count-${col}`);
-      if (cEl) cEl.textContent = getCollectionResources(col).length;
-      const btnEl = document.getElementById(`quick-btn-${col}`);
-      if (btnEl) {
-        btnEl.classList.toggle("selected", state.activeType === "collection" && state.activeId === col);
-      }
+    document.querySelectorAll("[data-set-font]").forEach(b => {
+      b.classList.toggle("selected", b.getAttribute("data-set-font") === state.fontFamily);
+    });
+    document.querySelectorAll("[data-set-scale]").forEach(b => {
+      b.classList.toggle("selected", b.getAttribute("data-set-scale") === state.fontScale);
+    });
+    document.querySelectorAll("[data-set-spacing]").forEach(b => {
+      b.classList.toggle("selected", b.getAttribute("data-set-spacing") === state.spacing);
     });
   }
 
   // ==========================================================================
-  // RENDER ACTIVE TOPIC / COLLECTION STUDY WORKSPACE
+  // APPLY STATIC UI LANGUAGE STRINGS (100% Pure EN or 100% Pure ZH!)
   // ==========================================================================
-  function renderStudyWorkspace() {
-    const aboutPanel = document.getElementById("about-curriculum-panel");
-    const workspaceSection = document.getElementById("study-workspace-section");
-    const overviewSection = document.getElementById("curriculum-overview-section");
+  function applyStaticStrings() {
+    const ui = t();
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
 
-    // Sync top navbar active button
-    document.querySelectorAll(".nav-btn[data-nav]").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-nav") === state.navTab);
-    });
+    setTxt("nav-home", ui.navHome);
+    setTxt("nav-compulsory", ui.navCompulsory);
+    setTxt("nav-elective", ui.navElective);
+    setTxt("nav-past-papers", ui.navPastPapers);
+    setTxt("nav-mock", ui.navMock);
+    setTxt("nav-exam", ui.navExam);
+    setTxt("nav-sba-notes", ui.navSbaNotes);
+    setTxt("nav-about", ui.navAbout);
 
-    if (state.navTab === "about") {
-      aboutPanel.classList.add("active");
-      workspaceSection.style.display = "none";
-      overviewSection.style.display = "block";
-      return;
+    const searchEl = document.getElementById("global-topic-search");
+    if (searchEl) searchEl.placeholder = ui.searchPlaceholder;
+
+    // Language button: when in English, shows "中文"; when in Chinese, shows "EN 英文" highlighted
+    const langBtn = document.getElementById("lang-toggle-btn");
+    if (langBtn) {
+      langBtn.textContent = state.lang === "en" ? "中文" : "English";
+      langBtn.classList.toggle("active-lang", state.lang === "zh");
     }
 
-    aboutPanel.classList.remove("active");
-    workspaceSection.style.display = "block";
-    overviewSection.style.display = "block";
+    setTxt("appearance-toggle-btn", ui.appearanceBtn);
+    setTxt("pop-title-text", ui.appearanceTitle);
+    setTxt("pop-theme-label", ui.themeLabel);
+    setTxt("theme-lbl-soft", ui.themeSoftDark);
+    setTxt("theme-lbl-light", ui.themeLight);
+    setTxt("theme-lbl-warm", ui.themeWarm);
+    setTxt("theme-lbl-midnight", ui.themeMidnight);
+    setTxt("pop-font-family-label", state.lang === "zh" ? "字體款式" : "Font Style");
+    setTxt("pop-font-size-label", ui.fontLabel);
+    setTxt("pop-spacing-label", ui.densityLabel);
+    setTxt("spacing-lbl-std", ui.densityNormal);
+    setTxt("spacing-lbl-rel", ui.densityRelaxed);
 
-    let headerKicker = "";
-    let headerTitle = "";
-    let headerDesc = "";
-    let isElectiveTheme = false;
-    let metaPillsHtml = "";
-    let syllabusHtml = "";
-    let conceptDeckHtml = "";
-    let baseList = [];
+    setTxt("hero-subtitle-text", ui.heroSubtitle);
+    setTxt("hero-desc-text", ui.heroDesc);
+    setTxt("cta-start-text", ui.ctaStart);
+    setTxt("cta-guide-text", ui.ctaGuide);
+    setTxt("hero-chip-1", ui.chip1);
+    setTxt("hero-chip-2", ui.chip2);
+    setTxt("hero-chip-3", ui.chip3);
 
-    if (state.activeType === "search" && state.searchQuery.trim() !== "") {
-      baseList = getSearchResources(state.searchQuery);
-      headerKicker = "Instant Topic & Lesson Search · 即時搜尋結果";
-      headerTitle = `Search Results for "${state.searchQuery}"`;
-      headerDesc = `Found ${baseList.length} matching study labs, past papers, or notes across Compulsory & Elective modules.`;
-      metaPillsHtml = `<span class="meta-pill">${baseList.length} Matches</span>`;
-    } else if (state.activeType === "module") {
-      const mod = CURRICULUM.modules.find(m => m.id === state.activeId) || CURRICULUM.modules[0];
-      isElectiveTheme = mod.part === "elective";
-      baseList = getModuleResources(mod.id);
-      headerKicker = mod.part === "compulsory"
-        ? `Compulsory Part · Module ${mod.code} · 必修部分`
-        : `Elective Part · Option ${mod.code} · 選修部分`;
-      headerTitle = `${mod.title} | ${mod.titleZh}`;
-      headerDesc = mod.description;
-      metaPillsHtml = `
-        <span class="meta-pill">⏱ ${mod.hours} Curriculum Hours</span>
-        <span class="meta-pill">📝 ${escapeHtml(mod.paper)}</span>
-        <span class="meta-pill">⚡ ${baseList.length} Study Materials</span>
+    setTxt("overview-heading", ui.overviewHeading);
+    setTxt("overview-stage-tag", ui.stageTag);
+    setTxt("compulsory-pill-title", ui.compulsoryPill);
+    setTxt("elective-pill-title", ui.electivePill);
+
+    setTxt("quick-section-heading", ui.quickHeading);
+    setTxt("quick-past-title", ui.quickPastTitle);
+    setTxt("quick-past-sub", ui.quickPastSub);
+    setTxt("quick-mock-title", ui.quickMockTitle);
+    setTxt("quick-mock-sub", ui.quickMockSub);
+    setTxt("quick-exam-title", ui.quickExamTitle);
+    setTxt("quick-exam-sub", ui.quickExamSub);
+    setTxt("quick-notes-title", ui.quickNotesTitle);
+    setTxt("quick-notes-sub", ui.quickNotesSub);
+
+    setTxt("sidebar-back-btn", ui.backToOverview);
+    setTxt("guide-back-btn", ui.backToOverview);
+    setTxt("sidebar-cat-heading", ui.categoriesSidebarTitle);
+
+    setTxt("player-close-btn", ui.playerBack);
+    setTxt("player-prev-btn", ui.playerPrev);
+    setTxt("player-next-btn", ui.playerNext);
+    setTxt("player-fullscreen-btn", ui.playerFullscreen);
+    setTxt("player-open-tab-btn", ui.playerNewTab);
+
+    setTxt(
+      "footer-subtitle-text",
+      state.lang === "zh" ? "香港中學文憑試資訊及通訊科技溫習平台" : "HKDSE Senior Secondary ICT Study & Review Portal"
+    );
+    setTxt(
+      "footer-right-text",
+      state.lang === "zh" ? "必修部分 (A–E) 及 選修部分 (2A 數據庫 · 2B 網絡應用開發)" : "Compulsory (A–E) & Electives (2A Databases · 2B Web Application Development)"
+    );
+  }
+
+  // ==========================================================================
+  // RESOURCE QUERIES FOR MODULES & COLLECTIONS
+  // ==========================================================================
+  function getItemsForModule(moduleId) {
+    const list = [];
+    RESOURCES.forEach(r => {
+      if (r.module === moduleId) {
+        list.push({ item: r, catId: r.category });
+      } else if (Array.isArray(r.alsoModuleCats)) {
+        const hit = r.alsoModuleCats.find(pair => pair[0] === moduleId);
+        if (hit) list.push({ item: r, catId: hit[1] });
+      }
+    });
+    return list;
+  }
+
+  function getItemsForCollection(colId) {
+    const list = [];
+    RESOURCES.forEach(r => {
+      if (Array.isArray(r.collections)) {
+        const hit = r.collections.find(pair => pair[0] === colId);
+        if (hit) list.push({ item: r, catId: hit[1] });
+      }
+    });
+    return list;
+  }
+
+  // ==========================================================================
+  // RENDER HOME OVERVIEW
+  // ==========================================================================
+  function renderHomeOverview() {
+    const ui = t();
+    const compGrid = document.getElementById("compulsory-cards-grid");
+    const elecGrid = document.getElementById("elective-cards-grid");
+
+    const buildModuleCard = mod => {
+      const mLang = mod[state.lang] || mod.en;
+      const items = getItemsForModule(mod.id);
+      const countText = state.lang === "zh"
+        ? `${items.length} ${ui.lessonsUnit}`
+        : `${items.length} ${items.length === 1 ? "lesson" : "lessons"}`;
+      return `
+        <button
+          type="button"
+          id="card-${mod.id}"
+          class="module-card ${mod.part}"
+          data-open-module="${mod.id}"
+        >
+          <div>
+            <div class="module-card-top">
+              <span class="module-num">${escapeHtml(mod.num)}</span>
+              <span class="module-cat-badge" style="white-space:nowrap;padding:0.16rem 0.52rem;border-radius:999px;background:var(--bg-chip);">${escapeHtml(countText)}</span>
+            </div>
+            <h3 class="module-name">${escapeHtml(mLang.title)}</h3>
+            <p class="module-summary">${escapeHtml(mLang.shortSummary)}</p>
+          </div>
+          <span class="module-explore">${escapeHtml(ui.exploreTopic)}</span>
+        </button>
       `;
+    };
 
-      // Official HKDSE Subtopics & Learning Outcomes Accordion
-      const topicBoxes = (mod.topics || []).map(t => `
-        <div class="syllabus-topic-box">
-          <h4>
-            <span>${escapeHtml(t.code)} ${escapeHtml(t.name)}<br><small style="color:#94a3b8;font-weight:500;">${escapeHtml(t.nameZh)}</small></span>
-            <span class="syllabus-hours">${t.hours}h</span>
-          </h4>
-          <ul>
-            ${t.outcomes.map(o => `<li>${escapeHtml(o)}</li>`).join("")}
-          </ul>
-        </div>
-      `).join("");
+    compGrid.innerHTML = CURRICULUM.modules.filter(m => m.part === "compulsory").map(buildModuleCard).join("");
+    elecGrid.innerHTML = CURRICULUM.modules.filter(m => m.part === "elective").map(buildModuleCard).join("");
 
-      syllabusHtml = `
-        <div class="syllabus-details">
+    document.querySelectorAll("[data-open-module]").forEach(btn => {
+      btn.addEventListener("click", () => openModuleView(btn.getAttribute("data-open-module")));
+    });
+
+    ["past-papers", "mock", "exam", "sba-notes"].forEach(col => {
+      const el = document.getElementById(`quick-count-${col}`);
+      if (el) el.textContent = getItemsForCollection(col).length;
+    });
+  }
+
+  // ==========================================================================
+  // RENDER FOCUSED 2-COLUMN STUDY VIEW (MODULE / COLLECTION / SEARCH)
+  // ==========================================================================
+  function renderFocusedStudyView() {
+    const ui = t();
+    const container = document.getElementById("study-view-container");
+    const miniSwitcher = document.getElementById("module-mini-switcher");
+    const catListEl = document.getElementById("category-nav-list");
+    const headerBox = document.getElementById("topic-header-box");
+    const catBanner = document.getElementById("active-cat-banner");
+    const gridEl = document.getElementById("resources-cards-grid");
+
+    let isElectiveTheme = false;
+    let categories = [];
+    let allEntries = [];
+    let kicker = "";
+    let title = "";
+    let desc = "";
+    let syllabusHtml = "";
+
+    if (state.view === "search") {
+      const q = state.searchQuery.trim().toLowerCase();
+      miniSwitcher.style.display = "none";
+      const matched = RESOURCES.filter(r => {
+        const hay = `${r.en.title} ${r.en.desc} ${r.zh.title} ${r.zh.desc} ${r.fileName}`.toLowerCase();
+        return hay.includes(q);
+      });
+      allEntries = matched.map(r => ({ item: r, catId: "search" }));
+      kicker = state.lang === "zh" ? "搜尋結果" : "Search Results";
+      title = `"${state.searchQuery}" (${matched.length})`;
+      desc = state.lang === "zh"
+        ? "顯示符合搜尋字眼的互動教材及筆記。"
+        : "Showing matching interactive labs and study notes across all modules.";
+      categories = [{ id: "ALL", title: state.lang === "zh" ? "全部符合項目" : "All Matching Lessons", desc: "" }];
+      state.activeCategoryId = "ALL";
+    } else if (state.view === "module") {
+      const mod = CURRICULUM.modules.find(m => m.id === state.activeModuleId) || CURRICULUM.modules[0];
+      const mLang = mod[state.lang] || mod.en;
+      isElectiveTheme = mod.part === "elective";
+      allEntries = getItemsForModule(mod.id);
+      categories = mLang.categories || [];
+
+      if (!state.activeCategoryId || (state.activeCategoryId !== "ALL" && !categories.some(c => c.id === state.activeCategoryId))) {
+        state.activeCategoryId = categories.length ? categories[0].id : "ALL";
+      }
+
+      // Render Quick Sibling Module Switcher (Compulsory A-E or Elective 2A-2B)
+      const siblings = CURRICULUM.modules.filter(m => m.part === mod.part);
+      miniSwitcher.style.display = "flex";
+      miniSwitcher.innerHTML = siblings.map(s => {
+        const sTitle = (s[state.lang] || s.en).title;
+        const shortLabel = mod.part === "compulsory" ? `${s.code}` : `${s.code}`;
+        return `<button type="button" class="mini-mod-btn ${s.part === "elective" ? "elec" : ""} ${s.id === mod.id ? "active" : ""}" data-switch-mod="${s.id}" title="${escapeHtml(sTitle)}">${escapeHtml(shortLabel)}</button>`;
+      }).join("");
+      miniSwitcher.querySelectorAll("[data-switch-mod]").forEach(b => {
+        b.addEventListener("click", () => openModuleView(b.getAttribute("data-switch-mod")));
+      });
+
+      kicker = `${mod.part === "compulsory" ? ui.compulsoryPill : ui.electivePill} · ${mLang.paper} · ${mod.hours} ${ui.hoursUnit}`;
+      title = mLang.title;
+      desc = mLang.description;
+
+      if (Array.isArray(mLang.topics) && mLang.topics.length) {
+        syllabusHtml = `
           <button type="button" id="toggle-syllabus-btn" class="syllabus-toggle-btn">
-            <span>📖 Official HKDSE C&A Guide Learning Outcomes & Subtopics (${mod.topics.length} Topics)</span>
-            <span id="syllabus-chevron">${state.syllabusOpen ? "▲ Hide" : "▼ Show"}</span>
+            ${escapeHtml(state.syllabusOpen ? ui.syllabusBtnClose : ui.syllabusBtnOpen)}
           </button>
           <div id="syllabus-outcomes-grid" class="syllabus-grid ${state.syllabusOpen ? "open" : ""}">
-            ${topicBoxes}
-          </div>
-        </div>
-      `;
-
-      if (Array.isArray(mod.conceptCards) && mod.conceptCards.length > 0) {
-        conceptDeckHtml = `
-          <div class="concept-deck">
-            <strong style="color:#67e8f9;font-size:0.86rem;">💡 Quick HKDSE Exam Key-Clue Summary — ${escapeHtml(mod.title)}</strong>
-            <div class="concept-cards-grid">
-              ${mod.conceptCards.map(c => `
-                <div class="concept-flashcard">
-                  <h4>${escapeHtml(c.title)}</h4>
-                  <p>${escapeHtml(c.body).replace(/\n/g, "<br>")}</p>
-                </div>
-              `).join("")}
-            </div>
+            ${mLang.topics.map(tp => `
+              <div class="syllabus-topic-box">
+                <h4><span>${escapeHtml(tp.code)} ${escapeHtml(tp.name)}</span><span>${tp.hours}h</span></h4>
+                <ul>${tp.outcomes.map(o => `<li>${escapeHtml(o)}</li>`).join("")}</ul>
+              </div>
+            `).join("")}
           </div>
         `;
       }
-    } else {
-      const colKey = state.activeId;
-      const colMeta = CURRICULUM.collections[colKey] || CURRICULUM.collections["resources"];
-      isElectiveTheme = colKey === "elective" || colKey === "mock" || colKey === "exam";
-      baseList = getCollectionResources(colKey);
-      headerKicker = colMeta.kicker;
-      headerTitle = colMeta.title;
-      headerDesc = colMeta.desc;
-      metaPillsHtml = `<span class="meta-pill">📚 ${baseList.length} Categorized Items</span>`;
-    }
+    } else if (state.view === "collection") {
+      miniSwitcher.style.display = "none";
+      const colObj = CURRICULUM.collections[state.activeCollectionId] || CURRICULUM.collections["past-papers"];
+      const cLang = colObj[state.lang] || colObj.en;
+      isElectiveTheme = state.activeCollectionId === "mock" || state.activeCollectionId === "exam";
+      allEntries = getItemsForCollection(state.activeCollectionId);
+      categories = cLang.categories || [];
 
-    // Build subtopic filter tabs from baseList
-    const subtopics = ["ALL"];
-    baseList.forEach(item => {
-      if (item.subtopic && !subtopics.includes(item.subtopic)) {
-        subtopics.push(item.subtopic);
+      if (!state.activeCategoryId || (state.activeCategoryId !== "ALL" && !categories.some(c => c.id === state.activeCategoryId))) {
+        state.activeCategoryId = categories.length ? categories[0].id : "ALL";
       }
-    });
-    if (!subtopics.includes(state.subtopicFilter)) {
-      state.subtopicFilter = "ALL";
+
+      kicker = cLang.kicker;
+      title = cLang.title;
+      desc = cLang.desc;
     }
 
-    const filteredList = state.subtopicFilter === "ALL"
-      ? baseList
-      : baseList.filter(r => r.subtopic === state.subtopicFilter);
+    container.classList.toggle("elective-theme", isElectiveTheme);
 
-    state.currentFilteredList = filteredList;
+    // Render Left Sidebar Category Buttons
+    let catHtml = categories.map(cat => {
+      const cnt = cat.id === "ALL" ? allEntries.length : allEntries.filter(e => e.catId === cat.id).length;
+      return `
+        <button type="button" class="cat-nav-btn ${state.activeCategoryId === cat.id ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}">
+          <span>${escapeHtml(cat.title)}</span>
+          <span class="cat-count">${cnt}</span>
+        </button>
+      `;
+    }).join("");
 
-    const headerCard = document.getElementById("workspace-header-card");
-    headerCard.className = `workspace-header-card ${isElectiveTheme ? "elective-theme" : ""}`;
-    headerCard.innerHTML = `
-      <div class="workspace-top-row">
-        <div>
-          <div class="workspace-kicker">${escapeHtml(headerKicker)}</div>
-          <h2 class="workspace-title">${escapeHtml(headerTitle)}</h2>
-          <p class="workspace-desc">${escapeHtml(headerDesc)}</p>
-        </div>
-        <div class="workspace-meta-pills">${metaPillsHtml}</div>
-      </div>
+    if (categories.length > 1) {
+      catHtml += `
+        <button type="button" class="cat-nav-btn ${state.activeCategoryId === "ALL" ? "active" : ""}" data-cat-id="ALL" style="margin-top:0.35rem;border-top:1px solid var(--border-color);padding-top:0.75rem;">
+          <span>${escapeHtml(ui.showAllInModule)}</span>
+          <span class="cat-count">${allEntries.length}</span>
+        </button>
+      `;
+    }
+    catListEl.innerHTML = catHtml;
+
+    catListEl.querySelectorAll("[data-cat-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeCategoryId = btn.getAttribute("data-cat-id");
+        renderFocusedStudyView();
+      });
+    });
+
+    // Render Right Topic Header
+    headerBox.innerHTML = `
+      <div class="topic-kicker">${escapeHtml(kicker)}</div>
+      <h2 class="topic-title">${escapeHtml(title)}</h2>
+      <p class="topic-desc">${escapeHtml(desc)}</p>
       ${syllabusHtml}
     `;
 
-    const toggleBtn = document.getElementById("toggle-syllabus-btn");
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
+    const sylBtn = document.getElementById("toggle-syllabus-btn");
+    if (sylBtn) {
+      sylBtn.addEventListener("click", () => {
         state.syllabusOpen = !state.syllabusOpen;
-        const grid = document.getElementById("syllabus-outcomes-grid");
-        const chev = document.getElementById("syllabus-chevron");
-        if (grid) grid.classList.toggle("open", state.syllabusOpen);
-        if (chev) chev.textContent = state.syllabusOpen ? "▲ Hide" : "▼ Show";
+        renderFocusedStudyView();
       });
     }
 
-    document.getElementById("concept-deck-slot").innerHTML = conceptDeckHtml;
+    // Filter active category items
+    const visibleEntries = state.activeCategoryId === "ALL"
+      ? allEntries
+      : allEntries.filter(e => e.catId === state.activeCategoryId);
 
-    // Render Subtopic Filter Pills
-    const filterContainer = document.getElementById("subtopic-filter-bar");
-    filterContainer.className = `filter-bar ${isElectiveTheme ? "elective-mode" : ""}`;
-    if (subtopics.length > 2) {
-      filterContainer.innerHTML = `
-        <div class="subtopic-pills">
-          ${subtopics.map(st => {
-            const count = st === "ALL" ? baseList.length : baseList.filter(x => x.subtopic === st).length;
-            const label = st === "ALL" ? `All Topics (${count})` : `${st} (${count})`;
-            return `<button type="button" class="subtopic-pill ${state.subtopicFilter === st ? "active" : ""}" data-subtopic="${escapeHtml(st)}">${escapeHtml(label)}</button>`;
-          }).join("")}
-        </div>
+    state.currentPlayableList = visibleEntries.map(e => e.item);
+
+    const activeCatObj = categories.find(c => c.id === state.activeCategoryId);
+    if (activeCatObj && state.activeCategoryId !== "ALL") {
+      catBanner.innerHTML = `
+        <h3>${escapeHtml(activeCatObj.title)}</h3>
+        <p>${escapeHtml(activeCatObj.desc || "")}</p>
       `;
-      filterContainer.querySelectorAll(".subtopic-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.subtopicFilter = btn.getAttribute("data-subtopic");
-          renderStudyWorkspace();
-        });
-      });
     } else {
-      filterContainer.innerHTML = "";
+      catBanner.innerHTML = `
+        <h3>${escapeHtml(state.view === "search" ? title : ui.showAllInModule)}</h3>
+        <p>${visibleEntries.length} ${escapeHtml(ui.lessonsUnit)}</p>
+      `;
     }
 
-    // Render Lesson Cards Grid
-    const gridEl = document.getElementById("resources-cards-grid");
-    if (filteredList.length === 0) {
+    if (!visibleEntries.length) {
       gridEl.innerHTML = `
-        <div style="grid-column:1/-1;padding:2.4rem;text-align:center;background:#121b2d;border:1px dashed #2b3f63;border-radius:12px;">
-          <p style="margin:0 0 0.5rem;font-size:1.05rem;font-weight:700;color:#fff;">No matching lessons found</p>
-          <p style="margin:0;color:#94a3b8;font-size:0.86rem;">Try clearing the search box or upload new HTML files to your Google Drive WEB DEMO folder.</p>
+        <div style="grid-column:1/-1;padding:2.5rem;text-align:center;background:var(--bg-surface);border:1px dashed var(--border-color);border-radius:14px;">
+          <strong style="display:block;font-size:1.05rem;color:var(--text-heading);margin-bottom:0.35rem;">${escapeHtml(ui.noResultsTitle)}</strong>
+          <span style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(ui.noResultsSub)}</span>
         </div>
       `;
       return;
     }
 
-    gridEl.innerHTML = filteredList.map((item, index) => {
-      const isElecCard = item.module === "elec-a" || item.module === "elec-b" || isElectiveTheme;
+    gridEl.innerHTML = visibleEntries.map((entry, idx) => {
+      const item = entry.item;
+      const copy = item[state.lang] || item.en;
       const isDone = state.reviewedIds.has(item.id);
-      const actionLabel = item.kind === "html"
-        ? "▶ Launch Interactive Lesson"
+      const stepNum = String(idx + 1).padStart(2, "0");
+
+      const btnLabel = item.kind === "html"
+        ? ui.openLesson
         : item.kind === "pdf"
-          ? "📄 Open PDF Notes"
+          ? ui.openPdf
           : item.kind === "image"
-            ? "🖼 View Diagram"
-            : "📥 Open Worksheet";
+            ? ui.openImage
+            : ui.openDoc;
+
+      const altBtnHtml = item.altItem
+        ? `<button type="button" class="btn-alt-ver" data-alt-idx="${idx}" title="${escapeHtml(item.altItem.fileName)}">${escapeHtml(ui.altVersion)}</button>`
+        : "";
 
       return `
-        <article class="resource-card ${isElecCard ? "elective-card" : ""} ${isDone ? "reviewed" : ""}">
+        <article class="resource-card ${isDone ? "reviewed" : ""}">
           <div>
-            <div class="resource-meta-top">
-              <span class="resource-subtopic-tag">${escapeHtml(item.subtopic)}</span>
-              <span class="resource-kind-badge ${item.kind === "pdf" ? "kind-pdf" : ""}">${escapeHtml(item.badge || item.kind.toUpperCase())}</span>
+            <div class="resource-top-row">
+              <span class="step-index-pill">#${stepNum}</span>
+              <span class="resource-badge">${escapeHtml(copy.badge)}</span>
             </div>
-            <h3 class="resource-title">${escapeHtml(item.title)}</h3>
-            <p class="resource-title-zh">${escapeHtml(item.titleZh)}</p>
-            <p class="resource-desc">${escapeHtml(item.desc)}</p>
+            <h4 class="resource-title">${escapeHtml(copy.title)}</h4>
+            <p class="resource-desc">${escapeHtml(copy.desc)}</p>
           </div>
           <div class="resource-actions">
-            <button type="button" class="btn-launch" data-launch-idx="${index}">
-              ${actionLabel}
-            </button>
-            <button
-              type="button"
-              class="btn-check-done ${isDone ? "done" : ""}"
-              data-toggle-done="${escapeHtml(item.id)}"
-              title="Mark as reviewed"
-            >
-              ${isDone ? "✓ Done" : "✓"}
+            <button type="button" class="btn-launch" data-play-idx="${idx}">${escapeHtml(btnLabel)}</button>
+            ${altBtnHtml}
+            <button type="button" class="btn-check-done ${isDone ? "done" : ""}" data-done-id="${escapeHtml(item.id)}" title="${escapeHtml(ui.markDone)}">
+              ${isDone ? "✓" : "○"}
             </button>
           </div>
         </article>
       `;
     }).join("");
 
-    gridEl.querySelectorAll("[data-launch-idx]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const idx = parseInt(btn.getAttribute("data-launch-idx"), 10);
-        openLessonInPlayer(idx);
-      });
+    gridEl.querySelectorAll("[data-play-idx]").forEach(b => {
+      b.addEventListener("click", () => launchLesson(parseInt(b.getAttribute("data-play-idx"), 10), false));
     });
-
-    gridEl.querySelectorAll("[data-toggle-done]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-toggle-done");
+    gridEl.querySelectorAll("[data-alt-idx]").forEach(b => {
+      b.addEventListener("click", () => launchLesson(parseInt(b.getAttribute("data-alt-idx"), 10), true));
+    });
+    gridEl.querySelectorAll("[data-done-id]").forEach(b => {
+      b.addEventListener("click", () => {
+        const id = b.getAttribute("data-done-id");
         if (state.reviewedIds.has(id)) state.reviewedIds.delete(id);
         else state.reviewedIds.add(id);
-        saveReviewed();
-        renderAll();
+        safeStorage.set("howtoict_reviewed_v1", Array.from(state.reviewedIds));
+        renderFocusedStudyView();
       });
     });
   }
 
   // ==========================================================================
-  // INTERACTIVE LESSON PLAYER (Supports srcdoc, local file, Drive sync & PDF)
+  // RENDER CURRICULUM GUIDE PANEL (Single Language)
   // ==========================================================================
-  async function openLessonInPlayer(index) {
-    const item = state.currentFilteredList[index];
-    if (!item) return;
+  function renderAboutGuide() {
+    const isZh = state.lang === "zh";
+    document.getElementById("about-guide-heading").textContent = isZh
+      ? "HKDSE 資訊及通訊科技課程及評估架構（中四至中六）"
+      : "HKDSE ICT Curriculum & Assessment Framework (S4–S6)";
+    document.getElementById("about-guide-sub").textContent = isZh
+      ? "建議總課時：250 小時（必修部分 144 小時 · 選修部分 76 小時 · 校本評核 SBA 30 小時）"
+      : "Total Curriculum Time: 250 Hours (Compulsory 144 hrs · Elective 76 hrs · SBA 30 hrs)";
+    document.getElementById("open-official-pdf-text").textContent = isZh
+      ? "開啟官方《課程及評估指引》PDF"
+      : "Open Official C&A Guide PDF";
+
+    document.getElementById("assessment-table-slot").innerHTML = isZh
+      ? `
+        <table class="assessment-table">
+          <thead>
+            <tr><th>評核部分</th><th>涵蓋範圍</th><th>比重</th><th>考試時間</th><th>指定編程／查詢語言</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>卷一</strong></td><td>必修部分單元 A 至 E（1A 多項選擇題 + 1B 結構式試題）</td><td><strong>55%</strong></td><td>2 小時</td><td>Python / C++（虛擬碼及流程圖）</td></tr>
+            <tr><td><strong>卷二甲 (2A)</strong></td><td>選修部分選項 A：數據庫</td><td rowspan="2"><strong>25%</strong></td><td rowspan="2">1 小時 30 分鐘</td><td>SQL（DDL、DML、連接、子查詢、視圖）</td></tr>
+            <tr><td><strong>卷二乙 (2B)</strong></td><td>選修部分選項 B：網絡應用程式開發</td><td>HTML、CSS、JavaScript 及 PHP</td></tr>
+            <tr><td><strong>校本評核 (SBA)</strong></td><td>校本實踐專題研習</td><td><strong>20%</strong></td><td>30 課時</td><td>數據庫及應用程式開發實踐</td></tr>
+          </tbody>
+        </table>
+      `
+      : `
+        <table class="assessment-table">
+          <thead>
+            <tr><th>Component</th><th>Coverage</th><th>Weighting</th><th>Duration</th><th>Designated Languages</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Paper 1</strong></td><td>Compulsory Modules A–E (1A Multiple-Choice + 1B Structured)</td><td><strong>55%</strong></td><td>2 hours</td><td>Python / C++ (Pseudocode &amp; Flowcharts)</td></tr>
+            <tr><td><strong>Paper 2A</strong></td><td>Elective Option A: Databases</td><td rowspan="2"><strong>25%</strong></td><td rowspan="2">1 hr 30 mins</td><td>SQL (DDL, DML, Joins, Subqueries, Views)</td></tr>
+            <tr><td><strong>Paper 2B</strong></td><td>Elective Option B: Web Application Development</td><td>HTML, CSS, JavaScript &amp; PHP</td></tr>
+            <tr><td><strong>SBA</strong></td><td>School-Based Practical Assessment</td><td><strong>20%</strong></td><td>30 hrs</td><td>Database &amp; Web Implementation</td></tr>
+          </tbody>
+        </table>
+      `;
+  }
+
+  // ==========================================================================
+  // VIEW ROUTING
+  // ==========================================================================
+  function renderMasterView() {
+    applyAppearance();
+    applyStaticStrings();
+
+    document.querySelectorAll(".nav-btn[data-nav]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-nav") === state.navTab);
+    });
+
+    const heroWrap = document.getElementById("hero-wrapper");
+    const homeView = document.getElementById("home-overview-view");
+    const studyView = document.getElementById("focused-study-view");
+    const aboutView = document.getElementById("about-curriculum-view");
+
+    if (state.view === "home") {
+      heroWrap.style.display = "block";
+      homeView.style.display = "block";
+      studyView.style.display = "none";
+      aboutView.style.display = "none";
+      renderHomeOverview();
+    } else if (state.view === "about") {
+      heroWrap.style.display = "none";
+      homeView.style.display = "none";
+      studyView.style.display = "none";
+      aboutView.style.display = "block";
+      renderAboutGuide();
+    } else {
+      heroWrap.style.display = "none";
+      homeView.style.display = "none";
+      studyView.style.display = "block";
+      aboutView.style.display = "none";
+      renderFocusedStudyView();
+    }
+  }
+
+  function openHomeView() {
+    state.view = "home";
+    state.navTab = "home";
+    state.searchQuery = "";
+    document.getElementById("global-topic-search").value = "";
+    document.getElementById("clear-search-btn").classList.remove("visible");
+    renderMasterView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openModuleView(moduleId) {
+    const mod = CURRICULUM.modules.find(m => m.id === moduleId) || CURRICULUM.modules[0];
+    state.view = "module";
+    state.activeModuleId = mod.id;
+    state.activeCategoryId = "";
+    state.syllabusOpen = false;
+    state.navTab = mod.part === "elective" ? "elective" : "compulsory";
+    renderMasterView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openCollectionView(colId) {
+    state.view = "collection";
+    state.activeCollectionId = colId;
+    state.activeCategoryId = "";
+    state.navTab = colId;
+    renderMasterView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ==========================================================================
+  // INTERACTIVE LESSON PLAYER
+  // ==========================================================================
+  async function launchLesson(index, useAlt) {
+    const baseItem = state.currentPlayableList[index];
+    if (!baseItem) return;
     state.currentPlayerIndex = index;
 
-    // For DOCX files, open Drive preview / download directly
-    if (item.kind === "doc") {
-      const targetUrl = item.localUrl ? encodeURI(item.localUrl) : item.driveUrl;
-      window.open(targetUrl, "_blank", "noopener");
+    const target = (useAlt && baseItem.altItem) ? baseItem.altItem : baseItem;
+    const copy = baseItem[state.lang] || baseItem.en;
+
+    if (target.kind === "doc") {
+      const url = target.localUrl ? encodeURI(target.localUrl) : target.driveUrl;
+      window.open(url, "_blank", "noopener");
       return;
     }
 
     const modal = document.getElementById("lesson-player-modal");
     const iframe = document.getElementById("lesson-player-iframe");
     const titleEl = document.getElementById("player-lesson-title");
-    const subEl = document.getElementById("player-lesson-subtitle");
     const markBtn = document.getElementById("player-mark-done-btn");
-    const prevBtn = document.getElementById("player-prev-btn");
-    const nextBtn = document.getElementById("player-next-btn");
 
-    titleEl.textContent = item.title;
-    subEl.textContent = `${item.titleZh} · ${item.subtopic} (${item.fileName})`;
+    titleEl.textContent = useAlt ? `${copy.title} (${t().altVersion})` : copy.title;
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
 
-    prevBtn.disabled = index <= 0;
-    nextBtn.disabled = index >= state.currentFilteredList.length - 1;
-    updatePlayerDoneButton(item.id, markBtn);
+    document.getElementById("player-prev-btn").disabled = index <= 0;
+    document.getElementById("player-next-btn").disabled = index >= state.currentPlayableList.length - 1;
+    syncPlayerDoneBtn(baseItem.id, markBtn);
 
-    // Clear previous frame cleanly
     iframe.removeAttribute("srcdoc");
     iframe.src = "about:blank";
 
-    if (item.kind === "html") {
-      // 1. Check in-memory uploaded / synced HTML
-      if (item._rawHtml) {
-        iframe.srcdoc = item._rawHtml;
-        return;
-      }
-      // 2. Check embedded compressed bundle (Google Sites standalone build)
+    if (target.kind === "html") {
       const map = await ensureBundledHtmlLoaded();
-      if (map && map[item.id]) {
-        iframe.srcdoc = map[item.id];
+      if (map && map[target.id]) {
+        iframe.srcdoc = map[target.id];
         return;
       }
-      // 3. Check Live Google Drive Apps Script Sync for newly uploaded Drive HTML files
-      if (item.fromLiveDrive && state.gasUrl) {
-        iframe.srcdoc = `<div style="font-family:sans-serif;padding:2.5rem;text-align:center;color:#334155;">Loading interactive lesson from Google Drive...</div>`;
-        try {
-          const sep = state.gasUrl.includes("?") ? "&" : "?";
-          const r = await fetch(`${state.gasUrl}${sep}action=file&id=${encodeURIComponent(item.id)}`);
-          const payload = await r.json();
-          if (payload && payload.html) {
-            item._rawHtml = payload.html;
-            iframe.srcdoc = payload.html;
-            return;
-          }
-        } catch (e) {
-          console.warn("Live file fetch failed:", e);
-        }
+      if (target.localUrl) {
+        iframe.src = encodeURI(target.localUrl);
+      } else if (target.driveUrl) {
+        iframe.src = target.driveUrl;
       }
-      // 4. Standard multi-file hosted mode
-      if (item.localUrl) {
-        iframe.src = encodeURI(item.localUrl);
-      } else if (item.driveUrl) {
-        iframe.src = item.driveUrl;
-      }
-    } else if (item.kind === "pdf" || item.kind === "image") {
-      // In Google Sites standalone mode (no localUrl folder), use Google Drive preview URL
-      if (window.BUNDLED_HTML_DEFLATE_B64 && item.driveUrl) {
-        iframe.src = item.driveUrl;
-      } else if (item.localUrl) {
-        iframe.src = encodeURI(item.localUrl);
-      } else if (item.driveUrl) {
-        iframe.src = item.driveUrl;
+    } else {
+      if (window.BUNDLED_HTML_DEFLATE_B64 && target.driveUrl) {
+        iframe.src = target.driveUrl;
+      } else if (target.localUrl) {
+        iframe.src = encodeURI(target.localUrl);
+      } else if (target.driveUrl) {
+        iframe.src = target.driveUrl;
       }
     }
   }
 
-  function updatePlayerDoneButton(itemId, btn) {
-    const done = state.reviewedIds.has(itemId);
-    btn.textContent = done ? "✓ Reviewed" : "Mark Reviewed";
-    btn.classList.toggle("primary", done);
+  function syncPlayerDoneBtn(id, btn) {
+    const done = state.reviewedIds.has(id);
+    btn.textContent = done ? `✓ ${t().markDone}` : t().markDone;
+    btn.classList.toggle("done-active", done);
   }
 
   function closePlayer() {
@@ -627,124 +676,117 @@
   }
 
   async function openCurrentInNewTab() {
-    const item = state.currentFilteredList[state.currentPlayerIndex];
+    const item = state.currentPlayableList[state.currentPlayerIndex];
     if (!item) return;
-
     if (item.kind === "html") {
       const map = await ensureBundledHtmlLoaded();
-      const raw = item._rawHtml || (map && map[item.id]);
-      if (raw) {
-        const blob = new Blob([raw], { type: "text/html;charset=utf-8" });
-        const blobUrl = URL.createObjectURL(blob);
-        window.open(blobUrl, "_blank");
+      if (map && map[item.id]) {
+        const blob = new Blob([map[item.id]], { type: "text/html;charset=utf-8" });
+        window.open(URL.createObjectURL(blob), "_blank");
         return;
       }
     }
-    if (window.BUNDLED_HTML_DEFLATE_B64 && item.driveUrl) {
-      window.open(item.driveUrl, "_blank", "noopener");
-    } else if (item.localUrl) {
-      window.open(encodeURI(item.localUrl), "_blank", "noopener");
-    } else if (item.driveUrl) {
-      window.open(item.driveUrl, "_blank", "noopener");
-    }
+    const url = (!window.BUNDLED_HTML_DEFLATE_B64 && item.localUrl) ? encodeURI(item.localUrl) : item.driveUrl;
+    if (url) window.open(url, "_blank", "noopener");
   }
 
   // ==========================================================================
-  // NAVIGATION & INTERACTION BINDINGS
+  // EVENT LISTENERS
   // ==========================================================================
-  function selectModule(moduleId, shouldScroll) {
-    const mod = CURRICULUM.modules.find(m => m.id === moduleId);
-    state.activeType = "module";
-    state.activeId = moduleId;
-    state.subtopicFilter = "ALL";
-    state.searchQuery = "";
-    const searchInput = document.getElementById("global-topic-search");
-    if (searchInput) searchInput.value = "";
-    document.getElementById("clear-search-btn").classList.remove("visible");
-
-    state.navTab = mod && mod.part === "elective" ? "elective" : (state.navTab === "about" ? "home" : state.navTab);
-    if (state.navTab !== "compulsory" && state.navTab !== "elective") {
-      state.navTab = "home";
-    }
-    renderAll();
-    if (shouldScroll) {
-      document.getElementById("study-workspace-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  function selectCollection(colKey, navKey, shouldScroll) {
-    state.navTab = navKey;
-    state.activeType = "collection";
-    state.activeId = colKey;
-    state.subtopicFilter = "ALL";
-    state.searchQuery = "";
-    const searchInput = document.getElementById("global-topic-search");
-    if (searchInput) searchInput.value = "";
-    document.getElementById("clear-search-btn").classList.remove("visible");
-
-    renderAll();
-    if (shouldScroll) {
-      document.getElementById("study-workspace-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  function renderAll() {
-    renderOverviewCards();
-    renderStudyWorkspace();
-  }
-
   function bindEvents() {
-    // Brand logo -> Home
-    document.getElementById("brand-home-btn").addEventListener("click", () => {
-      state.navTab = "home";
-      state.activeType = "module";
-      state.activeId = "comp-a";
-      state.subtopicFilter = "ALL";
-      renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    document.getElementById("brand-home-btn").addEventListener("click", openHomeView);
+    document.getElementById("sidebar-back-btn").addEventListener("click", openHomeView);
+    document.getElementById("guide-back-btn").addEventListener("click", openHomeView);
 
-    // Top Navigation Buttons
     document.querySelectorAll(".nav-btn[data-nav]").forEach(btn => {
       btn.addEventListener("click", () => {
         const nav = btn.getAttribute("data-nav");
-        if (nav === "home") {
-          state.navTab = "home";
-          state.activeType = "module";
-          state.activeId = "comp-a";
-          state.subtopicFilter = "ALL";
-          renderAll();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (nav === "about") {
+        if (nav === "home") openHomeView();
+        else if (nav === "compulsory") openModuleView("comp-a");
+        else if (nav === "elective") openModuleView("elec-a");
+        else if (nav === "about") {
+          state.view = "about";
           state.navTab = "about";
-          renderAll();
-          document.getElementById("about-curriculum-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+          renderMasterView();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
-          selectCollection(nav, nav, true);
+          openCollectionView(nav);
         }
       });
     });
 
-    // Hero CTA Buttons
     document.getElementById("cta-start-reviewing").addEventListener("click", () => {
-      document.getElementById("curriculum-overview-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("home-overview-view").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     document.getElementById("cta-curriculum-guide").addEventListener("click", () => {
+      state.view = "about";
       state.navTab = "about";
-      renderAll();
-      document.getElementById("about-curriculum-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      renderMasterView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // Quick Hub Buttons
-    ["past-papers", "mock", "exam", "resources"].forEach(col => {
-      const btn = document.getElementById(`quick-btn-${col}`);
-      if (btn) {
-        btn.addEventListener("click", () => selectCollection(col, col, true));
+    ["past-papers", "mock", "exam", "sba-notes"].forEach(col => {
+      const b = document.getElementById(`quick-btn-${col}`);
+      if (b) b.addEventListener("click", () => openCollectionView(col));
+    });
+
+    // Separate Chinese Toggle Button
+    document.getElementById("lang-toggle-btn").addEventListener("click", () => {
+      state.lang = state.lang === "en" ? "zh" : "en";
+      safeStorage.set("howtoict_lang_v2", state.lang);
+      renderMasterView();
+    });
+
+    // Appearance Popover Controls
+    const pop = document.getElementById("appearance-popover");
+    const popBtn = document.getElementById("appearance-toggle-btn");
+    popBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const open = pop.classList.toggle("open");
+      popBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.getElementById("pop-close-btn").addEventListener("click", () => {
+      pop.classList.remove("open");
+      popBtn.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("click", e => {
+      if (!pop.contains(e.target) && e.target !== popBtn) {
+        pop.classList.remove("open");
+        popBtn.setAttribute("aria-expanded", "false");
       }
     });
 
-    // Live Search Input
+    document.querySelectorAll("[data-set-theme]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.theme = b.getAttribute("data-set-theme");
+        safeStorage.set("howtoict_theme_v2", state.theme);
+        applyAppearance();
+      });
+    });
+    document.querySelectorAll("[data-set-font]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.fontFamily = b.getAttribute("data-set-font");
+        safeStorage.set("howtoict_font_v2", state.fontFamily);
+        applyAppearance();
+      });
+    });
+    document.querySelectorAll("[data-set-scale]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.fontScale = b.getAttribute("data-set-scale");
+        safeStorage.set("howtoict_scale_v2", state.fontScale);
+        applyAppearance();
+      });
+    });
+    document.querySelectorAll("[data-set-spacing]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.spacing = b.getAttribute("data-set-spacing");
+        safeStorage.set("howtoict_spacing_v2", state.spacing);
+        applyAppearance();
+      });
+    });
+
+    // Live Search
     const searchInput = document.getElementById("global-topic-search");
     const clearBtn = document.getElementById("clear-search-btn");
     searchInput.addEventListener("input", () => {
@@ -752,136 +794,50 @@
       clearBtn.classList.toggle("visible", val.length > 0);
       state.searchQuery = val;
       if (val.trim().length > 0) {
-        if (state.navTab === "about") state.navTab = "home";
-        state.activeType = "search";
-        state.subtopicFilter = "ALL";
-        renderStudyWorkspace();
+        state.view = "search";
+        renderMasterView();
       } else {
-        state.activeType = "module";
-        state.activeId = "comp-a";
-        renderAll();
+        openHomeView();
       }
     });
+    clearBtn.addEventListener("click", openHomeView);
 
-    searchInput.addEventListener("keydown", e => {
-      if (e.key === "Enter" && searchInput.value.trim().length > 0) {
-        document.getElementById("study-workspace-section").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-
-    clearBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      clearBtn.classList.remove("visible");
-      state.searchQuery = "";
-      state.activeType = "module";
-      state.activeId = "comp-a";
-      renderAll();
-    });
-
-    // Player Modal Controls
+    // Player Controls
     document.getElementById("player-close-btn").addEventListener("click", closePlayer);
     document.getElementById("player-open-tab-btn").addEventListener("click", openCurrentInNewTab);
     document.getElementById("player-prev-btn").addEventListener("click", () => {
-      if (state.currentPlayerIndex > 0) openLessonInPlayer(state.currentPlayerIndex - 1);
+      if (state.currentPlayerIndex > 0) launchLesson(state.currentPlayerIndex - 1, false);
     });
     document.getElementById("player-next-btn").addEventListener("click", () => {
-      if (state.currentPlayerIndex < state.currentFilteredList.length - 1) {
-        openLessonInPlayer(state.currentPlayerIndex + 1);
+      if (state.currentPlayerIndex < state.currentPlayableList.length - 1) {
+        launchLesson(state.currentPlayerIndex + 1, false);
       }
     });
     document.getElementById("player-mark-done-btn").addEventListener("click", () => {
-      const item = state.currentFilteredList[state.currentPlayerIndex];
+      const item = state.currentPlayableList[state.currentPlayerIndex];
       if (!item) return;
       if (state.reviewedIds.has(item.id)) state.reviewedIds.delete(item.id);
       else state.reviewedIds.add(item.id);
-      saveReviewed();
-      updatePlayerDoneButton(item.id, document.getElementById("player-mark-done-btn"));
-      renderAll();
+      safeStorage.set("howtoict_reviewed_v1", Array.from(state.reviewedIds));
+      syncPlayerDoneBtn(item.id, document.getElementById("player-mark-done-btn"));
+      if (state.view !== "home") renderFocusedStudyView();
     });
     document.getElementById("player-fullscreen-btn").addEventListener("click", () => {
       const shell = document.getElementById("player-modal-shell");
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else if (shell.requestFullscreen) {
-        shell.requestFullscreen().catch(() => {});
-      }
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
     });
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         closePlayer();
-        document.getElementById("teacher-sync-modal").classList.remove("open");
+        pop.classList.remove("open");
       }
-    });
-
-    // Teacher Upload & Google Drive Auto-Sync Modal
-    const syncModal = document.getElementById("teacher-sync-modal");
-    const gasInput = document.getElementById("gas-webapp-url-input");
-    if (gasInput) gasInput.value = state.gasUrl;
-
-    document.querySelectorAll("[data-open-sync-modal]").forEach(el => {
-      el.addEventListener("click", () => syncModal.classList.add("open"));
-    });
-    document.getElementById("close-sync-modal-btn").addEventListener("click", () => {
-      syncModal.classList.remove("open");
-    });
-    document.getElementById("save-sync-url-btn").addEventListener("click", () => {
-      const url = gasInput.value.trim();
-      state.gasUrl = url;
-      safeStorage.set("howtoict_gas_url_v1", url);
-      if (url) syncFromGoogleDrive(url, true);
-      else alert("Cleared custom sync URL.");
-    });
-
-    // Local HTML Instant Preview Tester for Teachers
-    const filePicker = document.getElementById("local-html-file-input");
-    const targetModSelect = document.getElementById("local-html-module-select");
-    filePicker.addEventListener("change", e => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const chosenModule = targetModSelect.value || "comp-a";
-      const modObj = CURRICULUM.modules.find(m => m.id === chosenModule);
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const htmlContent = String(ev.target.result || "");
-          const titleMatch = htmlContent.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-          const cleanTitle = titleMatch
-            ? titleMatch[1].replace(/\s+/g, " ").trim()
-            : prettifyFilename(file.name);
-          const newId = "preview-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
-          RESOURCES.unshift({
-            id: newId,
-            fileName: file.name,
-            driveFolder: "Teacher Instant Preview",
-            module: chosenModule,
-            alsoModules: [],
-            subtopic: modObj ? `${modObj.code} Newly Added HTML` : "Newly Added HTML",
-            title: cleanTitle,
-            titleZh: `即時預覽教材 (${file.name})`,
-            desc: "Loaded via Teacher Instant HTML Preview. Upload this file to your WEB DEMO Google Drive folder to share with all students.",
-            badge: "New HTML",
-            collections: [modObj && modObj.part === "elective" ? "elective" : "compulsory", "resources"],
-            kind: "html",
-            sizeKB: Math.round(file.size / 1024 * 10) / 10,
-            localUrl: "",
-            driveUrl: "",
-            _rawHtml: htmlContent
-          });
-          syncModal.classList.remove("open");
-          selectModule(chosenModule, true);
-        };
-        reader.readAsText(file);
-      });
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
-    renderAll();
-    if (state.gasUrl) {
-      syncFromGoogleDrive(state.gasUrl, false);
-    }
+    renderMasterView();
   });
 })();
