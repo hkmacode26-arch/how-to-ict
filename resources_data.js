@@ -1529,15 +1529,44 @@ window.ICT_RESOURCES = [
     }
   },
   {
-    "id": "1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S",
+    "id": "local-m3b-13-sql-index-view-lab",
     "order": 60,
+    "fileName": "sql_index_view_interactive_lab_m3b_13.html",
+    "kind": "html",
+    "sizeKB": 119.0,
+    "localUrl": "lessons/elective-a-databases/sql_index_view_interactive_lab_m3b_13.html",
+    "driveUrl": "",
+    "module": "elec-a",
+    "category": "ea-index-view",
+    "alsoModuleCats": [
+      [
+        "elec-a",
+        "ea-concepts"
+      ]
+    ],
+    "collections": [],
+    "en": {
+      "title": "SQL: Index & View Interactive Lab (M3B-13)",
+      "desc": "Compare physical index pointers & disk space trade-offs against virtual tables (CREATE VIEW), read-only protection, equivalent SQL & mastery quiz.",
+      "badge": "M3B-13 Lab"
+    },
+    "zh": {
+      "title": "SQL 索引與視圖互動實驗室 (INDEX vs VIEW · M3B-13)",
+      "desc": "互動比較實體索引指標與磁碟空間權衡 vs 虛擬資料表 (CREATE VIEW)、唯讀私隱保護、等價 SQL 查詢及測驗。",
+      "badge": "M3B-13 實驗室"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S",
+    "order": 61,
     "fileName": "Create view SQL.pdf",
     "kind": "pdf",
     "sizeKB": 106.2,
     "localUrl": "lessons/elective-a-databases/Create view SQL.pdf",
     "driveUrl": "https://drive.google.com/file/d/1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S/preview",
     "module": "elec-a",
-    "category": "ea-dse",
+    "category": "ea-index-view",
     "alsoModuleCats": [],
     "collections": [
       [
@@ -1559,14 +1588,14 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1ykSLJm1T-HMKc8Ie98jmdJfZJd83dmOz",
-    "order": 61,
+    "order": 62,
     "fileName": "A SQL VIEW is a virtual tablewith ans.docx",
     "kind": "doc",
     "sizeKB": 19.8,
     "localUrl": "lessons/elective-a-databases/A SQL VIEW is a virtual tablewith ans.docx",
     "driveUrl": "https://drive.google.com/file/d/1ykSLJm1T-HMKc8Ie98jmdJfZJd83dmOz/preview",
     "module": "elec-a",
-    "category": "ea-dse",
+    "category": "ea-index-view",
     "alsoModuleCats": [],
     "collections": [
       [
@@ -1588,7 +1617,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1-HCetKiO2kmavzM8MtqaLge6_c4uN1nt",
-    "order": 62,
+    "order": 63,
     "fileName": "SQL LEFT JOIN classwork.pdf",
     "kind": "pdf",
     "sizeKB": 73.1,
@@ -1617,7 +1646,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1niOrhKGuDfcPGjT57opT6X2ALiyNl0Lw",
-    "order": 63,
+    "order": 64,
     "fileName": "2019 HKDSE ICT Paper 2A Q4.pdf",
     "kind": "pdf",
     "sizeKB": 418.7,
@@ -1650,7 +1679,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1jsS9hAPiiU7TFw9ZalY9iDDJHQWSNqDk",
-    "order": 64,
+    "order": 65,
     "fileName": "DSE ICT 2020 2A (English)Q1 subleft.pdf",
     "kind": "pdf",
     "sizeKB": 241.0,
@@ -1683,7 +1712,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1yPiw9YmYYEz-rW-HMlUWuavKOCKN7y9a",
-    "order": 65,
+    "order": 66,
     "fileName": "leftsub.jpg",
     "kind": "image",
     "sizeKB": 106.3,
@@ -1707,7 +1736,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1dKgrSjxt0xC8QbaqWcwe-kbPBOB85EBH",
-    "order": 66,
+    "order": 67,
     "fileName": "getandpost.html",
     "kind": "html",
     "sizeKB": 8.9,
@@ -1731,7 +1760,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1g43nHLjtyJmjrCZWlkRzUrphEbF4VH5H",
-    "order": 67,
+    "order": 68,
     "fileName": "cookies.html",
     "kind": "html",
     "sizeKB": 4.9,
@@ -1755,7 +1784,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1pT-IYYMrZdGX1eIOjX4Q1X7CR4sGXYRa",
-    "order": 68,
+    "order": 69,
     "fileName": "cookies.pdf",
     "kind": "pdf",
     "sizeKB": 672.3,
@@ -1784,7 +1813,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1GgCNZpnHGsPFzHBw5Pk542n1iYSuW9L7",
-    "order": 69,
+    "order": 70,
     "fileName": "CSS.html",
     "kind": "html",
     "sizeKB": 1.0,
@@ -1808,7 +1837,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1ynfugraXihHU1ZUwF7pofzcXVtcS0PeM",
-    "order": 70,
+    "order": 71,
     "fileName": "CSSID.html",
     "kind": "html",
     "sizeKB": 8.1,
@@ -1832,7 +1861,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1OETnQQqzIa9wGpHkf_wSTz-xh3KsZCoT",
-    "order": 71,
+    "order": 72,
     "fileName": "JSsimple.html",
     "kind": "html",
     "sizeKB": 10.0,
@@ -1856,7 +1885,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1dx_d9tVf5VQUR5Y0l9skHW0tewOZfU8X",
-    "order": 72,
+    "order": 73,
     "fileName": "JSsimpleexten.html",
     "kind": "html",
     "sizeKB": 11.0,
@@ -1880,7 +1909,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1bYLxWXIM0DarxPcA9YxtQyEcelP56KpQ",
-    "order": 73,
+    "order": 74,
     "fileName": "JS.html",
     "kind": "html",
     "sizeKB": 9.8,
@@ -1904,7 +1933,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1HTqy0Sg46VZZA_L59O6h4mIyZrTL_hpk",
-    "order": 74,
+    "order": 75,
     "fileName": "guess.html",
     "kind": "html",
     "sizeKB": 2.1,
@@ -1928,7 +1957,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1OQd_VZ9iXaLGi6U4mOFWJFFCjBiaLj1t",
-    "order": 75,
+    "order": 76,
     "fileName": "room2.html",
     "kind": "html",
     "sizeKB": 3.7,
@@ -1958,7 +1987,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1VgMQHZxaDXQvBZ_J3ogaCsBfFebNFoOa",
-    "order": 76,
+    "order": 77,
     "fileName": "control.html",
     "kind": "html",
     "sizeKB": 1.7,
@@ -1988,7 +2017,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1IiYyYjTpbjuhVv3yuNl-rlBXtAeLeINE",
-    "order": 77,
+    "order": 78,
     "fileName": "race.html",
     "kind": "html",
     "sizeKB": 1.4,
@@ -2012,7 +2041,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1Ei1jdtgnfeqV55eTOjqUBVNntMjtuaqN",
-    "order": 78,
+    "order": 79,
     "fileName": "searchphpdemosql.html",
     "kind": "html",
     "sizeKB": 5.6,
@@ -2036,7 +2065,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1tHpIVZcrqxjST0NE0TW2uN6v8RHXby8N",
-    "order": 79,
+    "order": 80,
     "fileName": "2026_hkdse_ict_interactive_study_guide_standalone_html.html",
     "kind": "html",
     "sizeKB": 198.9,
@@ -2069,7 +2098,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1bF1waIdMYwxKceHmZ4NOpgOzc9mBBRo6",
-    "order": 80,
+    "order": 81,
     "fileName": "09_Mock_Set1_Interactive_Study_and_Revision_Platform.html",
     "kind": "html",
     "sizeKB": 536.8,
@@ -2101,80 +2130,8 @@ window.ICT_RESOURCES = [
     "altItem": null
   },
   {
-    "id": "1NGrJcLxsZGyNcCDSyBGd5qNdVqNZe5cW",
-    "order": 81,
-    "fileName": "s6_ict_2026_27_mock_paper_1b_interactive_study_key_clue_guide.html",
-    "kind": "html",
-    "sizeKB": 120.8,
-    "localUrl": "lessons/exam-mock-sba/s6_ict_2026_27_mock_paper_1b_interactive_study_key_clue_guide.html",
-    "driveUrl": "https://drive.google.com/file/d/1NGrJcLxsZGyNcCDSyBGd5qNdVqNZe5cW/view",
-    "module": "exam-only",
-    "category": "mk-p1b",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "mock",
-        "mk-p1b"
-      ],
-      [
-        "exam",
-        "ex-p1"
-      ]
-    ],
-    "en": {
-      "title": "S6 ICT 2026–27 Mock Paper 1B — Key-Clue Study Guide (60 Marks)",
-      "desc": "Structured Compulsory Part mock paper walkthrough with clickable key-clues and trap warnings.",
-      "badge": "S6 Mock P1B"
-    },
-    "zh": {
-      "title": "中六 ICT 2026–27 模擬試卷一乙（必修 60 分）關鍵線索指南",
-      "desc": "60 分必修部分結構式長題目逐題拆解，標示題目關鍵字眼與常犯失分位。",
-      "badge": "中六模擬 P1B"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1htLXgQ5CKb4Q7b8cfzqRqho4NSpH-t-v",
-    "order": 82,
-    "fileName": "s6_ict_2026_27_mock_paper_2_2a_2b_interactive_study_key_clue_guide.html",
-    "kind": "html",
-    "sizeKB": 141.1,
-    "localUrl": "lessons/exam-mock-sba/s6_ict_2026_27_mock_paper_2_2a_2b_interactive_study_key_clue_guide.html",
-    "driveUrl": "https://drive.google.com/file/d/1htLXgQ5CKb4Q7b8cfzqRqho4NSpH-t-v/view",
-    "module": "exam-only",
-    "category": "mk-p2",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "mock",
-        "mk-p2"
-      ],
-      [
-        "exam",
-        "ex-p2"
-      ]
-    ],
-    "en": {
-      "title": "S6 ICT 2026–27 Mock Paper 2 (2A & 2B) — Key-Clue Study Guide",
-      "desc": "Elective 2A (Databases) & 2B (Web App Dev) mock exam interactive key-clue guide (plus quick Q&A mode).",
-      "badge": "S6 Mock 2A+2B"
-    },
-    "zh": {
-      "title": "中六 ICT 2026–27 模擬試卷二（2A 數據庫及 2B 網絡應用）精讀指南",
-      "desc": "完整覆蓋選修 2A 及 2B 模擬試題的關鍵線索分析（另附快速問答自測版按鈕）。",
-      "badge": "中六模擬 P2"
-    },
-    "altItem": {
-      "id": "1EcS8akPXV9cS3DoDsGg4eVCAjcmzv32O",
-      "fileName": "S6_ICT_2026-27_Mock_P2_Interactive_Demo.html",
-      "kind": "html",
-      "localUrl": "lessons/exam-mock-sba/S6_ICT_2026-27_Mock_P2_Interactive_Demo.html",
-      "driveUrl": "https://drive.google.com/file/d/1EcS8akPXV9cS3DoDsGg4eVCAjcmzv32O/view"
-    }
-  },
-  {
     "id": "1T0mUqCAJMy8Nt_LX8-yArfa3R2YnteM1",
-    "order": 83,
+    "order": 82,
     "fileName": "TicketThunder_Classroom_Demo.html",
     "kind": "html",
     "sizeKB": 33.1,

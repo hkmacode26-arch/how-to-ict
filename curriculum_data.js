@@ -342,27 +342,29 @@ window.ICT_CURRICULUM = {
           { id: "ea-design", title: "2. Database Design & Normalisation (1NF–3NF)", desc: "Insert/Update/Delete anomalies & step-by-step 1NF → 2NF → 3NF decomposition" },
           { id: "ea-sql-basic", title: "3. SQL Fundamentals & GROUP BY / HAVING", desc: "4-Step query builder, aggregate functions & HAVING execution animations" },
           { id: "ea-sql-joins", title: "4. SQL Joins, Subqueries & Set Operators", desc: "Equi-Join, Self-Join, LEFT JOIN, NOT IN subqueries & UNION/INTERSECT/MINUS" },
-          { id: "ea-quizzes", title: "5. SQL Practice Exercises & Quizzes", desc: "Progressive table drills, S5 quiz explorer & SQL Detective game" },
-          { id: "ea-dse", title: "6. DSE Paper 2A Past Papers & Worksheets", desc: "2013–2026 Paper 2A interactive explainers, SQL View & JOIN PDF handouts" }
+          { id: "ea-index-view", title: "5. SQL Indexes & Views (INDEX & VIEW)", desc: "Physical index pointers & disk trade-offs vs. virtual tables & read-only views" },
+          { id: "ea-quizzes", title: "6. SQL Practice Exercises & Quizzes", desc: "Progressive table drills, S5 quiz explorer & SQL Detective game" },
+          { id: "ea-dse", title: "7. DSE Paper 2A Past Papers & Worksheets", desc: "2013–2026 Paper 2A interactive explainers & SQL JOIN handouts" }
         ],
         topics: [
-          { code: "2A.a", name: "Relational Databases Concepts", hours: 6, outcomes: ["Entities, attributes, Candidate/Primary/Foreign Keys & ROLLBACK", "Entity Integrity, Referential Integrity & Domain Integrity"] },
+          { code: "2A.a", name: "Relational Databases Concepts", hours: 6, outcomes: ["Entities, attributes, Indexes, Candidate/Primary/Foreign Keys & ROLLBACK", "Entity Integrity, Referential Integrity & Domain Integrity"] },
           { code: "2A.b", name: "SQL (Structured Query Language)", hours: 18, outcomes: ["DDL/DML, CREATE VIEW, WHERE, LIKE, aggregate functions, GROUP BY & HAVING", "Equi-Join, Outer Join (LEFT JOIN), Self-Join, Set Operators & 1-level Subqueries"] },
           { code: "2A.c", name: "Database Design Methodology", hours: 14, outcomes: ["ER Diagrams (1:1, 1:M, M:N, mandatory/optional participation)", "Normalisation up to 3NF, Denormalisation & access control"] }
         ]
       },
       zh: {
         title: "A. 數據庫",
-        shortSummary: "關係數據庫概念、3NF 正規化、SQL 查詢與連接及歷屆試題",
+        shortSummary: "關係數據庫概念、3NF 正規化、SQL 查詢、索引與視圖及歷屆試題",
         paper: "卷二甲 (25%)",
-        description: "已按學習次序清晰拆分為 6 大專區：先學數據庫概念與完整性、再學異常與 3NF 正規化，接著由淺入深掌握 SQL 四步曲、JOIN 與 Subquery、互動小測及 DSE 卷二甲歷屆試題。",
+        description: "已按學習次序清晰拆分為 7 大專區：數據庫概念與完整性、異常與 3NF 正規化、SQL 四步曲、JOIN 與 Subquery、索引與視圖 (INDEX & VIEW)、互動小測及 DSE 卷二甲歷屆試題。",
         categories: [
           { id: "ea-concepts", title: "1. 關係數據庫概念與完整性", desc: "主鍵 (PK)、外來鍵 (FK)、數據冗餘、定義域及參照完整性" },
           { id: "ea-design", title: "2. 數據庫異常與正規化 (1NF–3NF)", desc: "插入／更新／刪除三大異常，以及 1NF → 2NF → 3NF 拆表教學" },
           { id: "ea-sql-basic", title: "3. SQL 基礎四步曲與 GROUP BY", desc: "SQL 四步曲建構器、聚合函數及 GROUP BY / HAVING 動畫解析" },
           { id: "ea-sql-joins", title: "4. SQL 多表連接、子查詢與集合運算", desc: "等值連接、Self-Join、LEFT JOIN、Subquery 及 UNION/INTERSECT/MINUS" },
-          { id: "ea-quizzes", title: "5. SQL 課堂練習與互動小測", desc: "成績表與學會練習、中五 SQL 測驗探索平台及 SQL 數據偵探遊戲" },
-          { id: "ea-dse", title: "6. DSE 卷二甲歷屆試題與工作紙", desc: "2013–2026 Paper 2A 互動題解、CREATE VIEW 及 LEFT JOIN PDF 筆記" }
+          { id: "ea-index-view", title: "5. SQL 索引與視圖 (INDEX & VIEW)", desc: "實體索引指標與空間權衡 vs 虛擬資料表 (CREATE VIEW) 及私隱保護" },
+          { id: "ea-quizzes", title: "6. SQL 課堂練習與互動小測", desc: "成績表與學會練習、中五 SQL 測驗探索平台及 SQL 數據偵探遊戲" },
+          { id: "ea-dse", title: "7. DSE 卷二甲歷屆試題與工作紙", desc: "2013–2026 Paper 2A 互動題解及 LEFT JOIN PDF 工作紙" }
         ],
         topics: [
           { code: "2A.a", name: "關係數據庫概念", hours: 6, outcomes: ["實體、屬性、候選鍵／主鍵／外來鍵及 ROLLBACK 用途", "實體完整性、參照完整性及定義域完整性"] },
@@ -437,23 +439,19 @@ window.ICT_CURRICULUM = {
     },
     "mock": {
       en: {
-        kicker: "S6 Mock Examinations",
+        kicker: "HKDSE Mock Examinations",
         title: "Mock Examination Interactive Platforms",
-        desc: "Full-length mock examination dissection platforms separated into Full Mock Set, Paper 1B, and Paper 2 (2A & 2B).",
+        desc: "Full-length 160-mark HKDSE ICT mock examination interactive dissection and targeted revision platform.",
         categories: [
-          { id: "mk-full", title: "1. Complete 160-Mark Mock Set", desc: "2027 DSE Mock Set 1 (99 interactive question parts)" },
-          { id: "mk-p1b", title: "2. S6 Mock Paper 1B (Compulsory)", desc: "60-mark Compulsory Part structured questions key-clue guide" },
-          { id: "mk-p2", title: "3. S6 Mock Paper 2 (2A & 2B)", desc: "Databases & Web App Dev mock exam key-clue guide & quick practice" }
+          { id: "mk-full", title: "1. Complete 160-Mark Mock Set", desc: "2027 DSE Mock Set 1 (99 interactive question parts)" }
         ]
       },
       zh: {
-        kicker: "中六模擬試卷專區",
+        kicker: "模擬試卷專區",
         title: "MOCK 模擬試卷互動溫習平台",
-        desc: "分為 160 分全套模擬卷、卷一乙（必修 60 分）及卷二（2A 數據庫 + 2B 網絡應用）三大類別。",
+        desc: "全套 160 分模擬試卷互動拆解及針對性溫習平台。",
         categories: [
-          { id: "mk-full", title: "1. 全套 160 分模擬試卷平台", desc: "2027 DSE ICT Mock Set 1（共 99 分題互動拆解）" },
-          { id: "mk-p1b", title: "2. 中六模擬試卷一乙（必修部分）", desc: "Paper 1B 60 分結構式試題關鍵線索指南" },
-          { id: "mk-p2", title: "3. 中六模擬試卷二（2A 及 2B）", desc: "選修 2A 數據庫及 2B 網絡應用互動精讀及快速問答版" }
+          { id: "mk-full", title: "1. 全套 160 分模擬試卷平台", desc: "2027 DSE ICT Mock Set 1（共 99 分題互動拆解）" }
         ]
       }
     },
@@ -464,8 +462,8 @@ window.ICT_CURRICULUM = {
         desc: "Focused exam strategy platforms highlighting marking keywords, common traps, and step-by-step scoring breakdown.",
         categories: [
           { id: "ex-flagship", title: "1. Complete Exam Key-Clue Platforms", desc: "2026 Official Key-Clue Guide & 2027 Mock Set 1 Dissection" },
-          { id: "ex-p1", title: "2. Paper 1B Structured Exam Guides", desc: "S6 Paper 1B Key-Clue Guide & 2026 P1B Q10 Algorithm Guide" },
-          { id: "ex-p2", title: "3. Paper 2A & 2B Elective Exam Guides", desc: "2026 Paper 2A 30-Mark Revision Guide & S6 Paper 2 Key-Clue Guide" }
+          { id: "ex-p1", title: "2. Paper 1B Structured Exam Guides", desc: "2026 Paper 1B Q10 Algorithm Walkthrough & Simulation" },
+          { id: "ex-p2", title: "3. Paper 2A Elective Exam Guides", desc: "2026 Paper 2A 30-Mark Revision Guide & Restaurant SQL Explainer" }
         ]
       },
       zh: {
@@ -474,8 +472,8 @@ window.ICT_CURRICULUM = {
         desc: "針對評卷參考得分字眼 (Key-Clues)、常見失分陷阱及大題拆解步驟而設的應試指南。",
         categories: [
           { id: "ex-flagship", title: "1. 全卷應試精讀平台", desc: "2026 全卷 Key-Clue 指南及 2027 160 分模擬卷拆解平台" },
-          { id: "ex-p1", title: "2. 卷一乙（必修部分）應試攻略", desc: "中六卷一乙 Key-Clue 指南及 2026 P1B Q10 演算法詳解" },
-          { id: "ex-p2", title: "3. 卷二甲／二乙（選修部分）應試攻略", desc: "2026 卷二甲 30 分溫習指南及中六卷二 Key-Clue 精讀" }
+          { id: "ex-p1", title: "2. 卷一乙（必修部分）應試攻略", desc: "2026 DSE P1B Q10 貨櫃裝箱演算法詳解及模擬" },
+          { id: "ex-p2", title: "3. 卷二甲（選修部分）應試攻略", desc: "2026 卷二甲 30 分溫習指南及餐廳預訂 SQL 四步拆解" }
         ]
       }
     },
