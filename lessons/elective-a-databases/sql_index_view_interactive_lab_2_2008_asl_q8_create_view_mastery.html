@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL: Index &amp; View Interactive Lab 2 — 2008 ASL Q8 &amp; CREATE VIEW Mastery</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --paper: #ffffff;
+    --paper-warm: #fffdf8;
+    --border: #cbd5e1;
+    --border-dark: #334155;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --emerald: #047857;
+    --emerald-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --tb-green: #2e8540;
+    --radius: 12px;
+    --shadow: 0 3px 12px rgba(15, 23, 42, 0.07);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  code, pre, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+  }
+
+  /* Sticky Header & Nav */
+  .app-header {
+    background: #0f172a;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #059669, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+  }
+  .tag-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(52, 211, 153, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(110, 231, 183, 0.4);
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-bottom: 2px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .app-title span { color: #fde047; }
+  .app-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .hdr-btn {
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hdr-btn:hover { background: #334155; }
+  .hdr-btn.mode-teacher {
+    background: #065f46;
+    border-color: #10b981;
+    color: #ecfdf5;
+  }
+  .hdr-btn.mode-student {
+    background: #92400e;
+    border-color: #f59e0b;
+    color: #fffbeb;
+  }
+  .hdr-btn.schema-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    border: none;
+    font-weight: 800;
+  }
+
+  .nav-wrap {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-tabs {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 1040px) {
+    .nav-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .nav-tabs { grid-template-columns: 1fr; }
+  }
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .nav-tab:hover { background: var(--blue-soft); border-color: #93c5fd; color: var(--blue); }
+  .nav-tab.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: #1e3a8a;
+    box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+  }
+
+  /* Main Layout & Cards */
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 18px 56px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-exam {
+    background: var(--paper-warm);
+    border: 1.5px solid #94a3b8;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) {
+    .three-col { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* Badges & Textbook Headings */
+  .tb-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .tb-badge {
+    background: var(--tb-green);
+    color: #fff;
+    font-weight: 900;
+    font-size: 13.5px;
+    padding: 3px 11px;
+    border-radius: 4px 10px 10px 4px;
+    display: inline-block;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .pill-blue { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .pill-emerald { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+  .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .pill-purple { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+  .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  /* Exam & Textbook Tables */
+  .tb-caption {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  table.tb-tbl {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+    background: #fff;
+  }
+  table.tb-tbl th, table.tb-tbl td {
+    border: 1.5px solid #334155;
+    padding: 5px 9px;
+    text-align: center;
+  }
+  table.tb-tbl th {
+    background: #d8dde6;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 12px;
+  }
+  .table-scroll { overflow-x: auto; }
+  .null-tag {
+    color: #dc2626;
+    font-style: italic;
+    font-weight: 800;
+    background: #fee2e2;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11.5px;
+  }
+
+  /* Row States */
+  .row-click { cursor: pointer; transition: background 0.12s ease; }
+  .row-click:hover { background: #fef9c3 !important; }
+  .row-emp-sel {
+    background: #dbeafe !important;
+    font-weight: 800;
+    outline: 2px solid #1d4ed8;
+    outline-offset: -2px;
+  }
+  .row-mgr-sel {
+    background: #dcfce7 !important;
+    font-weight: 800;
+    outline: 2px solid #059669;
+    outline-offset: -2px;
+  }
+  .row-resigned {
+    background: #fff1f2;
+    color: #881337;
+  }
+  .row-dim { opacity: 0.35; }
+  .row-match-green {
+    background: #dcfce7 !important;
+    font-weight: 800;
+    outline: 2px solid #16a34a;
+    outline-offset: -2px;
+  }
+  .row-match-amber {
+    background: #fef3c7 !important;
+    font-weight: 800;
+    outline: 2px solid #d97706;
+    outline-offset: -2px;
+  }
+
+  /* Buttons */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #eff6ff; border-color: #93c5fd; }
+  .btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: #1e3a8a;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+  }
+  .btn-emerald { background: var(--emerald); color: #fff; border-color: #065f46; }
+  .btn-emerald:hover { background: #065f46; color: #fff; }
+  .btn-emerald.active { background: #064e3b; border-color: #022c22; }
+  .btn-amber { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+  .btn-amber:hover { background: #d97706; color: #fff; }
+  .btn-red { background: var(--red); color: #fff; border-color: #991b1b; }
+  .btn-red:hover { background: #991b1b; color: #fff; }
+
+  /* SQL Code & HKEAA Marking Scheme Styling */
+  .sql-box {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+  .ms-box {
+    background: #f8fafc;
+    border: 1.5px solid #64748b;
+    border-radius: 9px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #0f172a;
+    overflow-x: auto;
+  }
+  .ms-opt {
+    background: #cbd5e1;
+    color: #1e293b;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px dashed #475569;
+    title: "HKEAA Optional Grey-Shaded Clause";
+  }
+  .ms-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1.5px solid #1e293b;
+    background: #fef08a;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 11.5px;
+    margin: 0 3px;
+  }
+
+  /* Callouts */
+  .callout {
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    margin-top: 12px;
+  }
+  .callout-blue { background: var(--blue-soft); border: 1.5px solid #93c5fd; color: #1e3a8a; }
+  .callout-emerald { background: var(--emerald-soft); border: 1.5px solid #6ee7b7; color: #064e3b; }
+  .callout-amber { background: var(--amber-soft); border: 1.5px solid #fcd34d; color: #78350f; }
+  .callout-red { background: var(--red-soft); border: 1.5px solid #fca5a5; color: #7f1d1d; }
+  .callout-purple { background: var(--purple-soft); border: 1.5px solid #c4b5fd; color: #4c1d95; }
+
+  /* Speech Oval for Stick Figures */
+  .speech-oval {
+    position: relative;
+    background: #ffffff;
+    border: 1.8px solid #334155;
+    border-radius: 18px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+  .speech-oval::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    background: #fff;
+    border-right: 1.8px solid #334155;
+    border-bottom: 1.8px solid #334155;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  /* Simulator Pipeline Grid (Tab 2) */
+  .sim-pipeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 74px 1.15fr 54px 1fr;
+    gap: 8px;
+    align-items: start;
+    margin-top: 14px;
+  }
+  @media (max-width: 1040px) {
+    .sim-pipeline {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .sim-mid-arrow { padding: 4px 0 !important; }
+    #sim-join-svg { display: none; }
+  }
+  #sim-join-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+  }
+  .sim-stage-box {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    position: relative;
+    z-index: 20;
+  }
+  .sim-mid-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 64px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  /* Tab 1 Self-Reference Loop Container */
+  .self-loop-wrap {
+    position: relative;
+    padding-right: 78px;
+  }
+  @media (max-width: 680px) {
+    .self-loop-wrap { padding-right: 0; }
+    #t1-selfloop-svg { display: none; }
+  }
+  #t1-selfloop-svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  /* Student Gate & Select Dropdowns */
+  .student-gate {
+    border: 2px dashed #f59e0b;
+    background: #fffbeb;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .sql-select {
+    background: #1e293b;
+    color: #fde047;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 980px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Quiz */
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .quiz-opt:hover { background: #f8fafc; border-color: #64748b; }
+  .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+  .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+  /* Photo-Style Yellow Keyword Highlighter & Interactive SQL Decoder */
+  mark.kw-hl {
+    background: #fff176;
+    background: linear-gradient(180deg, #fff59d 0%, #ffee58 100%);
+    color: #0f172a;
+    font-weight: 800;
+    padding: 2px 7px;
+    margin: 0 1px;
+    border-radius: 5px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: all 0.14s ease;
+  }
+  mark.kw-hl[data-kw] {
+    cursor: pointer;
+    border-bottom: 2px solid #eab308;
+  }
+  mark.kw-hl[data-kw]:hover,
+  mark.kw-hl.kw-active {
+    background: #fde047;
+    outline: 2px solid #ca8a04;
+    outline-offset: 1px;
+  }
+  body.hide-kw-hl mark.kw-hl {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-bottom: none !important;
+    outline: none !important;
+    font-weight: inherit;
+    padding: 0;
+  }
+  .kw-decoder-box {
+    background: #fffef5;
+    border: 1.5px solid #fde047;
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin: 10px 0 12px;
+  }
+  body.hide-kw-hl .kw-decoder-box {
+    display: none !important;
+  }
+  .kw-decoder-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #854d0e;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .kw-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 8px;
+  }
+  .kw-map-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #eab308;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .kw-map-item:hover,
+  .kw-map-item.kw-card-active {
+    background: #fefce8;
+    border-color: #ca8a04;
+    box-shadow: 0 2px 8px rgba(202, 138, 4, 0.22);
+    transform: translateY(-1px);
+  }
+  .kw-sql-pill {
+    display: inline-block;
+    background: #0f172a;
+    color: #fde047;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+  .hdr-btn.kw-on {
+    background: #fef08a;
+    border-color: #eab308;
+    color: #0f172a;
+    font-weight: 800;
+  }
+  .hdr-btn.kw-off {
+    background: #1e293b;
+    border-color: #475569;
+    color: #cbd5e1;
+  }
+  .worksheet-preview {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  .worksheet-preview .ws-line {
+    padding: 5px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.12s ease;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .worksheet-preview .ws-line:last-child { border-bottom: none; }
+  .worksheet-preview .ws-line:hover { background: #fefce8; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- STICKY HEADER & 5-TAB NAVIGATION                                      -->
+<!-- ===================================================================== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-box">
+      <div class="brand-icon mono">VIEW 2</div>
+      <div>
+        <span class="tag-badge">M3B(13) Part 2 • 2008 AL/ASL Paper 1 Q8</span>
+        <h1 class="app-title">SQL: Index &amp; View Interactive Lab 2 — <span>Make a List First with CREATE VIEW!</span></h1>
+        <p class="app-subtitle">Decode 2008 Q8(d) First • Compare CREATE VIEW vs. Subquery vs. Self-Join • Live Two-Step View Simulator</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-kw-toggle" class="hdr-btn kw-on" title="Toggle yellow keyword highlights on questions">
+        🖍️ Yellow Keywords: ON
+      </button>
+      <button type="button" id="btn-mode-toggle" class="hdr-btn mode-teacher">
+        👨‍🏫 Teacher Mode (Show Solutions)
+      </button>
+      <button type="button" id="btn-open-schema" class="hdr-btn schema-btn">
+        📄 2008 Q8 Paper Schema (EMP &amp; DEPT)
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-wrap">
+    <nav class="nav-tabs" id="main-tabs">
+      <button type="button" class="nav-tab active" data-tab="1">1. 🔍 Explain Q8(d) First</button>
+      <button type="button" class="nav-tab" data-tab="2">2. 🎛️ View vs Self-Join Simulator</button>
+      <button type="button" class="nav-tab" data-tab="3">3. 🧱 More "List-First" Views</button>
+      <button type="button" class="nav-tab" data-tab="4">4. 📝 Full 2008 Q8 (a)–(d) Lab</button>
+      <button type="button" class="nav-tab" data-tab="5">5. 🏆 Mastery Quiz (6 Qs)</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- =================================================================== -->
+  <!-- TAB 1: EXPLAIN THE QUESTION FIRST (2008 AL/ASL PAPER 1 Q8 PART d)   -->
+  <!-- =================================================================== -->
+  <section id="tab-1" class="tab-pane active">
+    <!-- Official Paper Prompt Card -->
+    <div class="card card-exam">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="pill pill-amber">📜 2008 AL/ASL Computer Studies / Applications Paper 1 — Section B Q8(d) [4 marks]</span>
+          <h2 style="margin:6px 0 4px; font-size:20px; font-weight:900;">Step 1: Understand What Question 8(d) Actually Wants!</h2>
+        </div>
+        <button type="button" class="btn btn-emerald" id="btn-jump-sim">
+          Compare CREATE VIEW vs Self-Join Simulator →
+        </button>
+      </div>
+
+      <div style="background:#fff; border:2px solid #1e293b; border-radius:8px; padding:13px 16px; font-size:15px; line-height:1.75;">
+        <strong>(d)</strong> List all the <mark class="kw-hl" data-kw="t1-d1">names of the employees</mark> together with the <mark class="kw-hl" data-kw="t1-d2">names of their managers</mark>.
+        The output should be in <mark class="kw-hl" data-kw="t1-d3">two columns</mark> with headings <mark class="kw-hl" data-kw="t1-d4">'EmployeeName'</mark> and <mark class="kw-hl" data-kw="t1-d4">'ManagerName'</mark>.
+        <span style="float:right; font-weight:800; color:#475569;">(4 marks)</span>
+      </div>
+
+      <!-- Interactive Yellow Keyword -> SQL Decoder Strip -->
+      <div class="kw-decoder-box">
+        <div class="kw-decoder-title">
+          <span>🖍️ Spot the Yellow Keywords → Easy SQL Translation (Hover or Click Any Keyword!)</span>
+          <span style="font-size:11px; color:#a16207;">Each highlighted phrase tells you 1 piece of the SQL answer</span>
+        </div>
+        <div class="kw-chip-grid">
+          <div class="kw-map-item" data-kw-card="t1-d1">
+            <div><mark class="kw-hl">names of the employees</mark></div>
+            <div style="color:#334155; margin-top:2px;">Step 1 View list: pick staff who have a manager</div>
+            <span class="kw-sql-pill mono">SELECT NAME AS ename, MANID</span>
+          </div>
+          <div class="kw-map-item" data-kw-card="t1-d2">
+            <div><mark class="kw-hl">names of their managers</mark></div>
+            <div style="color:#334155; margin-top:2px;">Step 2: match manager ID back to <code class="mono">EMP.EMPID</code></div>
+            <span class="kw-sql-pill mono">WHERE EMP.EMPID = e_view.MANID</span>
+          </div>
+          <div class="kw-map-item" data-kw-card="t1-d3">
+            <div><mark class="kw-hl">two columns</mark></div>
+            <div style="color:#334155; margin-top:2px;">Output ONLY the 2 names (do NOT select IDs/Salary!)</div>
+            <span class="kw-sql-pill mono">SELECT col1, col2</span>
+          </div>
+          <div class="kw-map-item" data-kw-card="t1-d4">
+            <div><mark class="kw-hl">'EmployeeName'</mark> &amp; <mark class="kw-hl">'ManagerName'</mark></div>
+            <div style="color:#334155; margin-top:2px;">Rename output headings with <code class="mono">AS</code> (worth 1 mark!)</div>
+            <span class="kw-sql-pill mono">AS 'EmployeeName', AS 'ManagerName'</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Key Rules Decoded -->
+      <div class="two-col" style="margin-top:14px;">
+        <div class="callout callout-blue" style="margin:0;">
+          <strong>🔎 Clue 1: Why is there NO <code class="mono">MANAGER</code> table?</strong><br>
+          The company only has <code class="mono">EMP</code> and <code class="mono">DEPT</code>! Both ordinary staff <em>and</em> managers are stored inside the <strong>same <code class="mono">EMP</code> table</strong>:
+          <ul style="margin:5px 0 0; padding-left:18px; font-size:13px;">
+            <li><code class="mono">EMPID</code> = Employee's own ID (e.g. <code class="mono">E001</code> for <em>Ng Fung</em>).</li>
+            <li><code class="mono">MANID</code> = <mark class="kw-hl">Identity code of the manager</mark> (e.g. <code class="mono">E100</code>). To find <code class="mono">E100</code>'s name (<em>Chan Tai Man</em>), we must look up <code class="mono">EMPID = 'E100'</code> <strong>inside <code class="mono">EMP</code> again!</strong></li>
+          </ul>
+        </div>
+
+        <div class="callout callout-amber" style="margin:0;">
+          <strong>🔎 Clue 2: Special <code class="mono">NULL</code> Keywords in the Schema!</strong>
+          <ul style="margin:5px 0 0; padding-left:18px; font-size:13px;">
+            <li><strong><code class="mono">LDATE</code>:</strong> <mark class="kw-hl">null for existing employees</mark> (resigned staff like <em>Lee Ka Ho</em> have a departure date).</li>
+            <li><strong><code class="mono">MANID</code>:</strong> <mark class="kw-hl">null for managers</mark> (top managers like <em>Chan Tai Man</em>, <em>Lam Wai</em>, <em>Tang Kin</em>).</li>
+            <li><strong>Exact Column Headings:</strong> Must rename columns using <code class="mono">AS 'EmployeeName'</code> and <code class="mono">AS 'ManagerName'</code> (1 of the 4 marks!).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Single-Table Lookup Explorer + Expected Output -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:18px; font-weight:900;">👆 Interactive <code class="mono">EMP</code> Table Explorer: Click Any Employee to Trace Their Manager!</h3>
+          <div style="font-size:13px; color:var(--muted);">Watch the curved arrow on the right jump from the employee's <code class="mono" style="color:#1d4ed8; font-weight:800;">MANID</code> back to their manager's <code class="mono" style="color:#047857; font-weight:800;">EMPID</code> in the same table!</div>
+        </div>
+        <span class="pill pill-blue">Blue = Selected Employee</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1.55fr 0.9fr; gap:18px; align-items:start;" class="t1-grid">
+        <style>@media (max-width:960px){ .t1-grid{ grid-template-columns:1fr !important; } }</style>
+
+        <!-- Left: EMP Table with Live Curved Self-Reference Arrow -->
+        <div class="self-loop-wrap" id="t1-loop-arena">
+          <svg id="t1-selfloop-svg"></svg>
+          <div class="tb-caption mono">
+            <span>Table: EMP (All 9 Records — Current, Resigned &amp; Managers)</span>
+            <span style="color:#047857;">Green = Matched Manager</span>
+          </div>
+          <div class="table-scroll">
+            <table class="tb-tbl mono" id="t1-emp-table">
+              <thead>
+                <tr>
+                  <th>EMPID 🔑</th>
+                  <th>NAME</th>
+                  <th>SALARY</th>
+                  <th>LDATE</th>
+                  <th>DEPTID</th>
+                  <th>MANID ──►</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="t1-trace-callout" class="callout callout-emerald" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- Right: What Q8(d) Wants as Output -->
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:14px;">
+          <div class="tb-caption">
+            <span>🎯 Target Output Wanted by Q8(d)</span>
+            <span class="pill pill-emerald">2 Columns</span>
+          </div>
+          <p style="margin:0 0 8px; font-size:12.5px; color:var(--muted);">
+            Notice the exact headings <code class="mono">EmployeeName</code> and <code class="mono">ManagerName</code> (no IDs, no salaries!):
+          </p>
+          <table class="tb-tbl mono" id="t1-target-output">
+            <thead>
+              <tr>
+                <th style="background:#dbeafe; color:#1e3a8a;">EmployeeName</th>
+                <th style="background:#d1fae5; color:#065f46;">ManagerName</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div style="font-size:12px; color:#475569; margin-top:10px; line-height:1.45;">
+            💡 <strong>HKEAA Marking Scheme Note:</strong><br>
+            • Filtering <code class="mono">LDATE IS NULL</code> (excluding resigned <em>Lee Ka Ho</em>) is optional/accepted.<br>
+            • Appending top managers (<code class="mono">Chan Tai Man | NULL</code>) via <code class="mono">UNION</code> or <code class="mono">LEFT JOIN</code> is also optional/accepted! (Test both in Tab 2!)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stick-Figure Cartoon: Why Naive Single-Table SQL Fails vs "Make a List First!" -->
+    <div class="card">
+      <h3 style="margin:0 0 12px; font-size:18px; font-weight:900;">📸 Why Students Get Stuck — And Why <code class="mono">CREATE VIEW</code> ("Make a List First") Solves It Easily!</h3>
+
+      <div class="three-col">
+        <!-- Stick Figure 1: Trap A -->
+        <div style="background:#fff; border:1.5px solid #fca5a5; border-radius:12px; padding:14px; text-align:center;">
+          <div class="speech-oval mono" style="border-color:#dc2626; color:#991b1b;">
+            "WHERE EMPID = MANID?!"
+          </div>
+          <svg viewBox="0 0 120 105" width="95" height="84">
+            <circle cx="60" cy="20" r="11" fill="#111827"/>
+            <line x1="60" y1="31" x2="60" y2="68" stroke="#111827" stroke-width="4.2"/>
+            <path d="M60 42 L38 30" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M60 42 L82 30" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="60" y1="68" x2="46" y2="98" stroke="#111827" stroke-width="4"/>
+            <line x1="60" y1="68" x2="74" y2="98" stroke="#111827" stroke-width="4"/>
+          </svg>
+          <div style="font-weight:800; font-size:13.5px; color:#991b1b; margin:4px 0;">❌ Student Mistake #1: 0 Rows!</div>
+          <div class="sql-box mono" style="font-size:11.5px; text-align:left;">
+SELECT NAME, NAME FROM EMP<br>WHERE EMPID = MANID;
+          </div>
+          <div style="font-size:12.5px; color:#7f1d1d;">
+            Checks <strong>one row at a time</strong>! For Ng Fung, <code class="mono">'E001' = 'E100'</code> is FALSE. Nobody is their own manager → <strong>Empty set (0 rows)</strong>!
+          </div>
+        </div>
+
+        <!-- Stick Figure 2: Trap B -->
+        <div style="background:#fff; border:1.5px solid #fdba74; border-radius:12px; padding:14px; text-align:center;">
+          <div class="speech-oval" style="border-color:#d97706; color:#92400e;">
+            "Wait... is a.NAME or b.NAME the manager?!"
+          </div>
+          <svg viewBox="0 0 120 105" width="95" height="84">
+            <circle cx="60" cy="20" r="11" fill="#111827"/>
+            <line x1="60" y1="31" x2="60" y2="68" stroke="#111827" stroke-width="4.2"/>
+            <path d="M60 42 L44 22" stroke="#d97706" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M60 42 L78 56" stroke="#111827" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="60" y1="68" x2="46" y2="98" stroke="#111827" stroke-width="4"/>
+            <line x1="60" y1="68" x2="74" y2="98" stroke="#111827" stroke-width="4"/>
+            <text x="84" y="22" font-size="16" font-weight="900" fill="#d97706">?</text>
+          </svg>
+          <div style="font-weight:800; font-size:13.5px; color:#92400e; margin:4px 0;">😵 Why Self-Join Confuses Students</div>
+          <div class="sql-box mono" style="font-size:11.5px; text-align:left;">
+FROM EMP AS a, EMP AS b<br>WHERE a.MANID = b.EMPID
+          </div>
+          <div style="font-size:12.5px; color:#78350f;">
+            Valid (4/4 marks!), <strong>but</strong> both tables are <code class="mono">EMP</code> with identical column names! Students easily mix up <code class="mono">a.EMPID = b.MANID</code> and swap the headings!
+          </div>
+        </div>
+
+        <!-- Stick Figure 3: CREATE VIEW Hero -->
+        <div style="background:#ecfdf5; border:2px solid #10b981; border-radius:12px; padding:14px; text-align:center;">
+          <div class="speech-oval" style="border-color:#059669; color:#065f46;">
+            "Make a virtual list first with CREATE VIEW!"
+          </div>
+          <svg viewBox="0 0 120 105" width="95" height="84">
+            <circle cx="52" cy="22" r="11" fill="#065f46"/>
+            <line x1="52" y1="33" x2="52" y2="68" stroke="#111827" stroke-width="4.2"/>
+            <path d="M52 43 L34 32" stroke="#059669" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M52 43 L76 36" stroke="#059669" stroke-width="3.8" stroke-linecap="round"/>
+            <rect x="76" y="20" width="34" height="32" rx="4" fill="#fff" stroke="#059669" stroke-width="2" stroke-dasharray="3 2"/>
+            <text x="93" y="34" text-anchor="middle" font-size="7.5" font-weight="900" fill="#047857">e_view</text>
+            <text x="93" y="45" text-anchor="middle" font-size="7" fill="#0f172a">ename</text>
+            <line x1="52" y1="68" x2="38" y2="98" stroke="#111827" stroke-width="4"/>
+            <line x1="52" y1="68" x2="66" y2="98" stroke="#111827" stroke-width="4"/>
+          </svg>
+          <div style="font-weight:800; font-size:13.5px; color:#065f46; margin:4px 0;">🌟 HKEAA View Strategy: Make a List First!</div>
+          <div class="sql-box mono" style="font-size:11.5px; text-align:left;">
+CREATE VIEW e_view AS<br>&nbsp;&nbsp;SELECT NAME AS ename, MANID FROM EMP...;<br>
+SELECT ename, NAME FROM EMP, e_view<br>&nbsp;&nbsp;WHERE EMP.EMPID = e_view.MANID;
+          </div>
+          <div style="font-size:12.5px; color:#064e3b;">
+            Just like a named subquery! Step 1 builds a clean 2-column virtual list (<code class="mono">ename, manid</code>). Step 2 joins <code class="mono">e_view</code> with <code class="mono">EMP</code> — <strong>zero table aliases needed!</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 2: CREATE VIEW VS SUBQUERY VS SELF-JOIN SIMULATOR (Q8d)         -->
+  <!-- =================================================================== -->
+  <section id="tab-2" class="tab-pane">
+    <div class="card card-exam">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <div class="tb-head" style="margin-bottom:2px;">
+            <span class="tb-badge">Simulator</span>
+            <h2 style="margin:0; font-size:20px; font-weight:900;">2008 Q8(d) Strategy Simulator: <code class="mono">CREATE VIEW</code> vs. Subquery vs. Self-Join</h2>
+          </div>
+          <div style="font-size:13px; color:var(--muted);">
+            Switch between all 4 equivalent SQL methods to see how making a virtual list first (<code class="mono">CREATE VIEW</code>) simplifies the query while returning the <strong>exact same result</strong>!
+          </div>
+        </div>
+        <button type="button" class="btn btn-amber" id="btn-toggle-split-sql">
+          ⚖️ Show Side-by-Side SQL Code Comparison
+        </button>
+      </div>
+
+      <!-- Highlighted Question Reminder Strip -->
+      <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:9px; padding:9px 14px; margin-bottom:12px; font-size:13.5px; line-height:1.7;">
+        <strong>📜 Q8(d) Target:</strong> List all the <mark class="kw-hl">names of the employees</mark> together with the <mark class="kw-hl">names of their managers</mark> in <mark class="kw-hl">two columns</mark> with headings <mark class="kw-hl">'EmployeeName'</mark> and <mark class="kw-hl">'ManagerName'</mark>. <span style="color:#64748b; font-weight:700;">(4 marks)</span>
+      </div>
+
+      <!-- Method Selector Buttons -->
+      <div class="btn-row" id="sim-method-btns" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-emerald active" data-m="e_view">
+          1. 🌟 CREATE VIEW e_view (HKEAA Marking Scheme: Staff List First)
+        </button>
+        <button type="button" class="btn" data-m="mgr_view">
+          2. 🌟 CREATE VIEW mgr_view (Alternative: Manager List First)
+        </button>
+        <button type="button" class="btn" data-m="subquery">
+          3. 🧩 Inline Subquery List (Derived Table in FROM)
+        </button>
+        <button type="button" class="btn" data-m="self_join">
+          4. 🔁 Classic Self-Join (FROM EMP AS a, EMP AS b)
+        </button>
+      </div>
+
+      <!-- HKEAA Option Toggles & Animation Controls -->
+      <div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+          <label style="font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="chk-sim-ldate" checked>
+            <span>Filter Current Staff (<code class="mono">LDATE IS NULL</code>)</span>
+          </label>
+          <label style="font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="chk-sim-union">
+            <span>Include Top Managers with <code class="mono">NULL</code> Manager (<code class="mono">UNION / LEFT JOIN</code>)</span>
+          </label>
+          <label style="font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px;" id="lbl-foxpro-toggle">
+            <input type="checkbox" id="chk-sim-foxpro">
+            <span>Show HKEAA FoxPro Syntax (<code class="mono">.NOT. EMPTY(manid)</code>)</span>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn active" id="btn-sim-step1">Step 1: Make List</button>
+          <button type="button" class="btn active" id="btn-sim-step2">Step 2: Join &amp; Output</button>
+          <button type="button" class="btn btn-emerald" id="btn-sim-animate">▶ Animate Step 1 → Step 2</button>
+        </div>
+      </div>
+
+      <!-- Active SQL Display (Single or Side-by-Side Split) -->
+      <div id="sim-single-sql-wrap" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:13.5px;" id="sim-method-title"></strong>
+          <span class="pill pill-emerald" id="sim-complexity-pill"></span>
+        </div>
+        <pre class="sql-box mono" id="sim-sql-display" style="margin:6px 0 0;"></pre>
+      </div>
+
+      <!-- Collapsible Side-by-Side Diff Box -->
+      <div id="sim-split-sql-wrap" class="two-col hidden" style="margin-top:12px;">
+        <div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#065f46; font-size:13px;">🌟 Two-Step CREATE VIEW (Divide &amp; Conquer)</strong>
+            <span class="pill pill-emerald">No Table Aliases Needed!</span>
+          </div>
+          <pre class="sql-box mono" id="sim-split-view-sql" style="margin:0; font-size:12px;"></pre>
+        </div>
+        <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#92400e; font-size:13px;">🔁 One-Step Self-Join (Both Tables Named EMP)</strong>
+            <span class="pill pill-amber">Requires Aliases a &amp; b</span>
+          </div>
+          <pre class="sql-box mono" id="sim-split-self-sql" style="margin:0; font-size:12px;"></pre>
+        </div>
+      </div>
+
+      <!-- 3-Stage Visual Pipeline Arena with SVG Join Connectors -->
+      <div class="sim-pipeline" id="sim-arena">
+        <svg id="sim-join-svg"></svg>
+
+        <!-- Stage Box 1: Virtual List / Alias A -->
+        <div class="sim-stage-box" id="sim-box-left" style="border-color:#10b981;">
+          <div class="tb-caption mono">
+            <span id="sim-left-title" style="color:#047857;">Step 1: Virtual View e_view</span>
+            <span class="pill pill-emerald" id="sim-left-badge">0 Disk Rows</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;" id="sim-left-desc"></div>
+          <div class="table-scroll">
+            <table class="tb-tbl mono" id="sim-left-tbl">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Join Condition Middle Arrow -->
+        <div class="sim-mid-arrow">
+          <div style="background:#0f172a; color:#fde047; padding:5px 7px; border-radius:7px; font-size:10.5px; line-height:1.35;" class="mono" id="sim-join-cond-badge">
+            e_view.MANID<br>=<br>EMP.EMPID
+          </div>
+          <div style="font-size:16px; color:#059669; margin-top:4px;">──►</div>
+        </div>
+
+        <!-- Stage Box 2: Lookup Table / Alias B -->
+        <div class="sim-stage-box" id="sim-box-mid" style="border-color:#93c5fd;">
+          <div class="tb-caption mono">
+            <span id="sim-mid-title" style="color:#1d4ed8;">Base Table: EMP (Find Manager)</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;" id="sim-mid-desc"></div>
+          <div class="table-scroll">
+            <table class="tb-tbl mono" id="sim-mid-tbl">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Output Arrow -->
+        <div class="sim-mid-arrow">
+          <div style="font-size:11px; font-weight:800; color:#4338ca;">SELECT<br>──►</div>
+        </div>
+
+        <!-- Stage Box 3: Final Two-Column Output -->
+        <div class="sim-stage-box" id="sim-box-right" style="border-color:#6366f1;">
+          <div class="tb-caption mono">
+            <span style="color:#4338ca;">Step 2: SQL Result</span>
+            <span class="pill pill-purple" id="sim-res-count">5 rows</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">
+            Click any row to trace Employee ➔ Manager!
+          </div>
+          <div class="table-scroll">
+            <table class="tb-tbl mono" id="sim-res-tbl">
+              <thead>
+                <tr>
+                  <th style="background:#dbeafe; color:#1e3a8a;">EmployeeName</th>
+                  <th style="background:#d1fae5; color:#065f46;">ManagerName</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sim-explain-callout" class="callout callout-emerald" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 3: MORE "MAKE A LIST FIRST" CREATE VIEW POWER PATTERNS          -->
+  <!-- =================================================================== -->
+  <section id="tab-3" class="tab-pane">
+    <div class="card card-exam">
+      <div class="tb-head">
+        <span class="tb-badge">Divide &amp; Conquer</span>
+        <h2 style="margin:0; font-size:20px; font-weight:900;">3 More Complicated SQL Tasks Made Easy by "Making a View List First"!</h2>
+      </div>
+      <p style="margin:0 0 12px; font-size:13.5px; color:var(--muted);">
+        Whenever an exam question asks for <strong>"aggregates of aggregates" (e.g. MAX of AVG)</strong>, <strong>"comparing each employee to their department's average"</strong>, or <strong>"repeatedly filtering active staff + hiding confidential columns"</strong>, creating a View first turns a nightmare nested query into a simple lookup!
+      </p>
+
+      <div class="btn-row" id="pattern-btns">
+        <button type="button" class="btn active" data-pat="max_avg">
+          Pattern A: 🏆 Highest Average Salary Dept (MAX of AVG!)
+        </button>
+        <button type="button" class="btn" data-pat="above_dept_avg">
+          Pattern B: 📈 Staff Earning Above Their Own Dept's Average
+        </button>
+        <button type="button" class="btn" data-pat="active_emp">
+          Pattern C: 🛡️ Active Staff View (Simplifies Q8a–c &amp; Protects Data)
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px; font-size:18px; font-weight:900;" id="pat-heading"></h3>
+      <p style="margin:0 0 12px; font-size:13.5px; color:#334155;" id="pat-task-desc"></p>
+
+      <!-- Side-by-Side Hard Single-Query vs Easy CREATE VIEW -->
+      <div class="two-col">
+        <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:10px; padding:13px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="color:#991b1b; font-size:13.5px;">😰 Without View (Complicated Nested Subquery)</strong>
+            <span class="pill pill-red">Hard to Write &amp; Debug</span>
+          </div>
+          <pre class="sql-box mono" id="pat-hard-sql" style="margin:0; font-size:12px;"></pre>
+        </div>
+
+        <div style="background:#ecfdf5; border:1.5px solid #34d399; border-radius:10px; padding:13px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="color:#065f46; font-size:13.5px;">🌟 With CREATE VIEW ("Make a List First" — 2 Easy Steps!)</strong>
+            <span class="pill pill-emerald">= SAME SQL RESULT</span>
+          </div>
+          <pre class="sql-box mono" id="pat-easy-sql" style="margin:0; font-size:12px;"></pre>
+        </div>
+      </div>
+
+      <!-- Visual Step 1 List -> Step 2 Output -->
+      <div class="two-col" style="margin-top:16px; align-items:start;">
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:13px;">
+          <div class="tb-caption mono" style="color:#047857;" id="pat-view-caption"></div>
+          <div class="table-scroll">
+            <table class="tb-tbl mono" id="pat-view-tbl"></table>
+          </div>
+        </div>
+
+        <div style="background:#fcfcff; border:1.5px solid #6366f1; border-radius:10px; padding:13px;">
+          <div class="tb-caption mono" style="color:#4338ca;">Step 2 Final SQL Result (Identical for Both!)</div>
+          <div class="table-scroll">
+            <table class="tb-tbl mono" id="pat-res-tbl"></table>
+          </div>
+          <div id="pat-note-box" class="callout callout-purple" style="margin-top:10px; font-size:12.5px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 4: FULL 2008 ASL PAPER 1 Q8 (a)–(d) WALKTHROUGH & MARKING LAB   -->
+  <!-- =================================================================== -->
+  <section id="tab-4" class="tab-pane">
+    <!-- Collapsible Reference Data Bar -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span class="pill pill-blue">2008 AL/ASL Paper 1 Q8</span>
+          <h2 style="margin:4px 0 0; font-size:19px; font-weight:900;">Complete Exam Walkthrough &amp; Interactive HKEAA Marking Scheme (a)–(d)</h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-q8-clear-hl">✕ Clear Highlights</button>
+          <button type="button" class="btn active" id="btn-q8-toggle-db">🔼 Collapse EMP &amp; DEPT Tables</button>
+        </div>
+      </div>
+
+      <div id="q8-db-wrap" style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+        <div id="q8-hl-note" class="callout callout-amber hidden" style="margin:0 0 12px; padding:8px 12px;"></div>
+        <div style="display:grid; grid-template-columns: 1.8fr 0.9fr; gap:16px; align-items:start;" class="q8-tbl-grid">
+          <style>@media (max-width:900px){ .q8-tbl-grid{ grid-template-columns:1fr !important; } }</style>
+          <div class="table-scroll">
+            <div class="tb-caption mono">Table: EMP (<mark class="kw-hl">LDATE is null for current staff</mark>; <mark class="kw-hl">MANID is null for managers</mark>)</div>
+            <table class="tb-tbl mono" id="q8-emp-tbl">
+              <thead><tr><th>EMPID</th><th>NAME</th><th>SALARY</th><th>LDATE</th><th>DEPTID</th><th>MANID</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <div class="tb-caption mono">Table: DEPT (<mark class="kw-hl">All department names unique</mark>)</div>
+            <table class="tb-tbl mono" id="q8-dept-tbl">
+              <thead><tr><th>DEPTID</th><th>DNAME</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo-Style Yellow-Highlighted Question Sheet Overview -->
+    <div class="card card-exam" style="padding:15px 18px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <span class="pill pill-amber">🖍️ Keyword-Highlighted Exam Paper View</span>
+          <strong style="font-size:15px; margin-left:6px;">Spot the SQL Keywords First! (Click any question below to jump &amp; decode)</strong>
+        </div>
+        <span style="font-size:12px; color:var(--muted);">Yellow words = Direct clues for SELECT, WHERE, GROUP BY &amp; AS</span>
+      </div>
+      <div class="worksheet-preview" id="q8-worksheet-overview">
+        <div class="ws-line" data-jump-part="a">
+          <strong>(a)</strong> List the <mark class="kw-hl">identity codes and names</mark> of those <mark class="kw-hl">current employees</mark> with <mark class="kw-hl">monthly salary between 10000 and 20000 inclusively</mark>. <span style="color:#64748b;">(3 marks)</span>
+        </div>
+        <div class="ws-line" data-jump-part="b">
+          <strong>(b)</strong> List <mark class="kw-hl">all</mark> the <mark class="kw-hl">identity codes of departments</mark> and the corresponding <mark class="kw-hl">total numbers of employees</mark>. <span style="color:#64748b;">(2 marks)</span>
+        </div>
+        <div class="ws-line" data-jump-part="c">
+          <strong>(c)</strong> List <mark class="kw-hl">all</mark> the <mark class="kw-hl">department names</mark> and the corresponding <mark class="kw-hl">average monthly salaries</mark> of <mark class="kw-hl">employees</mark>. <span style="color:#64748b;">(3 marks)</span>
+        </div>
+        <div class="ws-line" data-jump-part="d">
+          <strong>(d)</strong> List all the <mark class="kw-hl">names of the employees</mark> together with the <mark class="kw-hl">names of their managers</mark>. The output should be in <mark class="kw-hl">two columns</mark> with headings <mark class="kw-hl">'EmployeeName'</mark> and <mark class="kw-hl">'ManagerName'</mark>. <span style="color:#64748b;">(4 marks)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part Selector -->
+    <div class="card" style="padding:12px 16px;">
+      <div class="btn-row" id="q8-part-btns">
+        <button type="button" class="btn" data-part="a">(a) Current Staff Salary 10k–20k [3m]</button>
+        <button type="button" class="btn" data-part="b">(b) Dept ID &amp; Headcount [2m]</button>
+        <button type="button" class="btn" data-part="c">(c) Dept Name &amp; Avg Salary [3m]</button>
+        <button type="button" class="btn btn-emerald" data-part="d">🌟 (d) EmployeeName &amp; ManagerName [4m]</button>
+        <button type="button" class="btn btn-amber active" data-part="all">📜 Show All (a)–(d)</button>
+      </div>
+    </div>
+
+    <!-- Q8 Cards Container -->
+    <div id="q8-cards-container"></div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 5: MASTERY QUIZ (6 QUESTIONS)                                   -->
+  <!-- =================================================================== -->
+  <section id="tab-5" class="tab-pane">
+    <div class="card" style="background:linear-gradient(135deg, #0f172a, #065f46); color:#fff; border:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <span class="tag-badge">6-Question Exam Check</span>
+          <h2 style="margin:4px 0; font-size:20px; font-weight:900;">2008 ASL Q8 &amp; <code class="mono">CREATE VIEW</code> Mastery Quiz</h2>
+          <p style="margin:0; font-size:13.5px; color:#d1fae5;">Test your grasp of self-referencing tables, solving complicated joins with <code class="mono">CREATE VIEW</code>, view vs. index storage, and HKEAA marking traps!</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.12); padding:10px 18px; border-radius:10px; text-align:center;">
+          <div style="font-size:11px; text-transform:uppercase; color:#fde047; font-weight:800;">Quiz Score</div>
+          <div class="mono" style="font-size:22px; font-weight:900;" id="quiz-score-lbl">0 / 6</div>
+          <button type="button" class="btn" id="btn-quiz-reset" style="padding:3px 10px; font-size:11.5px; margin-top:4px;">↺ Reset Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-container"></div>
+  </section>
+
+</main>
+
+<!-- ===================================================================== -->
+<!-- 2008 ASL PAPER 1 Q8 OFFICIAL SCHEMA MODAL                             -->
+<!-- ===================================================================== -->
+<div class="modal-backdrop" id="schema-modal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0; font-size:18px; font-weight:900;">📄 2008 AL/ASL Computer Studies Paper 1 — Section B Q8 Schema</h3>
+        <div style="font-size:12.5px; color:var(--muted);">Trading Company Employee &amp; Department Database Specification</div>
+      </div>
+      <button type="button" class="btn active" id="btn-close-schema">✕ Close</button>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div class="tb-caption mono">Table 1: EMP (Key field: EMPID)</div>
+      <table class="tb-tbl">
+        <thead>
+          <tr><th>Field name</th><th>Type</th><th>Width</th><th>Description</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono"><strong>EMPID</strong></td><td>Character</td><td>4</td><td>Identity code of the employee (Primary Key)</td><td class="mono">E001</td></tr>
+          <tr><td class="mono">NAME</td><td>Character</td><td>20</td><td>Name of the employee</td><td>Ng Fung</td></tr>
+          <tr><td class="mono">SALARY</td><td>Numeric</td><td>5</td><td>Monthly salary of the employee</td><td class="mono">15000</td></tr>
+          <tr><td class="mono">LDATE</td><td>Date</td><td>8</td><td>Departure date that the employee left the company</td><td><span class="null-tag">(null)</span></td></tr>
+          <tr><td class="mono">DEPTID</td><td>Character</td><td>3</td><td>Identity code of the department of the employee</td><td class="mono">D01</td></tr>
+          <tr><td class="mono">MANID</td><td>Character</td><td>4</td><td>Identity code of the manager of the employee</td><td class="mono">E100</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:12.5px; color:#334155; margin-top:6px; line-height:1.7;">
+        • <code class="mono">EMP</code> stores information on all employees of the company <mark class="kw-hl">including those who have resigned</mark>.<br>
+        • <mark class="kw-hl"><code class="mono">LDATE</code> will be <code class="mono">null</code> for existing employees</mark>; <mark class="kw-hl"><code class="mono">MANID</code> will be <code class="mono">null</code> for managers</mark>.
+      </div>
+    </div>
+
+    <div>
+      <div class="tb-caption mono">Table 2: DEPT (Key field: DEPTID)</div>
+      <table class="tb-tbl">
+        <thead>
+          <tr><th>Field name</th><th>Type</th><th>Width</th><th>Description</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono"><strong>DEPTID</strong></td><td>Character</td><td>3</td><td>Identity code of the department (Primary Key)</td><td class="mono">D01</td></tr>
+          <tr><td class="mono">DNAME</td><td>Character</td><td>20</td><td>Department name (<mark class="kw-hl">All department names are unique</mark>)</td><td>sales</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. SAMPLE DATABASE FOR 2008 AL/ASL PAPER 1 Q8 (EMP & DEPT)
+  // =========================================================================
+  const DEPT_DATA = [
+    { deptid: "D01", dname: "sales" },
+    { deptid: "D02", dname: "accounting" },
+    { deptid: "D03", dname: "IT" }
+  ];
+
+  // Clean integer department averages & covers every boundary/trap in Q8(a)-(d):
+  // E001 Ng Fung (exact paper example), E002 (20000 boundary), E004 (10000 boundary),
+  // E003 Lee Ka Ho (15000 salary BUT resigned LDATE='2007-10-15'), and 3 managers (MANID=null).
+  const EMP_DATA = [
+    { empid: "E001", name: "Ng Fung",      salary: 15000, ldate: null,         deptid: "D01", manid: "E100" },
+    { empid: "E100", name: "Chan Tai Man", salary: 34000, ldate: null,         deptid: "D01", manid: null   },
+    { empid: "E002", name: "Wong Mei",     salary: 20000, ldate: null,         deptid: "D01", manid: "E100" },
+    { empid: "E003", name: "Lee Ka Ho",    salary: 15000, ldate: "2007-10-15", deptid: "D01", manid: "E100" },
+    { empid: "E200", name: "Lam Wai",      salary: 32000, ldate: null,         deptid: "D02", manid: null   },
+    { empid: "E004", name: "Ho Siu Ming",  salary: 10000, ldate: null,         deptid: "D02", manid: "E200" },
+    { empid: "E005", name: "Cheung Yan",   salary: 9000,  ldate: null,         deptid: "D02", manid: "E200" },
+    { empid: "E300", name: "Tang Kin",     salary: 30000, ldate: null,         deptid: "D03", manid: null   },
+    { empid: "E006", name: "Yip Po",       salary: 22000, ldate: null,         deptid: "D03", manid: "E300" }
+  ];
+
+  let teacherMode = true;
+  const q8Revealed = { a: false, b: false, c: false, d: false };
+
+  function fmtNull(val) {
+    return val === null || val === undefined
+      ? '<span class="null-tag">(null)</span>'
+      : val;
+  }
+
+  // =========================================================================
+  // 2. HEADER NAVIGATION, TEACHER/STUDENT MODE & SCHEMA MODAL
+  // =========================================================================
+  const tabBtns = document.querySelectorAll("#main-tabs .nav-tab");
+  const tabPanes = document.querySelectorAll(".tab-pane");
+
+  function switchTab(tabNum) {
+    tabBtns.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === String(tabNum));
+    });
+    tabPanes.forEach(function (p) {
+      p.classList.toggle("active", p.id === "tab-" + tabNum);
+    });
+    if (String(tabNum) === "1") requestAnimationFrame(drawTab1SelfLoopSVG);
+    if (String(tabNum) === "2") requestAnimationFrame(drawSimPipelineSVG);
+  }
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchTab(btn.getAttribute("data-tab"));
+    });
+  });
+
+  document.getElementById("btn-jump-sim").addEventListener("click", function () {
+    switchTab(2);
+  });
+
+  const modeBtn = document.getElementById("btn-mode-toggle");
+  modeBtn.addEventListener("click", function () {
+    teacherMode = !teacherMode;
+    Object.keys(q8Revealed).forEach(function (k) { q8Revealed[k] = false; });
+    if (teacherMode) {
+      modeBtn.className = "hdr-btn mode-teacher";
+      modeBtn.textContent = "👨‍🏫 Teacher Mode (Show Solutions)";
+    } else {
+      modeBtn.className = "hdr-btn mode-student";
+      modeBtn.textContent = "🎓 Student Mode (Click to Reveal)";
+    }
+    renderQ8Cards();
+  });
+
+  const schemaModal = document.getElementById("schema-modal");
+  document.getElementById("btn-open-schema").addEventListener("click", function () {
+    schemaModal.classList.add("open");
+  });
+  document.getElementById("btn-close-schema").addEventListener("click", function () {
+    schemaModal.classList.remove("open");
+  });
+  schemaModal.addEventListener("click", function (e) {
+    if (e.target === schemaModal) schemaModal.classList.remove("open");
+  });
+
+  // Yellow Keyword Highlighter Toggle & Interactive Hover/Click Linking
+  let keywordsVisible = true;
+  const kwToggleBtn = document.getElementById("btn-kw-toggle");
+  kwToggleBtn.addEventListener("click", function () {
+    keywordsVisible = !keywordsVisible;
+    document.body.classList.toggle("hide-kw-hl", !keywordsVisible);
+    if (keywordsVisible) {
+      kwToggleBtn.className = "hdr-btn kw-on";
+      kwToggleBtn.textContent = "🖍️ Yellow Keywords: ON";
+    } else {
+      kwToggleBtn.className = "hdr-btn kw-off";
+      kwToggleBtn.textContent = "🖍️ Yellow Keywords: OFF (Ask Students!)";
+    }
+  });
+
+  function setKeywordPairHighlight(kwKey, active) {
+    if (!kwKey) return;
+    document.querySelectorAll('mark.kw-hl[data-kw="' + kwKey + '"]').forEach(function (el) {
+      el.classList.toggle("kw-active", active);
+    });
+    document.querySelectorAll('.kw-map-item[data-kw-card="' + kwKey + '"]').forEach(function (el) {
+      el.classList.toggle("kw-card-active", active);
+    });
+  }
+
+  document.addEventListener("mouseover", function (e) {
+    const mk = e.target.closest("mark.kw-hl[data-kw]");
+    if (mk) setKeywordPairHighlight(mk.getAttribute("data-kw"), true);
+    const cd = e.target.closest(".kw-map-item[data-kw-card]");
+    if (cd) setKeywordPairHighlight(cd.getAttribute("data-kw-card"), true);
+  });
+
+  document.addEventListener("mouseout", function (e) {
+    const mk = e.target.closest("mark.kw-hl[data-kw]");
+    if (mk) setKeywordPairHighlight(mk.getAttribute("data-kw"), false);
+    const cd = e.target.closest(".kw-map-item[data-kw-card]");
+    if (cd) setKeywordPairHighlight(cd.getAttribute("data-kw-card"), false);
+  });
+
+  // =========================================================================
+  // 3. TAB 1: EMP SELF-LOOKUP INTERACTIVE EXPLORER
+  // =========================================================================
+  let t1SelectedEmpId = "E001";
+
+  function renderTab1Explorer() {
+    const selEmp = EMP_DATA.find(function (e) { return e.empid === t1SelectedEmpId; }) || EMP_DATA[0];
+    const selMgr = selEmp.manid
+      ? EMP_DATA.find(function (m) { return m.empid === selEmp.manid; })
+      : null;
+
+    const empBody = document.querySelector("#t1-emp-table tbody");
+    empBody.innerHTML = EMP_DATA.map(function (e) {
+      let cls = "row-click";
+      if (e.ldate !== null) cls += " row-resigned";
+      if (e.empid === selEmp.empid) cls += " row-emp-sel";
+      else if (selMgr && e.empid === selMgr.empid) cls += " row-mgr-sel";
+
+      return (
+        '<tr id="t1-emp-row-' + e.empid + '" class="' + cls + '" data-empid="' + e.empid + '">' +
+          "<td><strong>" + e.empid + "</strong></td>" +
+          "<td>" + e.name + "</td>" +
+          "<td>" + e.salary + "</td>" +
+          "<td>" + fmtNull(e.ldate) + "</td>" +
+          "<td>" + e.deptid + "</td>" +
+          "<td><strong>" + fmtNull(e.manid) + "</strong></td>" +
+        "</tr>"
+      );
+    }).join("");
+
+    empBody.querySelectorAll("tr").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        t1SelectedEmpId = tr.getAttribute("data-empid");
+        renderTab1Explorer();
+      });
+    });
+
+    // Narrative Callout
+    const callout = document.getElementById("t1-trace-callout");
+    if (selMgr) {
+      callout.className = selEmp.ldate ? "callout callout-amber" : "callout callout-emerald";
+      callout.innerHTML =
+        "🔎 <strong>Tracing <code class='mono'>" + selEmp.empid + " (" + selEmp.name + ")</code>:</strong> " +
+        "Look at <code class='mono'>MANID = '" + selEmp.manid + "'</code> ➔ Jumping back into <code class='mono'>EMP</code> where <code class='mono'>EMPID = '" + selMgr.empid + "'</code> gives Manager Name = <strong>" + selMgr.name + "</strong>!" +
+        (selEmp.ldate ? "<br>⚠️ <em>Note: " + selEmp.name + " has <code class='mono'>LDATE = " + selEmp.ldate + "</code> (resigned), so filtering <code class='mono'>LDATE IS NULL</code> excludes this row.</em>" : "");
+    } else {
+      callout.className = "callout callout-blue";
+      callout.innerHTML =
+        "👔 <strong>Tracing <code class='mono'>" + selEmp.empid + " (" + selEmp.name + ")</code>:</strong> " +
+        "<code class='mono'>MANID</code> is <span class='null-tag'>(null)</span> because <strong>" + selEmp.name + " is a Department Manager</strong>! " +
+        "In a standard inner join / <code class='mono'>e_view</code> (<code class='mono'>WHERE MANID IS NOT NULL</code>), top managers do not appear as subordinates — unless we add <code class='mono'>UNION</code> or <code class='mono'>LEFT JOIN</code>!";
+    }
+
+    // Target Output Table (5 current subordinates)
+    const outBody = document.querySelector("#t1-target-output tbody");
+    const pairs = EMP_DATA.filter(function (e) { return e.ldate === null && e.manid !== null; }).map(function (e) {
+      const m = EMP_DATA.find(function (x) { return x.empid === e.manid; });
+      const active = e.empid === selEmp.empid ? ' class="row-match-green"' : "";
+      return "<tr" + active + "><td>" + e.name + "</td><td>" + (m ? m.name : "") + "</td></tr>";
+    });
+    outBody.innerHTML = pairs.join("");
+
+    requestAnimationFrame(drawTab1SelfLoopSVG);
+  }
+
+  function drawTab1SelfLoopSVG() {
+    const arena = document.getElementById("t1-loop-arena");
+    const svg = document.getElementById("t1-selfloop-svg");
+    if (!arena || !svg || arena.offsetParent === null) return;
+
+    const selEmp = EMP_DATA.find(function (e) { return e.empid === t1SelectedEmpId; });
+    if (!selEmp || !selEmp.manid) {
+      svg.innerHTML = "";
+      return;
+    }
+    const empRow = document.getElementById("t1-emp-row-" + selEmp.empid);
+    const mgrRow = document.getElementById("t1-emp-row-" + selEmp.manid);
+    if (!empRow || !mgrRow) return;
+
+    const aRect = arena.getBoundingClientRect();
+    const eRect = empRow.getBoundingClientRect();
+    const mRect = mgrRow.getBoundingClientRect();
+    if (aRect.width - (eRect.right - aRect.left) < 30) {
+      svg.innerHTML = "";
+      return;
+    }
+
+    svg.setAttribute("viewBox", "0 0 " + aRect.width + " " + aRect.height);
+    const xStart = eRect.right - aRect.left + 2;
+    const yStart = eRect.top + eRect.height / 2 - aRect.top;
+    const xEnd = mRect.right - aRect.left + 4;
+    const yEnd = mRect.top + mRect.height / 2 - aRect.top;
+    const xArc = Math.min(aRect.width - 8, xStart + 58);
+
+    svg.innerHTML =
+      '<defs><marker id="loop-arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">' +
+      '<path d="M0,1 L7,4 L0,7 Z" fill="#059669"/></marker></defs>' +
+      '<path d="M ' + xStart + " " + yStart + " C " + xArc + " " + yStart + ", " + xArc + " " + yEnd + ", " + xEnd + " " + yEnd +
+      '" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#loop-arr)"/>' +
+      '<circle cx="' + xStart + '" cy="' + yStart + '" r="4" fill="#1d4ed8"/>' +
+      '<text x="' + (xArc - 4) + '" y="' + ((yStart + yEnd) / 2 + 4) + '" text-anchor="end" font-size="10.5" font-weight="900" fill="#047857">MANID=EMPID</text>';
+  }
+
+  // =========================================================================
+  // 4. TAB 2: CREATE VIEW VS SUBQUERY VS SELF-JOIN SIMULATOR (Q8d)
+  // =========================================================================
+  let simMethod = "e_view"; // 'e_view' | 'mgr_view' | 'subquery' | 'self_join'
+  let simStep = 2;          // 1 = Step 1 only, 2 = Step 1 + Step 2 joined
+  let simTracedEmpId = "E001";
+  let simSplitOpen = false;
+  let simAnimTimer = null;
+
+  function getSimOptions() {
+    return {
+      onlyCurrent: document.getElementById("chk-sim-ldate").checked,
+      includeTopMgrs: document.getElementById("chk-sim-union").checked,
+      useFoxPro: document.getElementById("chk-sim-foxpro").checked
+    };
+  }
+
+  function buildMethodSQL(method, opts) {
+    const ldateCond = opts.onlyCurrent ? " AND LDATE IS NULL" : "";
+    const ldateWhere = opts.onlyCurrent ? " WHERE LDATE IS NULL" : "";
+    const ldateAliasA = opts.onlyCurrent ? " AND a.LDATE IS NULL" : "";
+    const notNullExpr = opts.useFoxPro ? ".NOT. EMPTY(MANID)" : "MANID IS NOT NULL";
+
+    const unionTail = opts.includeTopMgrs
+      ? "\nUNION\nSELECT NAME AS \"EmployeeName\", NULL AS \"ManagerName\"\nFROM EMP\nWHERE MANID IS NULL" + (opts.onlyCurrent ? " AND LDATE IS NULL" : "") + ";"
+      : ";";
+
+    if (method === "e_view") {
+      return (
+        "-- STEP 1: Make a virtual list of staff who have managers (0 extra disk rows!)\n" +
+        "CREATE VIEW e_view AS\n" +
+        "  SELECT NAME AS ename, MANID\n" +
+        "  FROM EMP\n" +
+        "  WHERE " + notNullExpr + ldateCond + ";\n\n" +
+        "-- STEP 2: Join e_view with EMP to look up ManagerName (Zero table aliases needed!)\n" +
+        "SELECT ename AS \"EmployeeName\", NAME AS \"ManagerName\"\n" +
+        "FROM EMP, e_view\n" +
+        "WHERE EMP.EMPID = e_view.MANID" + unionTail
+      );
+    }
+    if (method === "mgr_view") {
+      if (opts.includeTopMgrs) {
+        return (
+          "-- STEP 1: Make a virtual MANAGER lookup list first\n" +
+          "CREATE VIEW mgr_view AS\n" +
+          "  SELECT EMPID AS mgrid, NAME AS mgrname\n" +
+          "  FROM EMP;\n\n" +
+          "-- STEP 2: LEFT JOIN EMP with mgr_view (Preserves top managers with NULL ManagerName!)\n" +
+          "SELECT NAME AS \"EmployeeName\", mgrname AS \"ManagerName\"\n" +
+          "FROM EMP LEFT JOIN mgr_view ON EMP.MANID = mgr_view.mgrid" +
+          ldateWhere + ";"
+        );
+      }
+      return (
+        "-- STEP 1: Make a virtual MANAGER lookup list first\n" +
+        "CREATE VIEW mgr_view AS\n" +
+        "  SELECT EMPID AS mgrid, NAME AS mgrname\n" +
+        "  FROM EMP;\n\n" +
+        "-- STEP 2: Join EMP with mgr_view like two completely separate tables!\n" +
+        "SELECT NAME AS \"EmployeeName\", mgrname AS \"ManagerName\"\n" +
+        "FROM EMP, mgr_view\n" +
+        "WHERE EMP.MANID = mgr_view.mgrid" + (opts.onlyCurrent ? " AND EMP.LDATE IS NULL" : "") + ";"
+      );
+    }
+    if (method === "subquery") {
+      return (
+        "-- Single Statement: Inline Subquery builds the temporary list inside FROM\n" +
+        "SELECT e_sub.ename AS \"EmployeeName\", EMP.NAME AS \"ManagerName\"\n" +
+        "FROM EMP,\n" +
+        "     (SELECT NAME AS ename, MANID\n" +
+        "      FROM EMP\n" +
+        "      WHERE " + notNullExpr + ldateCond + ") AS e_sub\n" +
+        "WHERE EMP.EMPID = e_sub.MANID" + unionTail
+      );
+    }
+    // self_join
+    return (
+      "-- HKEAA Marking Scheme Method 1: Self-Join using two aliases a (Employee) & b (Manager)\n" +
+      "SELECT a.NAME AS 'EmployeeName', b.NAME AS 'ManagerName'\n" +
+      "FROM EMP AS a, EMP AS b\n" +
+      "WHERE a.MANID = b.EMPID" + ldateAliasA +
+      (opts.includeTopMgrs
+        ? "\nUNION\nSELECT NAME AS 'EmployeeName', NULL AS 'ManagerName'\nFROM EMP\nWHERE MANID IS NULL" + ldateCond + ";"
+        : ";")
+    );
+  }
+
+  function renderSimulator() {
+    const opts = getSimOptions();
+
+    // Update SQL Header & Code
+    const titles = {
+      e_view: "🌟 Method 1 (HKEAA Marking Scheme): CREATE VIEW e_view — Make Staff List First",
+      mgr_view: "🌟 Method 2 (Intuitive Alternative): CREATE VIEW mgr_view — Make Manager List First",
+      subquery: "🧩 Method 3 (Inline Derived Table): Subquery List Inside FROM",
+      self_join: "🔁 Method 4 (HKEAA Self-Join): FROM EMP AS a, EMP AS b"
+    };
+    const pills = {
+      e_view: "Easiest: No Table Aliases Needed!",
+      mgr_view: "Very Easy: Simulates a MANAGER Table!",
+      subquery: "1 Statement (Not Reusable)",
+      self_join: "Compact, Watch Out for a vs b!"
+    };
+
+    document.getElementById("sim-method-title").textContent = titles[simMethod];
+    document.getElementById("sim-complexity-pill").textContent = pills[simMethod];
+    document.getElementById("sim-sql-display").textContent = buildMethodSQL(simMethod, opts);
+
+    // Also update split comparison SQL boxes
+    document.getElementById("sim-split-view-sql").textContent = buildMethodSQL("e_view", opts);
+    document.getElementById("sim-split-self-sql").textContent = buildMethodSQL("self_join", opts);
+
+    // Step buttons state
+    document.getElementById("btn-sim-step1").classList.toggle("active", simStep === 1);
+    document.getElementById("btn-sim-step2").classList.toggle("active", simStep === 2);
+
+    // Filter active records
+    const staffPool = EMP_DATA.filter(function (e) {
+      if (opts.onlyCurrent && e.ldate !== null) return false;
+      return true;
+    });
+
+    const lHead = document.querySelector("#sim-left-tbl thead");
+    const lBody = document.querySelector("#sim-left-tbl tbody");
+    const mHead = document.querySelector("#sim-mid-tbl thead");
+    const mBody = document.querySelector("#sim-mid-tbl tbody");
+    const rBody = document.querySelector("#sim-res-tbl tbody");
+
+    // Populate Left & Middle Stage Tables depending on chosen method
+    if (simMethod === "e_view" || simMethod === "subquery") {
+      const listName = simMethod === "e_view" ? "Virtual View: e_view" : "Subquery List: e_sub";
+      document.getElementById("sim-left-title").textContent = "Step 1: " + listName;
+      document.getElementById("sim-left-badge").textContent = simMethod === "e_view" ? "Saved View (0 Disk Rows)" : "Temp Memory List";
+      document.getElementById("sim-left-desc").innerHTML = "Only keeps <code class='mono'>ename</code> &amp; non-null <code class='mono'>manid</code>:";
+      document.getElementById("sim-join-cond-badge").innerHTML = (simMethod === "e_view" ? "e_view" : "e_sub") + ".MANID<br>=<br>EMP.EMPID";
+      document.getElementById("sim-mid-title").textContent = "Base Table: EMP (Find Manager)";
+      document.getElementById("sim-mid-desc").innerHTML = "Matches <code class='mono'>EMP.EMPID</code> to get <code class='mono'>EMP.NAME</code>:";
+
+      const eViewRows = staffPool.filter(function (e) { return e.manid !== null; });
+      lHead.innerHTML = "<tr><th>ename</th><th>manid</th></tr>";
+      lBody.innerHTML = eViewRows.map(function (e) {
+        const cls = simTracedEmpId === e.empid ? "row-click row-emp-sel" : "row-click";
+        return '<tr id="sim-l-' + e.empid + '" class="' + cls + '" data-emp="' + e.empid + '">' +
+                 "<td>" + e.name + "</td><td><strong>" + e.manid + "</strong></td></tr>";
+      }).join("");
+
+      const tracedObj = EMP_DATA.find(function (x) { return x.empid === simTracedEmpId; });
+      mHead.innerHTML = "<tr><th>EMPID</th><th>NAME</th><th>MANID</th></tr>";
+      mBody.innerHTML = EMP_DATA.map(function (m) {
+        const isMgrHit = simStep === 2 && tracedObj && tracedObj.manid === m.empid;
+        const cls = isMgrHit ? "row-mgr-sel" : "";
+        return '<tr id="sim-m-' + m.empid + '" class="' + cls + '">' +
+                 "<td><strong>" + m.empid + "</strong></td><td>" + m.name + "</td><td>" + fmtNull(m.manid) + "</td></tr>";
+      }).join("");
+    } else if (simMethod === "mgr_view") {
+      document.getElementById("sim-left-title").textContent = "Base Table: EMP (Employees)";
+      document.getElementById("sim-left-badge").textContent = "Employee Source";
+      document.getElementById("sim-left-desc").innerHTML = "Reads <code class='mono'>EMP.NAME</code> &amp; <code class='mono'>EMP.MANID</code>:";
+      document.getElementById("sim-join-cond-badge").innerHTML = "EMP.MANID<br>=<br>mgr_view.mgrid";
+      document.getElementById("sim-mid-title").textContent = "Step 1: Virtual View mgr_view";
+      document.getElementById("sim-mid-desc").innerHTML = "Clean 2-column virtual <code class='mono'>MANAGER</code> table:";
+
+      const leftEmpRows = opts.includeTopMgrs
+        ? staffPool
+        : staffPool.filter(function (e) { return e.manid !== null; });
+
+      lHead.innerHTML = "<tr><th>NAME</th><th>MANID</th></tr>";
+      lBody.innerHTML = leftEmpRows.map(function (e) {
+        const cls = simTracedEmpId === e.empid ? "row-click row-emp-sel" : "row-click";
+        return '<tr id="sim-l-' + e.empid + '" class="' + cls + '" data-emp="' + e.empid + '">' +
+                 "<td>" + e.name + "</td><td>" + fmtNull(e.manid) + "</td></tr>";
+      }).join("");
+
+      const tracedObj = EMP_DATA.find(function (x) { return x.empid === simTracedEmpId; });
+      mHead.innerHTML = "<tr><th>mgrid</th><th>mgrname</th></tr>";
+      mBody.innerHTML = EMP_DATA.map(function (m) {
+        const isMgrHit = simStep === 2 && tracedObj && tracedObj.manid === m.empid;
+        const cls = isMgrHit ? "row-mgr-sel" : "";
+        return '<tr id="sim-m-' + m.empid + '" class="' + cls + '">' +
+                 "<td><strong>" + m.empid + "</strong></td><td>" + m.name + "</td></tr>";
+      }).join("");
+    } else {
+      // self_join: EMP AS a vs EMP AS b
+      document.getElementById("sim-left-title").textContent = "Copy 1: EMP AS a (Employee Role)";
+      document.getElementById("sim-left-badge").textContent = "Alias a";
+      document.getElementById("sim-left-desc").innerHTML = "Must qualify <code class='mono'>a.NAME</code> &amp; <code class='mono'>a.MANID</code>:";
+      document.getElementById("sim-join-cond-badge").innerHTML = "a.MANID<br>=<br>b.EMPID";
+      document.getElementById("sim-mid-title").textContent = "Copy 2: EMP AS b (Manager Role)";
+      document.getElementById("sim-mid-desc").innerHTML = "Must qualify <code class='mono'>b.EMPID</code> &amp; <code class='mono'>b.NAME</code>:";
+
+      lHead.innerHTML = "<tr><th>a.EMPID</th><th>a.NAME</th><th>a.MANID</th></tr>";
+      lBody.innerHTML = staffPool.map(function (e) {
+        let cls = "row-click";
+        if (!opts.includeTopMgrs && e.manid === null) cls += " row-dim";
+        if (simTracedEmpId === e.empid) cls += " row-emp-sel";
+        return '<tr id="sim-l-' + e.empid + '" class="' + cls + '" data-emp="' + e.empid + '">' +
+                 "<td>" + e.empid + "</td><td>" + e.name + "</td><td>" + fmtNull(e.manid) + "</td></tr>";
+      }).join("");
+
+      const tracedObj = EMP_DATA.find(function (x) { return x.empid === simTracedEmpId; });
+      mHead.innerHTML = "<tr><th>b.EMPID</th><th>b.NAME</th><th>b.MANID</th></tr>";
+      mBody.innerHTML = EMP_DATA.map(function (m) {
+        const isMgrHit = simStep === 2 && tracedObj && tracedObj.manid === m.empid;
+        const cls = isMgrHit ? "row-mgr-sel" : "";
+        return '<tr id="sim-m-' + m.empid + '" class="' + cls + '">' +
+                 "<td><strong>" + m.empid + "</strong></td><td>" + m.name + "</td><td>" + fmtNull(m.manid) + "</td></tr>";
+      }).join("");
+    }
+
+    // Build Final Output Rows
+    const resultPairs = [];
+    staffPool.forEach(function (e) {
+      if (e.manid !== null) {
+        const mgr = EMP_DATA.find(function (m) { return m.empid === e.manid; });
+        if (mgr) {
+          resultPairs.push({ empid: e.empid, empName: e.name, mgrName: mgr.name, isTop: false });
+        }
+      }
+    });
+    if (opts.includeTopMgrs) {
+      staffPool.forEach(function (e) {
+        if (e.manid === null) {
+          resultPairs.push({ empid: e.empid, empName: e.name, mgrName: null, isTop: true });
+        }
+      });
+    }
+
+    if (simStep === 1) {
+      document.getElementById("sim-res-count").textContent = "Waiting for Step 2...";
+      rBody.innerHTML =
+        '<tr><td colspan="2" style="padding:18px; color:#64748b; font-style:italic;">Step 1 Complete: Virtual list ready! Click <strong>Step 2: Join &amp; Output</strong> to match managers.</td></tr>';
+      document.getElementById("sim-box-mid").style.opacity = "0.48";
+      document.getElementById("sim-box-right").style.opacity = "0.6";
+    } else {
+      document.getElementById("sim-box-mid").style.opacity = "1";
+      document.getElementById("sim-box-right").style.opacity = "1";
+      document.getElementById("sim-res-count").textContent = resultPairs.length + " rows (Identical!)";
+      rBody.innerHTML = resultPairs.map(function (p) {
+        const cls = simTracedEmpId === p.empid ? "row-click row-match-green" : "row-click";
+        return '<tr class="' + cls + '" data-emp="' + p.empid + '">' +
+                 "<td>" + p.empName + "</td><td>" + fmtNull(p.mgrName) + "</td></tr>";
+      }).join("");
+    }
+
+    // Row click tracing listeners
+    document.querySelectorAll("#sim-left-tbl tbody tr, #sim-res-tbl tbody tr").forEach(function (tr) {
+      const eid = tr.getAttribute("data-emp");
+      if (!eid) return;
+      tr.addEventListener("click", function () {
+        simTracedEmpId = eid;
+        simStep = 2;
+        renderSimulator();
+      });
+    });
+
+    // Dynamic explanation callout
+    const exp = document.getElementById("sim-explain-callout");
+    if (simMethod === "e_view") {
+      exp.className = "callout callout-emerald";
+      exp.innerHTML =
+        "💡 <strong>Why HKEAA's <code class='mono'>CREATE VIEW e_view</code> Method is So Easy:</strong> " +
+        "In Step 1, <code class='mono'>SELECT NAME AS ename, MANID</code> renames the employee's name to <code class='mono'>ename</code> and filters out <code class='mono'>MANID IS NULL</code>. " +
+        "In Step 2, <code class='mono'>e_view</code> only has <code class='mono'>ename</code> while <code class='mono'>EMP</code> has <code class='mono'>NAME</code> — so you <strong>cannot accidentally mix up employee and manager names</strong>, and you don't even need table aliases!";
+    } else if (simMethod === "mgr_view") {
+      exp.className = "callout callout-blue";
+      exp.innerHTML =
+        "💡 <strong>Why <code class='mono'>CREATE VIEW mgr_view</code> Feels Natural:</strong> " +
+        "You wished the database had a <code class='mono'>MANAGER(mgrid, mgrname)</code> table — so Step 1 creates that exact virtual table! " +
+        "Bonus: With <code class='mono'>LEFT JOIN mgr_view</code>, you can even include top managers (<code class='mono'>NULL</code> ManagerName) without needing <code class='mono'>UNION</code>!";
+    } else if (simMethod === "subquery") {
+      exp.className = "callout callout-purple";
+      exp.innerHTML =
+        "💡 <strong>Subquery vs <code class='mono'>CREATE VIEW</code>:</strong> " +
+        "Look closely at the inner <code class='mono'>(SELECT NAME AS ename, MANID FROM EMP ...)</code> — it is the <strong>exact same query</strong> as <code class='mono'>e_view</code>! " +
+        "A View is simply a <strong>named, reusable virtual list</strong> stored in the database dictionary so your main <code class='mono'>SELECT</code> stays clean and uncluttered.";
+    } else {
+      exp.className = "callout callout-amber";
+      exp.innerHTML =
+        "⚠️ <strong>Self-Join Caution (<code class='mono'>FROM EMP AS a, EMP AS b</code>):</strong> " +
+        "Fast to write in 3 lines if you are careful, <strong>but double-check your aliases</strong>: if <code class='mono'>a</code> is the Employee and <code class='mono'>b</code> is the Manager, the join condition MUST be <code class='mono'>a.MANID = b.EMPID</code> (NOT <code class='mono'>a.EMPID = b.MANID</code>, which swaps all Employee and Manager columns!).";
+    }
+
+    requestAnimationFrame(drawSimPipelineSVG);
+  }
+
+  function drawSimPipelineSVG() {
+    const arena = document.getElementById("sim-arena");
+    const svg = document.getElementById("sim-join-svg");
+    if (!arena || !svg || arena.offsetParent === null || simStep !== 2) {
+      if (svg) svg.innerHTML = "";
+      return;
+    }
+
+    const aRect = arena.getBoundingClientRect();
+    if (aRect.width <= 0 || aRect.height <= 0) return;
+    svg.setAttribute("viewBox", "0 0 " + aRect.width + " " + aRect.height);
+
+    const opts = getSimOptions();
+    const activeEmps = EMP_DATA.filter(function (e) {
+      if (opts.onlyCurrent && e.ldate !== null) return false;
+      return e.manid !== null;
+    });
+
+    let paths =
+      '<defs><marker id="sim-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">' +
+      '<path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#059669"/></marker></defs>';
+
+    activeEmps.forEach(function (e) {
+      const lEl = document.getElementById("sim-l-" + e.empid);
+      const mEl = document.getElementById("sim-m-" + e.manid);
+      if (!lEl || !mEl) return;
+
+      const lRect = lEl.getBoundingClientRect();
+      const mRect = mEl.getBoundingClientRect();
+      if (mRect.left <= lRect.right + 8) return;
+
+      const x1 = lRect.right - aRect.left;
+      const y1 = lRect.top + lRect.height / 2 - aRect.top;
+      const x2 = mRect.left - aRect.left - 3;
+      const y2 = mRect.top + mRect.height / 2 - aRect.top;
+      const cx = (x1 + x2) / 2;
+
+      const isTraced = e.empid === simTracedEmpId;
+      const stroke = isTraced ? "#059669" : "#94a3b8";
+      const sw = isTraced ? "3.2" : "1.4";
+      const op = isTraced ? "1" : "0.32";
+
+      paths +=
+        '<path d="M ' + x1 + " " + y1 + " C " + cx + " " + y1 + ", " + cx + " " + y2 + ", " + x2 + " " + y2 +
+        '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" opacity="' + op + '"' +
+        (isTraced ? ' marker-end="url(#sim-arr)"' : "") + "/>";
+    });
+
+    svg.innerHTML = paths;
+  }
+
+  window.addEventListener("resize", function () {
+    requestAnimationFrame(drawTab1SelfLoopSVG);
+    requestAnimationFrame(drawSimPipelineSVG);
+  });
+
+  document.querySelectorAll("#sim-method-btns button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      simMethod = btn.getAttribute("data-m");
+      document.querySelectorAll("#sim-method-btns button").forEach(function (b) {
+        const isAct = b.getAttribute("data-m") === simMethod;
+        b.classList.toggle("active", isAct);
+      });
+      renderSimulator();
+    });
+  });
+
+  ["chk-sim-ldate", "chk-sim-union", "chk-sim-foxpro"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", renderSimulator);
+  });
+
+  document.getElementById("btn-sim-step1").addEventListener("click", function () {
+    if (simAnimTimer) clearTimeout(simAnimTimer);
+    simStep = 1;
+    renderSimulator();
+  });
+
+  document.getElementById("btn-sim-step2").addEventListener("click", function () {
+    if (simAnimTimer) clearTimeout(simAnimTimer);
+    simStep = 2;
+    renderSimulator();
+  });
+
+  document.getElementById("btn-sim-animate").addEventListener("click", function () {
+    if (simAnimTimer) clearTimeout(simAnimTimer);
+    simStep = 1;
+    renderSimulator();
+    simAnimTimer = setTimeout(function () {
+      simStep = 2;
+      renderSimulator();
+    }, 950);
+  });
+
+  document.getElementById("btn-toggle-split-sql").addEventListener("click", function () {
+    simSplitOpen = !simSplitOpen;
+    document.getElementById("sim-split-sql-wrap").classList.toggle("hidden", !simSplitOpen);
+    this.textContent = simSplitOpen
+      ? "🔼 Hide Side-by-Side SQL Comparison"
+      : "⚖️ Show Side-by-Side SQL Code Comparison";
+  });
+
+  // =========================================================================
+  // 5. TAB 3: MORE "MAKE A LIST FIRST" CREATE VIEW PATTERNS
+  // =========================================================================
+  let activePattern = "max_avg";
+
+  function renderViewPatterns() {
+    const headEl = document.getElementById("pat-heading");
+    const descEl = document.getElementById("pat-task-desc");
+    const hardEl = document.getElementById("pat-hard-sql");
+    const easyEl = document.getElementById("pat-easy-sql");
+    const capEl  = document.getElementById("pat-view-caption");
+    const vwTbl  = document.getElementById("pat-view-tbl");
+    const rsTbl  = document.getElementById("pat-res-tbl");
+    const noteEl = document.getElementById("pat-note-box");
+
+    if (activePattern === "max_avg") {
+      headEl.textContent = "Pattern A: Finding the Department with the HIGHEST Average Salary (MAX of AVG)";
+      descEl.innerHTML =
+        '<strong>Task:</strong> Output the <mark class="kw-hl">department name</mark> (<code class="mono">DNAME</code>) and <mark class="kw-hl">average monthly salary</mark> of the department that has the <mark class="kw-hl">highest average salary</mark> among <mark class="kw-hl">current employees</mark>. (Standard SQL forbids <code class="mono">MAX(AVG(SALARY))</code> in one select!)';
+      hardEl.textContent =
+        "SELECT d.DNAME, AVG(e.SALARY) AS avg_sal\n" +
+        "FROM EMP e, DEPT d\n" +
+        "WHERE e.DEPTID = d.DEPTID AND e.LDATE IS NULL\n" +
+        "GROUP BY d.DNAME\n" +
+        "HAVING AVG(e.SALARY) >= ALL (\n" +
+        "  SELECT AVG(SALARY) FROM EMP\n" +
+        "  WHERE LDATE IS NULL GROUP BY DEPTID\n" +
+        ");";
+      easyEl.textContent =
+        "-- Step 1: Make the department average list first (just Q8c!)\n" +
+        "CREATE VIEW dept_avg (dname, avg_sal) AS\n" +
+        "  SELECT d.DNAME, AVG(e.SALARY)\n" +
+        "  FROM EMP e, DEPT d\n" +
+        "  WHERE e.DEPTID = d.DEPTID AND e.LDATE IS NULL\n" +
+        "  GROUP BY d.DNAME;\n\n" +
+        "-- Step 2: Simply pick the MAX row from dept_avg!\n" +
+        "SELECT dname, avg_sal FROM dept_avg\n" +
+        "WHERE avg_sal = (SELECT MAX(avg_sal) FROM dept_avg);";
+      capEl.textContent = "Step 1 Virtual List: dept_avg (3 rows)";
+      vwTbl.innerHTML =
+        "<thead><tr><th>dname</th><th>avg_sal</th></tr></thead><tbody>" +
+        "<tr><td>sales</td><td>23000</td></tr>" +
+        "<tr><td>accounting</td><td>17000</td></tr>" +
+        '<tr class="row-match-green"><td>IT</td><td>26000 (MAX!)</td></tr>' +
+        "</tbody>";
+      rsTbl.innerHTML =
+        "<thead><tr><th>dname</th><th>avg_sal</th></tr></thead><tbody>" +
+        '<tr class="row-match-green"><td>IT</td><td>26000</td></tr></tbody>';
+      noteEl.innerHTML =
+        "🎯 <strong>Why <code class='mono'>CREATE VIEW</code> Wins:</strong> You already wrote Q8(c)! Wrapping Q8(c) inside <code class='mono'>CREATE VIEW dept_avg</code> lets you treat <code class='mono'>avg_sal</code> like an ordinary column and apply <code class='mono'>MAX(avg_sal)</code> effortlessly!";
+    } else if (activePattern === "above_dept_avg") {
+      headEl.textContent = "Pattern B: Current Employees Earning MORE Than Their Own Department's Average";
+      descEl.innerHTML =
+        '<strong>Task:</strong> List the <mark class="kw-hl">NAME, DEPTID, and SALARY</mark> of <mark class="kw-hl">current employees</mark> whose <mark class="kw-hl">salary is strictly higher</mark> than the <mark class="kw-hl">average salary of their own department</mark>.';
+      hardEl.textContent =
+        "-- Correlated Subquery (Re-runs inner AVG for every outer row!)\n" +
+        "SELECT e1.NAME, e1.DEPTID, e1.SALARY\n" +
+        "FROM EMP e1\n" +
+        "WHERE e1.LDATE IS NULL\n" +
+        "  AND e1.SALARY > (\n" +
+        "    SELECT AVG(e2.SALARY) FROM EMP e2\n" +
+        "    WHERE e2.DEPTID = e1.DEPTID\n" +
+        "      AND e2.LDATE IS NULL\n" +
+        "  );";
+      easyEl.textContent =
+        "-- Step 1: Make a 2-column list of each department's average\n" +
+        "CREATE VIEW v_davg (deptid, avg_sal) AS\n" +
+        "  SELECT DEPTID, AVG(SALARY) FROM EMP\n" +
+        "  WHERE LDATE IS NULL GROUP BY DEPTID;\n\n" +
+        "-- Step 2: Plain join between EMP and v_davg!\n" +
+        "SELECT e.NAME, e.DEPTID, e.SALARY\n" +
+        "FROM EMP e, v_davg v\n" +
+        "WHERE e.DEPTID = v.deptid AND e.LDATE IS NULL\n" +
+        "  AND e.SALARY > v.avg_sal;";
+      capEl.textContent = "Step 1 Virtual List: v_davg";
+      vwTbl.innerHTML =
+        "<thead><tr><th>deptid</th><th>avg_sal</th></tr></thead><tbody>" +
+        "<tr><td>D01</td><td>23000</td></tr>" +
+        "<tr><td>D02</td><td>17000</td></tr>" +
+        "<tr><td>D03</td><td>26000</td></tr></tbody>";
+      rsTbl.innerHTML =
+        "<thead><tr><th>NAME</th><th>DEPTID</th><th>SALARY</th><th>Dept Avg</th></tr></thead><tbody>" +
+        '<tr class="row-match-green"><td>Chan Tai Man</td><td>D01</td><td>34000</td><td>&gt; 23000</td></tr>' +
+        '<tr class="row-match-green"><td>Lam Wai</td><td>D02</td><td>32000</td><td>&gt; 17000</td></tr>' +
+        '<tr class="row-match-green"><td>Tang Kin</td><td>D03</td><td>30000</td><td>&gt; 26000</td></tr></tbody>';
+      noteEl.innerHTML =
+        "🎯 <strong>Why <code class='mono'>CREATE VIEW</code> Wins:</strong> No tricky correlated subquery (<code class='mono'>e2.DEPTID = e1.DEPTID</code>)! Once <code class='mono'>v_davg</code> exists, comparing <code class='mono'>e.SALARY &gt; v.avg_sal</code> is just a normal <code class='mono'>WHERE</code> condition!";
+    } else {
+      headEl.textContent = "Pattern C: Reusable Base View (current_emp) + Read-Only Data Protection";
+      descEl.innerHTML =
+        '<strong>Task:</strong> HR clerks frequently query <mark class="kw-hl">current employees</mark> without seeing <mark class="kw-hl">resigned staff</mark>, and receptionists only need a <mark class="kw-hl">Read-Only</mark> directory <mark class="kw-hl">hiding SALARY</mark>.';
+      hardEl.textContent =
+        "-- Without Views: Every query must remember LDATE IS NULL\n" +
+        "-- and raw table access exposes confidential SALARY!\n" +
+        "SELECT EMPID, NAME FROM EMP\n" +
+        "WHERE LDATE IS NULL\n" +
+        "  AND SALARY BETWEEN 10000 AND 20000;";
+      easyEl.textContent =
+        "-- View 1: Reusable Active Employees list for HR queries\n" +
+        "CREATE VIEW current_emp AS\n" +
+        "  SELECT * FROM EMP WHERE LDATE IS NULL;\n\n" +
+        "-- Now Q8(a) becomes super clean:\n" +
+        "SELECT EMPID, NAME FROM current_emp\n" +
+        "WHERE SALARY BETWEEN 10000 AND 20000;\n\n" +
+        "-- View 2: Read-Only Staff Directory (Hides SALARY!)\n" +
+        "CREATE VIEW staff_dir AS\n" +
+        "  SELECT EMPID, NAME, DEPTID FROM current_emp\n" +
+        "  WITH READ ONLY;";
+      capEl.textContent = "Virtual View: current_emp (8 active rows; E003 excluded)";
+      vwTbl.innerHTML =
+        "<thead><tr><th>EMPID</th><th>NAME</th><th>SALARY</th><th>DEPTID</th></tr></thead><tbody>" +
+        EMP_DATA.filter(function (e) { return e.ldate === null; }).map(function (e) {
+          const hit = e.salary >= 10000 && e.salary <= 20000 ? ' class="row-match-green"' : "";
+          return "<tr" + hit + "><td>" + e.empid + "</td><td>" + e.name + "</td><td>" + e.salary + "</td><td>" + e.deptid + "</td></tr>";
+        }).join("") +
+        "</tbody>";
+      rsTbl.innerHTML =
+        "<thead><tr><th>EMPID</th><th>NAME</th></tr></thead><tbody>" +
+        '<tr class="row-match-green"><td>E001</td><td>Ng Fung (15000)</td></tr>' +
+        '<tr class="row-match-green"><td>E002</td><td>Wong Mei (20000)</td></tr>' +
+        '<tr class="row-match-green"><td>E004</td><td>Ho Siu Ming (10000)</td></tr></tbody>';
+      noteEl.innerHTML =
+        "🛡️ <strong>Double Benefit (Simplification + Protection):</strong> <code class='mono'>current_emp</code> prevents forgetting <code class='mono'>LDATE IS NULL</code> (which would mistakenly include resigned <em>Lee Ka Ho</em>!), while <code class='mono'>staff_dir</code> hides <code class='mono'>SALARY</code> and blocks unauthorized edits!";
+    }
+  }
+
+  document.querySelectorAll("#pattern-btns button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activePattern = btn.getAttribute("data-pat");
+      document.querySelectorAll("#pattern-btns button").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-pat") === activePattern);
+      });
+      renderViewPatterns();
+    });
+  });
+
+  // =========================================================================
+  // 6. TAB 4: FULL 2008 Q8 (a)–(d) INTERACTIVE LAB & MARKING SCHEME
+  // =========================================================================
+  let activeQ8Part = "all";
+  let q8HlPart = null;
+  let q8DbOpen = true;
+
+  function renderQ8RefTables() {
+    const empBody = document.querySelector("#q8-emp-tbl tbody");
+    const deptBody = document.querySelector("#q8-dept-tbl tbody");
+
+    empBody.innerHTML = EMP_DATA.map(function (e) {
+      let cls = "";
+      if (q8HlPart === "a") {
+        if (e.ldate === null && e.salary >= 10000 && e.salary <= 20000) cls = "row-match-green";
+        else if (e.ldate !== null && e.salary >= 10000 && e.salary <= 20000) cls = "row-resigned";
+      } else if (q8HlPart === "b" || q8HlPart === "c") {
+        cls = e.ldate === null ? "row-match-green" : "row-resigned";
+      } else if (q8HlPart === "d") {
+        if (e.ldate === null && e.manid !== null) cls = "row-emp-sel";
+        else if (e.manid === null) cls = "row-mgr-sel";
+      }
+      return "<tr class='" + cls + "'><td>" + e.empid + "</td><td>" + e.name + "</td><td>" + e.salary +
+             "</td><td>" + fmtNull(e.ldate) + "</td><td>" + e.deptid + "</td><td>" + fmtNull(e.manid) + "</td></tr>";
+    }).join("");
+
+    deptBody.innerHTML = DEPT_DATA.map(function (d) {
+      const cls = q8HlPart === "c" ? "row-match-amber" : "";
+      return "<tr class='" + cls + "'><td>" + d.deptid + "</td><td>" + d.dname + "</td></tr>";
+    }).join("");
+
+    const note = document.getElementById("q8-hl-note");
+    const notesMap = {
+      a: "🔦 Q8(a) Highlight: Green rows have LDATE IS NULL and 10000 <= SALARY <= 20000 (E001, E002, E004). Pink row E003 (Lee Ka Ho, $15000) is EXCLUDED because LDATE is not null (resigned)!",
+      b: "🔦 Q8(b) Highlight: Grouping EMP by DEPTID counts active employees per department (D01: 3, D02: 3, D03: 2; or D01: 4 if resigned E003 is included).",
+      c: "🔦 Q8(c) Highlight: Joins EMP (green) with DEPT (amber) on DEPTID to show DNAME instead of DEPTID, then calculates AVG(SALARY) grouped by DNAME!",
+      d: "🔦 Q8(d) Highlight: Blue rows are employees with a MANID (e_view); Green rows are managers in EMP whose EMPID matches those MANIDs!"
+    };
+    if (q8HlPart && notesMap[q8HlPart]) {
+      note.classList.remove("hidden");
+      note.textContent = notesMap[q8HlPart];
+    } else {
+      note.classList.add("hidden");
+    }
+  }
+
+  document.getElementById("btn-q8-toggle-db").addEventListener("click", function () {
+    q8DbOpen = !q8DbOpen;
+    document.getElementById("q8-db-wrap").classList.toggle("hidden", !q8DbOpen);
+    this.textContent = q8DbOpen ? "🔼 Collapse EMP & DEPT Tables" : "🔽 Show EMP & DEPT Tables";
+  });
+
+  document.getElementById("btn-q8-clear-hl").addEventListener("click", function () {
+    q8HlPart = null;
+    renderQ8RefTables();
+  });
+
+  function renderQ8Cards() {
+    const box = document.getElementById("q8-cards-container");
+    const parts = [
+      {
+        id: "a",
+        marks: "3 marks",
+        promptHTML:
+          '(a) List the <mark class="kw-hl" data-kw="qa-1">identity codes and names</mark> of those <mark class="kw-hl" data-kw="qa-2">current employees</mark> with <mark class="kw-hl" data-kw="qa-3">monthly salary between 10000 and 20000 inclusively</mark>.',
+        decoderHTML:
+          '<div class="kw-decoder-box">' +
+            '<div class="kw-decoder-title"><span>🖍️ Keyword → SQL Decoder for (a)</span></div>' +
+            '<div class="kw-chip-grid">' +
+              '<div class="kw-map-item" data-kw-card="qa-1"><div><mark class="kw-hl">identity codes and names</mark></div><div>Pick only these 2 columns from EMP</div><span class="kw-sql-pill mono">SELECT EMPID, NAME</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qa-2"><div><mark class="kw-hl">current employees</mark></div><div>Existing staff have null departure date (excludes resigned Lee Ka Ho!)</div><span class="kw-sql-pill mono">WHERE LDATE IS NULL</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qa-3"><div><mark class="kw-hl">between 10000 and 20000 inclusively</mark></div><div>Includes both 10000 and 20000 (&gt;= 10000 AND &lt;= 20000)</div><span class="kw-sql-pill mono">AND SALARY BETWEEN 10000 AND 20000</span></div>' +
+            '</div>' +
+          '</div>',
+        builderHTML:
+          '<div class="sql-box mono" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+            'SELECT EMPID, NAME FROM EMP WHERE ' +
+            '<select id="bld-a-1" class="sql-select">' +
+              '<option value="">-- Current employee condition? --</option>' +
+              '<option value="LDATE IS NULL">LDATE IS NULL</option>' +
+              '<option value="LDATE = NULL">LDATE = NULL</option>' +
+              '<option value="MANID IS NULL">MANID IS NULL</option>' +
+            '</select> AND ' +
+            '<select id="bld-a-2" class="sql-select">' +
+              '<option value="">-- Salary condition? --</option>' +
+              '<option value="BETWEEN">SALARY BETWEEN 10000 AND 20000</option>' +
+              '<option value="STRICT">SALARY &gt; 10000 AND SALARY &lt; 20000</option>' +
+            '</select> ;' +
+            '<button type="button" class="btn btn-amber" id="btn-chk-a" style="margin-left:auto;">✓ Check (a)</button>' +
+          '</div><div id="msg-chk-a" style="font-size:13px; font-weight:700; margin-top:4px;"></div>',
+        solutionHTML:
+          '<div class="ms-box mono">' +
+            'SELECT EMPID, NAME FROM EMP <span class="ms-mark">1</span><br>' +
+            'WHERE LDATE IS NULL <span class="ms-mark">1</span><br>' +
+            '&nbsp;&nbsp;AND SALARY BETWEEN 10000 AND 20000 <span class="ms-mark">1</span><br>' +
+            '<span style="font-size:12px; color:#475569;">-- Equivalent: AND (SALARY &gt;= 10000 AND SALARY &lt;= 20000). Never write LDATE = NULL!</span>' +
+          '</div>' +
+          '<table class="tb-tbl mono" style="max-width:340px; margin-top:10px;"><thead><tr><th>EMPID</th><th>NAME</th></tr></thead>' +
+          '<tbody><tr><td>E001</td><td>Ng Fung</td></tr><tr><td>E002</td><td>Wong Mei</td></tr><tr><td>E004</td><td>Ho Siu Ming</td></tr></tbody></table>'
+      },
+      {
+        id: "b",
+        marks: "2 marks",
+        promptHTML:
+          '(b) List <mark class="kw-hl" data-kw="qb-3">all</mark> the <mark class="kw-hl" data-kw="qb-1">identity codes of departments</mark> and the corresponding <mark class="kw-hl" data-kw="qb-2">total numbers of employees</mark>.',
+        decoderHTML:
+          '<div class="kw-decoder-box">' +
+            '<div class="kw-decoder-title"><span>🖍️ Keyword → SQL Decoder for (b)</span></div>' +
+            '<div class="kw-chip-grid">' +
+              '<div class="kw-map-item" data-kw-card="qb-1"><div><mark class="kw-hl">identity codes of departments</mark></div><div><code class="mono">DEPTID</code> is already in <code class="mono">EMP</code> (no join needed!)</div><span class="kw-sql-pill mono">SELECT DEPTID</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qb-2"><div><mark class="kw-hl">total numbers of employees</mark></div><div>Count rows in each department group</div><span class="kw-sql-pill mono">COUNT(*)</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qb-3"><div><mark class="kw-hl">all ... corresponding</mark></div><div>Group records per department code</div><span class="kw-sql-pill mono">GROUP BY DEPTID</span></div>' +
+            '</div>' +
+          '</div>',
+        builderHTML:
+          '<div class="sql-box mono" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+            'SELECT DEPTID, ' +
+            '<select id="bld-b-1" class="sql-select"><option value="">-- Aggregate? --</option><option value="COUNT(*)">COUNT(*)</option><option value="SUM(SALARY)">SUM(SALARY)</option></select>' +
+            ' FROM EMP WHERE LDATE IS NULL ' +
+            '<select id="bld-b-2" class="sql-select"><option value="">-- Grouping? --</option><option value="GROUP BY DEPTID">GROUP BY DEPTID</option><option value="ORDER BY DEPTID">ORDER BY DEPTID</option></select> ;' +
+            '<button type="button" class="btn btn-amber" id="btn-chk-b" style="margin-left:auto;">✓ Check (b)</button>' +
+          '</div><div id="msg-chk-b" style="font-size:13px; font-weight:700; margin-top:4px;"></div>',
+        solutionHTML:
+          '<div class="ms-box mono">' +
+            'SELECT DEPTID, COUNT(*) <span class="ms-mark">1</span> FROM EMP<br>' +
+            '<span class="ms-opt">WHERE LDATE IS NULL</span><br>' +
+            'GROUP BY DEPTID <span class="ms-mark">1</span><br>' +
+            '<span style="font-size:12px; color:#475569;">-- Note: DEPT table is NOT needed in (b) because DEPTID is already in EMP! (Shaded grey = optional current-staff filter; if a dept had 0 employees, DEPT LEFT JOIN EMP + COUNT(EMP.EMPID) would preserve 0-count depts.)</span>' +
+          '</div>' +
+          '<table class="tb-tbl mono" style="max-width:300px; margin-top:10px;"><thead><tr><th>DEPTID</th><th>COUNT(*)</th></tr></thead>' +
+          '<tbody><tr><td>D01</td><td>3</td></tr><tr><td>D02</td><td>3</td></tr><tr><td>D03</td><td>2</td></tr></tbody></table>'
+      },
+      {
+        id: "c",
+        marks: "3 marks",
+        promptHTML:
+          '(c) List <mark class="kw-hl" data-kw="qc-3">all</mark> the <mark class="kw-hl" data-kw="qc-1">department names</mark> and the corresponding <mark class="kw-hl" data-kw="qc-2">average monthly salaries</mark> of <mark class="kw-hl" data-kw="qc-4">employees</mark>.',
+        decoderHTML:
+          '<div class="kw-decoder-box">' +
+            '<div class="kw-decoder-title"><span>🖍️ Keyword → SQL Decoder for (c)</span></div>' +
+            '<div class="kw-chip-grid">' +
+              '<div class="kw-map-item" data-kw-card="qc-1"><div><mark class="kw-hl">department names</mark></div><div><code class="mono">DNAME</code> lives in <code class="mono">DEPT</code> → Join <code class="mono">EMP</code> &amp; <code class="mono">DEPT</code>!</div><span class="kw-sql-pill mono">WHERE e.DEPTID = d.DEPTID</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qc-2"><div><mark class="kw-hl">average monthly salaries</mark></div><div>Use aggregate function <code class="mono">AVG()</code> on salary</div><span class="kw-sql-pill mono">AVG(e.SALARY)</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qc-3"><div><mark class="kw-hl">all ... corresponding</mark></div><div><code class="mono">DNAME</code> is unique, so group by department name</div><span class="kw-sql-pill mono">GROUP BY d.DNAME</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qc-4"><div><mark class="kw-hl">employees</mark></div><div>Optional HKEAA filter for active employees</div><span class="kw-sql-pill mono">AND e.LDATE IS NULL</span></div>' +
+            '</div>' +
+          '</div>',
+        builderHTML:
+          '<div class="sql-box mono" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+            'SELECT d.DNAME, AVG(e.SALARY) FROM EMP AS e, DEPT AS d WHERE ' +
+            '<select id="bld-c-1" class="sql-select"><option value="">-- Join Condition? --</option><option value="e.DEPTID = d.DEPTID">e.DEPTID = d.DEPTID</option><option value="e.EMPID = d.DEPTID">e.EMPID = d.DEPTID</option></select>' +
+            ' AND e.LDATE IS NULL GROUP BY ' +
+            '<select id="bld-c-2" class="sql-select"><option value="">-- Group By? --</option><option value="d.DNAME">d.DNAME</option><option value="e.SALARY">e.SALARY</option></select> ;' +
+            '<button type="button" class="btn btn-amber" id="btn-chk-c" style="margin-left:auto;">✓ Check (c)</button>' +
+          '</div><div id="msg-chk-c" style="font-size:13px; font-weight:700; margin-top:4px;"></div>',
+        solutionHTML:
+          '<div class="ms-box mono">' +
+            '<strong>Official Scanned HKEAA Marking Scheme (Grey = Optional):</strong><br>' +
+            'SELECT <span class="ms-opt">d.</span>DNAME, AVG(<span class="ms-opt">e.</span>SALARY) <span class="ms-mark">1</span> FROM EMP AS e, DEPT AS d<br>' +
+            'WHERE e.DEPTID = d.DEPTID <span class="ms-opt">AND LDATE IS NULL</span> <span class="ms-mark">1</span><br>' +
+            'GROUP BY d.DNAME <span class="ms-mark">1</span>' +
+          '</div>' +
+          '<table class="tb-tbl mono" style="max-width:340px; margin-top:10px;"><thead><tr><th>DNAME</th><th>AVG(SALARY)</th></tr></thead>' +
+          '<tbody><tr><td>sales</td><td>23000</td></tr><tr><td>accounting</td><td>17000</td></tr><tr><td>IT</td><td>26000</td></tr></tbody></table>'
+      },
+      {
+        id: "d",
+        marks: "4 marks",
+        promptHTML:
+          '(d) List all the <mark class="kw-hl" data-kw="qd-1">names of the employees</mark> together with the <mark class="kw-hl" data-kw="qd-2">names of their managers</mark>. The output should be in <mark class="kw-hl" data-kw="qd-3">two columns</mark> with headings <mark class="kw-hl" data-kw="qd-4">\'EmployeeName\'</mark> and <mark class="kw-hl" data-kw="qd-4">\'ManagerName\'</mark>.',
+        decoderHTML:
+          '<div class="kw-decoder-box">' +
+            '<div class="kw-decoder-title"><span>🖍️ Keyword → SQL Decoder for (d) (Using CREATE VIEW "Make a List First")</span></div>' +
+            '<div class="kw-chip-grid">' +
+              '<div class="kw-map-item" data-kw-card="qd-1"><div><mark class="kw-hl">names of the employees</mark></div><div>Step 1 View: list staff who have a manager</div><span class="kw-sql-pill mono">CREATE VIEW e_view (ename, manid)</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qd-2"><div><mark class="kw-hl">names of their managers</mark></div><div>Step 2: look up <code class="mono">manid</code> against <code class="mono">EMP.EMPID</code></div><span class="kw-sql-pill mono">WHERE EMP.EMPID = e_view.MANID</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qd-3"><div><mark class="kw-hl">two columns</mark></div><div>Output only the 2 names (no IDs!)</div><span class="kw-sql-pill mono">SELECT ename, NAME</span></div>' +
+              '<div class="kw-map-item" data-kw-card="qd-4"><div><mark class="kw-hl">\'EmployeeName\'</mark> &amp; <mark class="kw-hl">\'ManagerName\'</mark></div><div>Use <code class="mono">AS</code> for exact required column titles</div><span class="kw-sql-pill mono">AS "EmployeeName", AS "ManagerName"</span></div>' +
+            '</div>' +
+          '</div>',
+        builderHTML:
+          '<div style="font-size:12.5px; font-weight:800; color:#065f46; margin-bottom:4px;">Build Using the HKEAA CREATE VIEW ("Make a List First") Method:</div>' +
+          '<div class="sql-box mono" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+            'CREATE VIEW e_view AS SELECT NAME AS ename, MANID FROM EMP WHERE MANID IS NOT NULL AND LDATE IS NULL;<br>' +
+            'SELECT ' +
+            '<select id="bld-d-1" class="sql-select"><option value="">-- Headings? --</option><option value="OK">ename AS "EmployeeName", NAME AS "ManagerName"</option><option value="SWAP">NAME AS "EmployeeName", ename AS "ManagerName"</option></select>' +
+            ' FROM EMP, e_view WHERE ' +
+            '<select id="bld-d-2" class="sql-select"><option value="">-- Match Manager? --</option><option value="EMP.EMPID = e_view.MANID">EMP.EMPID = e_view.MANID</option><option value="EMP.MANID = e_view.MANID">EMP.MANID = e_view.MANID</option></select> ;' +
+            '<button type="button" class="btn btn-amber" id="btn-chk-d" style="margin-left:auto;">✓ Check (d)</button>' +
+          '</div><div id="msg-chk-d" style="font-size:13px; font-weight:700; margin-top:4px;"></div>',
+        solutionHTML:
+          '<div class="two-col">' +
+            '<div class="ms-box mono">' +
+              '<strong style="color:#047857;">🌟 Official HKEAA Alternative: CREATE VIEW First (4/4m)</strong><br>' +
+              'CREATE VIEW e_view AS<br>&nbsp;&nbsp;SELECT name AS ename, manid FROM emp<br>&nbsp;&nbsp;WHERE manid IS NOT NULL <span class="ms-opt">AND ldate IS NULL</span>;<br>' +
+              '<span style="font-size:11.5px; color:#475569;">-- (FoxPro: where .not. empty(manid))</span><br><br>' +
+              'SELECT ename AS "EmployeeName", name AS "ManagerName" <span class="ms-mark">1</span><br>' +
+              'FROM emp, e_view <span class="ms-mark">2</span><br>' +
+              'WHERE emp.empid = e_view.manid <span class="ms-mark">1</span>;' +
+            '</div>' +
+            '<div class="ms-box mono">' +
+              '<strong style="color:#1e40af;">🔁 Official HKEAA Method 1: Self-Join (4/4m)</strong><br>' +
+              'SELECT a.name AS \'EmployeeName\', b.name AS \'ManagerName\' <span class="ms-mark">1</span><br>' +
+              'FROM emp AS a, emp AS b <span class="ms-mark">2</span><br>' +
+              'WHERE a.manid = b.empid <span class="ms-opt">AND a.ldate IS NULL</span> <span class="ms-mark">1</span><br><br>' +
+              '<span class="ms-opt">UNION<br>SELECT name AS \'EmployeeName\', NULL AS \'ManagerName\'<br>FROM emp WHERE manid IS NULL</span>' +
+            '</div>' +
+          '</div>'
+      }
+    ];
+
+    const visible = activeQ8Part === "all"
+      ? parts
+      : parts.filter(function (p) { return p.id === activeQ8Part; });
+
+    box.innerHTML = visible.map(function (p) {
+      const showSol = teacherMode || q8Revealed[p.id];
+      return (
+        '<div class="card" id="q8-card-' + p.id + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:6px;">' +
+            '<div style="max-width:860px;">' +
+              '<span class="pill pill-amber">' + p.marks + "</span>" +
+              '<h3 style="margin:6px 0 0; font-size:16.5px; line-height:1.7;">' + p.promptHTML + "</h3>" +
+            "</div>" +
+            '<button type="button" class="btn btn-q8-hl" data-p="' + p.id + '">🔦 Highlight Rows in EMP / DEPT</button>' +
+          "</div>" +
+          p.decoderHTML +
+          p.builderHTML +
+          (!showSol
+            ? '<div class="student-gate">' +
+                '<div style="font-weight:800; color:#92400e; margin-bottom:8px;">🎓 Student Mode: Test your SQL above first, then click below to view the official HKEAA Marking Scheme!</div>' +
+                '<button type="button" class="btn btn-amber btn-q8-rev" data-p="' + p.id + '">👁️ Reveal Official HKEAA Marking Scheme</button>' +
+              "</div>"
+            : '<div style="margin-top:12px;">' + p.solutionHTML + "</div>") +
+        "</div>"
+      );
+    }).join("");
+
+    // Bind highlight & reveal buttons
+    box.querySelectorAll(".btn-q8-hl").forEach(function (b) {
+      b.addEventListener("click", function () {
+        q8HlPart = b.getAttribute("data-p");
+        if (!q8DbOpen) {
+          q8DbOpen = true;
+          document.getElementById("q8-db-wrap").classList.remove("hidden");
+          document.getElementById("btn-q8-toggle-db").textContent = "🔼 Collapse EMP & DEPT Tables";
+        }
+        renderQ8RefTables();
+        document.getElementById("q8-db-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    box.querySelectorAll(".btn-q8-rev").forEach(function (b) {
+      b.addEventListener("click", function () {
+        q8Revealed[b.getAttribute("data-p")] = true;
+        renderQ8Cards();
+      });
+    });
+
+    // Bind interactive SQL checkers
+    const chkA = document.getElementById("btn-chk-a");
+    if (chkA) {
+      chkA.addEventListener("click", function () {
+        const v1 = document.getElementById("bld-a-1").value;
+        const v2 = document.getElementById("bld-a-2").value;
+        const m = document.getElementById("msg-chk-a");
+        if (v1 === "LDATE IS NULL" && v2 === "BETWEEN") {
+          m.style.color = "#059669";
+          m.textContent = "✅ 3/3 Marks! LDATE IS NULL selects current staff, and BETWEEN 10000 AND 20000 is inclusive!";
+        } else if (v1 === "LDATE = NULL") {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Exam Trap! Never write '= NULL' — always use 'LDATE IS NULL'!";
+        } else if (v2 === "STRICT") {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Watch out for 'inclusively'! > 10000 AND < 20000 misses Ho Siu Ming ($10000) and Wong Mei ($20000)!";
+        } else {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Check both dropdowns carefully (Current employees have LDATE IS NULL).";
+        }
+      });
+    }
+
+    const chkB = document.getElementById("btn-chk-b");
+    if (chkB) {
+      chkB.addEventListener("click", function () {
+        const v1 = document.getElementById("bld-b-1").value;
+        const v2 = document.getElementById("bld-b-2").value;
+        const m = document.getElementById("msg-chk-b");
+        if (v1 === "COUNT(*)" && v2 === "GROUP BY DEPTID") {
+          m.style.color = "#059669";
+          m.textContent = "✅ 2/2 Marks! COUNT(*) with GROUP BY DEPTID counts employees in each department.";
+        } else {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Use COUNT(*) to count employees and GROUP BY DEPTID to group per department.";
+        }
+      });
+    }
+
+    const chkC = document.getElementById("btn-chk-c");
+    if (chkC) {
+      chkC.addEventListener("click", function () {
+        const v1 = document.getElementById("bld-c-1").value;
+        const v2 = document.getElementById("bld-c-2").value;
+        const m = document.getElementById("msg-chk-c");
+        if (v1 === "e.DEPTID = d.DEPTID" && v2 === "d.DNAME") {
+          m.style.color = "#059669";
+          m.textContent = "✅ 3/3 Marks! Joins EMP and DEPT on DEPTID and groups by d.DNAME.";
+        } else {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Match the common key e.DEPTID = d.DEPTID and GROUP BY d.DNAME.";
+        }
+      });
+    }
+
+    const chkD = document.getElementById("btn-chk-d");
+    if (chkD) {
+      chkD.addEventListener("click", function () {
+        const v1 = document.getElementById("bld-d-1").value;
+        const v2 = document.getElementById("bld-d-2").value;
+        const m = document.getElementById("msg-chk-d");
+        if (v1 === "OK" && v2 === "EMP.EMPID = e_view.MANID") {
+          m.style.color = "#059669";
+          m.textContent = "✅ 4/4 Marks! e_view supplies ename (EmployeeName) & manid, matched against EMP.EMPID to get EMP.NAME (ManagerName)!";
+        } else if (v1 === "SWAP") {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Careful! Inside e_view, 'ename' is the employee who has a manager, while EMP.NAME is the manager!";
+        } else {
+          m.style.color = "#dc2626";
+          m.textContent = "❌ Match the manager's EMP.EMPID to the subordinate's e_view.MANID!";
+        }
+      });
+    }
+  }
+
+  document.querySelectorAll("#q8-part-btns button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeQ8Part = btn.getAttribute("data-part");
+      document.querySelectorAll("#q8-part-btns button").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-part") === activeQ8Part);
+      });
+      renderQ8Cards();
+    });
+  });
+
+  document.querySelectorAll("#q8-worksheet-overview .ws-line").forEach(function (row) {
+    row.addEventListener("click", function () {
+      const p = row.getAttribute("data-jump-part");
+      activeQ8Part = p;
+      document.querySelectorAll("#q8-part-btns button").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-part") === p);
+      });
+      renderQ8Cards();
+      const targetCard = document.getElementById("q8-card-" + p);
+      if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+
+  // =========================================================================
+  // 7. TAB 5: 6-QUESTION MASTERY QUIZ
+  // =========================================================================
+  const QUIZ_DATA = [
+    {
+      q: 'Q1. In 2008 ASL Q8(d), why does <code class="mono">SELECT NAME AS \'EmployeeName\', NAME AS \'ManagerName\' FROM EMP WHERE EMPID = MANID</code> return <mark class="kw-hl">0 rows</mark>?',
+      opts: [
+        "Because single quotes are not allowed around column aliases.",
+        "Because WHERE evaluates one row at a time, and an employee's own EMPID (e.g. 'E001') is never equal to their manager's MANID (e.g. 'E100').",
+        "Because EMP does not store managers.",
+        "Because SALARY was not selected."
+      ],
+      ans: 1,
+      exp: "Both employees and managers live in EMP, but in DIFFERENT rows! You need two table sources (either by making a virtual list first with CREATE VIEW / Subquery, or by Self-Join FROM EMP a, EMP b)."
+    },
+    {
+      q: 'Q2. In the HKEAA <mark class="kw-hl">CREATE VIEW</mark> solution: <code class="mono">CREATE VIEW e_view AS SELECT NAME AS ename, MANID FROM EMP WHERE MANID IS NOT NULL;</code> followed by <code class="mono">SELECT ename AS \'EmployeeName\', NAME AS \'ManagerName\' FROM EMP, e_view WHERE ...</code> — what is the <mark class="kw-hl">correct WHERE condition</mark>?',
+      opts: [
+        "WHERE EMP.MANID = e_view.MANID",
+        "WHERE EMP.NAME = e_view.ename",
+        "WHERE EMP.EMPID = e_view.MANID",
+        "WHERE EMP.EMPID = NULL"
+      ],
+      ans: 2,
+      exp: "e_view.MANID holds the manager's ID code (e.g. 'E100') for each employee 'ename'. Matching EMP.EMPID = e_view.MANID looks up 'E100' in EMP so EMP.NAME gives the manager's name!"
+    },
+    {
+      q: 'Q3. Why does creating <code class="mono">e_view</code> with <mark class="kw-hl">SELECT NAME AS ename, MANID</mark> make Step 2 much <mark class="kw-hl">less error-prone</mark> than a Self-Join (<code class="mono">FROM EMP a, EMP b</code>)?',
+      opts: [
+        "Because e_view physically copies all rows onto a faster SSD disk.",
+        "Because renaming NAME to ename inside e_view gives you two differently named tables (e_view and EMP) with distinct column names (ename vs NAME), avoiding alias confusion.",
+        "Because CREATE VIEW automatically sorts all rows alphabetically.",
+        "Because Self-Join only receives 1 out of 4 marks in the exam."
+      ],
+      ans: 1,
+      exp: "Divide and conquer! By making a clean 2-column virtual list first with distinct field names (ename, manid), Step 2 looks just like an ordinary two-table join without needing table aliases a and b."
+    },
+    {
+      q: 'Q4. Compare <mark class="kw-hl">disk storage</mark> and <mark class="kw-hl">reusability</mark> between <code class="mono">CREATE VIEW e_view</code>, an inline Subquery, and <code class="mono">CREATE INDEX idx_manid ON EMP(MANID)</code>:',
+      opts: [
+        "Both e_view and idx_manid require large extra disk space proportional to the number of rows.",
+        "e_view is a saved virtual table requiring 0 extra data rows on disk (only SQL text) and can be reused or set Read-Only; a Subquery is one-off; an Index is a physical partial copy requiring disk space.",
+        "A Subquery is permanently saved in the database schema for other users.",
+        "An Index can be queried in a FROM clause just like e_view."
+      ],
+      ans: 1,
+      exp: "Core M3B(13) distinction: A View is a virtual table (0 extra row data stored, reusable, supports Read-Only protection); a Subquery is temporary for one query; an Index is a physical sorted partial copy requiring disk space to speed up lookups."
+    },
+    {
+      q: 'Q5. What happens if we want Q8(d) to <mark class="kw-hl">ALSO list top managers</mark> (whose <mark class="kw-hl">MANID IS NULL</mark>, e.g. \'Chan Tai Man\') with <code class="mono">NULL</code> under \'ManagerName\'?',
+      opts: [
+        "It is impossible in SQL because NULL values cannot appear in SELECT results.",
+        "Use WHERE MANID = NULL in an inner join.",
+        "Either append UNION SELECT NAME AS 'EmployeeName', NULL AS 'ManagerName' FROM EMP WHERE MANID IS NULL, or use EMP LEFT JOIN mgr_view ON EMP.MANID = mgr_view.mgrid.",
+        "Drop the EMPID primary key."
+      ],
+      ans: 2,
+      exp: "Both UNION (explicitly shown as the optional grey-shaded block in the 2008 HKEAA marking scheme!) and LEFT JOIN preserve employees whose MANID is NULL, displaying NULL for ManagerName."
+    },
+    {
+      q: 'Q6. Suppose you need to find which department has the <mark class="kw-hl">HIGHEST average salary</mark> (<code class="mono">MAX</code> of <code class="mono">AVG</code>). Why is <mark class="kw-hl">CREATE VIEW dept_avg (dname, avg_sal)</mark> such a powerful first step?',
+      opts: [
+        "Because standard SQL does not allow ORDER BY on tables.",
+        "Because dept_avg turns each department's grouped AVG(SALARY) into a simple virtual column avg_sal, so Step 2 is just WHERE avg_sal = (SELECT MAX(avg_sal) FROM dept_avg).",
+        "Because Views pre-calculate and freeze salaries so future salary raises are ignored.",
+        "Because GROUP BY is forbidden outside CREATE VIEW."
+      ],
+      ans: 1,
+      exp: "Making an intermediate summary list with CREATE VIEW avoids messy nested HAVING >= ALL (...) queries, and because Views are generated dynamically, dept_avg always reflects live salary updates!"
+    }
+  ];
+
+  const quizAnswers = {};
+
+  function renderQuiz() {
+    let score = 0;
+    Object.keys(quizAnswers).forEach(function (k) {
+      if (quizAnswers[k] === QUIZ_DATA[k].ans) score++;
+    });
+    document.getElementById("quiz-score-lbl").textContent = score + " / " + QUIZ_DATA.length;
+
+    const container = document.getElementById("quiz-container");
+    container.innerHTML = QUIZ_DATA.map(function (item, qIdx) {
+      const picked = quizAnswers[qIdx];
+      const answered = picked !== undefined;
+      const optsHTML = item.opts.map(function (txt, oIdx) {
+        let cls = "quiz-opt";
+        if (answered) {
+          if (oIdx === item.ans) cls += " correct";
+          else if (oIdx === picked) cls += " wrong";
+        }
+        return '<button type="button" class="' + cls + '" data-q="' + qIdx + '" data-o="' + oIdx + '">' + txt + "</button>";
+      }).join("");
+
+      return (
+        '<div class="card">' +
+          '<div style="font-weight:800; font-size:15px; margin-bottom:10px;">' + item.q + "</div>" +
+          optsHTML +
+          (answered
+            ? '<div class="callout ' + (picked === item.ans ? "callout-emerald" : "callout-amber") + '">' +
+                "<strong>" + (picked === item.ans ? "✅ Correct! " : "💡 Exam Explanation: ") + "</strong>" + item.exp +
+              "</div>"
+            : "") +
+        "</div>"
+      );
+    }).join("");
+
+    container.querySelectorAll(".quiz-opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const q = parseInt(btn.getAttribute("data-q"), 10);
+        const o = parseInt(btn.getAttribute("data-o"), 10);
+        quizAnswers[q] = o;
+        renderQuiz();
+      });
+    });
+  }
+
+  document.getElementById("btn-quiz-reset").addEventListener("click", function () {
+    Object.keys(quizAnswers).forEach(function (k) { delete quizAnswers[k]; });
+    renderQuiz();
+  });
+
+  // =========================================================================
+  // 8. INITIALIZE ALL TABS
+  // =========================================================================
+  renderTab1Explorer();
+  renderSimulator();
+  renderViewPatterns();
+  renderQ8RefTables();
+  renderQ8Cards();
+  renderQuiz();
+});
+</script>
+</body>
+</html>

@@ -364,6 +364,18 @@
 
     container.classList.toggle("elective-theme", isElectiveTheme);
 
+    const sidebarHeadingEl = document.getElementById("sidebar-cat-heading");
+    if (sidebarHeadingEl) {
+      if (categories.length === 0) {
+        sidebarHeadingEl.style.display = "none";
+      } else {
+        sidebarHeadingEl.style.display = "block";
+        sidebarHeadingEl.textContent = (state.view === "collection" && state.activeCollectionId === "past-papers")
+          ? ui.yearsSidebarTitle
+          : ui.categoriesSidebarTitle;
+      }
+    }
+
     // Render Left Sidebar Category Buttons
     let catHtml = categories.map(cat => {
       const cnt = cat.id === "ALL" ? allEntries.length : allEntries.filter(e => e.catId === cat.id).length;
@@ -416,7 +428,9 @@
     state.currentPlayableList = visibleEntries.map(e => e.item);
 
     const activeCatObj = categories.find(c => c.id === state.activeCategoryId);
-    if (activeCatObj && state.activeCategoryId !== "ALL") {
+    if (categories.length === 0) {
+      catBanner.innerHTML = "";
+    } else if (activeCatObj && state.activeCategoryId !== "ALL") {
       catBanner.innerHTML = `
         <h3>${escapeHtml(activeCatObj.title)}</h3>
         <p>${escapeHtml(activeCatObj.desc || "")}</p>
@@ -429,10 +443,13 @@
     }
 
     if (!visibleEntries.length) {
+      const isExamDebrief = state.view === "collection" && state.activeCollectionId === "exam";
+      const emptyTitle = isExamDebrief ? ui.examEmptyTitle : ui.noResultsTitle;
+      const emptySub = isExamDebrief ? ui.examEmptySub : ui.noResultsSub;
       gridEl.innerHTML = `
-        <div style="grid-column:1/-1;padding:2.5rem;text-align:center;background:var(--bg-surface);border:1px dashed var(--border-color);border-radius:14px;">
-          <strong style="display:block;font-size:1.05rem;color:var(--text-heading);margin-bottom:0.35rem;">${escapeHtml(ui.noResultsTitle)}</strong>
-          <span style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(ui.noResultsSub)}</span>
+        <div style="grid-column:1/-1;padding:3rem 2rem;text-align:center;background:var(--bg-surface);border:1px dashed var(--border-color);border-radius:14px;">
+          <strong style="display:block;font-size:1.08rem;color:var(--text-heading);margin-bottom:0.45rem;">${escapeHtml(emptyTitle)}</strong>
+          <span style="font-size:0.88rem;color:var(--text-muted);">${escapeHtml(emptySub)}</span>
         </div>
       `;
       return;

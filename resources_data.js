@@ -96,37 +96,8 @@ window.ICT_RESOURCES = [
     "altItem": null
   },
   {
-    "id": "16hvmT8ACQzc3XyGSjdNK81kfgyxuMDWX",
-    "order": 5,
-    "fileName": "2011CE CITQ2.html",
-    "kind": "html",
-    "sizeKB": 6.1,
-    "localUrl": "lessons/compulsory-a-information-processing/2011CE CITQ2.html",
-    "driveUrl": "https://drive.google.com/file/d/16hvmT8ACQzc3XyGSjdNK81kfgyxuMDWX/view",
-    "module": "comp-a",
-    "category": "ca-encoding",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p1"
-      ]
-    ],
-    "en": {
-      "title": "Multimedia Digitisation & Video File Size Walkthrough",
-      "desc": "Worked calculations comparing resolution, frame rate, colour depth, and uncompressed vs. MP4 file sizes.",
-      "badge": "Worked Example"
-    },
-    "zh": {
-      "title": "多媒體數碼化與視像檔案大小計算詳解",
-      "desc": "詳盡示範解像度、幀率、色彩深度對未壓縮視像及 MP4 壓縮檔案大小的計算步驟。",
-      "badge": "計算詳解"
-    },
-    "altItem": null
-  },
-  {
     "id": "1KSzPylL_J3pEc5Mxi3LJdDjhvKLQB3I8",
-    "order": 6,
+    "order": 5,
     "fileName": "2011CE CITQ2sample.html",
     "kind": "html",
     "sizeKB": 4.8,
@@ -135,27 +106,22 @@ window.ICT_RESOURCES = [
     "module": "comp-a",
     "category": "ca-encoding",
     "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p1"
-      ]
-    ],
+    "collections": [],
     "en": {
       "title": "Image & MP4 Video Compression Calculation Practice",
-      "desc": "Self-test calculation practice on uncompressed vs. compressed multimedia storage with hidden model answers.",
+      "desc": "Self-test calculation practice on uncompressed vs. compressed multimedia storage with click-to-reveal working.",
       "badge": "Practice Quiz"
     },
     "zh": {
       "title": "圖像與 MP4 視像壓縮容量計算自測練習",
-      "desc": "隱藏答案的進階計算練習，完成後可點擊展開完整列式與評分步驟。",
+      "desc": "隱藏答案的多媒體容量計算練習，完成後可點擊展開完整列式與評分步驟。",
       "badge": "自測練習"
     },
     "altItem": null
   },
   {
     "id": "1GXZVCO7v18Ps9RzXniWmOQ3jlx3X4tJd",
-    "order": 7,
+    "order": 6,
     "fileName": "excel_functions_demo.html",
     "kind": "html",
     "sizeKB": 32.9,
@@ -179,7 +145,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1SamaJxGQ6BfZiFfaoq1x5A3hSUbesrLS",
-    "order": 8,
+    "order": 7,
     "fileName": "M2B-04-Ex1-demo.html",
     "kind": "html",
     "sizeKB": 35.8,
@@ -203,7 +169,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1DLZQlTf8IfeT-rhN4A43NVlN_cj11pcA",
-    "order": 9,
+    "order": 8,
     "fileName": "Computer_System_Revision_Interactive_Demo.html",
     "kind": "html",
     "sizeKB": 12.5,
@@ -227,20 +193,15 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1ifenwn82xcxYHHz3sgCqie2t1e52qfx2",
-    "order": 10,
+    "order": 9,
     "fileName": "Translators.html",
     "kind": "html",
     "sizeKB": 9.8,
     "localUrl": "lessons/compulsory-d-programming/Translators.html",
     "driveUrl": "https://drive.google.com/file/d/1ifenwn82xcxYHHz3sgCqie2t1e52qfx2/view",
-    "module": "comp-d",
-    "category": "cd-exam",
-    "alsoModuleCats": [
-      [
-        "comp-b",
-        "cb-sw"
-      ]
-    ],
+    "module": "comp-b",
+    "category": "cb-sw",
+    "alsoModuleCats": [],
     "collections": [],
     "en": {
       "title": "Compiler vs. Interpreter Execution Simulator",
@@ -255,66 +216,8 @@ window.ICT_RESOURCES = [
     "altItem": null
   },
   {
-    "id": "1vPGpHVs3JjINzWP10heZZ3zVt0-yqZnp",
-    "order": 11,
-    "fileName": "CS_AL_Past_1213_Interactive_Demo.html",
-    "kind": "html",
-    "sizeKB": 13.7,
-    "localUrl": "lessons/compulsory-b-computer-systems/CS_AL_Past_1213_Interactive_Demo.html",
-    "driveUrl": "https://drive.google.com/file/d/1vPGpHVs3JjINzWP10heZZ3zVt0-yqZnp/view",
-    "module": "comp-b",
-    "category": "cb-cases",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p1"
-      ]
-    ],
-    "en": {
-      "title": "Computer Upgrade & System Specifications Practice (2012/13)",
-      "desc": "Case-study questions on CPU, RAM, SSD upgrades, and resolving hardware bottlenecks.",
-      "badge": "Case Study"
-    },
-    "zh": {
-      "title": "電腦硬件升級與規格瓶頸個案練習 (2012/13)",
-      "desc": "針對升級 CPU、RAM 及硬碟規格的實境考題，附設點擊顯示標準答案及得分理由。",
-      "badge": "歷屆個案"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1zSGvQMGEFpJqmsTWry4--bbEA7jF-ZIl",
-    "order": 12,
-    "fileName": "CS_AL_Past_Interactive_Demo.html",
-    "kind": "html",
-    "sizeKB": 18.5,
-    "localUrl": "lessons/compulsory-b-computer-systems/CS_AL_Past_Interactive_Demo.html",
-    "driveUrl": "https://drive.google.com/file/d/1zSGvQMGEFpJqmsTWry4--bbEA7jF-ZIl/view",
-    "module": "comp-b",
-    "category": "cb-cases",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p1"
-      ]
-    ],
-    "en": {
-      "title": "Workstation Configuration & OS Selection Practice",
-      "desc": "Scenario exercises matching hardware specs and system software to user requirements.",
-      "badge": "Case Study"
-    },
-    "zh": {
-      "title": "電腦系統配置與作業系統選用練習",
-      "desc": "根據設計師及辦公室等不同用家需要，分析最合適的電腦硬件規格與系統軟件配置。",
-      "badge": "歷屆個案"
-    },
-    "altItem": null
-  },
-  {
     "id": "1TErteRX-k_VvEekmeAp3DDrbbXS_dygV",
-    "order": 13,
+    "order": 10,
     "fileName": "mal.html",
     "kind": "html",
     "sizeKB": 11.6,
@@ -338,7 +241,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1MIhNoVEIcwbFrL7W3DS1sfEg7XWool9f",
-    "order": 14,
+    "order": 11,
     "fileName": "vius.html",
     "kind": "html",
     "sizeKB": 9.4,
@@ -362,7 +265,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1CkSTIvtApM2QCUU4nhWIi1KfrCL0apDy",
-    "order": 15,
+    "order": 12,
     "fileName": "asym.html",
     "kind": "html",
     "sizeKB": 11.4,
@@ -386,7 +289,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1hNf9YFb3-Rmh5Bz0H_g47NZgYR7wEYoz",
-    "order": 16,
+    "order": 13,
     "fileName": "asym2.html",
     "kind": "html",
     "sizeKB": 9.9,
@@ -410,7 +313,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1novXR5JRZGVZfuXhAmArHKCAlNNEYyBE",
-    "order": 17,
+    "order": 14,
     "fileName": "PKI.html",
     "kind": "html",
     "sizeKB": 13.3,
@@ -423,24 +326,18 @@ window.ICT_RESOURCES = [
     "en": {
       "title": "PKI Secure Email: Confidentiality + Authenticity",
       "desc": "Learn which keys Peter and Mary use to send an email that is both encrypted and digitally signed.",
-      "badge": "PKI Simulator"
+      "badge": "PKI Visual"
     },
     "zh": {
       "title": "PKI 保密及簽署電郵：機密性與真實性雙重保障",
-      "desc": "逐步圖解 Peter 寄信給 Mary 時如何同時運用對方的公開金鑰加密及自己的私人金鑰簽署（附互動模擬版）。",
+      "desc": "逐步圖解 Peter 寄信給 Mary 時如何同時運用對方的公開金鑰加密及自己的私人金鑰簽署。",
       "badge": "PKI 圖解"
     },
-    "altItem": {
-      "id": "1Nqm1bnpEOI0CxlfQRvh23bqV8-Tk8zIM",
-      "fileName": "asym2PK.html",
-      "kind": "html",
-      "localUrl": "lessons/compulsory-c-internet-applications/asym2PK.html",
-      "driveUrl": "https://drive.google.com/file/d/1Nqm1bnpEOI0CxlfQRvh23bqV8-Tk8zIM/view"
-    }
+    "altItem": null
   },
   {
     "id": "1DKnA1fUcl8J14WvuznTJSsg2S1thFf-1",
-    "order": 18,
+    "order": 15,
     "fileName": "array1.html",
     "kind": "html",
     "sizeKB": 5.2,
@@ -464,7 +361,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1D5ONUCy5fb1jPvknPNhPXQ2Jz46ksFg3",
-    "order": 19,
+    "order": 16,
     "fileName": "array.jpg",
     "kind": "image",
     "sizeKB": 81.4,
@@ -488,7 +385,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1Tn9KotPYxuEEj6kI6pRMj6fOo6UOZD_R",
-    "order": 20,
+    "order": 17,
     "fileName": "SearchArray.html",
     "kind": "html",
     "sizeKB": 15.0,
@@ -512,7 +409,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1NpSEMPslh8SWIQ4VNBu-C1q6e0xoba9r",
-    "order": 21,
+    "order": 18,
     "fileName": "array.html",
     "kind": "html",
     "sizeKB": 7.7,
@@ -536,7 +433,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1Q9hbFV6J4QWZXwOz7i4HZIWcMTtpC8Ay",
-    "order": 22,
+    "order": 19,
     "fileName": "while.jpg",
     "kind": "image",
     "sizeKB": 51.0,
@@ -559,47 +456,8 @@ window.ICT_RESOURCES = [
     "altItem": null
   },
   {
-    "id": "1NZEh7K9NMvR885YCmCybBZ22Ler8-mZb",
-    "order": 23,
-    "fileName": "2026DSE ICT1BQ10.html",
-    "kind": "html",
-    "sizeKB": 15.3,
-    "localUrl": "lessons/compulsory-d-programming/2026DSE ICT1BQ10.html",
-    "driveUrl": "https://drive.google.com/file/d/1NZEh7K9NMvR885YCmCybBZ22Ler8-mZb/view",
-    "module": "comp-d",
-    "category": "cd-exam",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p1"
-      ],
-      [
-        "exam",
-        "ex-p1"
-      ]
-    ],
-    "en": {
-      "title": "2026 HKDSE Paper 1B Q10 — Container Packing Algorithm Guide",
-      "desc": "Detailed breakdown and live container simulation for 2026 DSE Paper 1B Q10 algorithm dry run.",
-      "badge": "2026 DSE P1B"
-    },
-    "zh": {
-      "title": "2026 DSE 卷一乙 Q10 — 貨櫃裝箱演算法詳解與模擬",
-      "desc": "完整拆解 2026 文憑試卷一乙第 10 題裝箱演算法邏輯，附設即時裝箱乾跑模擬器。",
-      "badge": "2026 試題詳解"
-    },
-    "altItem": {
-      "id": "1Nzl9PxX5qCEzHD6XmnXM1BrI_SIbBG4H",
-      "fileName": "2026DSE ICTP1BQ10.html",
-      "kind": "html",
-      "localUrl": "lessons/compulsory-d-programming/2026DSE ICTP1BQ10.html",
-      "driveUrl": "https://drive.google.com/file/d/1Nzl9PxX5qCEzHD6XmnXM1BrI_SIbBG4H/view"
-    }
-  },
-  {
     "id": "local-comp-e-social-implications-lab",
-    "order": 24,
+    "order": 20,
     "fileName": "Social_Implications_Interactive_Revision_Lab.html",
     "kind": "html",
     "sizeKB": 11.7,
@@ -623,7 +481,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1sjVHzWg2mOJqDtCUZOcu6vmYGA4WdVow",
-    "order": 25,
+    "order": 21,
     "fileName": "pk-fk-redundancy-demo.html",
     "kind": "html",
     "sizeKB": 13.7,
@@ -647,7 +505,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1mZe1ZLLXuT3p3NE8TbGNZmfpqSzILciv",
-    "order": 26,
+    "order": 22,
     "fileName": "DomainIntegrity.html",
     "kind": "html",
     "sizeKB": 5.4,
@@ -671,7 +529,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1ezVSipL5WLHZLL7n2_2g_hD-c-203Gpj",
-    "order": 27,
+    "order": 23,
     "fileName": "ReferentialIntegrity.html",
     "kind": "html",
     "sizeKB": 6.6,
@@ -695,7 +553,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1qCGCqCOUHRwup40jZu574vHslp0gf79K",
-    "order": 28,
+    "order": 24,
     "fileName": "anoml2.html",
     "kind": "html",
     "sizeKB": 9.9,
@@ -719,7 +577,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1ywIxYVjRRxCDhwXgNRw4Xsh0J_PtbHcb",
-    "order": 29,
+    "order": 25,
     "fileName": "normal.html",
     "kind": "html",
     "sizeKB": 13.3,
@@ -743,7 +601,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1FlM4EcVBu5W4JUkaIA70x5yXyYRUEZWC",
-    "order": 30,
+    "order": 26,
     "fileName": "normal1.html",
     "kind": "html",
     "sizeKB": 17.2,
@@ -767,7 +625,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1S728LI0RhI5QWTUQVJ_bYW420Oh8V6Ah",
-    "order": 31,
+    "order": 27,
     "fileName": "sql_4_step_framework_interactive_visualizer.html",
     "kind": "html",
     "sizeKB": 41.6,
@@ -791,7 +649,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1mzgJJa-VnhvHWtrbQFha4SlfQI-nVnoy",
-    "order": 32,
+    "order": 28,
     "fileName": "hotel-sql-4-step.html",
     "kind": "html",
     "sizeKB": 21.1,
@@ -815,7 +673,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "18muaxadMH5Kl3jLEoSrRsG-fGQ-JLEGV",
-    "order": 33,
+    "order": 29,
     "fileName": "GROUPBY_HAVING_Interactive_Demo.html",
     "kind": "html",
     "sizeKB": 9.1,
@@ -839,7 +697,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1lmnDYTjBuHL1wTF3VvhqBhPIxfdy46ni",
-    "order": 34,
+    "order": 30,
     "fileName": "GROUPBY_HAVING_Animation_v2.html",
     "kind": "html",
     "sizeKB": 12.7,
@@ -863,7 +721,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1cYRbsGJ_jxGq89MQEffZwjSt5fI5BvTE",
-    "order": 35,
+    "order": 31,
     "fileName": "EX5 teacher_SQL_Interactive_Demo join.html",
     "kind": "html",
     "sizeKB": 42.1,
@@ -887,7 +745,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1fjvYlytbDsG-e29c-Es3OxP4mkPYnQ6i",
-    "order": 36,
+    "order": 32,
     "fileName": "school_sql_quiz ans.html",
     "kind": "html",
     "sizeKB": 7.8,
@@ -911,7 +769,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1dlog2Q3DOgm43vXDQqpfbVH5oc3lii7u",
-    "order": 37,
+    "order": 33,
     "fileName": "self_join_old_style.html",
     "kind": "html",
     "sizeKB": 14.1,
@@ -935,7 +793,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1BG-LmhbSzlARPrWJK1RKCMbkj4Ik9HJk",
-    "order": 38,
+    "order": 34,
     "fileName": "LEFT JOIN.html",
     "kind": "html",
     "sizeKB": 5.3,
@@ -959,7 +817,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1CMW8U0xq-GkNMWPzOP7t7RCbDOBoWPXQ",
-    "order": 39,
+    "order": 35,
     "fileName": "school_sql_quiz ans plus left.html",
     "kind": "html",
     "sizeKB": 5.2,
@@ -983,7 +841,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1tMdrg6p0A87M-CFwatNEHRE0-dYdooxG",
-    "order": 40,
+    "order": 36,
     "fileName": "teachersubject2.html",
     "kind": "html",
     "sizeKB": 10.5,
@@ -1007,7 +865,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1qiR_1W4kns56N4KGpZio2vlxlI6oI6RV",
-    "order": 41,
+    "order": 37,
     "fileName": "sql_outer_join_interactive_lab (1).html",
     "kind": "html",
     "sizeKB": 181.2,
@@ -1031,7 +889,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1LwCtAdpZpuyct9SZrG3Rm8SLJ4GFnt6s",
-    "order": 42,
+    "order": 38,
     "fileName": "mission_complete.html",
     "kind": "html",
     "sizeKB": 13.2,
@@ -1051,17 +909,35 @@ window.ICT_RESOURCES = [
       "desc": "互動球場座位模擬器與小測，掌握以 LEFT JOIN 配合 IS NULL 找出未配對記錄。",
       "badge": "互動任務"
     },
-    "altItem": {
-      "id": "1ol3d_JhJvuauv1vgIsDK7LkxAvzyfQX3",
-      "fileName": "leftVSinner.html",
-      "kind": "html",
-      "localUrl": "lessons/elective-a-databases/leftVSinner.html",
-      "driveUrl": "https://drive.google.com/file/d/1ol3d_JhJvuauv1vgIsDK7LkxAvzyfQX3/view"
-    }
+    "altItem": null
+  },
+  {
+    "id": "1-HCetKiO2kmavzM8MtqaLge6_c4uN1nt",
+    "order": 39,
+    "fileName": "SQL LEFT JOIN classwork.pdf",
+    "kind": "pdf",
+    "sizeKB": 73.1,
+    "localUrl": "lessons/elective-a-databases/SQL LEFT JOIN classwork.pdf",
+    "driveUrl": "https://drive.google.com/file/d/1-HCetKiO2kmavzM8MtqaLge6_c4uN1nt/preview",
+    "module": "elec-a",
+    "category": "ea-sql-joins",
+    "alsoModuleCats": [],
+    "collections": [],
+    "en": {
+      "title": "SQL LEFT JOIN Classroom Worksheet (PDF)",
+      "desc": "Printable worksheet for practicing outer join queries.",
+      "badge": "PDF Worksheet"
+    },
+    "zh": {
+      "title": "SQL LEFT JOIN 堂課練習工作紙 (PDF)",
+      "desc": "供課堂或自習列印使用的外部連接練習題。",
+      "badge": "PDF 工作紙"
+    },
+    "altItem": null
   },
   {
     "id": "125wk_n_F_ZfECROuQ67oOtijsfeL3OV-",
-    "order": 43,
+    "order": 40,
     "fileName": "subquery.html",
     "kind": "html",
     "sizeKB": 5.1,
@@ -1073,7 +949,7 @@ window.ICT_RESOURCES = [
     "collections": [],
     "en": {
       "title": "Subqueries vs. LEFT JOIN Illustrated Summary",
-      "desc": "Concise note and visual diagram comparing nested subqueries against LEFT JOIN.",
+      "desc": "Concise note and embedded visual diagram comparing nested subqueries against LEFT JOIN.",
       "badge": "Concept Note"
     },
     "zh": {
@@ -1085,7 +961,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1LLW6xt8Txy8Bt1bgXbkEYoBuecMqFoMR",
-    "order": 44,
+    "order": 41,
     "fileName": "teachersubject.html",
     "kind": "html",
     "sizeKB": 11.8,
@@ -1109,7 +985,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1GFsJk5dq3pUMBQ-mB5w_6cypWm1lFOLn",
-    "order": 45,
+    "order": 42,
     "fileName": "sql_interactive_classroom_mastering_sub_queries_left_join.html",
     "kind": "html",
     "sizeKB": 129.6,
@@ -1133,7 +1009,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "12k76U_dchiMLceqE99db8KaA_6uND9xv",
-    "order": 46,
+    "order": 43,
     "fileName": "intersect.html",
     "kind": "html",
     "sizeKB": 9.5,
@@ -1157,7 +1033,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1Cfs58jlsBaeFml8-DbdzYNqQwZEe4qeb",
-    "order": 47,
+    "order": 44,
     "fileName": "sql_set_operators_equivalent_queries_lab.html",
     "kind": "html",
     "sizeKB": 98.4,
@@ -1168,20 +1044,116 @@ window.ICT_RESOURCES = [
     "alsoModuleCats": [],
     "collections": [],
     "en": {
-      "title": "Set Operators & Equivalent Query Rewriting Lab",
+      "title": "Set Operators & Equivalent Query Rewriting Lab (M3B-12)",
       "desc": "Learn how to rewrite UNION, INTERSECT, and MINUS using standard JOIN or IN / NOT IN clauses.",
-      "badge": "Set Ops 2"
+      "badge": "M3B-12 Lab"
     },
     "zh": {
-      "title": "SQL 集合運算及等價查詢改寫實驗室",
+      "title": "SQL 集合運算及等價查詢改寫實驗室 (M3B-12)",
       "desc": "學習在不使用 INTERSECT / MINUS 的限制下，如何改寫為等價的 JOIN 或 IN / NOT IN 查詢。",
-      "badge": "集合改寫 2"
+      "badge": "M3B-12 實驗室"
+    },
+    "altItem": null
+  },
+  {
+    "id": "local-m3b-13-sql-index-view-lab",
+    "order": 45,
+    "fileName": "sql_index_view_interactive_lab_m3b_13.html",
+    "kind": "html",
+    "sizeKB": 119.0,
+    "localUrl": "lessons/elective-a-databases/sql_index_view_interactive_lab_m3b_13.html",
+    "driveUrl": "",
+    "module": "elec-a",
+    "category": "ea-index-view",
+    "alsoModuleCats": [],
+    "collections": [],
+    "en": {
+      "title": "SQL: Index & View Interactive Lab 1 — Pointers, Disk Space & Views (M3B-13)",
+      "desc": "Compare physical index pointers & storage trade-offs against virtual tables (CREATE VIEW), read-only protection & equivalent SQL.",
+      "badge": "M3B-13 Lab 1"
+    },
+    "zh": {
+      "title": "SQL 索引與視圖實驗室 (一)：實體索引 vs 虛擬資料表 (M3B-13)",
+      "desc": "互動比較實體索引指標與磁碟空間權衡 vs 虛擬資料表 (CREATE VIEW)、唯讀私隱保護及等價 SQL。",
+      "badge": "M3B-13 實驗 1"
+    },
+    "altItem": null
+  },
+  {
+    "id": "local-m3b-13-part2-2008-asl-q8-view-lab",
+    "order": 46,
+    "fileName": "sql_index_view_interactive_lab_2_2008_asl_q8_create_view_mastery.html",
+    "kind": "html",
+    "sizeKB": 123.8,
+    "localUrl": "lessons/elective-a-databases/sql_index_view_interactive_lab_2_2008_asl_q8_create_view_mastery.html",
+    "driveUrl": "",
+    "module": "elec-a",
+    "category": "ea-index-view",
+    "alsoModuleCats": [],
+    "collections": [],
+    "en": {
+      "title": "SQL: Index & View Interactive Lab 2 — 2008 ASL Q8 & CREATE VIEW Mastery",
+      "desc": "Master the \"Make a List First with CREATE VIEW\" two-step strategy! Compare CREATE VIEW vs. Subquery vs. Self-Join with interactive marking scheme.",
+      "badge": "M3B-13 Lab 2"
+    },
+    "zh": {
+      "title": "SQL 索引與視圖實驗室 (二)：2008 ASL Q8 與 CREATE VIEW 兩步拆題法",
+      "desc": "掌握「先用 CREATE VIEW 建立清單」拆解複雜查詢！並排比較 CREATE VIEW、子查詢與 Self-Join 及互動評分方案。",
+      "badge": "M3B-13 實驗 2"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S",
+    "order": 47,
+    "fileName": "Create view SQL.pdf",
+    "kind": "pdf",
+    "sizeKB": 106.2,
+    "localUrl": "lessons/elective-a-databases/Create view SQL.pdf",
+    "driveUrl": "https://drive.google.com/file/d/1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S/preview",
+    "module": "elec-a",
+    "category": "ea-index-view",
+    "alsoModuleCats": [],
+    "collections": [],
+    "en": {
+      "title": "SQL CREATE VIEW Syntax & Data Privacy Notes (PDF)",
+      "desc": "Printable study notes on virtual tables (CREATE VIEW) and access control.",
+      "badge": "PDF Notes"
+    },
+    "zh": {
+      "title": "SQL 視圖 (CREATE VIEW) 概念與數據私隱筆記 (PDF)",
+      "desc": "講解虛擬資料表 (VIEW) 的建立語法、優點及權限私隱保護的 PDF 講義。",
+      "badge": "PDF 筆記"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1ykSLJm1T-HMKc8Ie98jmdJfZJd83dmOz",
+    "order": 48,
+    "fileName": "A SQL VIEW is a virtual tablewith ans.docx",
+    "kind": "doc",
+    "sizeKB": 19.8,
+    "localUrl": "lessons/elective-a-databases/A SQL VIEW is a virtual tablewith ans.docx",
+    "driveUrl": "https://drive.google.com/file/d/1ykSLJm1T-HMKc8Ie98jmdJfZJd83dmOz/preview",
+    "module": "elec-a",
+    "category": "ea-index-view",
+    "alsoModuleCats": [],
+    "collections": [],
+    "en": {
+      "title": "SQL VIEW Worksheet with Model Answers (DOCX)",
+      "desc": "Downloadable Word exercise sheet with answers on SQL Views.",
+      "badge": "Worksheet"
+    },
+    "zh": {
+      "title": "SQL VIEW 虛擬資料表練習工作紙連答案 (DOCX)",
+      "desc": "可下載的 Word 練習工作紙（附完整參考答案）。",
+      "badge": "Word 工作紙"
     },
     "altItem": null
   },
   {
     "id": "17cVhMA12aNi4gk3LJCPjL2f-5phH3mwk",
-    "order": 48,
+    "order": 49,
     "fileName": "EX1_ 6 SCORE_SQL_Interactive_Demo.html",
     "kind": "html",
     "sizeKB": 13.2,
@@ -1205,7 +1177,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1kfcoOd__nyXWNMgdeWAfIYLjw4b1Xw08",
-    "order": 49,
+    "order": 50,
     "fileName": "EX6Score_SQL_Interactive_Demo (1).html",
     "kind": "html",
     "sizeKB": 15.3,
@@ -1225,17 +1197,11 @@ window.ICT_RESOURCES = [
       "desc": "每題均附有標準 SQL 答案、模擬輸出結果表格及詳細解題思路。",
       "badge": "進階練習 2"
     },
-    "altItem": {
-      "id": "1_dqDcO01svYYRyuLXqXpR8weWcrr6Wkx",
-      "fileName": "EX6Score_SQL_Interactive_Demo.html",
-      "kind": "html",
-      "localUrl": "lessons/elective-a-databases/EX6Score_SQL_Interactive_Demo.html",
-      "driveUrl": "https://drive.google.com/file/d/1_dqDcO01svYYRyuLXqXpR8weWcrr6Wkx/view"
-    }
+    "altItem": null
   },
   {
     "id": "1_1MKmf_Lu-ytExu3cFJy-w_5WcJmfdiN",
-    "order": 50,
+    "order": 51,
     "fileName": "Astronomy_Club_SQL_Interactive_Demo.html",
     "kind": "html",
     "sizeKB": 11.3,
@@ -1259,7 +1225,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1JJwVcfL0qsJknArPZByefJTUgn9pmya7",
-    "order": 51,
+    "order": 52,
     "fileName": "ict_s5_sql_quiz_3_interactive_explorer.html",
     "kind": "html",
     "sizeKB": 108.9,
@@ -1283,7 +1249,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1Oddj3CmHR-AFtS7ul7rKNhk5v7O-cGld",
-    "order": 52,
+    "order": 53,
     "fileName": "detective.html",
     "kind": "html",
     "sizeKB": 23.5,
@@ -1306,437 +1272,8 @@ window.ICT_RESOURCES = [
     "altItem": null
   },
   {
-    "id": "1qA4dejn1flPLskKnfeW2aE4-yXiIGZ5o",
-    "order": 53,
-    "fileName": "2026_hkdse_ict_paper_2a_interactive_study_revision_guide.html",
-    "kind": "html",
-    "sizeKB": 130.5,
-    "localUrl": "lessons/elective-a-databases/2026_hkdse_ict_paper_2a_interactive_study_revision_guide.html",
-    "driveUrl": "https://drive.google.com/file/d/1qA4dejn1flPLskKnfeW2aE4-yXiIGZ5o/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ],
-      [
-        "exam",
-        "ex-p2"
-      ]
-    ],
-    "en": {
-      "title": "2026 HKDSE Paper 2A — Complete 30-Mark Revision Guide",
-      "desc": "Full Paper 2A interactive revision integrating ER diagrams, 3NF, integrity, and SQL.",
-      "badge": "2026 Full 2A"
-    },
-    "zh": {
-      "title": "2026 DSE 卷二甲（數據庫）全卷 30 分互動溫習指南",
-      "desc": "完整涵蓋 2026 卷二甲全部題目，整合 ER 圖、正規化、完整性及 SQL 評分重點。",
-      "badge": "2026 全卷精讀"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1sDMpQers7_hmdPqX6USd2OHiX-T6tnyp",
-    "order": 54,
-    "fileName": "2026DSEP2Q3-corrected (1).html",
-    "kind": "html",
-    "sizeKB": 35.6,
-    "localUrl": "lessons/elective-a-databases/2026DSEP2Q3-corrected (1).html",
-    "driveUrl": "https://drive.google.com/file/d/1sDMpQers7_hmdPqX6USd2OHiX-T6tnyp/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ],
-      [
-        "exam",
-        "ex-p2"
-      ]
-    ],
-    "en": {
-      "title": "2026 HKDSE Paper 2A Q3 — Restaurant Booking SQL Explainer",
-      "desc": "4-step SQL breakdown and live result table previews for 2026 Paper 2A Question 3.",
-      "badge": "2026 DSE 2A"
-    },
-    "zh": {
-      "title": "2026 DSE 卷二甲 Q3 — 餐廳預訂數據庫 SQL 四步拆解",
-      "desc": "針對 2026 卷二甲第 3 題的詳細四步曲拆解，可即時切換樣本資料及結果預覽。",
-      "badge": "2026 試題詳解"
-    },
-    "altItem": {
-      "id": "1PVNnG185WU2MbycB3IMv50VqjR20D3Ch",
-      "fileName": "2026DSEP2Q3-corrected.html",
-      "kind": "html",
-      "localUrl": "lessons/elective-a-databases/2026DSEP2Q3-corrected.html",
-      "driveUrl": "https://drive.google.com/file/d/1PVNnG185WU2MbycB3IMv50VqjR20D3Ch/view"
-    }
-  },
-  {
-    "id": "1V0DTcXs-buwmAj1W9ZA6DBlC2j8A0L7b",
-    "order": 55,
-    "fileName": "DSEsubleftQ1.html",
-    "kind": "html",
-    "sizeKB": 6.2,
-    "localUrl": "lessons/elective-a-databases/DSEsubleftQ1.html",
-    "driveUrl": "https://drive.google.com/file/d/1V0DTcXs-buwmAj1W9ZA6DBlC2j8A0L7b/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ]
-    ],
-    "en": {
-      "title": "2020 HKDSE Paper 2A Q1(d) — \"Videos Never Rented\" Tracer",
-      "desc": "Interactive table walkthrough for the classic 2020 Paper 2A Q1(d) unmatched records query.",
-      "badge": "2020 DSE 2A"
-    },
-    "zh": {
-      "title": "2020 DSE 卷二甲 Q1(d)「從未租出影碟」互動推導",
-      "desc": "重現 2020 卷二甲經典題目資料表，逐步演示如何找出從未有租借記錄的影碟。",
-      "badge": "2020 試題詳解"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1t4kSMdNqnxg445dyMqvnGkHxP1j3KWLE",
-    "order": 56,
-    "fileName": "DSEsubqueryvsleft.html",
-    "kind": "html",
-    "sizeKB": 7.8,
-    "localUrl": "lessons/elective-a-databases/DSEsubqueryvsleft.html",
-    "driveUrl": "https://drive.google.com/file/d/1t4kSMdNqnxg445dyMqvnGkHxP1j3KWLE/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ]
-    ],
-    "en": {
-      "title": "2020 HKDSE 2A Q1(d) — Subquery vs. LEFT JOIN Dual Solution",
-      "desc": "Side-by-side comparison of solving 2020 2A Q1(d) using NOT IN vs. LEFT JOIN.",
-      "badge": "2020 Dual Method"
-    },
-    "zh": {
-      "title": "2020 DSE 卷二甲 Q1(d)：子查詢 vs LEFT JOIN 雙解法比較",
-      "desc": "並排比較以 NOT IN 子查詢及 LEFT JOIN 兩種方法解答 2020 Q1(d) 的執行過程。",
-      "badge": "雙解法比較"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1H_FQRCnGsjC1WLBDZeEo-NiLhD4C16P_",
-    "order": 57,
-    "fileName": "2017_ICT_P2A_Interactive_Demo.html",
-    "kind": "html",
-    "sizeKB": 12.7,
-    "localUrl": "lessons/elective-a-databases/2017_ICT_P2A_Interactive_Demo.html",
-    "driveUrl": "https://drive.google.com/file/d/1H_FQRCnGsjC1WLBDZeEo-NiLhD4C16P_/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ]
-    ],
-    "en": {
-      "title": "2017 HKDSE Paper 2A — Interactive Practice & Reasoning",
-      "desc": "Click-to-reveal model SQL & database design answers for 2017 Paper 2A.",
-      "badge": "2017 DSE 2A"
-    },
-    "zh": {
-      "title": "2017 DSE 卷二甲（數據庫）互動練習與題解",
-      "desc": "涵蓋 2017 卷二甲郊野公園路線及數據庫題目，點擊顯示答案與評分理由。",
-      "badge": "2017 試題練習"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1Uz18lVGPIGLGOuxYmiE8k4lWAxMEYa-M",
-    "order": 58,
-    "fileName": "20162AQ1.html",
-    "kind": "html",
-    "sizeKB": 12.2,
-    "localUrl": "lessons/elective-a-databases/20162AQ1.html",
-    "driveUrl": "https://drive.google.com/file/d/1Uz18lVGPIGLGOuxYmiE8k4lWAxMEYa-M/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ]
-    ],
-    "en": {
-      "title": "2016 HKDSE Paper 2A Q1 — Volunteer Database SQL Explainer",
-      "desc": "Detailed walkthrough of LIKE text patterns, joins, and aggregates in 2016 2A Q1.",
-      "badge": "2016 DSE 2A"
-    },
-    "zh": {
-      "title": "2016 DSE 卷二甲 Q1 — 義工活動數據庫 SQL 精解",
-      "desc": "詳解 2016 卷二甲第 1 題的文字模式搜尋 (LIKE)、多表連接及分組統計寫法。",
-      "badge": "2016 試題詳解"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1K7foeLF-bz44qQRXHe9cz7QfMaq1LAm4",
-    "order": 59,
-    "fileName": "2013_ICT_P2A_Interactive_Demo_v2.html",
-    "kind": "html",
-    "sizeKB": 18.0,
-    "localUrl": "lessons/elective-a-databases/2013_ICT_P2A_Interactive_Demo_v2.html",
-    "driveUrl": "https://drive.google.com/file/d/1K7foeLF-bz44qQRXHe9cz7QfMaq1LAm4/view",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ]
-    ],
-    "en": {
-      "title": "2013 HKDSE Paper 2A — Interactive Practice (Keyword Highlighted)",
-      "desc": "Full 2013 Paper 2A Q&A with HKEAA keyword highlights and clear explanations.",
-      "badge": "2013 DSE 2A"
-    },
-    "zh": {
-      "title": "2013 DSE 卷二甲（數據庫）互動練習（附得分關鍵字高亮）",
-      "desc": "完整收錄 2013 卷二甲題目，點擊展開標準答案、得分關鍵字高亮及解說。",
-      "badge": "2013 試題練習"
-    },
-    "altItem": {
-      "id": "1lyQBuuLATQ93ojCjS_UdbB8U5gSTaX-4",
-      "fileName": "2013_ICT_P2A_Interactive_Demo.html",
-      "kind": "html",
-      "localUrl": "lessons/elective-a-databases/2013_ICT_P2A_Interactive_Demo.html",
-      "driveUrl": "https://drive.google.com/file/d/1lyQBuuLATQ93ojCjS_UdbB8U5gSTaX-4/view"
-    }
-  },
-  {
-    "id": "local-m3b-13-sql-index-view-lab",
-    "order": 60,
-    "fileName": "sql_index_view_interactive_lab_m3b_13.html",
-    "kind": "html",
-    "sizeKB": 119.0,
-    "localUrl": "lessons/elective-a-databases/sql_index_view_interactive_lab_m3b_13.html",
-    "driveUrl": "",
-    "module": "elec-a",
-    "category": "ea-index-view",
-    "alsoModuleCats": [
-      [
-        "elec-a",
-        "ea-concepts"
-      ]
-    ],
-    "collections": [],
-    "en": {
-      "title": "SQL: Index & View Interactive Lab (M3B-13)",
-      "desc": "Compare physical index pointers & disk space trade-offs against virtual tables (CREATE VIEW), read-only protection, equivalent SQL & mastery quiz.",
-      "badge": "M3B-13 Lab"
-    },
-    "zh": {
-      "title": "SQL 索引與視圖互動實驗室 (INDEX vs VIEW · M3B-13)",
-      "desc": "互動比較實體索引指標與磁碟空間權衡 vs 虛擬資料表 (CREATE VIEW)、唯讀私隱保護、等價 SQL 查詢及測驗。",
-      "badge": "M3B-13 實驗室"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S",
-    "order": 61,
-    "fileName": "Create view SQL.pdf",
-    "kind": "pdf",
-    "sizeKB": 106.2,
-    "localUrl": "lessons/elective-a-databases/Create view SQL.pdf",
-    "driveUrl": "https://drive.google.com/file/d/1ILU7UbXNVxG1WLbunxphjXsAvLjwKg9S/preview",
-    "module": "elec-a",
-    "category": "ea-index-view",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "sba-notes",
-        "sn-pdf"
-      ]
-    ],
-    "en": {
-      "title": "SQL CREATE VIEW Syntax & Data Privacy Notes (PDF)",
-      "desc": "Printable study notes on virtual tables (CREATE VIEW) and access control.",
-      "badge": "PDF Notes"
-    },
-    "zh": {
-      "title": "SQL 視圖 (CREATE VIEW) 概念與數據私隱筆記 (PDF)",
-      "desc": "講解虛擬資料表 (VIEW) 的建立語法、優點及權限私隱保護的 PDF 講義。",
-      "badge": "PDF 筆記"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1ykSLJm1T-HMKc8Ie98jmdJfZJd83dmOz",
-    "order": 62,
-    "fileName": "A SQL VIEW is a virtual tablewith ans.docx",
-    "kind": "doc",
-    "sizeKB": 19.8,
-    "localUrl": "lessons/elective-a-databases/A SQL VIEW is a virtual tablewith ans.docx",
-    "driveUrl": "https://drive.google.com/file/d/1ykSLJm1T-HMKc8Ie98jmdJfZJd83dmOz/preview",
-    "module": "elec-a",
-    "category": "ea-index-view",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "sba-notes",
-        "sn-pdf"
-      ]
-    ],
-    "en": {
-      "title": "SQL VIEW Worksheet with Model Answers (DOCX)",
-      "desc": "Downloadable Word exercise sheet with answers on SQL Views.",
-      "badge": "Worksheet"
-    },
-    "zh": {
-      "title": "SQL VIEW 虛擬資料表練習工作紙連答案 (DOCX)",
-      "desc": "可下載的 Word 練習工作紙（附完整參考答案）。",
-      "badge": "Word 工作紙"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1-HCetKiO2kmavzM8MtqaLge6_c4uN1nt",
-    "order": 63,
-    "fileName": "SQL LEFT JOIN classwork.pdf",
-    "kind": "pdf",
-    "sizeKB": 73.1,
-    "localUrl": "lessons/elective-a-databases/SQL LEFT JOIN classwork.pdf",
-    "driveUrl": "https://drive.google.com/file/d/1-HCetKiO2kmavzM8MtqaLge6_c4uN1nt/preview",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "sba-notes",
-        "sn-pdf"
-      ]
-    ],
-    "en": {
-      "title": "SQL LEFT JOIN Classroom Worksheet (PDF)",
-      "desc": "Printable worksheet for practicing outer join queries.",
-      "badge": "PDF Worksheet"
-    },
-    "zh": {
-      "title": "SQL LEFT JOIN 堂課練習工作紙 (PDF)",
-      "desc": "供課堂或自習列印使用的外部連接練習題。",
-      "badge": "PDF 工作紙"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1niOrhKGuDfcPGjT57opT6X2ALiyNl0Lw",
-    "order": 64,
-    "fileName": "2019 HKDSE ICT Paper 2A Q4.pdf",
-    "kind": "pdf",
-    "sizeKB": 418.7,
-    "localUrl": "lessons/elective-a-databases/2019 HKDSE ICT Paper 2A Q4.pdf",
-    "driveUrl": "https://drive.google.com/file/d/1niOrhKGuDfcPGjT57opT6X2ALiyNl0Lw/preview",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ],
-      [
-        "sba-notes",
-        "sn-pdf"
-      ]
-    ],
-    "en": {
-      "title": "2019 HKDSE Paper 2A Q4 Past Paper Reference (PDF)",
-      "desc": "PDF question & reference material for 2019 Paper 2A Question 4.",
-      "badge": "2019 PDF"
-    },
-    "zh": {
-      "title": "2019 DSE 卷二甲 Q4 試題及參考資料 (PDF)",
-      "desc": "2019 文憑試卷二甲第 4 題 PDF 試題參考。",
-      "badge": "2019 PDF"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1jsS9hAPiiU7TFw9ZalY9iDDJHQWSNqDk",
-    "order": 65,
-    "fileName": "DSE ICT 2020 2A (English)Q1 subleft.pdf",
-    "kind": "pdf",
-    "sizeKB": 241.0,
-    "localUrl": "lessons/elective-a-databases/DSE ICT 2020 2A (English)Q1 subleft.pdf",
-    "driveUrl": "https://drive.google.com/file/d/1jsS9hAPiiU7TFw9ZalY9iDDJHQWSNqDk/preview",
-    "module": "elec-a",
-    "category": "ea-dse",
-    "alsoModuleCats": [],
-    "collections": [
-      [
-        "past-papers",
-        "pp-p2a"
-      ],
-      [
-        "sba-notes",
-        "sn-pdf"
-      ]
-    ],
-    "en": {
-      "title": "2020 HKDSE Paper 2A Q1 Subquery & LEFT JOIN Handout (PDF)",
-      "desc": "Companion PDF notes for 2020 Paper 2A Question 1.",
-      "badge": "2020 PDF"
-    },
-    "zh": {
-      "title": "2020 DSE 卷二甲 Q1 子查詢與 LEFT JOIN 講義 (PDF)",
-      "desc": "配合 2020 卷二甲第 1 題互動實驗室使用的書面筆記。",
-      "badge": "2020 PDF"
-    },
-    "altItem": null
-  },
-  {
-    "id": "1yPiw9YmYYEz-rW-HMlUWuavKOCKN7y9a",
-    "order": 66,
-    "fileName": "leftsub.jpg",
-    "kind": "image",
-    "sizeKB": 106.3,
-    "localUrl": "lessons/elective-a-databases/leftsub.jpg",
-    "driveUrl": "https://drive.google.com/file/d/1yPiw9YmYYEz-rW-HMlUWuavKOCKN7y9a/preview",
-    "module": "elec-a",
-    "category": "ea-sql-joins",
-    "alsoModuleCats": [],
-    "collections": [],
-    "en": {
-      "title": "Subquery vs. LEFT JOIN Quick Visual Card",
-      "desc": "Single-page visual comparison card for quick pre-exam review.",
-      "badge": "Visual Card"
-    },
-    "zh": {
-      "title": "Subquery 與 LEFT JOIN 考前速覽圖卡",
-      "desc": "一頁看懂子查詢與外部連接結構的速覽圖解卡。",
-      "badge": "速覽圖卡"
-    },
-    "altItem": null
-  },
-  {
     "id": "1dKgrSjxt0xC8QbaqWcwe-kbPBOB85EBH",
-    "order": 67,
+    "order": 54,
     "fileName": "getandpost.html",
     "kind": "html",
     "sizeKB": 8.9,
@@ -1760,7 +1297,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1g43nHLjtyJmjrCZWlkRzUrphEbF4VH5H",
-    "order": 68,
+    "order": 55,
     "fileName": "cookies.html",
     "kind": "html",
     "sizeKB": 4.9,
@@ -1784,7 +1321,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1pT-IYYMrZdGX1eIOjX4Q1X7CR4sGXYRa",
-    "order": 69,
+    "order": 56,
     "fileName": "cookies.pdf",
     "kind": "pdf",
     "sizeKB": 672.3,
@@ -1793,12 +1330,7 @@ window.ICT_RESOURCES = [
     "module": "elec-b",
     "category": "eb-http",
     "alsoModuleCats": [],
-    "collections": [
-      [
-        "sba-notes",
-        "sn-pdf"
-      ]
-    ],
+    "collections": [],
     "en": {
       "title": "Web Cookies & Session Management Notes (PDF)",
       "desc": "Comprehensive PDF slides and exam notes on HTTP Cookies.",
@@ -1813,7 +1345,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1GgCNZpnHGsPFzHBw5Pk542n1iYSuW9L7",
-    "order": 70,
+    "order": 57,
     "fileName": "CSS.html",
     "kind": "html",
     "sizeKB": 1.0,
@@ -1837,7 +1369,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1ynfugraXihHU1ZUwF7pofzcXVtcS0PeM",
-    "order": 71,
+    "order": 58,
     "fileName": "CSSID.html",
     "kind": "html",
     "sizeKB": 8.1,
@@ -1860,32 +1392,8 @@ window.ICT_RESOURCES = [
     "altItem": null
   },
   {
-    "id": "1OETnQQqzIa9wGpHkf_wSTz-xh3KsZCoT",
-    "order": 72,
-    "fileName": "JSsimple.html",
-    "kind": "html",
-    "sizeKB": 10.0,
-    "localUrl": "lessons/elective-b-web-development/JSsimple.html",
-    "driveUrl": "https://drive.google.com/file/d/1OETnQQqzIa9wGpHkf_wSTz-xh3KsZCoT/view",
-    "module": "elec-b",
-    "category": "eb-js",
-    "alsoModuleCats": [],
-    "collections": [],
-    "en": {
-      "title": "JavaScript Lab 1: Simple Form Login Validation",
-      "desc": "Learn where client-side JavaScript lives and how it validates username/password inputs.",
-      "badge": "JS Step 1"
-    },
-    "zh": {
-      "title": "JavaScript 實驗（一）：基本登入表單驗證",
-      "desc": "認識客戶端 JavaScript 如何讀取輸入框內容並在瀏覽器即時核對帳號密碼。",
-      "badge": "JS 入門 1"
-    },
-    "altItem": null
-  },
-  {
     "id": "1dx_d9tVf5VQUR5Y0l9skHW0tewOZfU8X",
-    "order": 73,
+    "order": 59,
     "fileName": "JSsimpleexten.html",
     "kind": "html",
     "sizeKB": 11.0,
@@ -1896,20 +1404,20 @@ window.ICT_RESOURCES = [
     "alsoModuleCats": [],
     "collections": [],
     "en": {
-      "title": "JavaScript Lab 2: Multi-User Conditional Login",
-      "desc": "Extend client-side validation with if / else if / else multi-account checks.",
-      "badge": "JS Step 2"
+      "title": "JavaScript Login Lab 1: Client-Side Form Validation",
+      "desc": "Learn how client-side JavaScript reads input fields and checks single or multi-user credentials.",
+      "badge": "JS Lab 1"
     },
     "zh": {
-      "title": "JavaScript 實驗（二）：多用戶條件判斷登入",
-      "desc": "運用 if / else if / else 條件結構處理多組不同權限用戶的登入檢查。",
-      "badge": "JS 進階 2"
+      "title": "JavaScript 登入實驗（一）：客戶端表單條件驗證",
+      "desc": "認識客戶端 JavaScript 如何讀取輸入框並運用條件結構檢查多組帳號密碼。",
+      "badge": "JS 實驗 1"
     },
     "altItem": null
   },
   {
     "id": "1bYLxWXIM0DarxPcA9YxtQyEcelP56KpQ",
-    "order": 74,
+    "order": 60,
     "fileName": "JS.html",
     "kind": "html",
     "sizeKB": 9.8,
@@ -1920,20 +1428,20 @@ window.ICT_RESOURCES = [
     "alsoModuleCats": [],
     "collections": [],
     "en": {
-      "title": "JavaScript Lab 3: Login Authentication & Dashboard Redirect",
-      "desc": "Demonstrates DOM view switching and page redirection after successful validation.",
-      "badge": "JS Step 3"
+      "title": "JavaScript Login Lab 2: Authentication & Dashboard Redirect",
+      "desc": "Demonstrates DOM view switching and page redirection after successful login validation.",
+      "badge": "JS Lab 2"
     },
     "zh": {
-      "title": "JavaScript 實驗（三）：登入驗證與頁面跳轉",
+      "title": "JavaScript 登入實驗（二）：身份驗證與頁面跳轉",
       "desc": "示範通過前端驗證後如何動態切換 DOM 畫面並導向管理主頁。",
-      "badge": "JS 進階 3"
+      "badge": "JS 實驗 2"
     },
     "altItem": null
   },
   {
     "id": "1HTqy0Sg46VZZA_L59O6h4mIyZrTL_hpk",
-    "order": 75,
+    "order": 61,
     "fileName": "guess.html",
     "kind": "html",
     "sizeKB": 2.1,
@@ -1957,7 +1465,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1OQd_VZ9iXaLGi6U4mOFWJFFCjBiaLj1t",
-    "order": 76,
+    "order": 62,
     "fileName": "room2.html",
     "kind": "html",
     "sizeKB": 3.7,
@@ -1974,20 +1482,38 @@ window.ICT_RESOURCES = [
     },
     "zh": {
       "title": "JavaScript 動態表格應用：電腦室預約登記系統",
-      "desc": "檢查學生姓名、學號、日期與時間輸入，並即時動態新增記錄至網頁表格（附基礎版對照）。",
+      "desc": "檢查學生姓名、學號、日期與時間輸入，並即時動態新增記錄至網頁表格。",
       "badge": "動態表格"
     },
-    "altItem": {
-      "id": "12er8NEmYoAmJ4HKlEJOt7CTBT5LOTEcF",
-      "fileName": "room.html",
-      "kind": "html",
-      "localUrl": "lessons/elective-b-web-development/room.html",
-      "driveUrl": "https://drive.google.com/file/d/12er8NEmYoAmJ4HKlEJOt7CTBT5LOTEcF/view"
-    }
+    "altItem": null
+  },
+  {
+    "id": "1Fmbn2Z9yFg5t9gEWsU8RO60Z_FNZwBhI",
+    "order": 63,
+    "fileName": "setup4.html",
+    "kind": "html",
+    "sizeKB": 0.7,
+    "localUrl": "lessons/elective-b-web-development/setup4.html",
+    "driveUrl": "https://drive.google.com/file/d/1Fmbn2Z9yFg5t9gEWsU8RO60Z_FNZwBhI/view",
+    "module": "elec-b",
+    "category": "eb-js",
+    "alsoModuleCats": [],
+    "collections": [],
+    "en": {
+      "title": "JavaScript Scoreboard Project — Step 1: Player Setup",
+      "desc": "HTML setup form initializing a 4-player classroom scoreboard application.",
+      "badge": "JS Project 1"
+    },
+    "zh": {
+      "title": "JavaScript 四人計分項目（一）：玩家設定頁",
+      "desc": "四人課堂搶答計分網頁應用的初始玩家姓名設定表單。",
+      "badge": "計分項目 1"
+    },
+    "altItem": null
   },
   {
     "id": "1VgMQHZxaDXQvBZ_J3ogaCsBfFebNFoOa",
-    "order": 77,
+    "order": 64,
     "fileName": "control.html",
     "kind": "html",
     "sizeKB": 1.7,
@@ -1998,26 +1524,20 @@ window.ICT_RESOURCES = [
     "alsoModuleCats": [],
     "collections": [],
     "en": {
-      "title": "JavaScript Scoreboard Project — Part A: Controller & Setup",
-      "desc": "4-player score increment/decrement DOM controller and player setup form.",
-      "badge": "JS Project A"
+      "title": "JavaScript Scoreboard Project — Step 2: Score Controller",
+      "desc": "4-player score increment/decrement DOM controller using button event listeners.",
+      "badge": "JS Project 2"
     },
     "zh": {
-      "title": "JavaScript 四人計分項目（甲）：分數加減控制器與設定頁",
-      "desc": "透過按鈕事件即時更新四位參賽者的得分數值（附玩家名稱設定頁）。",
-      "badge": "計分項目 A"
+      "title": "JavaScript 四人計分項目（二）：分數加減控制器",
+      "desc": "透過按鈕事件即時更新四位參賽者的得分數值。",
+      "badge": "計分項目 2"
     },
-    "altItem": {
-      "id": "1Fmbn2Z9yFg5t9gEWsU8RO60Z_FNZwBhI",
-      "fileName": "setup4.html",
-      "kind": "html",
-      "localUrl": "lessons/elective-b-web-development/setup4.html",
-      "driveUrl": "https://drive.google.com/file/d/1Fmbn2Z9yFg5t9gEWsU8RO60Z_FNZwBhI/view"
-    }
+    "altItem": null
   },
   {
     "id": "1IiYyYjTpbjuhVv3yuNl-rlBXtAeLeINE",
-    "order": 78,
+    "order": 65,
     "fileName": "race.html",
     "kind": "html",
     "sizeKB": 1.4,
@@ -2028,20 +1548,20 @@ window.ICT_RESOURCES = [
     "alsoModuleCats": [],
     "collections": [],
     "en": {
-      "title": "JavaScript Scoreboard Project — Part B: Live Answer Race",
+      "title": "JavaScript Scoreboard Project — Step 3: Live Answer Race",
       "desc": "Interactive classroom buzzer & hand-raising order tracker using DOM updates.",
-      "badge": "JS Project B"
+      "badge": "JS Project 3"
     },
     "zh": {
-      "title": "JavaScript 四人計分項目（乙）：課堂搶答排行榜",
+      "title": "JavaScript 四人計分項目（三）：課堂搶答排行榜",
       "desc": "即時記錄四位玩家的搶答先後次序並更新分數排行榜。",
-      "badge": "計分項目 B"
+      "badge": "計分項目 3"
     },
     "altItem": null
   },
   {
     "id": "1Ei1jdtgnfeqV55eTOjqUBVNntMjtuaqN",
-    "order": 79,
+    "order": 66,
     "fileName": "searchphpdemosql.html",
     "kind": "html",
     "sizeKB": 5.6,
@@ -2065,40 +1585,384 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1tHpIVZcrqxjST0NE0TW2uN6v8RHXby8N",
-    "order": 80,
+    "order": 67,
     "fileName": "2026_hkdse_ict_interactive_study_guide_standalone_html.html",
     "kind": "html",
     "sizeKB": 198.9,
     "localUrl": "lessons/exam-mock-sba/2026_hkdse_ict_interactive_study_guide_standalone_html.html",
     "driveUrl": "https://drive.google.com/file/d/1tHpIVZcrqxjST0NE0TW2uN6v8RHXby8N/view",
     "module": "exam-only",
-    "category": "pp-full",
+    "category": "yr-2026",
     "alsoModuleCats": [],
     "collections": [
       [
         "past-papers",
-        "pp-full"
-      ],
-      [
-        "exam",
-        "ex-flagship"
+        "yr-2026"
       ]
     ],
     "en": {
-      "title": "2026 HKDSE ICT Official Paper, Marking & Key-Clue Platform",
+      "title": "2026 HKDSE ICT Official Full Paper, Marking & Key-Clue Platform",
       "desc": "Side-by-side Question + Marking Scheme + Key-Clue Reasoning across Compulsory & Elective papers.",
-      "badge": "Flagship 2026"
+      "badge": "2026 Full Paper"
     },
     "zh": {
       "title": "2026 HKDSE ICT 全卷試題、評卷參考及關鍵字溫習平台",
       "desc": "並排對照試題、官方評卷參考及得分關鍵線索，全面覆蓋必修及選修試卷。",
-      "badge": "2026 旗艦精讀"
+      "badge": "2026 全卷精讀"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1NZEh7K9NMvR885YCmCybBZ22Ler8-mZb",
+    "order": 68,
+    "fileName": "2026DSE ICT1BQ10.html",
+    "kind": "html",
+    "sizeKB": 15.3,
+    "localUrl": "lessons/compulsory-d-programming/2026DSE ICT1BQ10.html",
+    "driveUrl": "https://drive.google.com/file/d/1NZEh7K9NMvR885YCmCybBZ22Ler8-mZb/view",
+    "module": "exam-only",
+    "category": "yr-2026",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2026"
+      ]
+    ],
+    "en": {
+      "title": "2026 HKDSE Paper 1B Q10 — Container Packing Algorithm Guide",
+      "desc": "Detailed breakdown and live container simulation for 2026 DSE Paper 1B Q10 algorithm dry run.",
+      "badge": "2026 Paper 1B"
+    },
+    "zh": {
+      "title": "2026 DSE 卷一乙 Q10 — 貨櫃裝箱演算法詳解與模擬",
+      "desc": "完整拆解 2026 文憑試卷一乙第 10 題裝箱演算法邏輯，附設即時裝箱乾跑模擬器。",
+      "badge": "2026 卷一乙"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1qA4dejn1flPLskKnfeW2aE4-yXiIGZ5o",
+    "order": 69,
+    "fileName": "2026_hkdse_ict_paper_2a_interactive_study_revision_guide.html",
+    "kind": "html",
+    "sizeKB": 130.5,
+    "localUrl": "lessons/elective-a-databases/2026_hkdse_ict_paper_2a_interactive_study_revision_guide.html",
+    "driveUrl": "https://drive.google.com/file/d/1qA4dejn1flPLskKnfeW2aE4-yXiIGZ5o/view",
+    "module": "exam-only",
+    "category": "yr-2026",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2026"
+      ]
+    ],
+    "en": {
+      "title": "2026 HKDSE Paper 2A (Databases) — Complete 30-Mark Revision Guide",
+      "desc": "Full Paper 2A interactive revision integrating ER diagrams, 3NF, integrity, and SQL.",
+      "badge": "2026 Paper 2A"
+    },
+    "zh": {
+      "title": "2026 DSE 卷二甲（數據庫）全卷 30 分互動溫習指南",
+      "desc": "完整涵蓋 2026 卷二甲全部題目，整合 ER 圖、正規化、完整性及 SQL 評分重點。",
+      "badge": "2026 卷二甲"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1sDMpQers7_hmdPqX6USd2OHiX-T6tnyp",
+    "order": 70,
+    "fileName": "2026DSEP2Q3-corrected (1).html",
+    "kind": "html",
+    "sizeKB": 35.6,
+    "localUrl": "lessons/elective-a-databases/2026DSEP2Q3-corrected (1).html",
+    "driveUrl": "https://drive.google.com/file/d/1sDMpQers7_hmdPqX6USd2OHiX-T6tnyp/view",
+    "module": "exam-only",
+    "category": "yr-2026",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2026"
+      ]
+    ],
+    "en": {
+      "title": "2026 HKDSE Paper 2A Q3 — Restaurant Booking SQL Explainer",
+      "desc": "4-step SQL breakdown and live result table previews for 2026 Paper 2A Question 3.",
+      "badge": "2026 Paper 2A Q3"
+    },
+    "zh": {
+      "title": "2026 DSE 卷二甲 Q3 — 餐廳預訂數據庫 SQL 四步拆解",
+      "desc": "針對 2026 卷二甲第 3 題的詳細四步曲拆解，可即時切換樣本資料及結果預覽。",
+      "badge": "2026 卷二甲 Q3"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1t4kSMdNqnxg445dyMqvnGkHxP1j3KWLE",
+    "order": 71,
+    "fileName": "DSEsubqueryvsleft.html",
+    "kind": "html",
+    "sizeKB": 7.8,
+    "localUrl": "lessons/elective-a-databases/DSEsubqueryvsleft.html",
+    "driveUrl": "https://drive.google.com/file/d/1t4kSMdNqnxg445dyMqvnGkHxP1j3KWLE/view",
+    "module": "exam-only",
+    "category": "yr-2020",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2020"
+      ]
+    ],
+    "en": {
+      "title": "2020 HKDSE Paper 2A Q1(d) — \"Videos Never Rented\" (Subquery vs. LEFT JOIN)",
+      "desc": "Interactive exam walkthrough comparing NOT IN subquery against LEFT JOIN ... IS NULL.",
+      "badge": "2020 Paper 2A"
+    },
+    "zh": {
+      "title": "2020 DSE 卷二甲 Q1(d)「從未租出影碟」：子查詢 vs LEFT JOIN 雙解法",
+      "desc": "重現 2020 卷二甲資料表，並排演示以 NOT IN 子查詢及 LEFT JOIN 解答未配對記錄題型。",
+      "badge": "2020 卷二甲"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1jsS9hAPiiU7TFw9ZalY9iDDJHQWSNqDk",
+    "order": 72,
+    "fileName": "DSE ICT 2020 2A (English)Q1 subleft.pdf",
+    "kind": "pdf",
+    "sizeKB": 241.0,
+    "localUrl": "lessons/elective-a-databases/DSE ICT 2020 2A (English)Q1 subleft.pdf",
+    "driveUrl": "https://drive.google.com/file/d/1jsS9hAPiiU7TFw9ZalY9iDDJHQWSNqDk/preview",
+    "module": "exam-only",
+    "category": "yr-2020",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2020"
+      ]
+    ],
+    "en": {
+      "title": "2020 HKDSE Paper 2A Q1 — Subquery & LEFT JOIN Notes (PDF)",
+      "desc": "Printable companion PDF notes for 2020 Paper 2A Question 1.",
+      "badge": "2020 PDF"
+    },
+    "zh": {
+      "title": "2020 DSE 卷二甲 Q1 子查詢與 LEFT JOIN 書面講義 (PDF)",
+      "desc": "配合 2020 卷二甲第 1 題使用的可列印 PDF 筆記。",
+      "badge": "2020 PDF"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1niOrhKGuDfcPGjT57opT6X2ALiyNl0Lw",
+    "order": 73,
+    "fileName": "2019 HKDSE ICT Paper 2A Q4.pdf",
+    "kind": "pdf",
+    "sizeKB": 418.7,
+    "localUrl": "lessons/elective-a-databases/2019 HKDSE ICT Paper 2A Q4.pdf",
+    "driveUrl": "https://drive.google.com/file/d/1niOrhKGuDfcPGjT57opT6X2ALiyNl0Lw/preview",
+    "module": "exam-only",
+    "category": "yr-2019",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2019"
+      ]
+    ],
+    "en": {
+      "title": "2019 HKDSE Paper 2A Q4 — Past Paper Reference (PDF)",
+      "desc": "PDF question & schema reference sheet for 2019 Paper 2A Question 4.",
+      "badge": "2019 Paper 2A"
+    },
+    "zh": {
+      "title": "2019 DSE 卷二甲 Q4 試題及參考資料 (PDF)",
+      "desc": "2019 文憑試卷二甲第 4 題 PDF 試題參考。",
+      "badge": "2019 卷二甲"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1H_FQRCnGsjC1WLBDZeEo-NiLhD4C16P_",
+    "order": 74,
+    "fileName": "2017_ICT_P2A_Interactive_Demo.html",
+    "kind": "html",
+    "sizeKB": 12.7,
+    "localUrl": "lessons/elective-a-databases/2017_ICT_P2A_Interactive_Demo.html",
+    "driveUrl": "https://drive.google.com/file/d/1H_FQRCnGsjC1WLBDZeEo-NiLhD4C16P_/view",
+    "module": "exam-only",
+    "category": "yr-2017",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2017"
+      ]
+    ],
+    "en": {
+      "title": "2017 HKDSE Paper 2A — Interactive Practice & Reasoning",
+      "desc": "Click-to-reveal model SQL & database design answers for 2017 Paper 2A.",
+      "badge": "2017 Paper 2A"
+    },
+    "zh": {
+      "title": "2017 DSE 卷二甲（數據庫）互動練習與題解",
+      "desc": "涵蓋 2017 卷二甲郊野公園路線及數據庫題目，點擊顯示答案與評分理由。",
+      "badge": "2017 卷二甲"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1Uz18lVGPIGLGOuxYmiE8k4lWAxMEYa-M",
+    "order": 75,
+    "fileName": "20162AQ1.html",
+    "kind": "html",
+    "sizeKB": 12.2,
+    "localUrl": "lessons/elective-a-databases/20162AQ1.html",
+    "driveUrl": "https://drive.google.com/file/d/1Uz18lVGPIGLGOuxYmiE8k4lWAxMEYa-M/view",
+    "module": "exam-only",
+    "category": "yr-2016",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2016"
+      ]
+    ],
+    "en": {
+      "title": "2016 HKDSE Paper 2A Q1 — Volunteer Database SQL Explainer",
+      "desc": "Detailed walkthrough of LIKE text patterns, joins, and aggregates in 2016 2A Q1.",
+      "badge": "2016 Paper 2A"
+    },
+    "zh": {
+      "title": "2016 DSE 卷二甲 Q1 — 義工活動數據庫 SQL 精解",
+      "desc": "詳解 2016 卷二甲第 1 題的文字模式搜尋 (LIKE)、多表連接及分組統計寫法。",
+      "badge": "2016 卷二甲"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1K7foeLF-bz44qQRXHe9cz7QfMaq1LAm4",
+    "order": 76,
+    "fileName": "2013_ICT_P2A_Interactive_Demo_v2.html",
+    "kind": "html",
+    "sizeKB": 18.0,
+    "localUrl": "lessons/elective-a-databases/2013_ICT_P2A_Interactive_Demo_v2.html",
+    "driveUrl": "https://drive.google.com/file/d/1K7foeLF-bz44qQRXHe9cz7QfMaq1LAm4/view",
+    "module": "exam-only",
+    "category": "yr-2013",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-2013"
+      ]
+    ],
+    "en": {
+      "title": "2013 HKDSE Paper 2A — Interactive Practice (Keyword Highlighted)",
+      "desc": "Full 2013 Paper 2A Q&A with HKEAA keyword highlights and clear explanations.",
+      "badge": "2013 Paper 2A"
+    },
+    "zh": {
+      "title": "2013 DSE 卷二甲（數據庫）互動練習（附得分關鍵字高亮）",
+      "desc": "完整收錄 2013 卷二甲題目，點擊展開標準答案、得分關鍵字高亮及解說。",
+      "badge": "2013 卷二甲"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1vPGpHVs3JjINzWP10heZZ3zVt0-yqZnp",
+    "order": 77,
+    "fileName": "CS_AL_Past_1213_Interactive_Demo.html",
+    "kind": "html",
+    "sizeKB": 13.7,
+    "localUrl": "lessons/compulsory-b-computer-systems/CS_AL_Past_1213_Interactive_Demo.html",
+    "driveUrl": "https://drive.google.com/file/d/1vPGpHVs3JjINzWP10heZZ3zVt0-yqZnp/view",
+    "module": "exam-only",
+    "category": "yr-pre-dse",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-pre-dse"
+      ]
+    ],
+    "en": {
+      "title": "2012/2013 HKALE Computer Studies — Upgrade & Hardware Specs",
+      "desc": "Interactive past paper scenarios on CPU, RAM, SSD upgrades, and system bottlenecks.",
+      "badge": "2012/13 AL"
+    },
+    "zh": {
+      "title": "2012/2013 高考電腦科 — 硬件升級與規格瓶頸歷屆試題",
+      "desc": "針對升級 CPU、RAM 及硬碟規格的歷屆考題，點擊顯示標準答案及得分理由。",
+      "badge": "2012/13 AL"
+    },
+    "altItem": null
+  },
+  {
+    "id": "1zSGvQMGEFpJqmsTWry4--bbEA7jF-ZIl",
+    "order": 78,
+    "fileName": "CS_AL_Past_Interactive_Demo.html",
+    "kind": "html",
+    "sizeKB": 18.5,
+    "localUrl": "lessons/compulsory-b-computer-systems/CS_AL_Past_Interactive_Demo.html",
+    "driveUrl": "https://drive.google.com/file/d/1zSGvQMGEFpJqmsTWry4--bbEA7jF-ZIl/view",
+    "module": "exam-only",
+    "category": "yr-pre-dse",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-pre-dse"
+      ]
+    ],
+    "en": {
+      "title": "HKALE Computer Studies — Workstation Specs & OS Selection",
+      "desc": "Past paper case studies matching computer configurations to user workloads.",
+      "badge": "HKALE CS"
+    },
+    "zh": {
+      "title": "高考電腦科 — 電腦系統配置與作業系統選用歷屆試題",
+      "desc": "根據不同專業用家需要，分析最合適的電腦硬件規格與系統軟件配置。",
+      "badge": "高考歷屆"
+    },
+    "altItem": null
+  },
+  {
+    "id": "16hvmT8ACQzc3XyGSjdNK81kfgyxuMDWX",
+    "order": 79,
+    "fileName": "2011CE CITQ2.html",
+    "kind": "html",
+    "sizeKB": 6.1,
+    "localUrl": "lessons/compulsory-a-information-processing/2011CE CITQ2.html",
+    "driveUrl": "https://drive.google.com/file/d/16hvmT8ACQzc3XyGSjdNK81kfgyxuMDWX/view",
+    "module": "exam-only",
+    "category": "yr-pre-dse",
+    "alsoModuleCats": [],
+    "collections": [
+      [
+        "past-papers",
+        "yr-pre-dse"
+      ]
+    ],
+    "en": {
+      "title": "2011 HKCEE CIT Q2 — Multimedia Digitisation & Video File Size",
+      "desc": "Complete worked answers on video resolution, frame rate, colour depth, and MP4 compression.",
+      "badge": "2011 HKCEE"
+    },
+    "zh": {
+      "title": "2011 會考 CIT Q2 — 多媒體數碼化與視像檔案大小計算題解",
+      "desc": "詳盡示範解像度、幀率、色彩深度對未壓縮視像及 MP4 壓縮檔案大小的計算步驟。",
+      "badge": "2011 會考"
     },
     "altItem": null
   },
   {
     "id": "1bF1waIdMYwxKceHmZ4NOpgOzc9mBBRo6",
-    "order": 81,
+    "order": 80,
     "fileName": "09_Mock_Set1_Interactive_Study_and_Revision_Platform.html",
     "kind": "html",
     "sizeKB": 536.8,
@@ -2111,10 +1975,6 @@ window.ICT_RESOURCES = [
       [
         "mock",
         "mk-full"
-      ],
-      [
-        "exam",
-        "ex-flagship"
       ]
     ],
     "en": {
@@ -2131,7 +1991,7 @@ window.ICT_RESOURCES = [
   },
   {
     "id": "1T0mUqCAJMy8Nt_LX8-yArfa3R2YnteM1",
-    "order": 82,
+    "order": 81,
     "fileName": "TicketThunder_Classroom_Demo.html",
     "kind": "html",
     "sizeKB": 33.1,

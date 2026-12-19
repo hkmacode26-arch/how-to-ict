@@ -1,5 +1,5 @@
 /* ==========================================================================
-   HKDSE ICT Official Curriculum Structure (Pure EN & Pure ZH Separated)
+   HKDSE ICT Official Curriculum Structure (v3 — Zero Duplicates, Year-Grouped Past Papers, Blank School Exam Debrief)
    ========================================================================== */
 
 window.ICT_CURRICULUM = {
@@ -11,7 +11,7 @@ window.ICT_CURRICULUM = {
       navPastPapers: "Past Papers",
       navMock: "MOCK",
       navExam: "EXAM",
-      navSbaNotes: "SBA & Notes",
+      navSbaNotes: "SBA",
       navAbout: "Syllabus",
       searchPlaceholder: "Search topics...",
       heroSubtitle: "HKDSE Senior Secondary Curriculum Study & Review Portal",
@@ -28,25 +28,25 @@ window.ICT_CURRICULUM = {
       exploreTopic: "Explore Topic →",
       lessonsUnit: "lessons",
       categoriesUnit: "categories",
-      quickHeading: "Exam Preparation & Study Collections",
-      quickPastTitle: "Past Papers",
-      quickPastSub: "2013–2026 DSE interactive Q&A",
-      quickMockTitle: "Mock Exams",
-      quickMockSub: "Full 160-mark & S6 mock platforms",
-      quickExamTitle: "Exam Key-Clues",
-      quickExamSub: "Marking keywords & question guides",
-      quickNotesTitle: "SBA & PDF Handouts",
-      quickNotesSub: "SBA prototype & printable worksheets",
+      quickHeading: "Exam Preparation & SBA",
+      quickPastTitle: "Past Papers (By Year)",
+      quickPastSub: "2011–2026 HKDSE, AL & CE archive",
+      quickMockTitle: "MOCK",
+      quickMockSub: "2027 DSE 160-Mark Mock Set 1",
+      quickExamTitle: "School Exam Debrief",
+      quickExamSub: "Post-exam review & debrief section",
+      quickNotesTitle: "SBA Prototype",
+      quickNotesSub: "School-based assessment live demo",
       backToOverview: "← All Modules",
       categoriesSidebarTitle: "CATEGORIES",
-      showAllInModule: "View All in Module",
+      yearsSidebarTitle: "SELECT YEAR",
+      showAllInModule: "View All",
       syllabusBtnOpen: "View Official HKDSE Syllabus Outcomes",
       syllabusBtnClose: "Hide Syllabus Outcomes",
       openLesson: "Open Interactive Lab",
       openPdf: "Open PDF Notes",
       openImage: "View Diagram",
       openDoc: "Download Worksheet",
-      altVersion: "Alt Version",
       markDone: "Reviewed",
       playerBack: "← Back",
       playerPrev: "← Prev",
@@ -66,6 +66,8 @@ window.ICT_CURRICULUM = {
       densityRelaxed: "Relaxed",
       noResultsTitle: "No matching lessons found",
       noResultsSub: "Try another keyword or clear the search box.",
+      examEmptyTitle: "No School Exam Debriefs Released Yet",
+      examEmptySub: "School examination debriefs and question walkthroughs will be posted here after exams.",
       hoursUnit: "hrs"
     },
     zh: {
@@ -74,12 +76,12 @@ window.ICT_CURRICULUM = {
       navElective: "選修部分",
       navPastPapers: "歷屆試題",
       navMock: "模擬試卷",
-      navExam: "應試攻略",
-      navSbaNotes: "SBA 及筆記",
+      navExam: "校內試題解",
+      navSbaNotes: "SBA",
       navAbout: "課程大綱",
-      searchPlaceholder: "搜尋課題、SQL、演算法...",
-      heroSubtitle: "香港中學文憑試（高小至高中 S4–S6）資訊及通訊科技溫習平台",
-      heroDesc: "按文憑試課程架構清晰分類，透過互動實驗室、步驟模擬器及試題拆解輕鬆掌握每個課題。",
+      searchPlaceholder: "搜尋課題、SQL、年份...",
+      heroSubtitle: "香港中學文憑試（中四至中六）資訊及通訊科技溫習平台",
+      heroDesc: "按文憑試課程架構清晰分類，透過互動實驗室、步驟模擬器及歷屆試題輕鬆掌握每個課題。",
       ctaStart: "立即開始溫習 →",
       ctaGuide: "課程及評估大綱",
       chip1: "必修部分：5 大單元",
@@ -92,25 +94,25 @@ window.ICT_CURRICULUM = {
       exploreTopic: "進入課題 →",
       lessonsUnit: "個教材",
       categoriesUnit: "個分類",
-      quickHeading: "應試專區及學習資源",
-      quickPastTitle: "歷屆試題題解",
-      quickPastSub: "2013–2026 DSE 互動問答拆解",
-      quickMockTitle: "模擬試卷平台",
-      quickMockSub: "160 分全卷及中六模擬試互動溫習",
-      quickExamTitle: "應試關鍵字攻略",
-      quickExamSub: "評卷參考關鍵線索及常犯陷阱",
-      quickNotesTitle: "SBA 原型及 PDF 工作紙",
-      quickNotesSub: "校本評核示範系統及可列印筆記",
+      quickHeading: "應試專區及校本評核",
+      quickPastTitle: "歷屆試題（按年份）",
+      quickPastSub: "2011–2026 DSE / AL / CE 分年題庫",
+      quickMockTitle: "MOCK 模擬試卷",
+      quickMockSub: "2027 DSE 160 分模擬試卷平台",
+      quickExamTitle: "校內試試後檢討",
+      quickExamSub: "校內考試派卷及試題拆解專區",
+      quickNotesTitle: "SBA 校本評核原型",
+      quickNotesSub: "售票系統與後台數據庫示範",
       backToOverview: "← 返回所有單元",
       categoriesSidebarTitle: "課題分類目錄",
-      showAllInModule: "顯示本單元全部教材",
+      yearsSidebarTitle: "選擇年份",
+      showAllInModule: "顯示全部",
       syllabusBtnOpen: "查看官方課程學習重點及課時",
       syllabusBtnClose: "收起課程學習重點",
       openLesson: "開啟互動教材",
       openPdf: "開啟 PDF 筆記",
       openImage: "查看圖解卡",
       openDoc: "下載工作紙",
-      altVersion: "精簡／舊版",
       markDone: "已溫習",
       playerBack: "← 返回目錄",
       playerPrev: "← 上一個",
@@ -130,6 +132,8 @@ window.ICT_CURRICULUM = {
       densityRelaxed: "寬鬆舒適",
       noResultsTitle: "找不到符合的教材",
       noResultsSub: "請嘗試其他關鍵字或清除搜尋欄。",
+      examEmptyTitle: "暫未發佈校內試檢討教材",
+      examEmptySub: "校內考試完成及派卷後，試後檢討及題目拆解將會擺放於此專區。",
       hoursUnit: "小時"
     }
   },
@@ -145,10 +149,10 @@ window.ICT_CURRICULUM = {
         title: "A. Information Processing",
         shortSummary: "Data representation, spreadsheets, multimedia & data manipulation",
         paper: "Paper 1 (55%)",
-        description: "Binary & Two's complement arithmetic, ASCII/Unicode encoding, multimedia file size calculations, and spreadsheet formulas & data analysis.",
+        description: "Binary & Two's complement arithmetic, ASCII/Unicode encoding, multimedia compression practice, and spreadsheet formulas & data analysis.",
         categories: [
           { id: "ca-binary", title: "1. Binary & Two's Complement", desc: "Signed integers, bit toggling, subtraction & overflow" },
-          { id: "ca-encoding", title: "2. Character Encoding & Multimedia", desc: "ASCII studio, image/video digitisation & MP4 compression" },
+          { id: "ca-encoding", title: "2. Character Encoding & Multimedia", desc: "ASCII studio & image/video MP4 compression calculations" },
           { id: "ca-sheet", title: "3. Spreadsheets & Data Analysis", desc: "VLOOKUP, logical functions & multi-sheet cell references" }
         ],
         topics: [
@@ -162,10 +166,10 @@ window.ICT_CURRICULUM = {
         title: "A. 資訊處理",
         shortSummary: "數據表示、二補碼、多媒體容量計算及試算表數據分析",
         paper: "卷一 (55%)",
-        description: "掌握二進制與二補碼運算、ASCII/Unicode 字元編碼、多媒體數碼化檔案大小計算，以及試算表公式與數據分析。",
+        description: "掌握二進制與二補碼運算、ASCII/Unicode 字元編碼、多媒體壓縮容量計算，以及試算表公式與數據分析。",
         categories: [
           { id: "ca-binary", title: "1. 二進制與二補碼表示法", desc: "有符號整數、位元切換、二補碼減法與溢位分析" },
-          { id: "ca-encoding", title: "2. 字元編碼與多媒體數碼化", desc: "ASCII 轉換工作室、視像／圖像未壓縮與 MP4 容量計算" },
+          { id: "ca-encoding", title: "2. 字元編碼與多媒體數碼化", desc: "ASCII 轉換工作室及圖像／MP4 視像壓縮容量計算" },
           { id: "ca-sheet", title: "3. 試算表函數與數據分析", desc: "VLOOKUP、文字與條件函數、跨工作表公式參照" }
         ],
         topics: [
@@ -189,8 +193,7 @@ window.ICT_CURRICULUM = {
         description: "Understand CPU components, Fetch-Decode-Execute machine cycle, RAM/ROM/SSD hardware specifications, peripherals, operating systems, and translators.",
         categories: [
           { id: "cb-hw", title: "1. Hardware & Peripherals Revision", desc: "Printers, storage devices & system hardware Q&A" },
-          { id: "cb-sw", title: "2. System Software & Translators", desc: "Operating systems, utilities & Compiler vs. Interpreter" },
-          { id: "cb-cases", title: "3. Workstation Specs Case Studies", desc: "Past paper computer upgrade & specification scenarios" }
+          { id: "cb-sw", title: "2. System Software & Translators", desc: "Operating systems, utilities & Compiler vs. Interpreter simulator" }
         ],
         topics: [
           { code: "B.a", name: "Basic Machine Organisation", hours: 14, outcomes: ["CPU (ALU, CU, Registers), GPU, buses & Fetch-Decode-Execute cycle", "RAM, ROM, Cache, word length & binary prefixes (1 KB = 1024 B)", "Input/Output devices & secondary storage comparison"] },
@@ -201,11 +204,10 @@ window.ICT_CURRICULUM = {
         title: "B. 電腦系統基礎",
         shortSummary: "CPU 架構、記憶體、周邊硬件及系統軟件",
         paper: "卷一 (55%)",
-        description: "認識中央處理器組件、擷取-解碼-執行週期、RAM/ROM/SSD 規格比較、輸入輸出周邊設備及作業系統運作模式。",
+        description: "認識中央處理器組件、擷取-解碼-執行週期、RAM/ROM/SSD 規格比較、輸入輸出周邊設備及程式翻譯器。",
         categories: [
           { id: "cb-hw", title: "1. 電腦硬件及周邊設備溫習", desc: "打印機、儲存裝置及硬件規格互動問答" },
-          { id: "cb-sw", title: "2. 系統軟件與程式翻譯器", desc: "作業系統、公用程式及 Compiler vs Interpreter 模擬" },
-          { id: "cb-cases", title: "3. 電腦升級及系統配置實例", desc: "歷屆試題硬件升級與規格選購個案分析" }
+          { id: "cb-sw", title: "2. 系統軟件與程式翻譯器", desc: "作業系統、公用程式及 Compiler vs Interpreter 運作模擬" }
         ],
         topics: [
           { code: "B.a", name: "基本機器組織", hours: 14, outcomes: ["CPU（ALU、CU、暫存器）、GPU、匯流排及機器週期", "RAM、ROM、快取記憶體、字長及容量單位 (1 KB = 1024 B)", "輸入／輸出設備及輔助儲存裝置比較"] },
@@ -260,11 +262,10 @@ window.ICT_CURRICULUM = {
         title: "D. Computational Thinking & Programming",
         shortSummary: "Algorithms, flowcharts, trace tables, arrays & Python/C++",
         paper: "Paper 1 (55%)",
-        description: "Design algorithms with flowcharts and pseudocode, trace 1D arrays and loops using trace tables, understand program translators, and master DSE programming questions.",
+        description: "Design algorithms with flowcharts and pseudocode, compare variables against 1D arrays, and trace FOR/WHILE loops step-by-step using trace tables.",
         categories: [
           { id: "cd-arrays", title: "1. Variables & 1D Arrays", desc: "Why arrays scale better than separate variables & indexing visuals" },
-          { id: "cd-algo", title: "2. Flowcharts, Loops & Trace Tables", desc: "Linear search animation, FOR/WHILE loops & step-by-step dry runs" },
-          { id: "cd-exam", title: "3. Translators & DSE Algorithm Walkthrough", desc: "Compiler vs. Interpreter & 2026 DSE P1B Q10 container algorithm" }
+          { id: "cd-algo", title: "2. Flowcharts, Loops & Trace Tables", desc: "Linear search animation, FOR/WHILE loops & step-by-step dry runs" }
         ],
         topics: [
           { code: "D.a", name: "Problem-Formulation and Analysis", hours: 5, outcomes: ["Define inputs, processes & outputs (IPO); problem decomposition"] },
@@ -277,11 +278,10 @@ window.ICT_CURRICULUM = {
         title: "D. 計算思維與編程",
         shortSummary: "演算法流程圖、追蹤表 (Trace Table)、陣列及 Python/C++",
         paper: "卷一 (55%)",
-        description: "學習問題拆解、流程圖與虛擬碼設計、一維陣列與迴圈追蹤表 (Dry Run)、編譯器與直譯器比較，以及 DSE 演算法試題實戰。",
+        description: "學習問題拆解、流程圖與虛擬碼設計、一維陣列與獨立變數比較，以及迴圈追蹤表 (Dry Run) 訓練。",
         categories: [
           { id: "cd-arrays", title: "1. 變數與一維陣列 (1D Array)", desc: "陣列與獨立變數擴展比較及索引記憶體圖解" },
-          { id: "cd-algo", title: "2. 演算法流程圖、迴圈與追蹤表", desc: "線性搜尋動畫流程圖、FOR/WHILE 迴圈及變數追蹤表" },
-          { id: "cd-exam", title: "3. 程式翻譯器與 DSE 演算法題解", desc: "Compiler vs Interpreter 模擬及 2026 卷一乙 Q10 裝箱演算法" }
+          { id: "cd-algo", title: "2. 演算法流程圖、迴圈與追蹤表", desc: "線性搜尋動畫流程圖、FOR/WHILE 迴圈及變數追蹤表" }
         ],
         topics: [
           { code: "D.a", name: "問題建構及分析", hours: 5, outcomes: ["界定輸入、處理及輸出 (IPO)；將複雜問題拆解為子問題"] },
@@ -334,17 +334,16 @@ window.ICT_CURRICULUM = {
       hours: 38,
       en: {
         title: "A. Databases",
-        shortSummary: "Relational concepts, 3NF design, SQL queries, joins & past papers",
+        shortSummary: "Relational concepts, 3NF design, SQL queries, joins, indexes & views",
         paper: "Paper 2A (25%)",
-        description: "Organized step-by-step from Relational Database Concepts & Integrity, ER/3NF Normalisation, SQL Fundamentals, Multi-Table Joins & Subqueries, to Interactive SQL Quizzes and DSE Paper 2A Past Papers.",
+        description: "Organized into 6 focused learning categories: Relational Concepts & Integrity, 3NF Normalisation, SQL Fundamentals, Joins & Subqueries, SQL Indexes & Views (CREATE INDEX / CREATE VIEW), and Practice Quizzes.",
         categories: [
           { id: "ea-concepts", title: "1. Database Concepts & Integrity", desc: "Primary/Foreign Keys, data redundancy, Domain & Referential Integrity" },
           { id: "ea-design", title: "2. Database Design & Normalisation (1NF–3NF)", desc: "Insert/Update/Delete anomalies & step-by-step 1NF → 2NF → 3NF decomposition" },
           { id: "ea-sql-basic", title: "3. SQL Fundamentals & GROUP BY / HAVING", desc: "4-Step query builder, aggregate functions & HAVING execution animations" },
           { id: "ea-sql-joins", title: "4. SQL Joins, Subqueries & Set Operators", desc: "Equi-Join, Self-Join, LEFT JOIN, NOT IN subqueries & UNION/INTERSECT/MINUS" },
-          { id: "ea-index-view", title: "5. SQL Indexes & Views (INDEX & VIEW)", desc: "Physical index pointers & disk trade-offs vs. virtual tables & read-only views" },
-          { id: "ea-quizzes", title: "6. SQL Practice Exercises & Quizzes", desc: "Progressive table drills, S5 quiz explorer & SQL Detective game" },
-          { id: "ea-dse", title: "7. DSE Paper 2A Past Papers & Worksheets", desc: "2013–2026 Paper 2A interactive explainers & SQL JOIN handouts" }
+          { id: "ea-index-view", title: "5. SQL Indexes & Views (INDEX & VIEW)", desc: "Index pointers vs. CREATE VIEW virtual tables, 2-step view strategy & notes" },
+          { id: "ea-quizzes", title: "6. SQL Practice Exercises & Quizzes", desc: "Progressive table drills, S5 quiz explorer & SQL Detective game" }
         ],
         topics: [
           { code: "2A.a", name: "Relational Databases Concepts", hours: 6, outcomes: ["Entities, attributes, Indexes, Candidate/Primary/Foreign Keys & ROLLBACK", "Entity Integrity, Referential Integrity & Domain Integrity"] },
@@ -354,20 +353,19 @@ window.ICT_CURRICULUM = {
       },
       zh: {
         title: "A. 數據庫",
-        shortSummary: "關係數據庫概念、3NF 正規化、SQL 查詢、索引與視圖及歷屆試題",
+        shortSummary: "關係數據庫概念、3NF 正規化、SQL 查詢、連接、索引與視圖",
         paper: "卷二甲 (25%)",
-        description: "已按學習次序清晰拆分為 7 大專區：數據庫概念與完整性、異常與 3NF 正規化、SQL 四步曲、JOIN 與 Subquery、索引與視圖 (INDEX & VIEW)、互動小測及 DSE 卷二甲歷屆試題。",
+        description: "按學習次序清晰分為 6 大專區：數據庫概念與完整性、異常與 3NF 正規化、SQL 四步曲、JOIN 與 Subquery、索引與視圖 (INDEX & CREATE VIEW) 及互動小測。（DSE 歷屆試題已統一歸入頂部「歷屆試題」按年份查閱）",
         categories: [
           { id: "ea-concepts", title: "1. 關係數據庫概念與完整性", desc: "主鍵 (PK)、外來鍵 (FK)、數據冗餘、定義域及參照完整性" },
           { id: "ea-design", title: "2. 數據庫異常與正規化 (1NF–3NF)", desc: "插入／更新／刪除三大異常，以及 1NF → 2NF → 3NF 拆表教學" },
           { id: "ea-sql-basic", title: "3. SQL 基礎四步曲與 GROUP BY", desc: "SQL 四步曲建構器、聚合函數及 GROUP BY / HAVING 動畫解析" },
           { id: "ea-sql-joins", title: "4. SQL 多表連接、子查詢與集合運算", desc: "等值連接、Self-Join、LEFT JOIN、Subquery 及 UNION/INTERSECT/MINUS" },
-          { id: "ea-index-view", title: "5. SQL 索引與視圖 (INDEX & VIEW)", desc: "實體索引指標與空間權衡 vs 虛擬資料表 (CREATE VIEW) 及私隱保護" },
-          { id: "ea-quizzes", title: "6. SQL 課堂練習與互動小測", desc: "成績表與學會練習、中五 SQL 測驗探索平台及 SQL 數據偵探遊戲" },
-          { id: "ea-dse", title: "7. DSE 卷二甲歷屆試題與工作紙", desc: "2013–2026 Paper 2A 互動題解及 LEFT JOIN PDF 工作紙" }
+          { id: "ea-index-view", title: "5. SQL 索引與視圖 (INDEX & VIEW)", desc: "實體索引 vs CREATE VIEW 虛擬表、兩步拆題法實戰及工作紙" },
+          { id: "ea-quizzes", title: "6. SQL 課堂練習與互動小測", desc: "成績表與學會練習、中五 SQL 測驗探索平台及 SQL 數據偵探遊戲" }
         ],
         topics: [
-          { code: "2A.a", name: "關係數據庫概念", hours: 6, outcomes: ["實體、屬性、候選鍵／主鍵／外來鍵及 ROLLBACK 用途", "實體完整性、參照完整性及定義域完整性"] },
+          { code: "2A.a", name: "關係數據庫概念", hours: 6, outcomes: ["實體、屬性、索引、候選鍵／主鍵／外來鍵及 ROLLBACK 用途", "實體完整性、參照完整性及定義域完整性"] },
           { code: "2A.b", name: "結構化查詢語言 (SQL)", hours: 18, outcomes: ["DDL/DML、CREATE VIEW、聚合函數、GROUP BY 及 HAVING", "等值連接、外部連接 (LEFT JOIN)、自我連接、集合運算及一層子查詢"] },
           { code: "2A.c", name: "數據庫設計方法", hours: 14, outcomes: ["ER 圖設計 (1:1、1:M、M:N 及強制／可選參與限制)", "1NF 至 3NF 正規化消除冗餘、反正規化及存取權限"] }
         ]
@@ -403,7 +401,7 @@ window.ICT_CURRICULUM = {
         categories: [
           { id: "eb-http", title: "1. HTTP 協定 (GET/POST) 與 Cookies", desc: "GET vs POST 參數傳遞模擬器、Cookies 狀態儲存模擬及筆記" },
           { id: "eb-css", title: "2. HTML 架構與 CSS 樣式表", desc: "外部 styles.css 連接示範及 #ID vs .Class 優先權分數實驗" },
-          { id: "eb-js", title: "3. JavaScript 客戶端編程與互動應用", desc: "登入表單驗證三部曲、電腦室預約系統及四人搶答計分器" },
+          { id: "eb-js", title: "3. JavaScript 客戶端編程與互動應用", desc: "登入表單驗證、電腦室預約系統及四人搶答計分器" },
           { id: "eb-php", title: "4. 伺服器端編程 (PHP + SQL)", desc: "模擬 HTML 表單提交至 PHP 後端執行 SQL 搜尋學生記錄" }
         ],
         topics: [
@@ -417,33 +415,41 @@ window.ICT_CURRICULUM = {
   collections: {
     "past-papers": {
       en: {
-        kicker: "HKDSE Archive · 2011–2026",
-        title: "Past Papers Interactive Walkthroughs",
-        desc: "Practice real past examination questions grouped cleanly by Paper 1 (Compulsory) and Paper 2A (Databases).",
+        kicker: "HKDSE, AL & CE Archive · Grouped by Year",
+        title: "Past Papers (Grouped by Year)",
+        desc: "Select an examination year on the left to practice interactive past paper walkthroughs and marking-scheme explainers.",
         categories: [
-          { id: "pp-full", title: "1. Full-Paper Official Guides", desc: "2026 HKDSE complete paper & marking key-clue platform" },
-          { id: "pp-p1", title: "2. Paper 1 (Compulsory Part)", desc: "Algorithm dry-run, multimedia file size & computer hardware past questions" },
-          { id: "pp-p2a", title: "3. Paper 2A (Databases Elective)", desc: "2013, 2016, 2017, 2019, 2020 & 2026 Paper 2A interactive SQL & design" }
+          { id: "yr-2026", title: "2026 HKDSE", desc: "Full Paper Key-Clue Guide, Paper 1B Q10 & Paper 2A (Full + Q3)" },
+          { id: "yr-2020", title: "2020 HKDSE", desc: "Paper 2A Q1(d) Subquery vs. LEFT JOIN Explainer & Handout" },
+          { id: "yr-2019", title: "2019 HKDSE", desc: "Paper 2A Q4 Past Paper Reference" },
+          { id: "yr-2017", title: "2017 HKDSE", desc: "Paper 2A Interactive Practice & Reasoning" },
+          { id: "yr-2016", title: "2016 HKDSE", desc: "Paper 2A Q1 Volunteer Activity SQL Explainer" },
+          { id: "yr-2013", title: "2013 HKDSE", desc: "Paper 2A Interactive Practice with Keyword Highlights" },
+          { id: "yr-pre-dse", title: "2011–2013 (AL / CE)", desc: "Classic HKALE Computer Studies & 2011 HKCEE CIT Multimedia Q2" }
         ]
       },
       zh: {
-        kicker: "歷屆試題庫 · 2011–2026",
-        title: "歷屆試題互動題解專區",
-        desc: "按全卷精讀、卷一（必修部分）及卷二甲（數據庫）清晰分類，點擊即可查看評卷關鍵字及逐步推導。",
+        kicker: "歷屆試題庫 · 按年份排列",
+        title: "歷屆試題互動題解（按年份分類）",
+        desc: "於左側選擇考試年份，即可集中溫習該年度的互動試題拆解與評卷關鍵字分析。",
         categories: [
-          { id: "pp-full", title: "1. 全卷綜合試題及評卷精讀", desc: "2026 HKDSE ICT 全卷試題、Marking 及關鍵線索平台" },
-          { id: "pp-p1", title: "2. 卷一（必修部分歷屆試題）", desc: "2026 P1B Q10 演算法、多媒體容量計算及硬件升級歷屆試題" },
-          { id: "pp-p2a", title: "3. 卷二甲（數據庫歷屆試題）", desc: "2013、2016、2017、2019、2020 及 2026 卷二甲互動題解" }
+          { id: "yr-2026", title: "2026 HKDSE", desc: "2026 全卷精讀、卷一乙 Q10 演算法、卷二甲全卷及 Q3 詳解" },
+          { id: "yr-2020", title: "2020 HKDSE", desc: "2020 卷二甲 Q1(d) 子查詢 vs LEFT JOIN 雙解法及講義" },
+          { id: "yr-2019", title: "2019 HKDSE", desc: "2019 卷二甲 Q4 試題及參考資料" },
+          { id: "yr-2017", title: "2017 HKDSE", desc: "2017 卷二甲（數據庫）互動問答題解" },
+          { id: "yr-2016", title: "2016 HKDSE", desc: "2016 卷二甲 Q1 義工活動數據庫 SQL 精解" },
+          { id: "yr-2013", title: "2013 HKDSE", desc: "2013 卷二甲互動練習（附得分關鍵字高亮）" },
+          { id: "yr-pre-dse", title: "2011–2013 (AL / CE)", desc: "高考電腦科硬件配置個案及 2011 會考 CIT 多媒體容量計算 Q2" }
         ]
       }
     },
     "mock": {
       en: {
-        kicker: "HKDSE Mock Examinations",
-        title: "Mock Examination Interactive Platforms",
+        kicker: "HKDSE Mock Examination",
+        title: "MOCK Examination Platform",
         desc: "Full-length 160-mark HKDSE ICT mock examination interactive dissection and targeted revision platform.",
         categories: [
-          { id: "mk-full", title: "1. Complete 160-Mark Mock Set", desc: "2027 DSE Mock Set 1 (99 interactive question parts)" }
+          { id: "mk-full", title: "2027 DSE Mock Set 1", desc: "Complete 160-Mark Mock Exam (Paper 1A, 1B & Paper 2)" }
         ]
       },
       zh: {
@@ -451,49 +457,39 @@ window.ICT_CURRICULUM = {
         title: "MOCK 模擬試卷互動溫習平台",
         desc: "全套 160 分模擬試卷互動拆解及針對性溫習平台。",
         categories: [
-          { id: "mk-full", title: "1. 全套 160 分模擬試卷平台", desc: "2027 DSE ICT Mock Set 1（共 99 分題互動拆解）" }
+          { id: "mk-full", title: "2027 DSE 模擬試卷 Set 1", desc: "全套 160 分（涵蓋卷一甲、卷一乙及卷二共 99 分題互動拆解）" }
         ]
       }
     },
     "exam": {
       en: {
-        kicker: "HKEAA Marking Strategy",
-        title: "EXAM Key-Clue & Revision Guides",
-        desc: "Focused exam strategy platforms highlighting marking keywords, common traps, and step-by-step scoring breakdown.",
-        categories: [
-          { id: "ex-flagship", title: "1. Complete Exam Key-Clue Platforms", desc: "2026 Official Key-Clue Guide & 2027 Mock Set 1 Dissection" },
-          { id: "ex-p1", title: "2. Paper 1B Structured Exam Guides", desc: "2026 Paper 1B Q10 Algorithm Walkthrough & Simulation" },
-          { id: "ex-p2", title: "3. Paper 2A Elective Exam Guides", desc: "2026 Paper 2A 30-Mark Revision Guide & Restaurant SQL Explainer" }
-        ]
+        kicker: "Internal School Examinations",
+        title: "School Exam Debrief",
+        desc: "Dedicated section for internal school examination debriefs and post-exam question walkthroughs.",
+        categories: []
       },
       zh: {
-        kicker: "DSE 奪星應試策略",
-        title: "EXAM 應試關鍵線索與精讀攻略",
-        desc: "針對評卷參考得分字眼 (Key-Clues)、常見失分陷阱及大題拆解步驟而設的應試指南。",
-        categories: [
-          { id: "ex-flagship", title: "1. 全卷應試精讀平台", desc: "2026 全卷 Key-Clue 指南及 2027 160 分模擬卷拆解平台" },
-          { id: "ex-p1", title: "2. 卷一乙（必修部分）應試攻略", desc: "2026 DSE P1B Q10 貨櫃裝箱演算法詳解及模擬" },
-          { id: "ex-p2", title: "3. 卷二甲（選修部分）應試攻略", desc: "2026 卷二甲 30 分溫習指南及餐廳預訂 SQL 四步拆解" }
-        ]
+        kicker: "校內考試專區",
+        title: "校內試試後檢討 (School Exam Debrief)",
+        desc: "專供擺放校內考試試後檢討、評分標準與常見錯誤拆解。",
+        categories: []
       }
     },
     "sba-notes": {
       en: {
-        kicker: "SBA Project & Printable Handouts",
-        title: "SBA Prototype & PDF Worksheets",
-        desc: "Classroom SBA database/web prototype and downloadable PDF/Word revision worksheets.",
+        kicker: "School-Based Assessment (20%)",
+        title: "SBA Interactive Prototype",
+        desc: "Classroom SBA booking and database management prototype demonstrating live database operations.",
         categories: [
-          { id: "sn-sba", title: "1. School-Based Assessment (SBA 20%)", desc: "TicketThunder live booking & database classroom prototype" },
-          { id: "sn-pdf", title: "2. Printable PDF Notes & Worksheets", desc: "SQL CREATE VIEW, LEFT JOIN classwork, Cookies notes & past paper PDFs" }
+          { id: "sn-sba", title: "SBA Classroom Prototype", desc: "TicketThunder live booking & database prototype" }
         ]
       },
       zh: {
-        kicker: "校本評核及列印筆記",
-        title: "SBA 示範原型及 PDF 工作紙",
-        desc: "集中擺放校本評核 (SBA) 互動系統原型，以及可供下載列印的 PDF 筆記與 Word 練習。",
+        kicker: "校本評核 (20%)",
+        title: "SBA 校本評核示範系統",
+        desc: "展示學校活動售票系統與後台數據庫即時運作的校本評核原型。",
         categories: [
-          { id: "sn-sba", title: "1. 校本評核 (SBA 20%) 示範系統", desc: "TicketThunder 售票系統與後台數據庫即時運作原型" },
-          { id: "sn-pdf", title: "2. 可列印 PDF 筆記及堂課工作紙", desc: "SQL VIEW 筆記、LEFT JOIN 工作紙、Cookies 講義及歷屆試題 PDF" }
+          { id: "sn-sba", title: "SBA 互動示範原型", desc: "TicketThunder 售票系統與數據庫操作演示" }
         ]
       }
     }
